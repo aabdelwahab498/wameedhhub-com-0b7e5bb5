@@ -1,0 +1,117 @@
+import { useEffect, useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useI18n } from "@/lib/i18n";
+import { toast } from "sonner";
+import { Sparkles, ArrowLeft } from "lucide-react";
+
+const schema = z.object({
+  email: z.string().trim().email().max(320),
+  password: z.string().min(6).max(128),
+});
+
+const Auth = () => {
+  const { t, dir } = useI18n();
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) navigate("/dashboard", { replace: true });
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      if (s) navigate("/dashboard", { replace: true });
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [navigate]);
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = schema.safeParse({ email, password });
+    if (!parsed.success) {
+      toast.error("Please enter a valid email and a password (6+ chars).");
+      return;
+    }
+    setLoading(true);
+    try {
+      if (mode === "signup") {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+        });
+        if (error) throw error;
+        toast.success("Account created!");
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        toast.success("Signed in!");
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Auth error";
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen grid place-items-center px-4 relative overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-primary/20 blur-[120px]" />
+        <div className="absolute bottom-1/4 right-1/4 h-96 w-96 rounded-full bg-secondary/20 blur-[120px]" />
+      </div>
+      <div className="w-full max-w-md">
+        <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
+          <ArrowLeft className={`h-4 w-4 ${dir === "rtl" ? "rotate-180" : ""}`} />
+          Back
+        </Link>
+        <div className="rounded-2xl bg-card border border-border shadow-elevate p-8">
+          <div className="flex items-center gap-2 mb-6">
+            <div className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-primary shadow-glow">
+              <Sparkles className="h-4 w-4 text-primary-foreground" />
+            </div>
+            <span className="font-bold text-lg gradient-text">FunnelForge</span>
+          </div>
+          <h1 className="text-2xl font-bold mb-1">
+            {mode === "signin" ? t("auth.signIn") : t("auth.signUp")}
+          </h1>
+          <p className="text-sm text-muted-foreground mb-6">
+            {mode === "signin" ? "Welcome back." : "Start building funnels in minutes."}
+          </p>
+
+          <form onSubmit={onSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">{t("auth.email")}</Label>
+              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">{t("auth.password")}</Label>
+              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+            </div>
+            <Button type="submit" variant="hero" size="lg" className="w-full" disabled={loading}>
+              {loading ? "…" : mode === "signin" ? t("auth.signInBtn") : t("auth.signUpBtn")}
+            </Button>
+          </form>
+
+          <button
+            type="button"
+            onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+            className="mt-5 w-full text-sm text-muted-foreground hover:text-primary transition-colors"
+          >
+            {mode === "signin" ? t("auth.toggle.toSignUp") : t("auth.toggle.toSignIn")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Auth;
