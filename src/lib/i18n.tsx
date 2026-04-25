@@ -329,6 +329,23 @@ const ar: Dict = {
   "finalCta.body": "لنبنِ الاستراتيجية التي توصلك للوظيفة.",
   "finalCta.button": "تواصل معنا",
 
+  "contact.eyebrow": "تواصل معنا",
+  "contact.title": "لنتحدث عن خطوتك المهنية القادمة",
+  "contact.subtitle": "عندك سؤال عن التدريب، الأسعار، أو الباقة المناسبة لك؟ تواصل معنا وسنرد خلال 24 ساعة.",
+  "contact.name": "الاسم",
+  "contact.email": "البريد الإلكتروني",
+  "contact.message": "الرسالة",
+  "contact.send": "إرسال الرسالة",
+
+  "follow.title": "تابع رحلتنا",
+  "follow.subtitle": "خذ إلهامك ونصائح مهنية عملية من قنواتنا الاجتماعية.",
+  "follow.facebook.title": "فيسبوك",
+  "follow.facebook.body": "نقاشات المجتمع، جلسات مباشرة، وتحديثات الفعاليات.",
+  "follow.instagram.title": "إنستجرام",
+  "follow.instagram.body": "نصائح مهنية يومية، كواليس، وقصص نجاح العملاء.",
+  "follow.linkedin.title": "لينكدإن",
+  "follow.linkedin.body": "تحديثات احترافية، موارد مهنية، واتجاهات الصناعة.",
+
   "urgency.viewing": "شخص يشاهد هذا العرض الآن",
 
   "footer.about": "من نحن",
