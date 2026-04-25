@@ -1,57 +1,71 @@
 import { useI18n } from "@/lib/i18n";
-import { Code2, Zap, Network } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 export const Services = () => {
   const { t } = useI18n();
-  const services = [
+
+  const cards = [
     {
-      icon: Code2,
-      title: t("services.web.title"),
-      desc: t("services.web.desc"),
-      tone: "primary" as const,
+      title: t("support.service.title"),
+      bg: "bg-pastel-violet",
+      check: "text-primary",
+      items: [
+        t("support.service.f1"),
+        t("support.service.f2"),
+        t("support.service.f3"),
+        t("support.service.f4"),
+      ],
+      note: t("support.service.note"),
     },
     {
-      icon: Zap,
-      title: t("services.marketing.title"),
-      desc: t("services.marketing.desc"),
-      tone: "secondary" as const,
+      title: t("support.courses.title"),
+      bg: "bg-pastel-yellow",
+      check: "text-amber-600",
+      items: [
+        t("support.courses.f1"),
+        t("support.courses.f2"),
+        t("support.courses.f3"),
+        t("support.courses.f4"),
+        t("support.courses.f5"),
+        t("support.courses.f6"),
+        t("support.courses.f7"),
+      ],
+      note: t("support.courses.note"),
     },
     {
-      icon: Network,
-      title: t("services.systems.title"),
-      desc: t("services.systems.desc"),
-      tone: "accent" as const,
+      title: t("support.school.title"),
+      bg: "bg-pastel-blue",
+      check: "text-sky-700",
+      items: [
+        t("support.school.f1"),
+        t("support.school.f2"),
+        t("support.school.f3"),
+      ],
+      note: t("support.school.note"),
     },
   ];
 
-  const toneClasses = {
-    primary: "bg-primary/10 text-primary",
-    secondary: "bg-secondary/10 text-secondary",
-    accent: "bg-accent/15 text-accent",
-  };
-
   return (
-    <section id="services" className="py-24 lg:py-32">
+    <section id="services" className="py-20 lg:py-28">
       <div className="container">
-        <div className="text-center mb-16 max-w-2xl mx-auto">
-          <div className="text-xs font-semibold uppercase tracking-wider text-primary mb-3">
-            {t("services.eyebrow")}
-          </div>
-          <h2 className="text-4xl lg:text-5xl font-bold mb-4">{t("services.title")}</h2>
-          <p className="text-lg text-muted-foreground">{t("services.subtitle")}</p>
-        </div>
+        <h2 className="text-center text-4xl lg:text-5xl mb-14">{t("support.title")}</h2>
 
         <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
-          {services.map((s, i) => (
+          {cards.map((card, i) => (
             <div
               key={i}
-              className="group relative p-8 rounded-2xl bg-card border border-border hover:border-primary/40 shadow-card hover:shadow-elevate transition-all duration-300 hover:-translate-y-1"
+              className={`${card.bg} rounded-3xl p-7 lg:p-8 flex flex-col h-full shadow-card hover:shadow-elevate transition-shadow duration-300`}
             >
-              <div className={`mb-6 inline-grid h-14 w-14 place-items-center rounded-xl ${toneClasses[s.tone]} group-hover:scale-110 transition-transform`}>
-                <s.icon className="h-7 w-7" />
-              </div>
-              <h3 className="text-xl font-bold mb-3">{s.title}</h3>
-              <p className="text-muted-foreground leading-relaxed">{s.desc}</p>
+              <h3 className="text-3xl mb-6">{card.title}</h3>
+              <ul className="space-y-3.5 mb-6 flex-grow">
+                {card.items.map((item, k) => (
+                  <li key={k} className="flex items-start gap-3 text-base">
+                    <CheckCircle2 className={`${card.check} h-5 w-5 shrink-0 mt-0.5`} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-sm opacity-80 leading-relaxed">{card.note}</p>
             </div>
           ))}
         </div>

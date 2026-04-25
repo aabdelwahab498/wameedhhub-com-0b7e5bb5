@@ -62,23 +62,23 @@ export const LeadForm = () => {
   };
 
   return (
-    <section id="contact" className="py-24 lg:py-32 relative">
+    <section id="contact" className="py-20 lg:py-28 relative">
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute top-0 left-1/4 h-96 w-96 rounded-full bg-secondary/15 blur-[120px]" />
-        <div className="absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-primary/15 blur-[120px]" />
+        <div className="absolute top-0 left-1/4 h-80 w-80 rounded-full bg-secondary/30 blur-[120px]" />
+        <div className="absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-info/30 blur-[120px]" />
       </div>
       <div className="container max-w-2xl">
         <div className="text-center mb-10">
-          <div className="text-xs font-semibold uppercase tracking-wider text-primary mb-3">
+          <div className="inline-flex items-center rounded-full bg-secondary px-5 py-1.5 text-sm font-semibold text-primary mb-5">
             {t("lead.eyebrow")}
           </div>
-          <h2 className="text-4xl lg:text-5xl font-bold mb-4">{t("lead.title")}</h2>
-          <p className="text-lg text-muted-foreground">{t("lead.subtitle")}</p>
+          <h2 className="text-4xl lg:text-5xl mb-4">{t("lead.title")}</h2>
+          <p className="text-lg text-foreground/70">{t("lead.subtitle")}</p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl bg-card border border-border shadow-elevate p-6 sm:p-8 space-y-5"
+          className="rounded-3xl bg-card border border-border shadow-card p-6 sm:p-8 space-y-5"
         >
           <div className="grid sm:grid-cols-2 gap-5">
             <div className="space-y-2">
