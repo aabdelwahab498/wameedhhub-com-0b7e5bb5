@@ -1,38 +1,28 @@
 import { useI18n } from "@/lib/i18n";
-import { Sparkles } from "lucide-react";
+import { Twitter, Instagram, Facebook } from "lucide-react";
 
 export const Footer = () => {
   const { t } = useI18n();
   return (
-    <footer className="border-t border-border bg-muted/20 py-12 mt-12">
+    <footer className="py-10 mt-8">
       <div className="container">
-        <div className="grid md:grid-cols-4 gap-8 mb-8">
-          <div className="md:col-span-2">
-            <div className="flex items-center gap-2 font-bold text-lg mb-3">
-              <div className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-primary shadow-glow">
-                <Sparkles className="h-4 w-4 text-primary-foreground" />
-              </div>
-              <span className="gradient-text">FunnelForge</span>
-            </div>
-            <p className="text-sm text-muted-foreground max-w-sm">{t("footer.tagline")}</p>
+        <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-6 pb-6 border-b border-border">
+          <div className="font-extrabold tracking-[0.2em] text-foreground/80">
+            {t("brand.name")}
           </div>
-          <div>
-            <h4 className="font-semibold mb-3 text-sm">{t("footer.product")}</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#services" className="hover:text-foreground">{t("nav.features")}</a></li>
-              <li><a href="#pricing" className="hover:text-foreground">{t("nav.pricing")}</a></li>
-              <li><a href="#testimonials" className="hover:text-foreground">{t("nav.testimonials")}</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold mb-3 text-sm">{t("footer.company")}</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#contact" className="hover:text-foreground">{t("nav.contact")}</a></li>
-            </ul>
+          <nav className="flex justify-center gap-8 text-sm text-muted-foreground">
+            <a href="#about" className="hover:text-foreground transition-colors">{t("footer.about")}</a>
+            <a href="#services" className="hover:text-foreground transition-colors">{t("footer.services")}</a>
+            <a href="#pricing" className="hover:text-foreground transition-colors">{t("footer.resources")}</a>
+          </nav>
+          <div className="flex md:justify-end justify-center gap-4 text-foreground/70">
+            <a href="#" aria-label="Twitter" className="hover:text-foreground"><Twitter className="h-5 w-5" /></a>
+            <a href="#" aria-label="Instagram" className="hover:text-foreground"><Instagram className="h-5 w-5" /></a>
+            <a href="#" aria-label="Facebook" className="hover:text-foreground"><Facebook className="h-5 w-5" /></a>
           </div>
         </div>
-        <div className="border-t border-border pt-6 text-xs text-muted-foreground text-center">
-          © {new Date().getFullYear()} FunnelForge. {t("footer.rights")}
+        <div className="pt-5 text-xs text-muted-foreground text-center">
+          {t("footer.rights")}
         </div>
       </div>
     </footer>
