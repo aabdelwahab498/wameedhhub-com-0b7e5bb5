@@ -73,12 +73,9 @@ const Auth = () => {
           <ArrowLeft className={`h-4 w-4 ${dir === "rtl" ? "rotate-180" : ""}`} />
           Back
         </Link>
-        <div className="rounded-2xl bg-card border border-border shadow-elevate p-8">
-          <div className="flex items-center gap-2 mb-6">
-            <div className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-primary shadow-glow">
-              <Sparkles className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="font-bold text-lg gradient-text">FunnelForge</span>
+        <div className="rounded-3xl bg-card border border-border shadow-card p-8">
+          <div className="mb-6">
+            <span className="font-extrabold tracking-[0.2em] text-foreground/80">{t("brand.name")}</span>
           </div>
           <h1 className="text-2xl font-bold mb-1">
             {mode === "signin" ? t("auth.signIn") : t("auth.signUp")}
