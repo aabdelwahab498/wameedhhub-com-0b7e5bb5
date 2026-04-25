@@ -140,6 +140,25 @@ const en: Dict = {
   "finalCta.body": "Let's build the strategy that gets you hired.",
   "finalCta.button": "Contact with us",
 
+  // Contact section (simple)
+  "contact.eyebrow": "Contact us",
+  "contact.title": "Let's talk about your next career step",
+  "contact.subtitle": "Have a question about coaching, pricing, or the right plan for you? Get in touch — we'll respond within 24 hours.",
+  "contact.name": "Name",
+  "contact.email": "Email",
+  "contact.message": "Message",
+  "contact.send": "Send message",
+
+  // Follow our journey
+  "follow.title": "Follow our journey",
+  "follow.subtitle": "Stay inspired and get practical career tips across our social channels.",
+  "follow.facebook.title": "Facebook",
+  "follow.facebook.body": "Community discussions, live sessions, and event updates.",
+  "follow.instagram.title": "Instagram",
+  "follow.instagram.body": "Daily career tips, behind-the-scenes insights, and success stories from clients.",
+  "follow.linkedin.title": "LinkedIn",
+  "follow.linkedin.body": "Professional updates, career resources, and industry trends.",
+
   // Urgency
   "urgency.viewing": "people are viewing this offer right now",
 
@@ -309,6 +328,23 @@ const ar: Dict = {
   "finalCta.title": "جاهز للخطوة التالية؟",
   "finalCta.body": "لنبنِ الاستراتيجية التي توصلك للوظيفة.",
   "finalCta.button": "تواصل معنا",
+
+  "contact.eyebrow": "تواصل معنا",
+  "contact.title": "لنتحدث عن خطوتك المهنية القادمة",
+  "contact.subtitle": "عندك سؤال عن التدريب، الأسعار، أو الباقة المناسبة لك؟ تواصل معنا وسنرد خلال 24 ساعة.",
+  "contact.name": "الاسم",
+  "contact.email": "البريد الإلكتروني",
+  "contact.message": "الرسالة",
+  "contact.send": "إرسال الرسالة",
+
+  "follow.title": "تابع رحلتنا",
+  "follow.subtitle": "خذ إلهامك ونصائح مهنية عملية من قنواتنا الاجتماعية.",
+  "follow.facebook.title": "فيسبوك",
+  "follow.facebook.body": "نقاشات المجتمع، جلسات مباشرة، وتحديثات الفعاليات.",
+  "follow.instagram.title": "إنستجرام",
+  "follow.instagram.body": "نصائح مهنية يومية، كواليس، وقصص نجاح العملاء.",
+  "follow.linkedin.title": "لينكدإن",
+  "follow.linkedin.body": "تحديثات احترافية، موارد مهنية، واتجاهات الصناعة.",
 
   "urgency.viewing": "شخص يشاهد هذا العرض الآن",
 
