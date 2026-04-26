@@ -220,11 +220,8 @@ export default function AdminWorkflow() {
 
           {/* Stage details + alerts */}
           <div className="lg:col-span-2 space-y-4">
-
-        {/* Stage details + alerts side-by-side */}
-        <div className="grid gap-4 lg:grid-cols-3">
-          {/* Projects in active stage */}
-          <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-4 sm:p-6">
+            {/* Projects in active stage */}
+            <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className={`grid h-10 w-10 place-items-center rounded-lg bg-gradient-to-br ${active.color}`}>
                 <active.icon className="h-5 w-5" />
