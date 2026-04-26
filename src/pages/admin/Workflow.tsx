@@ -424,6 +424,21 @@ const SOURCE_COLORS: Record<string, string> = {
   other: "bg-muted-foreground",
 };
 
+// Hex equivalents for the chart fills (recharts can't read Tailwind classes)
+const SOURCE_HEX: Record<string, string> = {
+  tiktok: "#0f172a",
+  instagram: "#ec4899",
+  meta: "#3b82f6",
+  google: "#f59e0b",
+  youtube: "#ef4444",
+  linkedin: "#0284c7",
+  snapchat: "#eab308",
+  twitter: "#0f172a",
+  direct: "#10b981",
+  referral: "#8b5cf6",
+  other: "#94a3b8",
+};
+
 function aggregateSources(leads: LeadRow[]) {
   const buckets = new Map<string, { key: string; label: string; count: number }>();
   leads.forEach((l) => {
