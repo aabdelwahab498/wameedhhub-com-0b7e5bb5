@@ -480,10 +480,14 @@ function PlatformIconTick(props: {
   const row = rows.find((r) => r.label === payload?.value);
   const Icon = SOURCE_ICON[row?.key ?? "other"] ?? Globe;
   const hex = SOURCE_HEX[row?.key ?? "other"] ?? "#94a3b8";
+  const size = 28;
   return (
-    <g transform={`translate(${x - 11}, ${y + 4})`}>
-      <rect width={22} height={22} rx={6} fill={hex} fillOpacity={0.15} />
-      <foreignObject x={3} y={3} width={16} height={16}>
+    <g transform={`translate(${x - size / 2}, ${y + 4})`}>
+      {/* Outer ring */}
+      <circle cx={size / 2} cy={size / 2} r={size / 2} fill="hsl(var(--background))" stroke={hex} strokeWidth={1.5} />
+      {/* Subtle colored fill */}
+      <circle cx={size / 2} cy={size / 2} r={size / 2 - 1.5} fill={hex} fillOpacity={0.12} />
+      <foreignObject x={(size - 16) / 2} y={(size - 16) / 2} width={16} height={16}>
         <div style={{ color: hex, display: "flex", alignItems: "center", justifyContent: "center", width: 16, height: 16 }}>
           <Icon size={14} />
         </div>
@@ -506,7 +510,7 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
   const top = rows[0];
   const low = rows.length > 1 ? rows[rows.length - 1] : null;
   // Chart height grows with row count (min 140, ~28px per row)
-  const chartHeight = 200;
+  const chartHeight = 220;
 
   return (
     <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 w-full sm:w-[26rem]">
@@ -522,7 +526,7 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={rows}
-            margin={{ top: 8, right: 8, left: 0, bottom: 32 }}
+            margin={{ top: 8, right: 8, left: 0, bottom: 40 }}
           >
             <YAxis
               type="number"
@@ -539,7 +543,7 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
               tickLine={false}
               axisLine={false}
               interval={0}
-              height={32}
+              height={40}
               tick={(p) => <PlatformIconTick {...p} rows={rows} />}
             />
             <RTooltip
