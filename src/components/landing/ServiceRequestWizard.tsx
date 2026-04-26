@@ -29,71 +29,201 @@ import {
 } from "lucide-react";
 
 type ServiceKey = "ads" | "chatbot" | "website" | "custom" | "courses";
+type Lang = "en" | "ar";
 
 interface ServiceDef {
   key: ServiceKey;
-  title: string;
-  desc: string;
+  title: { en: string; ar: string };
+  desc: { en: string; ar: string };
   icon: React.ComponentType<{ className?: string }>;
   basePrice: number; // USD
 }
 
 const SERVICES: ServiceDef[] = [
-  { key: "ads", title: "Ads (Facebook / Instagram)", desc: "Performance campaigns that bring real customers.", icon: Megaphone, basePrice: 350 },
-  { key: "chatbot", title: "Chatbot", desc: "Automated conversations that qualify and convert.", icon: Bot, basePrice: 450 },
-  { key: "website", title: "Website Development", desc: "Modern, fast, conversion-focused websites.", icon: Globe, basePrice: 800 },
-  { key: "custom", title: "Custom Systems", desc: "Tailored internal tools, dashboards & automations.", icon: Cog, basePrice: 1200 },
-  { key: "courses", title: "Courses", desc: "Structured learning to master a skill end-to-end.", icon: GraduationCap, basePrice: 199 },
+  {
+    key: "ads",
+    title: { en: "Ads (Facebook / Instagram)", ar: "إعلانات (فيسبوك / إنستجرام)" },
+    desc: { en: "Performance campaigns that bring real customers.", ar: "حملات إعلانية تجيب عملاء حقيقيين." },
+    icon: Megaphone,
+    basePrice: 350,
+  },
+  {
+    key: "chatbot",
+    title: { en: "Chatbot", ar: "شات بوت" },
+    desc: { en: "Automated conversations that qualify and convert.", ar: "محادثات أوتوماتيكية بتأهّل العملاء وتحوّلهم لمبيعات." },
+    icon: Bot,
+    basePrice: 450,
+  },
+  {
+    key: "website",
+    title: { en: "Website Development", ar: "تصميم وتطوير المواقع" },
+    desc: { en: "Modern, fast, conversion-focused websites.", ar: "مواقع حديثة وسريعة ومُعدّة للتحويل." },
+    icon: Globe,
+    basePrice: 800,
+  },
+  {
+    key: "custom",
+    title: { en: "Custom Systems", ar: "أنظمة مخصصة" },
+    desc: { en: "Tailored internal tools, dashboards & automations.", ar: "أدوات داخلية ولوحات تحكم وأتمتة على مقاسك." },
+    icon: Cog,
+    basePrice: 1200,
+  },
+  {
+    key: "courses",
+    title: { en: "Courses", ar: "كورسات" },
+    desc: { en: "Structured learning to master a skill end-to-end.", ar: "تعلّم منظّم يخليك تتقن مهارة من الصفر للاحتراف." },
+    icon: GraduationCap,
+    basePrice: 199,
+  },
 ];
 
 interface PackageDef {
   key: "basic" | "pro" | "premium";
-  name: string;
+  name: { en: string; ar: string };
   multiplier: number;
-  features: string[];
+  features: { en: string; ar: string }[];
   highlight?: boolean;
 }
 
 const PACKAGES: PackageDef[] = [
-  { key: "basic", name: "Basic", multiplier: 1, features: ["Core delivery", "Email support", "1 revision"] },
-  { key: "pro", name: "Pro", multiplier: 1.8, features: ["Everything in Basic", "Priority support", "3 revisions", "Strategy call"], highlight: true },
-  { key: "premium", name: "Premium", multiplier: 3, features: ["Everything in Pro", "Dedicated manager", "Unlimited revisions", "Performance reporting"] },
+  {
+    key: "basic",
+    name: { en: "Basic", ar: "أساسي" },
+    multiplier: 1,
+    features: [
+      { en: "Core delivery", ar: "تسليم أساسي" },
+      { en: "Email support", ar: "دعم عبر الإيميل" },
+      { en: "1 revision", ar: "تعديل واحد" },
+    ],
+  },
+  {
+    key: "pro",
+    name: { en: "Pro", ar: "احترافي" },
+    multiplier: 1.8,
+    features: [
+      { en: "Everything in Basic", ar: "كل مزايا الأساسي" },
+      { en: "Priority support", ar: "دعم بأولوية" },
+      { en: "3 revisions", ar: "٣ تعديلات" },
+      { en: "Strategy call", ar: "جلسة استراتيجية" },
+    ],
+    highlight: true,
+  },
+  {
+    key: "premium",
+    name: { en: "Premium", ar: "بريميوم" },
+    multiplier: 3,
+    features: [
+      { en: "Everything in Pro", ar: "كل مزايا الاحترافي" },
+      { en: "Dedicated manager", ar: "مدير حساب مخصص" },
+      { en: "Unlimited revisions", ar: "تعديلات غير محدودة" },
+      { en: "Performance reporting", ar: "تقارير أداء" },
+    ],
+  },
 ];
 
 const userInfoSchema = z.object({
-  name: z.string().trim().min(2, "Name is too short").max(200),
-  email: z.string().trim().email("Invalid email").max(320),
-  phone: z.string().trim().min(5, "Phone is too short").max(40),
-  whatsapp: z.string().trim().min(5, "WhatsApp is too short").max(40),
+  name: z.string().trim().min(2).max(200),
+  email: z.string().trim().email().max(320),
+  phone: z.string().trim().min(5).max(40),
+  whatsapp: z.string().trim().min(5).max(40),
 });
 
 type DynamicAnswers = Record<string, string>;
 
 interface DynamicField {
   id: string;
-  label: string;
+  label: { en: string; ar: string };
   type: "text" | "number" | "email" | "tel" | "select" | "textarea";
-  placeholder?: string;
-  options?: string[];
+  placeholder?: { en: string; ar: string };
+  options?: { en: string; ar: string }[];
   required?: boolean;
 }
 
 interface FieldSection {
-  title: string;
+  title: { en: string; ar: string };
   icon: React.ComponentType<{ className?: string }>;
   fields: DynamicField[];
 }
 
 const STEPS = [
-  { key: "service", label: "Service" },
-  { key: "details", label: "Details" },
-  { key: "info", label: "Your Info" },
-  { key: "pricing", label: "Pricing" },
-  { key: "done", label: "Done" },
+  { key: "service", label: { en: "Service", ar: "الخدمة" } },
+  { key: "details", label: { en: "Details", ar: "التفاصيل" } },
+  { key: "info", label: { en: "Your Info", ar: "بياناتك" } },
+  { key: "pricing", label: { en: "Pricing", ar: "الأسعار" } },
+  { key: "done", label: { en: "Done", ar: "تم" } },
 ] as const;
 
 export const ServiceRequestWizard = () => {
-  const { t } = useI18n();
+  const { lang } = useI18n();
+  const isAr = lang === "ar";
+  const tr = (s: { en: string; ar: string }) => (isAr ? s.ar : s.en);
+  const ui = isAr
+    ? {
+        badge: "طلب خدمة",
+        heroTitle: "قلنا محتاج إيه",
+        heroDesc: "جاوب على شوية أسئلة سريعة واحصل على عرض سعر مبدئي.",
+        pickService: "اختر الخدمة",
+        from: "ابتداءً من",
+        detailsTitleA: "شوية تفاصيل عن",
+        detailsDesc: "ساعدنا نفصّل لك أنسب حل.",
+        selectOption: "اختر…",
+        contactInfo: "بياناتك للتواصل",
+        fullName: "الاسم بالكامل",
+        emailLabel: "الإيميل (يفضل Gmail)",
+        phoneLabel: "رقم الموبايل",
+        whatsappLabel: "رقم الواتساب",
+        whatsappNote: "هنتواصل معاك على الواتساب خلال 24 ساعة.",
+        choosePackage: "اختر الباقة",
+        estimatedFor: "السعر التقديري لـ",
+        popular: "الأكثر طلبًا",
+        estimatedTotal: "الإجمالي التقديري",
+        depositToStart: "العربون للبدء (30%)",
+        payDeposit: (amt: number) => `ادفع العربون (${amt}$) للبدء`,
+        submitting: "جاري الإرسال…",
+        requestReceived: "استلمنا طلبك!",
+        thankYou: (name: string, service: string, email: string) =>
+          `شكرًا ${name}! استلمنا طلبك لخدمة ${service}. هنتواصل معاك خلال 24 ساعة على ${email}.`,
+        back: "رجوع",
+        continue: "التالي",
+        pleaseSelect: "اختر خدمة من فضلك",
+        pleaseFill: (label: string) => `من فضلك املأ: ${label}`,
+        invalidInfo: "بياناتك غير صحيحة، راجعها من فضلك",
+        success: "تم إرسال الطلب بنجاح!",
+        somethingWrong: "حصل خطأ، حاول تاني",
+      }
+    : {
+        badge: "Service Request",
+        heroTitle: "Tell us what you need",
+        heroDesc: "Answer a few quick questions and get an instant estimate.",
+        pickService: "Pick a service",
+        from: "From",
+        detailsTitleA: "A few details about your",
+        detailsDesc: "Help us tailor the perfect solution for you.",
+        selectOption: "Select an option…",
+        contactInfo: "Your contact info",
+        fullName: "Full name",
+        emailLabel: "Email (Gmail preferred)",
+        phoneLabel: "Phone",
+        whatsappLabel: "WhatsApp number",
+        whatsappNote: "We'll reach out on WhatsApp within 24 hours.",
+        choosePackage: "Choose your package",
+        estimatedFor: "Estimated for",
+        popular: "POPULAR",
+        estimatedTotal: "Estimated total",
+        depositToStart: "Deposit to start (30%)",
+        payDeposit: (amt: number) => `Pay Deposit ($${amt}) to Start`,
+        submitting: "Submitting…",
+        requestReceived: "Request received!",
+        thankYou: (name: string, service: string, email: string) =>
+          `Thanks ${name}! We received your request for ${service}. Our team will reach out within 24 hours at ${email}.`,
+        back: "Back",
+        continue: "Continue",
+        pleaseSelect: "Please select a service",
+        pleaseFill: (label: string) => `Please fill: ${label}`,
+        invalidInfo: "Invalid info, please check your details",
+        success: "Request submitted successfully!",
+        somethingWrong: "Something went wrong",
+      };
   const [step, setStep] = useState(0);
   const [service, setService] = useState<ServiceKey | null>(null);
   const [answers, setAnswers] = useState<DynamicAnswers>({});
@@ -117,163 +247,260 @@ export const ServiceRequestWizard = () => {
       case "website":
         return [
           {
-            title: "Project understanding",
+            title: { en: "Project understanding", ar: "فهم المشروع" },
             icon: Target,
             fields: [
-              { id: "websiteType", label: "Website type", type: "select", options: ["Business website", "E-commerce store", "Landing page", "Web app / SaaS"], required: true },
-              { id: "mainGoal", label: "Main goal", type: "select", options: ["Sales", "Lead generation", "Showcase services", "Bookings"], required: true },
+              { id: "websiteType", label: { en: "Website type", ar: "نوع الموقع" }, type: "select", options: [
+                { en: "Business website", ar: "موقع شركة" },
+                { en: "E-commerce store", ar: "متجر إلكتروني" },
+                { en: "Landing page", ar: "صفحة هبوط" },
+                { en: "Web app / SaaS", ar: "تطبيق ويب / SaaS" },
+              ], required: true },
+              { id: "mainGoal", label: { en: "Main goal", ar: "الهدف الأساسي" }, type: "select", options: [
+                { en: "Sales", ar: "مبيعات" },
+                { en: "Lead generation", ar: "جمع عملاء محتملين" },
+                { en: "Showcase services", ar: "عرض الخدمات" },
+                { en: "Bookings", ar: "حجوزات" },
+              ], required: true },
             ],
           },
           {
-            title: "Project scope",
+            title: { en: "Project scope", ar: "نطاق المشروع" },
             icon: PackageIcon,
             fields: [
-              { id: "pages", label: "Number of pages", type: "number", placeholder: "e.g. 5", required: true },
-              { id: "contentReady", label: "Do you have content ready? (texts / images)", type: "select", options: ["Yes, fully ready", "Partially ready", "No, I need help"], required: true },
+              { id: "pages", label: { en: "Number of pages", ar: "عدد الصفحات" }, type: "number", placeholder: { en: "e.g. 5", ar: "مثلاً 5" }, required: true },
+              { id: "contentReady", label: { en: "Do you have content ready? (texts / images)", ar: "هل عندك محتوى جاهز؟ (نصوص / صور)" }, type: "select", options: [
+                { en: "Yes, fully ready", ar: "نعم، جاهز بالكامل" },
+                { en: "Partially ready", ar: "جزء منه جاهز" },
+                { en: "No, I need help", ar: "لا، محتاج مساعدة" },
+              ], required: true },
             ],
           },
           {
-            title: "Design",
+            title: { en: "Design", ar: "التصميم" },
             icon: Palette,
             fields: [
-              { id: "references", label: "Any website example you like? (URLs)", type: "textarea", placeholder: "Paste 1-3 inspiration URLs", required: false },
-              { id: "brandIdentity", label: "Do you have brand identity? (Logo / Colors)", type: "select", options: ["Yes, complete identity", "Logo only", "No, I need design"], required: true },
+              { id: "references", label: { en: "Any website example you like? (URLs)", ar: "هل عندك مثال موقع عاجبك؟ (روابط)" }, type: "textarea", placeholder: { en: "Paste 1-3 inspiration URLs", ar: "ضع 1-3 روابط مرجعية" }, required: false },
+              { id: "brandIdentity", label: { en: "Do you have brand identity? (Logo / Colors)", ar: "هل عندك هوية بصرية؟ (لوجو / ألوان)" }, type: "select", options: [
+                { en: "Yes, complete identity", ar: "نعم، هوية كاملة" },
+                { en: "Logo only", ar: "لوجو فقط" },
+                { en: "No, I need design", ar: "لا، محتاج تصميم" },
+              ], required: true },
             ],
           },
           {
-            title: "Technical",
+            title: { en: "Technical", ar: "الجانب التقني" },
             icon: Settings2,
             fields: [
-              { id: "needsDashboard", label: "Do you need an admin dashboard?", type: "select", options: ["Yes", "No", "Not sure"], required: true },
-              { id: "needsPayment", label: "Do you need online payment integration?", type: "select", options: ["Yes", "No", "Maybe later"], required: true },
+              { id: "needsDashboard", label: { en: "Do you need an admin dashboard?", ar: "هل تحتاج لوحة تحكم؟" }, type: "select", options: [
+                { en: "Yes", ar: "نعم" }, { en: "No", ar: "لا" }, { en: "Not sure", ar: "مش متأكد" },
+              ], required: true },
+              { id: "needsPayment", label: { en: "Do you need online payment integration?", ar: "هل تحتاج ربط دفع أونلاين؟" }, type: "select", options: [
+                { en: "Yes", ar: "نعم" }, { en: "No", ar: "لا" }, { en: "Maybe later", ar: "ربما لاحقاً" },
+              ], required: true },
             ],
           },
           {
-            title: "Timeline",
+            title: { en: "Timeline", ar: "الموعد" },
             icon: Clock,
             fields: [
-              { id: "deadline", label: "When do you want it delivered?", type: "select", options: ["ASAP (within 2 weeks)", "1 month", "2-3 months", "Flexible"], required: true },
+              { id: "deadline", label: { en: "When do you want it delivered?", ar: "متى تريد التسليم؟" }, type: "select", options: [
+                { en: "ASAP (within 2 weeks)", ar: "في أسرع وقت (خلال أسبوعين)" },
+                { en: "1 month", ar: "شهر" },
+                { en: "2-3 months", ar: "2-3 شهور" },
+                { en: "Flexible", ar: "مرن" },
+              ], required: true },
             ],
           },
         ];
       case "ads":
         return [
           {
-            title: "Business",
+            title: { en: "Business", ar: "النشاط التجاري" },
             icon: Target,
             fields: [
-              { id: "businessType", label: "Business type", type: "text", placeholder: "e.g. E-commerce, SaaS, Local store", required: true },
-              { id: "goal", label: "Campaign goal", type: "select", options: ["Leads", "Sales", "Brand awareness", "App installs"], required: true },
+              { id: "businessType", label: { en: "Business type", ar: "نوع النشاط" }, type: "text", placeholder: { en: "e.g. E-commerce, SaaS, Local store", ar: "مثلاً تجارة إلكترونية، SaaS، محل محلي" }, required: true },
+              { id: "goal", label: { en: "Campaign goal", ar: "هدف الحملة" }, type: "select", options: [
+                { en: "Leads", ar: "عملاء محتملين" },
+                { en: "Sales", ar: "مبيعات" },
+                { en: "Brand awareness", ar: "الوعي بالعلامة التجارية" },
+                { en: "App installs", ar: "تنزيلات التطبيق" },
+              ], required: true },
             ],
           },
           {
-            title: "Budget & audience",
+            title: { en: "Budget & audience", ar: "الميزانية والجمهور" },
             icon: PackageIcon,
             fields: [
-              { id: "budget", label: "Monthly ad budget (USD)", type: "number", placeholder: "e.g. 1000", required: true },
-              { id: "audience", label: "Target audience / location", type: "text", placeholder: "e.g. Women 25-40, Cairo", required: false },
+              { id: "budget", label: { en: "Monthly ad budget (USD)", ar: "ميزانية الإعلان الشهرية (دولار)" }, type: "number", placeholder: { en: "e.g. 1000", ar: "مثلاً 1000" }, required: true },
+              { id: "audience", label: { en: "Target audience / location", ar: "الجمهور المستهدف / الموقع" }, type: "text", placeholder: { en: "e.g. Women 25-40, Cairo", ar: "مثلاً نساء 25-40، القاهرة" }, required: false },
             ],
           },
           {
-            title: "Assets",
+            title: { en: "Assets", ar: "الأصول الإبداعية" },
             icon: Palette,
             fields: [
-              { id: "creatives", label: "Do you have creatives ready? (images / videos)", type: "select", options: ["Yes", "Partially", "No, I need design"], required: true },
-              { id: "landingPage", label: "Do you have a landing page?", type: "select", options: ["Yes", "No, I need one"], required: true },
+              { id: "creatives", label: { en: "Do you have creatives ready? (images / videos)", ar: "هل عندك تصاميم جاهزة؟ (صور / فيديوهات)" }, type: "select", options: [
+                { en: "Yes", ar: "نعم" }, { en: "Partially", ar: "جزئياً" }, { en: "No, I need design", ar: "لا، محتاج تصميم" },
+              ], required: true },
+              { id: "landingPage", label: { en: "Do you have a landing page?", ar: "هل عندك صفحة هبوط؟" }, type: "select", options: [
+                { en: "Yes", ar: "نعم" }, { en: "No, I need one", ar: "لا، محتاج واحدة" },
+              ], required: true },
             ],
           },
           {
-            title: "Timeline",
+            title: { en: "Timeline", ar: "الموعد" },
             icon: Clock,
             fields: [
-              { id: "deadline", label: "When do you want to launch?", type: "select", options: ["ASAP", "Within 2 weeks", "Within a month", "Flexible"], required: true },
+              { id: "deadline", label: { en: "When do you want to launch?", ar: "متى تريد الإطلاق؟" }, type: "select", options: [
+                { en: "ASAP", ar: "في أسرع وقت" },
+                { en: "Within 2 weeks", ar: "خلال أسبوعين" },
+                { en: "Within a month", ar: "خلال شهر" },
+                { en: "Flexible", ar: "مرن" },
+              ], required: true },
             ],
           },
         ];
       case "chatbot":
         return [
           {
-            title: "Platform & purpose",
+            title: { en: "Platform & purpose", ar: "المنصة والهدف" },
             icon: Target,
             fields: [
-              { id: "platform", label: "Platform", type: "select", options: ["WhatsApp", "Facebook Messenger", "Instagram", "Website widget"], required: true },
-              { id: "useCase", label: "Main use case", type: "select", options: ["Lead qualification", "Customer support", "Bookings", "Sales / orders"], required: true },
+              { id: "platform", label: { en: "Platform", ar: "المنصة" }, type: "select", options: [
+                { en: "WhatsApp", ar: "واتساب" },
+                { en: "Facebook Messenger", ar: "فيسبوك ماسنجر" },
+                { en: "Instagram", ar: "إنستجرام" },
+                { en: "Website widget", ar: "ويدجت على الموقع" },
+              ], required: true },
+              { id: "useCase", label: { en: "Main use case", ar: "حالة الاستخدام الأساسية" }, type: "select", options: [
+                { en: "Lead qualification", ar: "تأهيل العملاء" },
+                { en: "Customer support", ar: "خدمة العملاء" },
+                { en: "Bookings", ar: "حجوزات" },
+                { en: "Sales / orders", ar: "مبيعات / طلبات" },
+              ], required: true },
             ],
           },
           {
-            title: "Scope",
+            title: { en: "Scope", ar: "النطاق" },
             icon: PackageIcon,
             fields: [
-              { id: "languages", label: "Supported languages", type: "select", options: ["Arabic only", "English only", "Arabic + English", "Other"], required: true },
-              { id: "integrations", label: "Integrations needed", type: "text", placeholder: "e.g. CRM, Google Sheets, Stripe", required: false },
+              { id: "languages", label: { en: "Supported languages", ar: "اللغات المدعومة" }, type: "select", options: [
+                { en: "Arabic only", ar: "العربية فقط" },
+                { en: "English only", ar: "الإنجليزية فقط" },
+                { en: "Arabic + English", ar: "عربي + إنجليزي" },
+                { en: "Other", ar: "أخرى" },
+              ], required: true },
+              { id: "integrations", label: { en: "Integrations needed", ar: "التكاملات المطلوبة" }, type: "text", placeholder: { en: "e.g. CRM, Google Sheets, Stripe", ar: "مثلاً CRM، Google Sheets، Stripe" }, required: false },
             ],
           },
           {
-            title: "Technical",
+            title: { en: "Technical", ar: "الجانب التقني" },
             icon: Settings2,
             fields: [
-              { id: "humanHandoff", label: "Do you need human handoff?", type: "select", options: ["Yes", "No"], required: true },
-              { id: "aiPowered", label: "AI-powered (GPT) or rule-based?", type: "select", options: ["AI-powered (smart)", "Rule-based (flows)", "Hybrid"], required: true },
+              { id: "humanHandoff", label: { en: "Do you need human handoff?", ar: "هل تحتاج تحويل لموظف بشري؟" }, type: "select", options: [
+                { en: "Yes", ar: "نعم" }, { en: "No", ar: "لا" },
+              ], required: true },
+              { id: "aiPowered", label: { en: "AI-powered (GPT) or rule-based?", ar: "بالذكاء الاصطناعي (GPT) أم بقواعد ثابتة؟" }, type: "select", options: [
+                { en: "AI-powered (smart)", ar: "بالذكاء الاصطناعي (ذكي)" },
+                { en: "Rule-based (flows)", ar: "قواعد ثابتة (تدفقات)" },
+                { en: "Hybrid", ar: "مزيج بين الاثنين" },
+              ], required: true },
             ],
           },
           {
-            title: "Timeline",
+            title: { en: "Timeline", ar: "الموعد" },
             icon: Clock,
             fields: [
-              { id: "deadline", label: "Desired delivery date", type: "select", options: ["ASAP", "Within 2 weeks", "Within a month", "Flexible"], required: true },
+              { id: "deadline", label: { en: "Desired delivery date", ar: "موعد التسليم المطلوب" }, type: "select", options: [
+                { en: "ASAP", ar: "في أسرع وقت" },
+                { en: "Within 2 weeks", ar: "خلال أسبوعين" },
+                { en: "Within a month", ar: "خلال شهر" },
+                { en: "Flexible", ar: "مرن" },
+              ], required: true },
             ],
           },
         ];
       case "custom":
         return [
           {
-            title: "System overview",
+            title: { en: "System overview", ar: "نظرة عامة على النظام" },
             icon: Target,
             fields: [
-              { id: "systemType", label: "System type", type: "select", options: ["Internal dashboard", "Booking system", "CRM", "Marketplace", "Other"], required: true },
-              { id: "description", label: "Describe what the system should do", type: "textarea", placeholder: "Main features, workflows…", required: true },
+              { id: "systemType", label: { en: "System type", ar: "نوع النظام" }, type: "select", options: [
+                { en: "Internal dashboard", ar: "لوحة تحكم داخلية" },
+                { en: "Booking system", ar: "نظام حجوزات" },
+                { en: "CRM", ar: "إدارة علاقات العملاء (CRM)" },
+                { en: "Marketplace", ar: "منصة سوق (Marketplace)" },
+                { en: "Other", ar: "أخرى" },
+              ], required: true },
+              { id: "description", label: { en: "Describe what the system should do", ar: "اشرح ما الذي تحتاج النظام أن يقوم به" }, type: "textarea", placeholder: { en: "Main features, workflows…", ar: "المزايا الأساسية، التدفقات…" }, required: true },
             ],
           },
           {
-            title: "Scale",
+            title: { en: "Scale", ar: "الحجم" },
             icon: PackageIcon,
             fields: [
-              { id: "users", label: "Expected number of users", type: "number", placeholder: "e.g. 50", required: true },
-              { id: "roles", label: "User roles needed", type: "text", placeholder: "e.g. Admin, Manager, Customer", required: false },
+              { id: "users", label: { en: "Expected number of users", ar: "العدد المتوقع للمستخدمين" }, type: "number", placeholder: { en: "e.g. 50", ar: "مثلاً 50" }, required: true },
+              { id: "roles", label: { en: "User roles needed", ar: "الأدوار المطلوبة" }, type: "text", placeholder: { en: "e.g. Admin, Manager, Customer", ar: "مثلاً مدير، موظف، عميل" }, required: false },
             ],
           },
           {
-            title: "Integrations",
+            title: { en: "Integrations", ar: "التكاملات" },
             icon: Settings2,
             fields: [
-              { id: "integrations", label: "Required integrations", type: "text", placeholder: "e.g. Stripe, WhatsApp API, Google Sheets", required: false },
-              { id: "auth", label: "Authentication method", type: "select", options: ["Email + password", "Social login (Google)", "Phone OTP", "Not sure"], required: false },
+              { id: "integrations", label: { en: "Required integrations", ar: "التكاملات المطلوبة" }, type: "text", placeholder: { en: "e.g. Stripe, WhatsApp API, Google Sheets", ar: "مثلاً Stripe، واتساب API، Google Sheets" }, required: false },
+              { id: "auth", label: { en: "Authentication method", ar: "طريقة تسجيل الدخول" }, type: "select", options: [
+                { en: "Email + password", ar: "إيميل + كلمة سر" },
+                { en: "Social login (Google)", ar: "دخول عبر Google" },
+                { en: "Phone OTP", ar: "كود OTP عبر الموبايل" },
+                { en: "Not sure", ar: "مش متأكد" },
+              ], required: false },
             ],
           },
           {
-            title: "Timeline",
+            title: { en: "Timeline", ar: "الموعد" },
             icon: Clock,
             fields: [
-              { id: "deadline", label: "When do you need it delivered?", type: "select", options: ["ASAP", "1 month", "2-3 months", "Flexible"], required: true },
+              { id: "deadline", label: { en: "When do you need it delivered?", ar: "متى تحتاج التسليم؟" }, type: "select", options: [
+                { en: "ASAP", ar: "في أسرع وقت" },
+                { en: "1 month", ar: "شهر" },
+                { en: "2-3 months", ar: "2-3 شهور" },
+                { en: "Flexible", ar: "مرن" },
+              ], required: true },
             ],
           },
         ];
       case "courses":
         return [
           {
-            title: "Your interest",
+            title: { en: "Your interest", ar: "اهتمامك" },
             icon: Target,
             fields: [
-              { id: "courseInterest", label: "Course interest", type: "select", options: ["Marketing", "Freelancing", "E-commerce", "Mini SaaS", "AI Publishing"], required: true },
-              { id: "level", label: "Your current level", type: "select", options: ["Beginner", "Intermediate", "Advanced"], required: true },
+              { id: "courseInterest", label: { en: "Course interest", ar: "الكورس المهتم به" }, type: "select", options: [
+                { en: "Marketing", ar: "تسويق" },
+                { en: "Freelancing", ar: "العمل الحر" },
+                { en: "E-commerce", ar: "تجارة إلكترونية" },
+                { en: "Mini SaaS", ar: "Mini SaaS" },
+                { en: "AI Publishing", ar: "النشر بالذكاء الاصطناعي" },
+              ], required: true },
+              { id: "level", label: { en: "Your current level", ar: "مستواك الحالي" }, type: "select", options: [
+                { en: "Beginner", ar: "مبتدئ" },
+                { en: "Intermediate", ar: "متوسط" },
+                { en: "Advanced", ar: "متقدم" },
+              ], required: true },
             ],
           },
           {
-            title: "Goals",
+            title: { en: "Goals", ar: "الأهداف" },
             icon: PackageIcon,
             fields: [
-              { id: "goal", label: "What do you want to achieve?", type: "textarea", placeholder: "e.g. Launch a freelance career in 3 months", required: true },
-              { id: "timePerWeek", label: "Hours you can dedicate per week", type: "select", options: ["1-3 hours", "4-7 hours", "8+ hours"], required: false },
+              { id: "goal", label: { en: "What do you want to achieve?", ar: "ما الذي تريد تحقيقه؟" }, type: "textarea", placeholder: { en: "e.g. Launch a freelance career in 3 months", ar: "مثلاً أبدأ مسيرة Freelance خلال 3 شهور" }, required: true },
+              { id: "timePerWeek", label: { en: "Hours you can dedicate per week", ar: "عدد الساعات اللي ممكن تذاكر فيها أسبوعياً" }, type: "select", options: [
+                { en: "1-3 hours", ar: "1-3 ساعات" },
+                { en: "4-7 hours", ar: "4-7 ساعات" },
+                { en: "8+ hours", ar: "8 ساعات أو أكثر" },
+              ], required: false },
             ],
           },
         ];
@@ -290,7 +517,7 @@ export const ServiceRequestWizard = () => {
   const validateDynamic = (): boolean => {
     for (const f of dynamicFields) {
       if (f.required && !answers[f.id]?.trim()) {
-        toast.error(`Please fill: ${f.label}`);
+        toast.error(ui.pleaseFill(tr(f.label)));
         return false;
       }
     }
@@ -299,14 +526,14 @@ export const ServiceRequestWizard = () => {
 
   const goNext = () => {
     if (step === 0 && !service) {
-      toast.error("Please select a service");
+      toast.error(ui.pleaseSelect);
       return;
     }
     if (step === 1 && !validateDynamic()) return;
     if (step === 2) {
       const parsed = userInfoSchema.safeParse(user);
       if (!parsed.success) {
-        toast.error(parsed.error.issues[0]?.message || "Invalid info");
+        toast.error(ui.invalidInfo);
         return;
       }
     }
@@ -320,14 +547,14 @@ export const ServiceRequestWizard = () => {
     setSubmitting(true);
     try {
       const message = [
-        `Service: ${selectedService.title}`,
-        `Package: ${selectedPackage.name}`,
+        `Service: ${selectedService.title.en}`,
+        `Package: ${selectedPackage.name.en}`,
         `Estimated price: $${estimatedPrice}`,
         `Deposit: $${depositAmount}`,
         `WhatsApp: ${user.whatsapp}`,
         "",
         "Details:",
-        ...dynamicFields.map((f) => `- ${f.label}: ${answers[f.id] || "—"}`),
+        ...dynamicFields.map((f) => `- ${f.label.en}: ${answers[f.id] || "—"}`),
       ].join("\n");
 
       const { error } = await supabase.from("leads").insert({
@@ -347,21 +574,22 @@ export const ServiceRequestWizard = () => {
             email: user.email,
             phone: user.phone,
             whatsapp: user.whatsapp,
-            service: selectedService.title,
+            service: selectedService.title.en,
             serviceKey: service,
-            package: selectedPackage.name,
+            package: selectedPackage.name.en,
             estimatedPrice,
             depositAmount,
             answers,
+            language: lang,
           },
         })
         .catch(() => {});
 
       setSubmitted(true);
       setStep(STEPS.length - 1);
-      toast.success("Request submitted successfully!");
+      toast.success(ui.success);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Something went wrong";
+      const msg = err instanceof Error ? err.message : ui.somethingWrong;
       toast.error(msg);
     } finally {
       setSubmitting(false);
@@ -379,10 +607,10 @@ export const ServiceRequestWizard = () => {
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-5 py-1.5 text-sm font-semibold text-primary mb-4">
             <Sparkles className="h-4 w-4" />
-            Service Request
+            {ui.badge}
           </div>
-          <h2 className="text-4xl lg:text-5xl mb-3">Tell us what you need</h2>
-          <p className="text-foreground/70">Answer a few quick questions and get an instant estimate.</p>
+          <h2 className="text-4xl lg:text-5xl mb-3">{ui.heroTitle}</h2>
+          <p className="text-foreground/70">{ui.heroDesc}</p>
         </div>
 
         {/* Progress */}
@@ -404,7 +632,7 @@ export const ServiceRequestWizard = () => {
                 >
                   {i < step ? <Check className="h-3 w-3" /> : i + 1}
                 </span>
-                <span className="hidden sm:inline">{s.label}</span>
+                <span className="hidden sm:inline">{tr(s.label)}</span>
               </div>
             ))}
           </div>
@@ -415,7 +643,7 @@ export const ServiceRequestWizard = () => {
           {/* Step 1: Service */}
           {step === 0 && (
             <div className="space-y-4">
-              <h3 className="text-2xl font-semibold mb-2">Pick a service</h3>
+              <h3 className="text-2xl font-semibold mb-2">{ui.pickService}</h3>
               <div className="grid sm:grid-cols-2 gap-3">
                 {SERVICES.map((s) => {
                   const Icon = s.icon;
@@ -438,9 +666,9 @@ export const ServiceRequestWizard = () => {
                           <Icon className="h-5 w-5" />
                         </div>
                         <div className="flex-1">
-                          <div className="font-semibold">{s.title}</div>
-                          <div className="text-sm text-foreground/60 mt-0.5">{s.desc}</div>
-                          <div className="text-xs text-primary mt-2 font-medium">From ${s.basePrice}</div>
+                          <div className="font-semibold">{tr(s.title)}</div>
+                          <div className="text-sm text-foreground/60 mt-0.5">{tr(s.desc)}</div>
+                          <div className="text-xs text-primary mt-2 font-medium">{ui.from} ${s.basePrice}</div>
                         </div>
                         {active && <Check className="h-5 w-5 text-primary shrink-0" />}
                       </div>
@@ -455,25 +683,25 @@ export const ServiceRequestWizard = () => {
           {step === 1 && selectedService && (
             <div className="space-y-7">
               <div>
-                <h3 className="text-2xl font-semibold mb-1">A few details about your {selectedService.title.toLowerCase()}</h3>
-                <p className="text-sm text-foreground/60">Help us tailor the perfect solution for you.</p>
+                <h3 className="text-2xl font-semibold mb-1">{ui.detailsTitleA} {tr(selectedService.title)}</h3>
+                <p className="text-sm text-foreground/60">{ui.detailsDesc}</p>
               </div>
 
               {fieldSections.map((section) => {
                 const SecIcon = section.icon;
                 return (
-                  <div key={section.title} className="rounded-2xl border border-border bg-background/50 p-5">
+                  <div key={section.title.en} className="rounded-2xl border border-border bg-background/50 p-5">
                     <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border">
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                         <SecIcon className="h-4 w-4" />
                       </div>
-                      <h4 className="font-semibold text-base">{section.title}</h4>
+                      <h4 className="font-semibold text-base">{tr(section.title)}</h4>
                     </div>
                     <div className="space-y-4">
                       {section.fields.map((f) => (
                         <div key={f.id} className="space-y-2">
                           <Label htmlFor={f.id}>
-                            {f.label} {f.required && <span className="text-destructive">*</span>}
+                            {tr(f.label)} {f.required && <span className="text-destructive">*</span>}
                           </Label>
                           {f.type === "select" ? (
                             <select
@@ -482,17 +710,17 @@ export const ServiceRequestWizard = () => {
                               onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
                               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                              <option value="">Select an option…</option>
+                              <option value="">{ui.selectOption}</option>
                               {f.options?.map((o) => (
-                                <option key={o} value={o}>
-                                  {o}
+                                <option key={o.en} value={o.en}>
+                                  {tr(o)}
                                 </option>
                               ))}
                             </select>
                           ) : f.type === "textarea" ? (
                             <Textarea
                               id={f.id}
-                              placeholder={f.placeholder}
+                              placeholder={f.placeholder ? tr(f.placeholder) : undefined}
                               value={answers[f.id] || ""}
                               onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
                               rows={3}
@@ -502,7 +730,7 @@ export const ServiceRequestWizard = () => {
                             <Input
                               id={f.id}
                               type={f.type}
-                              placeholder={f.placeholder}
+                              placeholder={f.placeholder ? tr(f.placeholder) : undefined}
                               value={answers[f.id] || ""}
                               onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
                               maxLength={300}
@@ -520,28 +748,28 @@ export const ServiceRequestWizard = () => {
           {/* Step 3: User Info */}
           {step === 2 && (
             <div className="space-y-5">
-              <h3 className="text-2xl font-semibold mb-2">Your contact info</h3>
+              <h3 className="text-2xl font-semibold mb-2">{ui.contactInfo}</h3>
               <div className="space-y-2">
-                <Label htmlFor="name">Full name *</Label>
+                <Label htmlFor="name">{ui.fullName} *</Label>
                 <Input id="name" value={user.name} onChange={(e) => setUser({ ...user, name: e.target.value })} maxLength={200} />
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email (Gmail preferred) *</Label>
+                  <Label htmlFor="email">{ui.emailLabel} *</Label>
                   <Input id="email" type="email" value={user.email} onChange={(e) => setUser({ ...user, email: e.target.value })} maxLength={320} placeholder="you@gmail.com" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="phone">Phone *</Label>
+                  <Label htmlFor="phone">{ui.phoneLabel} *</Label>
                   <Input id="phone" type="tel" value={user.phone} onChange={(e) => setUser({ ...user, phone: e.target.value })} maxLength={40} placeholder="+20 100 000 0000" />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="whatsapp" className="flex items-center gap-1.5">
                   <MessageCircle className="h-3.5 w-3.5 text-primary" />
-                  WhatsApp number *
+                  {ui.whatsappLabel} *
                 </Label>
                 <Input id="whatsapp" type="tel" value={user.whatsapp} onChange={(e) => setUser({ ...user, whatsapp: e.target.value })} maxLength={40} placeholder="+20 100 000 0000" />
-                <p className="text-xs text-foreground/60">We'll reach out on WhatsApp within 24 hours.</p>
+                <p className="text-xs text-foreground/60">{ui.whatsappNote}</p>
               </div>
             </div>
           )}
@@ -551,8 +779,8 @@ export const ServiceRequestWizard = () => {
           {step === 3 && selectedService && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-2xl font-semibold mb-1">Choose your package</h3>
-                <p className="text-sm text-foreground/60">Estimated for {selectedService.title}</p>
+                <h3 className="text-2xl font-semibold mb-1">{ui.choosePackage}</h3>
+                <p className="text-sm text-foreground/60">{ui.estimatedFor} {tr(selectedService.title)}</p>
               </div>
 
               <div className="grid sm:grid-cols-3 gap-3">
@@ -569,17 +797,17 @@ export const ServiceRequestWizard = () => {
                       }`}
                     >
                       {p.highlight && (
-                        <span className="absolute -top-2 right-3 text-[10px] font-semibold bg-primary text-primary-foreground px-2 py-0.5 rounded-full">
-                          POPULAR
+                        <span className={`absolute -top-2 ${isAr ? "left-3" : "right-3"} text-[10px] font-semibold bg-primary text-primary-foreground px-2 py-0.5 rounded-full`}>
+                          {ui.popular}
                         </span>
                       )}
-                      <div className="font-semibold">{p.name}</div>
+                      <div className="font-semibold">{tr(p.name)}</div>
                       <div className="text-2xl font-bold mt-1">${price}</div>
                       <ul className="mt-3 space-y-1.5">
                         {p.features.map((f) => (
-                          <li key={f} className="text-xs text-foreground/70 flex items-start gap-1.5">
+                          <li key={f.en} className="text-xs text-foreground/70 flex items-start gap-1.5">
                             <Check className="h-3 w-3 text-primary mt-0.5 shrink-0" />
-                            {f}
+                            {tr(f)}
                           </li>
                         ))}
                       </ul>
@@ -590,11 +818,11 @@ export const ServiceRequestWizard = () => {
 
               <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-foreground/70">Estimated total</span>
+                  <span className="text-sm text-foreground/70">{ui.estimatedTotal}</span>
                   <span className="text-2xl font-bold">${estimatedPrice}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-foreground/70">Deposit to start (30%)</span>
+                  <span className="text-foreground/70">{ui.depositToStart}</span>
                   <span className="font-semibold text-primary">${depositAmount}</span>
                 </div>
               </div>
@@ -608,7 +836,7 @@ export const ServiceRequestWizard = () => {
                 disabled={submitting}
               >
                 <CreditCard />
-                {submitting ? "Submitting…" : `Pay Deposit ($${depositAmount}) to Start`}
+                {submitting ? ui.submitting : ui.payDeposit(depositAmount)}
               </Button>
             </div>
           )}
@@ -619,11 +847,9 @@ export const ServiceRequestWizard = () => {
               <div className="mx-auto h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
                 <PartyPopper className="h-8 w-8 text-primary" />
               </div>
-              <h3 className="text-2xl font-semibold">Request received!</h3>
+              <h3 className="text-2xl font-semibold">{ui.requestReceived}</h3>
               <p className="text-foreground/70 max-w-md mx-auto">
-                Thanks {user.name.split(" ")[0]}! We received your request for{" "}
-                <span className="font-semibold">{selectedService?.title}</span>. Our team will reach out within 24 hours
-                at <span className="font-semibold">{user.email}</span>.
+                {ui.thankYou(user.name.split(" ")[0], tr(selectedService!.title), user.email)}
               </p>
             </div>
           )}
@@ -632,17 +858,17 @@ export const ServiceRequestWizard = () => {
           {step < 3 && (
             <div className="flex items-center justify-between mt-8 pt-6 border-t border-border">
               <Button variant="ghost" onClick={goBack} disabled={step === 0}>
-                <ChevronLeft /> Back
+                {isAr ? <ChevronRight /> : <ChevronLeft />} {ui.back}
               </Button>
               <Button variant="hero" onClick={goNext}>
-                Continue <ChevronRight />
+                {ui.continue} {isAr ? <ChevronLeft /> : <ChevronRight />}
               </Button>
             </div>
           )}
           {step === 3 && (
             <div className="flex items-center justify-start mt-6">
               <Button variant="ghost" onClick={goBack}>
-                <ChevronLeft /> Back
+                {isAr ? <ChevronRight /> : <ChevronLeft />} {ui.back}
               </Button>
             </div>
           )}
