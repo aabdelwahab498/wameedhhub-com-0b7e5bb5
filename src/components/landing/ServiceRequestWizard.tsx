@@ -449,50 +449,98 @@ export const ServiceRequestWizard = () => {
             </div>
           )}
 
-          {/* Step 2: Dynamic Questions */}
+          {/* Step 2: Dynamic Questions (grouped by section) */}
           {step === 1 && selectedService && (
-            <div className="space-y-5">
-              <h3 className="text-2xl font-semibold mb-2">A few details about your {selectedService.title.toLowerCase()}</h3>
-              {dynamicFields.map((f) => (
-                <div key={f.id} className="space-y-2">
-                  <Label htmlFor={f.id}>
-                    {f.label} {f.required && <span className="text-destructive">*</span>}
-                  </Label>
-                  {f.type === "select" ? (
-                    <select
-                      id={f.id}
-                      value={answers[f.id] || ""}
-                      onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <option value="">Select an option…</option>
-                      {f.options?.map((o) => (
-                        <option key={o} value={o}>
-                          {o}
-                        </option>
+            <div className="space-y-7">
+              <div>
+                <h3 className="text-2xl font-semibold mb-1">A few details about your {selectedService.title.toLowerCase()}</h3>
+                <p className="text-sm text-foreground/60">Help us tailor the perfect solution for you.</p>
+              </div>
+
+              {fieldSections.map((section) => {
+                const SecIcon = section.icon;
+                return (
+                  <div key={section.title} className="rounded-2xl border border-border bg-background/50 p-5">
+                    <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <SecIcon className="h-4 w-4" />
+                      </div>
+                      <h4 className="font-semibold text-base">{section.title}</h4>
+                    </div>
+                    <div className="space-y-4">
+                      {section.fields.map((f) => (
+                        <div key={f.id} className="space-y-2">
+                          <Label htmlFor={f.id}>
+                            {f.label} {f.required && <span className="text-destructive">*</span>}
+                          </Label>
+                          {f.type === "select" ? (
+                            <select
+                              id={f.id}
+                              value={answers[f.id] || ""}
+                              onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
+                              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              <option value="">Select an option…</option>
+                              {f.options?.map((o) => (
+                                <option key={o} value={o}>
+                                  {o}
+                                </option>
+                              ))}
+                            </select>
+                          ) : f.type === "textarea" ? (
+                            <Textarea
+                              id={f.id}
+                              placeholder={f.placeholder}
+                              value={answers[f.id] || ""}
+                              onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
+                              rows={3}
+                              maxLength={1000}
+                            />
+                          ) : (
+                            <Input
+                              id={f.id}
+                              type={f.type}
+                              placeholder={f.placeholder}
+                              value={answers[f.id] || ""}
+                              onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
+                              maxLength={300}
+                            />
+                          )}
+                        </div>
                       ))}
-                    </select>
-                  ) : f.type === "textarea" ? (
-                    <Textarea
-                      id={f.id}
-                      placeholder={f.placeholder}
-                      value={answers[f.id] || ""}
-                      onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
-                      rows={3}
-                      maxLength={1000}
-                    />
-                  ) : (
-                    <Input
-                      id={f.id}
-                      type={f.type}
-                      placeholder={f.placeholder}
-                      value={answers[f.id] || ""}
-                      onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
-                      maxLength={300}
-                    />
-                  )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Step 3: User Info */}
+          {step === 2 && (
+            <div className="space-y-5">
+              <h3 className="text-2xl font-semibold mb-2">Your contact info</h3>
+              <div className="space-y-2">
+                <Label htmlFor="name">Full name *</Label>
+                <Input id="name" value={user.name} onChange={(e) => setUser({ ...user, name: e.target.value })} maxLength={200} />
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email (Gmail preferred) *</Label>
+                  <Input id="email" type="email" value={user.email} onChange={(e) => setUser({ ...user, email: e.target.value })} maxLength={320} placeholder="you@gmail.com" />
                 </div>
-              ))}
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Phone *</Label>
+                  <Input id="phone" type="tel" value={user.phone} onChange={(e) => setUser({ ...user, phone: e.target.value })} maxLength={40} placeholder="+20 100 000 0000" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="whatsapp" className="flex items-center gap-1.5">
+                  <MessageCircle className="h-3.5 w-3.5 text-primary" />
+                  WhatsApp number *
+                </Label>
+                <Input id="whatsapp" type="tel" value={user.whatsapp} onChange={(e) => setUser({ ...user, whatsapp: e.target.value })} maxLength={40} placeholder="+20 100 000 0000" />
+                <p className="text-xs text-foreground/60">We'll reach out on WhatsApp within 24 hours.</p>
+              </div>
             </div>
           )}
 
