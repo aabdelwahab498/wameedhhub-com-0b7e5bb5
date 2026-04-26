@@ -607,10 +607,10 @@ export const ServiceRequestWizard = () => {
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-5 py-1.5 text-sm font-semibold text-primary mb-4">
             <Sparkles className="h-4 w-4" />
-            Service Request
+            {ui.badge}
           </div>
-          <h2 className="text-4xl lg:text-5xl mb-3">Tell us what you need</h2>
-          <p className="text-foreground/70">Answer a few quick questions and get an instant estimate.</p>
+          <h2 className="text-4xl lg:text-5xl mb-3">{ui.heroTitle}</h2>
+          <p className="text-foreground/70">{ui.heroDesc}</p>
         </div>
 
         {/* Progress */}
@@ -632,7 +632,7 @@ export const ServiceRequestWizard = () => {
                 >
                   {i < step ? <Check className="h-3 w-3" /> : i + 1}
                 </span>
-                <span className="hidden sm:inline">{s.label}</span>
+                <span className="hidden sm:inline">{tr(s.label)}</span>
               </div>
             ))}
           </div>
@@ -643,7 +643,7 @@ export const ServiceRequestWizard = () => {
           {/* Step 1: Service */}
           {step === 0 && (
             <div className="space-y-4">
-              <h3 className="text-2xl font-semibold mb-2">Pick a service</h3>
+              <h3 className="text-2xl font-semibold mb-2">{ui.pickService}</h3>
               <div className="grid sm:grid-cols-2 gap-3">
                 {SERVICES.map((s) => {
                   const Icon = s.icon;
@@ -666,9 +666,9 @@ export const ServiceRequestWizard = () => {
                           <Icon className="h-5 w-5" />
                         </div>
                         <div className="flex-1">
-                          <div className="font-semibold">{s.title}</div>
-                          <div className="text-sm text-foreground/60 mt-0.5">{s.desc}</div>
-                          <div className="text-xs text-primary mt-2 font-medium">From ${s.basePrice}</div>
+                          <div className="font-semibold">{tr(s.title)}</div>
+                          <div className="text-sm text-foreground/60 mt-0.5">{tr(s.desc)}</div>
+                          <div className="text-xs text-primary mt-2 font-medium">{ui.from} ${s.basePrice}</div>
                         </div>
                         {active && <Check className="h-5 w-5 text-primary shrink-0" />}
                       </div>
@@ -683,25 +683,25 @@ export const ServiceRequestWizard = () => {
           {step === 1 && selectedService && (
             <div className="space-y-7">
               <div>
-                <h3 className="text-2xl font-semibold mb-1">A few details about your {selectedService.title.toLowerCase()}</h3>
-                <p className="text-sm text-foreground/60">Help us tailor the perfect solution for you.</p>
+                <h3 className="text-2xl font-semibold mb-1">{ui.detailsTitleA} {tr(selectedService.title)}</h3>
+                <p className="text-sm text-foreground/60">{ui.detailsDesc}</p>
               </div>
 
               {fieldSections.map((section) => {
                 const SecIcon = section.icon;
                 return (
-                  <div key={section.title} className="rounded-2xl border border-border bg-background/50 p-5">
+                  <div key={section.title.en} className="rounded-2xl border border-border bg-background/50 p-5">
                     <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border">
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                         <SecIcon className="h-4 w-4" />
                       </div>
-                      <h4 className="font-semibold text-base">{section.title}</h4>
+                      <h4 className="font-semibold text-base">{tr(section.title)}</h4>
                     </div>
                     <div className="space-y-4">
                       {section.fields.map((f) => (
                         <div key={f.id} className="space-y-2">
                           <Label htmlFor={f.id}>
-                            {f.label} {f.required && <span className="text-destructive">*</span>}
+                            {tr(f.label)} {f.required && <span className="text-destructive">*</span>}
                           </Label>
                           {f.type === "select" ? (
                             <select
@@ -710,17 +710,17 @@ export const ServiceRequestWizard = () => {
                               onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
                               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                              <option value="">Select an option…</option>
+                              <option value="">{ui.selectOption}</option>
                               {f.options?.map((o) => (
-                                <option key={o} value={o}>
-                                  {o}
+                                <option key={o.en} value={o.en}>
+                                  {tr(o)}
                                 </option>
                               ))}
                             </select>
                           ) : f.type === "textarea" ? (
                             <Textarea
                               id={f.id}
-                              placeholder={f.placeholder}
+                              placeholder={f.placeholder ? tr(f.placeholder) : undefined}
                               value={answers[f.id] || ""}
                               onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
                               rows={3}
@@ -730,7 +730,7 @@ export const ServiceRequestWizard = () => {
                             <Input
                               id={f.id}
                               type={f.type}
-                              placeholder={f.placeholder}
+                              placeholder={f.placeholder ? tr(f.placeholder) : undefined}
                               value={answers[f.id] || ""}
                               onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
                               maxLength={300}
