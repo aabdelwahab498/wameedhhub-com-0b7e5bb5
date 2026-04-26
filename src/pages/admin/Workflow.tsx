@@ -1,259 +1,388 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import {
-  Megaphone,
-  FileEdit,
-  CreditCard,
-  ListChecks,
-  Hammer,
-  Eye,
-  Wallet,
-  PackageCheck,
-  Star,
-  ArrowRight,
+  Megaphone, FileEdit, CreditCard, ListChecks, Hammer, Eye, Wallet, PackageCheck, Star,
+  AlertTriangle, AlertCircle, Info, RefreshCw, ExternalLink, CheckCircle2, Clock,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
 
-interface StageCounts {
-  ads: number;
-  newLeads: number;
-  contacted: number;
-  depositPending: number;
-  depositPaid: number;
-  inProgress: number;
-  inReview: number;
-  finalPending: number;
-  delivered: number;
-  reviews: number;
+type ProjectStatus =
+  | "awaiting_deposit" | "pending_assignment" | "in_progress"
+  | "in_review" | "awaiting_final_payment" | "delivered" | "cancelled";
+
+interface ProjectRow {
+  id: string;
+  title: string;
+  client_name: string | null;
+  client_email: string;
+  status: ProjectStatus;
+  deadline: string | null;
+  team_id: string | null;
+  deposit_paid: boolean;
+  final_paid: boolean;
+  last_status_change_at: string;
+  total_amount_cents: number;
 }
 
-const initialCounts: StageCounts = {
-  ads: 0,
-  newLeads: 0,
-  contacted: 0,
-  depositPending: 0,
-  depositPaid: 0,
-  inProgress: 0,
-  inReview: 0,
-  finalPending: 0,
-  delivered: 0,
-  reviews: 0,
-};
+interface LeadRow {
+  id: string;
+  name: string;
+  email: string;
+  status: string;
+  source: string | null;
+  created_at: string;
+}
+
+interface AlertRow {
+  id: string;
+  project_id: string | null;
+  task_id: string | null;
+  alert_type: string;
+  severity: "info" | "warning" | "critical";
+  message: string;
+  created_at: string;
+}
+
+interface StageDef {
+  key: string;
+  icon: typeof Megaphone;
+  color: string;
+  link: string;
+  filter: (p: ProjectRow) => boolean;
+  showLeads?: boolean;
+}
 
 export default function AdminWorkflow() {
   const { t, lang } = useI18n();
-  const [counts, setCounts] = useState<StageCounts>(initialCounts);
+  const isAr = lang === "ar";
+  const [projects, setProjects] = useState<ProjectRow[]>([]);
+  const [leads, setLeads] = useState<LeadRow[]>([]);
+  const [alerts, setAlerts] = useState<AlertRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [scanning, setScanning] = useState(false);
+  const [lastScan, setLastScan] = useState<Date | null>(null);
+  const [activeStage, setActiveStage] = useState<string>("execute");
 
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      const [leadsRes, projectsRes] = await Promise.all([
-        supabase.from("leads").select("status, source"),
-        supabase.from("projects").select("status, deposit_paid, final_paid"),
-      ]);
-
-      const leads = leadsRes.data ?? [];
-      const projects = projectsRes.data ?? [];
-
-      const ads = leads.filter((l) =>
-        ["tiktok", "instagram", "facebook", "ads", "ad"].some((s) =>
-          (l.source ?? "").toLowerCase().includes(s)
-        )
-      ).length;
-
-      const newLeads = leads.filter((l) => l.status === "new").length;
-      const contacted = leads.filter((l) => l.status === "contacted").length;
-      const converted = leads.filter((l) => l.status === "converted").length;
-
-      // Real project-driven counts
-      const depositPending = projects.filter((p) => p.status === "awaiting_deposit").length;
-      const depositPaid = projects.filter((p) => p.deposit_paid).length;
-      const pendingAssignment = projects.filter((p) => p.status === "pending_assignment").length;
-      const inProgress = projects.filter((p) => p.status === "in_progress").length;
-      const inReview = projects.filter((p) => p.status === "in_review").length;
-      const finalPending = projects.filter((p) => p.status === "awaiting_final_payment").length;
-      const delivered = projects.filter((p) => p.status === "delivered").length;
-      const reviews = converted;
-
-      setCounts({
-        ads: ads || leads.length,
-        newLeads,
-        contacted,
-        depositPending,
-        depositPaid: pendingAssignment + inProgress + inReview + finalPending + delivered,
-        inProgress,
-        inReview,
-        finalPending,
-        delivered,
-        reviews,
-      });
-      setLoading(false);
-    };
-    load();
+  const loadData = useCallback(async () => {
+    const [projRes, leadsRes, alertsRes] = await Promise.all([
+      supabase.from("projects").select("*").order("last_status_change_at", { ascending: false }),
+      supabase.from("leads").select("id,name,email,status,source,created_at").order("created_at", { ascending: false }),
+      supabase.from("workflow_alerts").select("*").eq("resolved", false).order("severity", { ascending: false }).order("created_at", { ascending: false }),
+    ]);
+    setProjects((projRes.data ?? []) as ProjectRow[]);
+    setLeads((leadsRes.data ?? []) as LeadRow[]);
+    setAlerts((alertsRes.data ?? []) as AlertRow[]);
+    setLoading(false);
   }, []);
 
-  const stages = [
-    {
-      key: "ads",
-      icon: Megaphone,
-      count: counts.ads,
-      color: "from-pink-500/20 to-rose-500/10 text-pink-500",
-      link: "/admin/leads",
-    },
-    {
-      key: "form",
-      icon: FileEdit,
-      count: counts.newLeads,
-      color: "from-blue-500/20 to-cyan-500/10 text-blue-500",
-      link: "/admin/leads",
-    },
-    {
-      key: "deposit",
-      icon: CreditCard,
-      count: counts.depositPending + counts.depositPaid,
-      color: "from-amber-500/20 to-yellow-500/10 text-amber-500",
-      link: "/admin/payments",
-    },
-    {
-      key: "assign",
-      icon: ListChecks,
-      count: counts.depositPaid,
-      color: "from-violet-500/20 to-purple-500/10 text-violet-500",
-      link: "/admin/projects",
-    },
-    {
-      key: "execute",
-      icon: Hammer,
-      count: counts.inProgress,
-      color: "from-orange-500/20 to-red-500/10 text-orange-500",
-      link: "/admin/projects",
-    },
-    {
-      key: "review",
-      icon: Eye,
-      count: counts.inReview,
-      color: "from-teal-500/20 to-emerald-500/10 text-teal-500",
-      link: "/admin/projects",
-    },
-    {
-      key: "final",
-      icon: Wallet,
-      count: counts.finalPending,
-      color: "from-amber-500/20 to-orange-500/10 text-amber-600",
-      link: "/admin/payments",
-    },
-    {
-      key: "delivery",
-      icon: PackageCheck,
-      count: counts.delivered,
-      color: "from-green-500/20 to-emerald-500/10 text-green-500",
-      link: "/admin/projects",
-    },
-    {
-      key: "reviewStar",
-      icon: Star,
-      count: counts.reviews,
-      color: "from-yellow-500/20 to-amber-500/10 text-yellow-500",
-      link: "/admin/analytics",
-    },
+  useEffect(() => { loadData(); }, [loadData]);
+
+  const runScan = async () => {
+    setScanning(true);
+    const { error } = await supabase.rpc("scan_workflow_issues");
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success(t("admin.workflow.alertsTitle"));
+      setLastScan(new Date());
+      await loadData();
+    }
+    setScanning(false);
+  };
+
+  const resolveAlert = async (id: string) => {
+    const { error } = await supabase
+      .from("workflow_alerts")
+      .update({ resolved: true, resolved_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) toast.error(error.message);
+    else {
+      setAlerts((prev) => prev.filter((a) => a.id !== id));
+      toast.success(t("admin.workflow.resolve"));
+    }
+  };
+
+  const stages: StageDef[] = [
+    { key: "ads", icon: Megaphone, color: "from-pink-500/20 to-rose-500/10 text-pink-500", link: "/admin/leads",
+      filter: () => false, showLeads: true },
+    { key: "form", icon: FileEdit, color: "from-blue-500/20 to-cyan-500/10 text-blue-500", link: "/admin/leads",
+      filter: () => false, showLeads: true },
+    { key: "deposit", icon: CreditCard, color: "from-amber-500/20 to-yellow-500/10 text-amber-500", link: "/admin/payments",
+      filter: (p) => p.status === "awaiting_deposit" },
+    { key: "assign", icon: ListChecks, color: "from-violet-500/20 to-purple-500/10 text-violet-500", link: "/admin/projects",
+      filter: (p) => p.status === "pending_assignment" },
+    { key: "execute", icon: Hammer, color: "from-orange-500/20 to-red-500/10 text-orange-500", link: "/admin/projects",
+      filter: (p) => p.status === "in_progress" },
+    { key: "review", icon: Eye, color: "from-teal-500/20 to-emerald-500/10 text-teal-500", link: "/admin/projects",
+      filter: (p) => p.status === "in_review" },
+    { key: "final", icon: Wallet, color: "from-amber-500/20 to-orange-500/10 text-amber-600", link: "/admin/payments",
+      filter: (p) => p.status === "awaiting_final_payment" },
+    { key: "delivery", icon: PackageCheck, color: "from-green-500/20 to-emerald-500/10 text-green-500", link: "/admin/projects",
+      filter: (p) => p.status === "delivered" },
+    { key: "reviewStar", icon: Star, color: "from-yellow-500/20 to-amber-500/10 text-yellow-500", link: "/admin/analytics",
+      filter: () => false },
   ];
+
+  const stageCount = (s: StageDef) => {
+    if (s.key === "ads") return leads.filter((l) =>
+      ["tiktok", "instagram", "facebook", "ads", "ad"].some((k) =>
+        (l.source ?? "").toLowerCase().includes(k))).length || leads.length;
+    if (s.key === "form") return leads.filter((l) => l.status === "new").length;
+    if (s.key === "reviewStar") return leads.filter((l) => l.status === "converted").length;
+    return projects.filter(s.filter).length;
+  };
+
+  // Map alert counts per project
+  const alertsByProject = new Map<string, AlertRow[]>();
+  alerts.forEach((a) => {
+    if (!a.project_id) return;
+    const arr = alertsByProject.get(a.project_id) ?? [];
+    arr.push(a);
+    alertsByProject.set(a.project_id, arr);
+  });
+
+  const active = stages.find((s) => s.key === activeStage) ?? stages[4];
+  const stageProjects = projects.filter(active.filter);
+
+  const daysSince = (iso: string) =>
+    Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
 
   return (
     <AdminLayout title={t("admin.workflow.title")} description={t("admin.workflow.subtitle")}>
-      <div className="space-y-8">
-        {/* Pipeline cards */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
-          {stages.map((stage, idx) => (
-            <Link
-              key={stage.key}
-              to={stage.link}
-              className="group relative rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5"
-            >
-              <div className={`inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${stage.color}`}>
-                <stage.icon className="h-6 w-6" />
-              </div>
-              <div className="mt-4 flex items-baseline justify-between">
-                <div>
-                  <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                    {t(`admin.workflow.step.${idx + 1}`)}
-                  </div>
-                  <h3 className="mt-1 text-base font-bold text-foreground">
-                    {t(`admin.workflow.stage.${stage.key}.title`)}
-                  </h3>
-                </div>
-                <div className="text-3xl font-extrabold text-foreground">
-                  {loading ? "—" : stage.count.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")}
-                </div>
-              </div>
-              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-                {t(`admin.workflow.stage.${stage.key}.desc`)}
-              </p>
-              <div className="mt-4 flex items-center text-xs font-semibold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                {t("admin.workflow.viewDetails")}
-                <ArrowRight className="ms-1 h-3 w-3 rtl:rotate-180" />
-              </div>
-            </Link>
-          ))}
+      <div className="space-y-6">
+        {/* Header bar with rescan */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5 text-amber-500" />
+            <span className="font-semibold">
+              {t("admin.workflow.alertsCount").replace("{n}", String(alerts.length))}
+            </span>
+            {lastScan && (
+              <span className="text-xs text-muted-foreground ms-2">
+                {t("admin.workflow.lastScan")}: {lastScan.toLocaleTimeString(isAr ? "ar-EG" : "en-US")}
+              </span>
+            )}
+          </div>
+          <Button onClick={runScan} disabled={scanning} variant="outline" size="sm">
+            <RefreshCw className={`h-4 w-4 me-2 ${scanning ? "animate-spin" : ""}`} />
+            {scanning ? t("admin.workflow.scanning") : t("admin.workflow.rescan")}
+          </Button>
         </div>
 
-        {/* Horizontal pipeline visual */}
-        <div className="rounded-2xl border border-border bg-card p-6">
-          <h3 className="mb-6 text-lg font-bold">{t("admin.workflow.pipelineTitle")}</h3>
+        {/* Pipeline diagram — clickable stages */}
+        <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+          <h3 className="mb-4 text-base sm:text-lg font-bold">{t("admin.workflow.pipelineTitle")}</h3>
           <div className="overflow-x-auto pb-2">
-            <div className="flex items-center gap-2 min-w-max">
-              {stages.map((stage, idx) => (
-                <div key={stage.key} className="flex items-center">
-                  <div className="flex flex-col items-center gap-2 px-3">
-                    <div className={`grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br ${stage.color} ring-4 ring-background`}>
-                      <stage.icon className="h-6 w-6" />
-                    </div>
-                    <div className="text-xs font-semibold text-center max-w-[100px]">
-                      {t(`admin.workflow.stage.${stage.key}.title`)}
-                    </div>
-                    <div className="text-lg font-extrabold text-primary">
-                      {loading ? "—" : stage.count}
-                    </div>
+            <div className="flex items-center gap-1 min-w-max">
+              {stages.map((stage, idx) => {
+                const count = stageCount(stage);
+                const isActive = stage.key === activeStage;
+                const stageAlertCount = projects
+                  .filter(stage.filter)
+                  .reduce((sum, p) => sum + (alertsByProject.get(p.id)?.length ?? 0), 0);
+                return (
+                  <div key={stage.key} className="flex items-center">
+                    <button
+                      type="button"
+                      onClick={() => setActiveStage(stage.key)}
+                      className={`relative flex flex-col items-center gap-2 px-3 py-2 rounded-xl transition-all ${
+                        isActive ? "bg-primary/5 ring-2 ring-primary" : "hover:bg-muted/50"
+                      }`}
+                    >
+                      <div className={`grid h-12 w-12 sm:h-14 sm:w-14 place-items-center rounded-full bg-gradient-to-br ${stage.color} ring-4 ring-background`}>
+                        <stage.icon className="h-5 w-5 sm:h-6 sm:w-6" />
+                      </div>
+                      {stageAlertCount > 0 && (
+                        <span className="absolute -top-1 -end-1 grid h-5 w-5 place-items-center rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold">
+                          {stageAlertCount}
+                        </span>
+                      )}
+                      <div className="text-[11px] sm:text-xs font-semibold text-center max-w-[90px]">
+                        {t(`admin.workflow.stage.${stage.key}.title`)}
+                      </div>
+                      <div className="text-base sm:text-lg font-extrabold text-primary">
+                        {loading ? "—" : count}
+                      </div>
+                    </button>
+                    {idx < stages.length - 1 && (
+                      <div className="h-0.5 w-4 sm:w-8 bg-gradient-to-r from-border to-border/30" />
+                    )}
                   </div>
-                  {idx < stages.length - 1 && (
-                    <div className="h-0.5 w-8 bg-gradient-to-r from-border to-border/30" />
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
 
-        {/* Conversion summary */}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <div className="text-sm text-muted-foreground">{t("admin.workflow.kpi.formToDeposit")}</div>
-            <div className="mt-2 text-3xl font-extrabold text-foreground">
-              {counts.newLeads + counts.contacted > 0
-                ? `${Math.round(
-                    (counts.depositPaid / (counts.newLeads + counts.contacted + counts.depositPaid)) * 100
-                  )}%`
-                : "—"}
+        {/* Stage details + alerts side-by-side */}
+        <div className="grid gap-4 lg:grid-cols-3">
+          {/* Projects in active stage */}
+          <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-4 sm:p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className={`grid h-10 w-10 place-items-center rounded-lg bg-gradient-to-br ${active.color}`}>
+                <active.icon className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="font-bold">{t(`admin.workflow.stage.${active.key}.title`)}</h3>
+                <p className="text-xs text-muted-foreground">{t(`admin.workflow.stage.${active.key}.desc`)}</p>
+              </div>
             </div>
+
+            {active.showLeads ? (
+              <LeadsList leads={active.key === "form" ? leads.filter((l) => l.status === "new") : leads.slice(0, 10)} t={t} />
+            ) : stageProjects.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-8 text-center">{t("admin.workflow.noProjects")}</p>
+            ) : (
+              <ul className="space-y-2">
+                {stageProjects.map((p) => {
+                  const projectAlerts = alertsByProject.get(p.id) ?? [];
+                  const days = daysSince(p.last_status_change_at);
+                  const overdue = p.deadline && new Date(p.deadline) < new Date();
+                  return (
+                    <li key={p.id} className="rounded-xl border border-border p-3 hover:border-primary/40 transition-colors">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <Link to={`/admin/projects/${p.id}`} className="font-semibold text-sm hover:text-primary truncate">
+                              {p.title}
+                            </Link>
+                            {projectAlerts.length > 0 && (
+                              <Badge variant="destructive" className="h-5 text-[10px]">
+                                {projectAlerts.length}
+                              </Badge>
+                            )}
+                            {overdue && (
+                              <Badge variant="destructive" className="h-5 text-[10px]">
+                                <Clock className="h-3 w-3 me-1" /> {p.deadline}
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-xs text-muted-foreground truncate mt-0.5">
+                            {p.client_name ?? p.client_email}
+                          </p>
+                          <div className="flex items-center gap-2 mt-1.5 text-xs text-muted-foreground">
+                            <Clock className="h-3 w-3" />
+                            <span>{t("admin.workflow.daysInStage").replace("{n}", String(days))}</span>
+                            {p.total_amount_cents > 0 && (
+                              <span>• ${(p.total_amount_cents / 100).toFixed(0)}</span>
+                            )}
+                          </div>
+                          {projectAlerts.length > 0 && (
+                            <div className="mt-2 space-y-1">
+                              {projectAlerts.slice(0, 2).map((a) => (
+                                <div key={a.id} className="flex items-center gap-1.5 text-xs">
+                                  <SeverityIcon severity={a.severity} />
+                                  <span className="text-muted-foreground truncate">{a.message}</span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <Link to={`/admin/projects/${p.id}`}>
+                          <Button variant="ghost" size="sm">
+                            <ExternalLink className="h-4 w-4" />
+                          </Button>
+                        </Link>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <div className="text-sm text-muted-foreground">{t("admin.workflow.kpi.depositToDelivery")}</div>
-            <div className="mt-2 text-3xl font-extrabold text-foreground">
-              {counts.depositPaid > 0
-                ? `${Math.round((counts.delivered / counts.depositPaid) * 100)}%`
-                : "—"}
-            </div>
-          </div>
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <div className="text-sm text-muted-foreground">{t("admin.workflow.kpi.activeProjects")}</div>
-            <div className="mt-2 text-3xl font-extrabold text-foreground">
-              {counts.inProgress + counts.inReview + counts.finalPending}
-            </div>
+
+          {/* Live alerts */}
+          <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+            <h3 className="font-bold mb-1 flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-amber-500" />
+              {t("admin.workflow.alertsTitle")}
+            </h3>
+            <p className="text-xs text-muted-foreground mb-4">{t("admin.workflow.alertsSubtitle")}</p>
+
+            {alerts.length === 0 ? (
+              <div className="py-8 text-center">
+                <CheckCircle2 className="h-10 w-10 text-green-500 mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">{t("admin.workflow.noAlerts")}</p>
+              </div>
+            ) : (
+              <ul className="space-y-2 max-h-[500px] overflow-y-auto">
+                {alerts.map((a) => (
+                  <li key={a.id} className={`rounded-lg border p-3 ${
+                    a.severity === "critical" ? "border-destructive/40 bg-destructive/5" :
+                    a.severity === "warning" ? "border-amber-500/40 bg-amber-500/5" :
+                    "border-border"
+                  }`}>
+                    <div className="flex items-start gap-2">
+                      <SeverityIcon severity={a.severity} />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-semibold">
+                          {t(`admin.workflow.alert.${a.alert_type}`)}
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-0.5">{a.message}</p>
+                        <div className="flex items-center justify-between mt-2 gap-2">
+                          {a.project_id && (
+                            <Link
+                              to={`/admin/projects/${a.project_id}`}
+                              className="text-[11px] text-primary hover:underline"
+                            >
+                              {t("admin.workflow.openProject")}
+                            </Link>
+                          )}
+                          <button
+                            onClick={() => resolveAlert(a.id)}
+                            className="text-[11px] text-muted-foreground hover:text-foreground"
+                          >
+                            {t("admin.workflow.resolve")}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </div>
     </AdminLayout>
+  );
+}
+
+function SeverityIcon({ severity }: { severity: "info" | "warning" | "critical" }) {
+  if (severity === "critical") return <AlertCircle className="h-4 w-4 text-destructive shrink-0" />;
+  if (severity === "warning") return <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0" />;
+  return <Info className="h-4 w-4 text-muted-foreground shrink-0" />;
+}
+
+function LeadsList({ leads, t }: { leads: LeadRow[]; t: (k: string) => string }) {
+  if (leads.length === 0) {
+    return <p className="text-sm text-muted-foreground py-8 text-center">{t("admin.workflow.noProjects")}</p>;
+  }
+  return (
+    <ul className="space-y-2">
+      {leads.map((l) => (
+        <li key={l.id} className="rounded-xl border border-border p-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <Link to={`/admin/leads/${l.id}`} className="font-semibold text-sm hover:text-primary">
+                {l.name}
+              </Link>
+              <p className="text-xs text-muted-foreground truncate">{l.email}</p>
+              {l.source && <p className="text-[11px] text-muted-foreground">{l.source}</p>}
+            </div>
+            <Link to={`/admin/leads/${l.id}`}>
+              <Button variant="ghost" size="sm">
+                <ExternalLink className="h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
