@@ -201,7 +201,7 @@ function ColorPaletteField({ value, onChange, lang }: { value: string; onChange:
 interface DynamicField {
   id: string;
   label: { en: string; ar: string };
-  type: "text" | "number" | "email" | "tel" | "select" | "textarea" | "colorPalette";
+  type: "text" | "number" | "email" | "tel" | "select" | "textarea" | "colorPalette" | "notice";
   placeholder?: { en: string; ar: string };
   options?: { en: string; ar: string }[];
   required?: boolean;
