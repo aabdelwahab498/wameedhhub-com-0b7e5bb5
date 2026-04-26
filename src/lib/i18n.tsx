@@ -815,8 +815,8 @@ const ar: Dict = {
   "admin.nav.campaigns": "الحملات الإعلانية",
 
   // Admin — workflow
-  "admin.workflow.title": "سير عمل العملاء",
-  "admin.workflow.subtitle": "تابع رحلة العميل كاملة من الإعلان لحد التسليم.",
+  "admin.workflow.title": "سير عمل الفريق",
+  "admin.workflow.subtitle": "تابع رحلة الشغل كاملة من الإعلان لحد التسليم — ومين الفريق المسؤول في كل خطوة.",
   "admin.workflow.pipelineTitle": "خط الإنتاج الكامل",
   "admin.workflow.viewDetails": "عرض التفاصيل",
   "admin.workflow.step.1": "الخطوة ١",
