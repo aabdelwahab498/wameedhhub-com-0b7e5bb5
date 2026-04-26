@@ -1,0 +1,153 @@
+import { useEffect, useState } from "react";
+import { AdminLayout } from "@/components/admin/AdminLayout";
+import { supabase } from "@/integrations/supabase/client";
+import { Users, TrendingUp, DollarSign, Target } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from "recharts";
+
+interface Stats {
+  totalLeads: number;
+  newLeads: number;
+  converted: number;
+  revenueCents: number;
+  todayRevenueCents: number;
+  conversionRate: number;
+}
+
+interface Activity {
+  id: string;
+  type: string;
+  title: string;
+  body: string | null;
+  created_at: string;
+}
+
+interface ChartPoint {
+  date: string;
+  revenue: number;
+}
+
+export default function AdminOverview() {
+  const [stats, setStats] = useState<Stats>({
+    totalLeads: 0, newLeads: 0, converted: 0, revenueCents: 0, todayRevenueCents: 0, conversionRate: 0,
+  });
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [chart, setChart] = useState<ChartPoint[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const [{ data: leads }, { data: payments }, { data: notifs }] = await Promise.all([
+        supabase.from("leads").select("id,status,created_at"),
+        supabase.from("payments").select("amount,status,created_at"),
+        supabase.from("notifications").select("id,type,title,body,created_at").order("created_at", { ascending: false }).limit(8),
+      ]);
+
+      const totalLeads = leads?.length ?? 0;
+      const newLeads = leads?.filter((l) => l.status === "new").length ?? 0;
+      const converted = leads?.filter((l) => l.status === "converted").length ?? 0;
+      const successPayments = payments?.filter((p) => p.status === "succeeded") ?? [];
+      const revenueCents = successPayments.reduce((s, p) => s + p.amount, 0);
+      const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+      const todayRevenueCents = successPayments
+        .filter((p) => new Date(p.created_at) >= todayStart)
+        .reduce((s, p) => s + p.amount, 0);
+
+      // Build last 14-day revenue chart
+      const days: ChartPoint[] = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
+        const next = new Date(d); next.setDate(d.getDate() + 1);
+        const cents = successPayments
+          .filter((p) => { const t = new Date(p.created_at); return t >= d && t < next; })
+          .reduce((s, p) => s + p.amount, 0);
+        days.push({
+          date: d.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+          revenue: cents / 100,
+        });
+      }
+
+      setStats({
+        totalLeads, newLeads, converted,
+        revenueCents, todayRevenueCents,
+        conversionRate: totalLeads > 0 ? (converted / totalLeads) * 100 : 0,
+      });
+      setChart(days);
+      setActivities((notifs ?? []) as Activity[]);
+      setLoading(false);
+    })();
+  }, []);
+
+  return (
+    <AdminLayout title="Overview" description="Your business at a glance.">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+        <StatCard icon={Users} label="Total leads" value={stats.totalLeads} hint={`${stats.newLeads} new`} />
+        <StatCard icon={Target} label="Conversion rate" value={`${stats.conversionRate.toFixed(1)}%`} hint={`${stats.converted} converted`} />
+        <StatCard icon={DollarSign} label="Revenue today" value={`$${(stats.todayRevenueCents / 100).toFixed(2)}`} />
+        <StatCard icon={TrendingUp} label="Total revenue" value={`$${(stats.revenueCents / 100).toFixed(2)}`} />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2 rounded-2xl bg-card border border-border p-6 shadow-card">
+          <h3 className="font-bold mb-4">Revenue (last 14 days)</h3>
+          <div className="h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={chart}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "12px" }} />
+                <Line type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 3 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-card border border-border p-6 shadow-card">
+          <h3 className="font-bold mb-4">Recent activity</h3>
+          {loading ? (
+            <p className="text-sm text-muted-foreground">Loading…</p>
+          ) : activities.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No activity yet.</p>
+          ) : (
+            <ul className="space-y-3">
+              {activities.map((a) => (
+                <li key={a.id} className="flex gap-3 items-start">
+                  <div className={`mt-1 h-2 w-2 rounded-full ${a.type === "new_payment" ? "bg-primary" : "bg-secondary"}`} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium truncate">{a.title}</p>
+                    {a.body && <p className="text-xs text-muted-foreground truncate">{a.body}</p>}
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {new Date(a.created_at).toLocaleString()}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </AdminLayout>
+  );
+}
+
+function StatCard({
+  icon: Icon, label, value, hint,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: string | number;
+  hint?: string;
+}) {
+  return (
+    <div className="rounded-2xl bg-card border border-border p-5 shadow-card">
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-xs text-muted-foreground uppercase tracking-wider">{label}</span>
+        <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary">
+          <Icon className="h-4 w-4" />
+        </div>
+      </div>
+      <div className="text-2xl lg:text-3xl font-bold">{value}</div>
+      {hint && <p className="text-xs text-muted-foreground mt-1">{hint}</p>}
+    </div>
+  );
+}

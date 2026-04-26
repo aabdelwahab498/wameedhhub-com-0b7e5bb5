@@ -1,0 +1,114 @@
+import { useEffect, useState } from "react";
+import { AdminLayout } from "@/components/admin/AdminLayout";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
+import { MessageCircle, Mail, Webhook, CreditCard } from "lucide-react";
+import { toast } from "sonner";
+
+interface Settings {
+  id?: string;
+  whatsapp_number: string | null;
+  contact_email: string | null;
+  webhook_url: string | null;
+  stripe_publishable_key: string | null;
+  notify_on_new_lead: boolean;
+  notify_on_new_payment: boolean;
+}
+
+export default function AdminSettings() {
+  const [s, setS] = useState<Settings>({
+    whatsapp_number: "", contact_email: "", webhook_url: "", stripe_publishable_key: "",
+    notify_on_new_lead: true, notify_on_new_payment: true,
+  });
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    supabase.from("app_settings").select("*").limit(1).maybeSingle()
+      .then(({ data }) => { if (data) setS(data as Settings); });
+  }, []);
+
+  const save = async () => {
+    setSaving(true);
+    const payload = { ...s };
+    delete (payload as Partial<Settings>).id;
+    const { error } = s.id
+      ? await supabase.from("app_settings").update(payload).eq("id", s.id)
+      : await supabase.from("app_settings").insert(payload);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success("Settings saved");
+  };
+
+  return (
+    <AdminLayout
+      title="Settings"
+      description="Integrations and notification preferences."
+      actions={<Button onClick={save} disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button>}
+    >
+      <div className="space-y-6 max-w-3xl">
+        <Section icon={MessageCircle} title="WhatsApp" description="Number used for the floating WhatsApp CTA.">
+          <Label>WhatsApp number (e.g. +201234567890)</Label>
+          <Input value={s.whatsapp_number ?? ""} onChange={(e) => setS({ ...s, whatsapp_number: e.target.value })} placeholder="+20…" />
+        </Section>
+
+        <Section icon={Mail} title="Email" description="Contact email used in the footer and lead replies.">
+          <Label>Contact email</Label>
+          <Input type="email" value={s.contact_email ?? ""} onChange={(e) => setS({ ...s, contact_email: e.target.value })} placeholder="hello@example.com" />
+        </Section>
+
+        <Section icon={Webhook} title="Webhook" description="Outbound webhook URL fired when a new lead is captured.">
+          <Label>Webhook URL</Label>
+          <Input value={s.webhook_url ?? ""} onChange={(e) => setS({ ...s, webhook_url: e.target.value })} placeholder="https://your-zap.zapier.com/…" />
+        </Section>
+
+        <Section icon={CreditCard} title="Payment gateway" description="Stripe publishable key (safe to expose).">
+          <Label>Stripe publishable key</Label>
+          <Input value={s.stripe_publishable_key ?? ""} onChange={(e) => setS({ ...s, stripe_publishable_key: e.target.value })} placeholder="pk_live_…" />
+          <p className="text-xs text-muted-foreground mt-2">
+            Stripe secret key is stored securely as a backend secret, not here.
+          </p>
+        </Section>
+
+        <Section icon={Mail} title="Notifications" description="Get notified when something happens.">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <Label>New lead alerts</Label>
+              <Switch checked={s.notify_on_new_lead} onCheckedChange={(v) => setS({ ...s, notify_on_new_lead: v })} />
+            </div>
+            <Separator />
+            <div className="flex items-center justify-between">
+              <Label>New payment alerts</Label>
+              <Switch checked={s.notify_on_new_payment} onCheckedChange={(v) => setS({ ...s, notify_on_new_payment: v })} />
+            </div>
+          </div>
+        </Section>
+      </div>
+    </AdminLayout>
+  );
+}
+
+function Section({
+  icon: Icon, title, description, children,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string; description: string; children: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-2xl bg-card border border-border p-6 shadow-card">
+      <div className="flex items-start gap-4 mb-4">
+        <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary shrink-0">
+          <Icon className="h-5 w-5" />
+        </div>
+        <div>
+          <h3 className="font-bold">{title}</h3>
+          <p className="text-sm text-muted-foreground">{description}</p>
+        </div>
+      </div>
+      <div className="space-y-2">{children}</div>
+    </div>
+  );
+}

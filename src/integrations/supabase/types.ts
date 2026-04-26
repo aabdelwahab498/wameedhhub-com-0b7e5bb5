@@ -14,6 +14,134 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_settings: {
+        Row: {
+          contact_email: string | null
+          id: string
+          notify_on_new_lead: boolean
+          notify_on_new_payment: boolean
+          stripe_publishable_key: string | null
+          updated_at: string
+          webhook_url: string | null
+          whatsapp_number: string | null
+        }
+        Insert: {
+          contact_email?: string | null
+          id?: string
+          notify_on_new_lead?: boolean
+          notify_on_new_payment?: boolean
+          stripe_publishable_key?: string | null
+          updated_at?: string
+          webhook_url?: string | null
+          whatsapp_number?: string | null
+        }
+        Update: {
+          contact_email?: string | null
+          id?: string
+          notify_on_new_lead?: boolean
+          notify_on_new_payment?: boolean
+          stripe_publishable_key?: string | null
+          updated_at?: string
+          webhook_url?: string | null
+          whatsapp_number?: string | null
+        }
+        Relationships: []
+      }
+      funnel_services: {
+        Row: {
+          funnel_id: string
+          service_id: string
+        }
+        Insert: {
+          funnel_id: string
+          service_id: string
+        }
+        Update: {
+          funnel_id?: string
+          service_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funnel_services_funnel_id_fkey"
+            columns: ["funnel_id"]
+            isOneToOne: false
+            referencedRelation: "funnels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funnel_services_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funnel_steps: {
+        Row: {
+          config: Json
+          created_at: string
+          funnel_id: string
+          id: string
+          position: number
+          step_type: Database["public"]["Enums"]["funnel_step_type"]
+          title: string
+        }
+        Insert: {
+          config?: Json
+          created_at?: string
+          funnel_id: string
+          id?: string
+          position?: number
+          step_type: Database["public"]["Enums"]["funnel_step_type"]
+          title: string
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          funnel_id?: string
+          id?: string
+          position?: number
+          step_type?: Database["public"]["Enums"]["funnel_step_type"]
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funnel_steps_funnel_id_fkey"
+            columns: ["funnel_id"]
+            isOneToOne: false
+            referencedRelation: "funnels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funnels: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          status: Database["public"]["Enums"]["funnel_status"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          status?: Database["public"]["Enums"]["funnel_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          status?: Database["public"]["Enums"]["funnel_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       leads: {
         Row: {
           created_at: string
@@ -50,6 +178,36 @@ export type Database = {
           source?: string | null
           status?: Database["public"]["Enums"]["lead_status"]
           updated_at?: string
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          link: string | null
+          read: boolean
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read?: boolean
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read?: boolean
+          title?: string
+          type?: Database["public"]["Enums"]["notification_type"]
         }
         Relationships: []
       }
@@ -103,6 +261,74 @@ export type Database = {
           },
         ]
       }
+      service_categories: {
+        Row: {
+          color: string | null
+          created_at: string
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      services: {
+        Row: {
+          active: boolean
+          category_id: string | null
+          created_at: string
+          currency: string
+          description: string | null
+          id: string
+          name: string
+          price_cents: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category_id?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          name: string
+          price_cents?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category_id?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          name?: string
+          price_cents?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "services_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "service_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -139,7 +365,10 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "client"
+      funnel_status: "draft" | "active" | "archived"
+      funnel_step_type: "landing" | "offer" | "checkout" | "thank_you"
       lead_status: "new" | "contacted" | "converted" | "lost"
+      notification_type: "new_lead" | "new_payment" | "system"
       payment_status: "pending" | "succeeded" | "failed" | "refunded"
     }
     CompositeTypes: {
@@ -269,7 +498,10 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "client"],
+      funnel_status: ["draft", "active", "archived"],
+      funnel_step_type: ["landing", "offer", "checkout", "thank_you"],
       lead_status: ["new", "contacted", "converted", "lost"],
+      notification_type: ["new_lead", "new_payment", "system"],
       payment_status: ["pending", "succeeded", "failed", "refunded"],
     },
   },
