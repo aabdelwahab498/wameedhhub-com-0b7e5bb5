@@ -1071,6 +1071,13 @@ export const ServiceRequestWizard = () => {
                                 ar: "من غير وجهة للزائر، الإعلانات مش هتجيب نتايج كويسة. هننشئلك موقع/صفحة هبوط مخصصة لحملتك بأعلى معدل تحويل. حدد لنا اللي محتاجه تحت.",
                               },
                             },
+                            growthPlanNotice: {
+                              title: { en: "📈 We'll craft a growth plan to launch your business", ar: "📈 سنُجهّز لك خطة نمو لإطلاق عملك" },
+                              body: {
+                                en: "Since you haven't run ads before, our team will prepare a complete growth plan: target audience, suitable platforms, monthly budget, and ready-to-launch creatives — alongside your new website.",
+                                ar: "بما إنك لسه ما شغلتش إعلانات، فريقنا هيجهزلك خطة نمو متكاملة: الجمهور المستهدف، المنصات المناسبة، الميزانية الشهرية، وإبداعات جاهزة للإطلاق — جنب موقعك الجديد.",
+                              },
+                            },
                           };
                           const content = noticeContent[f.id] ?? noticeContent.designGiftNotice;
                           return (
