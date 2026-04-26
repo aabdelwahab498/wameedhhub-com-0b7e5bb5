@@ -1,9 +1,13 @@
-import { LayoutDashboard, Users, GitBranch, Package, CreditCard, Shield, BarChart3, Bell, Settings, Sparkles, Workflow, Briefcase, Megaphone } from "lucide-react";
+import { LayoutDashboard, Users, GitBranch, Package, CreditCard, Shield, BarChart3, Bell, Settings, Sparkles, Workflow, Briefcase, Megaphone, Home, LogOut } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
+import { Link, useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -16,8 +20,15 @@ import {
 export function AdminSidebar() {
   const { state } = useSidebar();
   const { t, lang } = useI18n();
+  const navigate = useNavigate();
   const collapsed = state === "collapsed";
   const side = lang === "ar" ? "right" : "left";
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    toast.success(lang === "ar" ? "تم تسجيل الخروج" : "Signed out");
+    navigate("/");
+  };
 
   const mainItems = [
     { key: "overview", url: "/admin", icon: LayoutDashboard, end: true },
@@ -77,6 +88,28 @@ export function AdminSidebar() {
         {renderGroup(t("admin.sidebar.insights"), insightsItems)}
         {renderGroup(t("admin.sidebar.admin"), adminItems)}
       </SidebarContent>
+      <SidebarFooter className="border-t border-sidebar-border p-2 gap-1">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild tooltip={lang === "ar" ? "الصفحة الرئيسية" : "Back to site"}>
+              <Link to="/" className={linkClass}>
+                <Home className="h-4 w-4 shrink-0" />
+                {!collapsed && <span>{lang === "ar" ? "الصفحة الرئيسية" : "Back to site"}</span>}
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={handleLogout}
+              tooltip={lang === "ar" ? "تسجيل الخروج" : "Sign out"}
+              className={`${linkClass} text-destructive hover:text-destructive`}
+            >
+              <LogOut className="h-4 w-4 shrink-0" />
+              {!collapsed && <span>{lang === "ar" ? "تسجيل الخروج" : "Sign out"}</span>}
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }
