@@ -11,6 +11,7 @@ import ThankYou from "./pages/ThankYou.tsx";
 import Cancelled from "./pages/Cancelled.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import AdminOverview from "./pages/admin/Overview.tsx";
+import AdminWorkflow from "./pages/admin/Workflow.tsx";
 import AdminLeads from "./pages/admin/Leads.tsx";
 import AdminLeadDetail from "./pages/admin/LeadDetail.tsx";
 import AdminFunnels from "./pages/admin/Funnels.tsx";
@@ -39,6 +40,7 @@ const App = () => (
               <Route path="/checkout-cancelled" element={<Cancelled />} />
               <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
               <Route path="/admin" element={<AdminOverview />} />
+              <Route path="/admin/workflow" element={<AdminWorkflow />} />
               <Route path="/admin/leads" element={<AdminLeads />} />
               <Route path="/admin/leads/:id" element={<AdminLeadDetail />} />
               <Route path="/admin/funnels" element={<AdminFunnels />} />
