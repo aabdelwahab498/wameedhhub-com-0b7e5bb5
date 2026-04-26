@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -23,6 +24,8 @@ interface Lead {
 export default function AdminLeadDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { t, lang, dir } = useI18n();
+  const locale = lang === "ar" ? "ar-EG" : undefined;
   const [lead, setLead] = useState<Lead | null>(null);
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
@@ -31,11 +34,11 @@ export default function AdminLeadDetail() {
     if (!id) return;
     supabase.from("leads").select("*").eq("id", id).maybeSingle()
       .then(({ data, error }) => {
-        if (error || !data) { toast.error("Lead not found"); navigate("/admin/leads"); return; }
+        if (error || !data) { toast.error(t("admin.lead.notFound")); navigate("/admin/leads"); return; }
         setLead(data as Lead);
         setNotes(data.notes ?? "");
       });
-  }, [id, navigate]);
+  }, [id, navigate, t]);
 
   const update = async (patch: Partial<Lead>) => {
     if (!lead) return;
@@ -44,70 +47,70 @@ export default function AdminLeadDetail() {
     setSaving(false);
     if (error) return toast.error(error.message);
     setLead({ ...lead, ...patch });
-    toast.success("Saved");
+    toast.success(t("admin.lead.saved"));
   };
 
   const remove = async () => {
-    if (!lead || !confirm("Delete this lead?")) return;
+    if (!lead || !confirm(t("admin.lead.confirmDelete"))) return;
     const { error } = await supabase.from("leads").delete().eq("id", lead.id);
     if (error) return toast.error(error.message);
-    toast.success("Deleted");
+    toast.success(t("admin.lead.deleted"));
     navigate("/admin/leads");
   };
 
-  if (!lead) return <AdminLayout title="Lead"><p className="text-muted-foreground">Loading…</p></AdminLayout>;
+  if (!lead) return <AdminLayout title={t("admin.nav.leads")}><p className="text-muted-foreground">{t("admin.loading")}</p></AdminLayout>;
 
   return (
     <AdminLayout title={lead.name} description={lead.email}>
       <Link to="/admin/leads" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-6">
-        <ArrowLeft className="h-4 w-4" /> Back to leads
+        <ArrowLeft className={`h-4 w-4 ${dir === "rtl" ? "rotate-180" : ""}`} /> {t("admin.lead.back")}
       </Link>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
           <div className="rounded-2xl bg-card border border-border p-6 shadow-card">
-            <h3 className="font-bold mb-4">Message</h3>
+            <h3 className="font-bold mb-4">{t("admin.lead.message")}</h3>
             <p className="text-sm whitespace-pre-wrap text-muted-foreground">
-              {lead.message || "No message left."}
+              {lead.message || t("admin.lead.noMessage")}
             </p>
           </div>
           <div className="rounded-2xl bg-card border border-border p-6 shadow-card">
-            <Label htmlFor="notes" className="font-bold">Internal notes</Label>
+            <Label htmlFor="notes" className="font-bold">{t("admin.lead.notes")}</Label>
             <Textarea
               id="notes" rows={6} className="mt-3"
               value={notes} onChange={(e) => setNotes(e.target.value)}
-              placeholder="Add follow-up notes…"
+              placeholder={t("admin.lead.notesPlaceholder")}
             />
             <Button className="mt-3" onClick={() => update({ notes })} disabled={saving}>
-              {saving ? "Saving…" : "Save notes"}
+              {saving ? t("admin.saving") : t("admin.lead.saveNotes")}
             </Button>
           </div>
         </div>
 
         <div className="space-y-6">
           <div className="rounded-2xl bg-card border border-border p-6 shadow-card">
-            <h3 className="font-bold mb-4">Status</h3>
+            <h3 className="font-bold mb-4">{t("admin.lead.status")}</h3>
             <Select value={lead.status} onValueChange={(v) => update({ status: v as LeadStatus })}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="new">New</SelectItem>
-                <SelectItem value="contacted">Contacted</SelectItem>
-                <SelectItem value="converted">Converted</SelectItem>
-                <SelectItem value="lost">Lost</SelectItem>
+                <SelectItem value="new">{t("lead.status.new")}</SelectItem>
+                <SelectItem value="contacted">{t("lead.status.contacted")}</SelectItem>
+                <SelectItem value="converted">{t("lead.status.converted")}</SelectItem>
+                <SelectItem value="lost">{t("lead.status.lost")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="rounded-2xl bg-card border border-border p-6 shadow-card space-y-3 text-sm">
-            <h3 className="font-bold mb-2">Contact</h3>
+            <h3 className="font-bold mb-2">{t("admin.lead.contact")}</h3>
             <div className="flex items-center gap-2"><Mail className="h-4 w-4 text-muted-foreground" /> {lead.email}</div>
             {lead.phone && <div className="flex items-center gap-2"><Phone className="h-4 w-4 text-muted-foreground" /> {lead.phone}</div>}
-            <div className="flex items-center gap-2"><Calendar className="h-4 w-4 text-muted-foreground" /> {new Date(lead.created_at).toLocaleString()}</div>
+            <div className="flex items-center gap-2"><Calendar className="h-4 w-4 text-muted-foreground" /> {new Date(lead.created_at).toLocaleString(locale)}</div>
             {lead.source && <Badge variant="secondary">{lead.source}</Badge>}
           </div>
 
           <Button variant="destructive" onClick={remove} className="w-full">
-            <Trash2 className="h-4 w-4" /> Delete lead
+            <Trash2 className="h-4 w-4" /> {t("admin.lead.delete")}
           </Button>
         </div>
       </div>

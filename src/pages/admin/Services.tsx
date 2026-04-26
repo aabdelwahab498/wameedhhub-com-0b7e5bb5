@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,6 +29,7 @@ interface FunnelLink { funnel_id: string; service_id: string; }
 interface Funnel { id: string; name: string; }
 
 export default function AdminServices() {
+  const { t } = useI18n();
   const [services, setServices] = useState<Service[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [funnels, setFunnels] = useState<Funnel[]>([]);
@@ -69,7 +71,7 @@ export default function AdminServices() {
   };
 
   const save = async () => {
-    if (!form.name.trim()) return toast.error("Name required");
+    if (!form.name.trim()) return toast.error(t("admin.funnels.nameRequired"));
     const payload = {
       name: form.name, description: form.description || null, price_cents: form.price_cents,
       currency: form.currency, category_id: form.category_id || null, active: form.active,
@@ -89,16 +91,16 @@ export default function AdminServices() {
         await supabase.from("funnel_services").insert(form.funnels.map((fid) => ({ funnel_id: fid, service_id: id })));
       }
     }
-    toast.success("Saved");
+    toast.success(t("admin.services.saved"));
     setOpen(false);
     load();
   };
 
   const remove = async (id: string) => {
-    if (!confirm("Delete service?")) return;
+    if (!confirm(t("admin.services.confirmDelete"))) return;
     const { error } = await supabase.from("services").delete().eq("id", id);
     if (error) return toast.error(error.message);
-    toast.success("Deleted");
+    toast.success(t("admin.services.deleted"));
     load();
   };
 
@@ -112,27 +114,27 @@ export default function AdminServices() {
 
   return (
     <AdminLayout
-      title="Services"
-      description={`${services.length} services across ${categories.length} categories`}
-      actions={<Button onClick={openNew}><Plus className="h-4 w-4" /> New service</Button>}
+      title={t("admin.services.title")}
+      description={t("admin.services.desc").replace("{s}", String(services.length)).replace("{c}", String(categories.length))}
+      actions={<Button onClick={openNew}><Plus className="h-4 w-4" /> {t("admin.services.new")}</Button>}
     >
       <div className="rounded-2xl bg-card border border-border shadow-card overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Funnels</TableHead>
-                <TableHead>Active</TableHead>
+                <TableHead>{t("admin.services.col.name")}</TableHead>
+                <TableHead>{t("admin.services.col.category")}</TableHead>
+                <TableHead>{t("admin.services.col.price")}</TableHead>
+                <TableHead>{t("admin.services.col.funnels")}</TableHead>
+                <TableHead>{t("admin.services.col.active")}</TableHead>
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {services.length === 0 ? (
                 <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                  <Package className="h-10 w-10 mx-auto mb-2 opacity-60" />No services yet.
+                  <Package className="h-10 w-10 mx-auto mb-2 opacity-60" />{t("admin.services.empty")}
                 </TableCell></TableRow>
               ) : services.map((s) => {
                 const linkedFunnels = links.filter((l) => l.service_id === s.id).length;
@@ -146,7 +148,7 @@ export default function AdminServices() {
                     <TableCell className="font-mono text-sm">${(s.price_cents / 100).toFixed(2)} {s.currency.toUpperCase()}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{linkedFunnels}</TableCell>
                     <TableCell>
-                      <Badge variant={s.active ? "default" : "outline"}>{s.active ? "Active" : "Inactive"}</Badge>
+                      <Badge variant={s.active ? "default" : "outline"}>{s.active ? t("admin.services.active") : t("admin.services.inactive")}</Badge>
                     </TableCell>
                     <TableCell>
                       <div className="flex gap-1">
@@ -165,29 +167,29 @@ export default function AdminServices() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editing ? "Edit service" : "New service"}</DialogTitle>
+            <DialogTitle>{editing ? t("admin.services.edit") : t("admin.services.new")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label>Name</Label>
+              <Label>{t("admin.funnels.name")}</Label>
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </div>
             <div>
-              <Label>Description</Label>
+              <Label>{t("admin.funnels.description")}</Label>
               <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Price (USD)</Label>
+                <Label>{t("admin.services.priceLabel")}</Label>
                 <Input type="number" min="0" step="0.01"
                   value={form.price_cents / 100}
                   onChange={(e) => setForm({ ...form, price_cents: Math.round(parseFloat(e.target.value || "0") * 100) })}
                 />
               </div>
               <div>
-                <Label>Category</Label>
+                <Label>{t("admin.services.category")}</Label>
                 <Select value={form.category_id} onValueChange={(v) => setForm({ ...form, category_id: v })}>
-                  <SelectTrigger><SelectValue placeholder="Choose…" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={t("admin.services.chooseCategory")} /></SelectTrigger>
                   <SelectContent>
                     {categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                   </SelectContent>
@@ -197,7 +199,7 @@ export default function AdminServices() {
 
             {funnels.length > 0 && (
               <div>
-                <Label>Attach to funnels</Label>
+                <Label>{t("admin.services.attachFunnels")}</Label>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {funnels.map((f) => (
                     <button key={f.id} type="button" onClick={() => toggleFunnel(f.id)}
@@ -215,12 +217,12 @@ export default function AdminServices() {
 
             <div className="flex items-center gap-3">
               <Switch checked={form.active} onCheckedChange={(v) => setForm({ ...form, active: v })} />
-              <Label>Active (visible to customers)</Label>
+              <Label>{t("admin.services.activeLabel")}</Label>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button onClick={save}>Save</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}>{t("admin.cancel")}</Button>
+            <Button onClick={save}>{t("admin.save")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

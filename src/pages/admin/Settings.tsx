@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +21,7 @@ interface Settings {
 }
 
 export default function AdminSettings() {
+  const { t } = useI18n();
   const [s, setS] = useState<Settings>({
     whatsapp_number: "", contact_email: "", webhook_url: "", stripe_publishable_key: "",
     notify_on_new_lead: true, notify_on_new_payment: true,
@@ -40,48 +42,46 @@ export default function AdminSettings() {
       : await supabase.from("app_settings").insert(payload);
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success("Settings saved");
+    toast.success(t("admin.settings.saved"));
   };
 
   return (
     <AdminLayout
-      title="Settings"
-      description="Integrations and notification preferences."
-      actions={<Button onClick={save} disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button>}
+      title={t("admin.settings.title")}
+      description={t("admin.settings.desc")}
+      actions={<Button onClick={save} disabled={saving}>{saving ? t("admin.saving") : t("admin.saveChanges")}</Button>}
     >
       <div className="space-y-6 max-w-3xl">
-        <Section icon={MessageCircle} title="WhatsApp" description="Number used for the floating WhatsApp CTA.">
-          <Label>WhatsApp number (e.g. +201234567890)</Label>
+        <Section icon={MessageCircle} title={t("admin.settings.whatsapp")} description={t("admin.settings.whatsappDesc")}>
+          <Label>{t("admin.settings.whatsappLabel")}</Label>
           <Input value={s.whatsapp_number ?? ""} onChange={(e) => setS({ ...s, whatsapp_number: e.target.value })} placeholder="+20…" />
         </Section>
 
-        <Section icon={Mail} title="Email" description="Contact email used in the footer and lead replies.">
-          <Label>Contact email</Label>
+        <Section icon={Mail} title={t("admin.settings.email")} description={t("admin.settings.emailDesc")}>
+          <Label>{t("admin.settings.emailLabel")}</Label>
           <Input type="email" value={s.contact_email ?? ""} onChange={(e) => setS({ ...s, contact_email: e.target.value })} placeholder="hello@example.com" />
         </Section>
 
-        <Section icon={Webhook} title="Webhook" description="Outbound webhook URL fired when a new lead is captured.">
-          <Label>Webhook URL</Label>
+        <Section icon={Webhook} title={t("admin.settings.webhook")} description={t("admin.settings.webhookDesc")}>
+          <Label>{t("admin.settings.webhookLabel")}</Label>
           <Input value={s.webhook_url ?? ""} onChange={(e) => setS({ ...s, webhook_url: e.target.value })} placeholder="https://your-zap.zapier.com/…" />
         </Section>
 
-        <Section icon={CreditCard} title="Payment gateway" description="Stripe publishable key (safe to expose).">
-          <Label>Stripe publishable key</Label>
+        <Section icon={CreditCard} title={t("admin.settings.gateway")} description={t("admin.settings.gatewayDesc")}>
+          <Label>{t("admin.settings.stripeLabel")}</Label>
           <Input value={s.stripe_publishable_key ?? ""} onChange={(e) => setS({ ...s, stripe_publishable_key: e.target.value })} placeholder="pk_live_…" />
-          <p className="text-xs text-muted-foreground mt-2">
-            Stripe secret key is stored securely as a backend secret, not here.
-          </p>
+          <p className="text-xs text-muted-foreground mt-2">{t("admin.settings.stripeNote")}</p>
         </Section>
 
-        <Section icon={Mail} title="Notifications" description="Get notified when something happens.">
+        <Section icon={Mail} title={t("admin.settings.notifs")} description={t("admin.settings.notifsDesc")}>
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label>New lead alerts</Label>
+              <Label>{t("admin.settings.newLead")}</Label>
               <Switch checked={s.notify_on_new_lead} onCheckedChange={(v) => setS({ ...s, notify_on_new_lead: v })} />
             </div>
             <Separator />
             <div className="flex items-center justify-between">
-              <Label>New payment alerts</Label>
+              <Label>{t("admin.settings.newPayment")}</Label>
               <Switch checked={s.notify_on_new_payment} onCheckedChange={(v) => setS({ ...s, notify_on_new_payment: v })} />
             </div>
           </div>

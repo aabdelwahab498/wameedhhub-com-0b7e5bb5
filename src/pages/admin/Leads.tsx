@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Search } from "lucide-react";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -34,6 +34,8 @@ const statusVariant: Record<LeadStatus, string> = {
 };
 
 export default function AdminLeads() {
+  const { t, lang, dir } = useI18n();
+  const locale = lang === "ar" ? "ar-EG" : undefined;
   const [leads, setLeads] = useState<Lead[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<LeadStatus | "all">("all");
@@ -68,30 +70,30 @@ export default function AdminLeads() {
     const { error } = await supabase.from("leads").update({ status }).eq("id", id);
     if (error) return toast.error(error.message);
     setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, status } : l)));
-    toast.success("Status updated");
+    toast.success(t("admin.leads.statusUpdated"));
   };
 
   return (
-    <AdminLayout title="Leads" description={`${leads.length} total leads`}>
+    <AdminLayout title={t("admin.leads.title")} description={t("admin.leads.totalDesc").replace("{n}", String(leads.length))}>
       <div className="rounded-2xl bg-card border border-border shadow-card overflow-hidden">
         <div className="p-4 border-b border-border flex flex-wrap gap-3 items-center">
           <div className="relative flex-1 min-w-[220px]">
-            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search className={`h-4 w-4 absolute ${dir === "rtl" ? "right-3" : "left-3"} top-1/2 -translate-y-1/2 text-muted-foreground`} />
             <Input
-              placeholder="Search name, email, phone…"
+              placeholder={t("admin.leads.searchPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
+              className={dir === "rtl" ? "pr-9" : "pl-9"}
             />
           </div>
           <Select value={filter} onValueChange={(v) => setFilter(v as LeadStatus | "all")}>
             <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              <SelectItem value="new">New</SelectItem>
-              <SelectItem value="contacted">Contacted</SelectItem>
-              <SelectItem value="converted">Converted</SelectItem>
-              <SelectItem value="lost">Lost</SelectItem>
+              <SelectItem value="all">{t("admin.leads.allStatuses")}</SelectItem>
+              <SelectItem value="new">{t("lead.status.new")}</SelectItem>
+              <SelectItem value="contacted">{t("lead.status.contacted")}</SelectItem>
+              <SelectItem value="converted">{t("lead.status.converted")}</SelectItem>
+              <SelectItem value="lost">{t("lead.status.lost")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -100,20 +102,20 @@ export default function AdminLeads() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Source</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Created</TableHead>
+                <TableHead>{t("admin.leads.col.name")}</TableHead>
+                <TableHead>{t("admin.leads.col.email")}</TableHead>
+                <TableHead>{t("admin.leads.col.phone")}</TableHead>
+                <TableHead>{t("admin.leads.col.source")}</TableHead>
+                <TableHead>{t("admin.leads.col.status")}</TableHead>
+                <TableHead>{t("admin.leads.col.created")}</TableHead>
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">Loading…</TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">{t("admin.loading")}</TableCell></TableRow>
               ) : filtered.length === 0 ? (
-                <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No leads found.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">{t("admin.leads.empty")}</TableCell></TableRow>
               ) : filtered.map((l) => (
                 <TableRow key={l.id}>
                   <TableCell className="font-medium">{l.name}</TableCell>
@@ -126,17 +128,17 @@ export default function AdminLeads() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="new">New</SelectItem>
-                        <SelectItem value="contacted">Contacted</SelectItem>
-                        <SelectItem value="converted">Converted</SelectItem>
-                        <SelectItem value="lost">Lost</SelectItem>
+                        <SelectItem value="new">{t("lead.status.new")}</SelectItem>
+                        <SelectItem value="contacted">{t("lead.status.contacted")}</SelectItem>
+                        <SelectItem value="converted">{t("lead.status.converted")}</SelectItem>
+                        <SelectItem value="lost">{t("lead.status.lost")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </TableCell>
-                  <TableCell className="text-xs text-muted-foreground">{new Date(l.created_at).toLocaleDateString()}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{new Date(l.created_at).toLocaleDateString(locale)}</TableCell>
                   <TableCell>
                     <Link to={`/admin/leads/${l.id}`}>
-                      <Button variant="ghost" size="sm">View</Button>
+                      <Button variant="ghost" size="sm">{t("admin.view")}</Button>
                     </Link>
                   </TableCell>
                 </TableRow>
