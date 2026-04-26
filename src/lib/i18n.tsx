@@ -887,6 +887,8 @@ const ar: Dict = {
   "admin.workflow.sources.lowSource": "أقل مصدر",
   "admin.workflow.sources.highest": "الأعلى",
   "admin.workflow.sources.lowest": "الأقل",
+  "admin.workflow.sources.compare": "مقارنة منصات الإعلانات",
+  "admin.workflow.sources.empty": "مفيش زوار لسه للمقارنة",
 
   // Common
   "common.loading": "جاري التحميل…",
