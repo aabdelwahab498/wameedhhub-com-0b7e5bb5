@@ -270,6 +270,112 @@ const en: Dict = {
   "admin.workflow.kpi.depositToDelivery": "Deposit → Delivery rate",
   "admin.workflow.kpi.activeProjects": "Active projects right now",
 
+  // Common
+  "common.loading": "Loading…",
+  "common.cancel": "Cancel",
+  "common.back": "Back",
+  "common.paid": "Paid",
+  "common.unpaid": "Unpaid",
+  "common.pending": "Pending",
+
+  // Admin nav
+  "admin.nav.projects": "Projects",
+
+  // Admin Projects list
+  "admin.projects.title": "Projects",
+  "admin.projects.subtitle": "Manage all client projects and assignments.",
+  "admin.projects.create": "New project",
+  "admin.projects.created": "Project created",
+  "admin.projects.searchPlaceholder": "Search projects, clients…",
+  "admin.projects.empty": "No projects yet. Projects are created automatically when a deposit is paid.",
+  "admin.projects.unassigned": "Unassigned",
+  "admin.projects.deposit": "Deposit",
+  "admin.projects.final": "Final",
+  "admin.projects.validationError": "Please fill in title and email.",
+
+  // Project field labels
+  "admin.projects.field.title": "Project title",
+  "admin.projects.field.clientName": "Client name",
+  "admin.projects.field.clientEmail": "Client email",
+  "admin.projects.field.team": "Team",
+  "admin.projects.field.teamPlaceholder": "Select a team",
+  "admin.projects.field.deadline": "Deadline",
+  "admin.projects.field.amount": "Total amount ($)",
+
+  // Project filter labels
+  "admin.projects.status.all": "All statuses",
+  "admin.projects.team.all": "All teams",
+
+  // Project statuses
+  "admin.projects.status.awaiting_deposit": "Awaiting Deposit",
+  "admin.projects.status.pending_assignment": "Pending Assignment",
+  "admin.projects.status.in_progress": "In Progress",
+  "admin.projects.status.in_review": "In Review",
+  "admin.projects.status.awaiting_final_payment": "Awaiting Final Payment",
+  "admin.projects.status.delivered": "Delivered",
+  "admin.projects.status.cancelled": "Cancelled",
+
+  // Project detail
+  "admin.projects.detailSubtitle": "Manage project lifecycle, team, and tasks.",
+  "admin.projects.info": "Project Info",
+  "admin.projects.assignTeam": "Assign Team",
+  "admin.projects.selectTeam": "Pick a team",
+  "admin.projects.changeStatus": "Update Status",
+  "admin.projects.statusUpdated": "Status updated",
+  "admin.projects.teamAssigned": "Team assigned",
+  "admin.projects.history": "Status History",
+  "admin.projects.noDeadline": "No deadline set",
+
+  // Tasks
+  "admin.tasks.title": "Tasks",
+  "admin.tasks.add": "Add task",
+  "admin.tasks.created": "Task created",
+  "admin.tasks.field.title": "Task title",
+  "admin.tasks.field.description": "Description",
+  "admin.tasks.field.priority": "Priority",
+  "admin.tasks.field.due": "Due date",
+  "admin.tasks.status.todo": "To Do",
+  "admin.tasks.status.in_progress": "In Progress",
+  "admin.tasks.status.in_review": "Review",
+  "admin.tasks.status.done": "Done",
+  "admin.tasks.status.blocked": "Blocked",
+  "admin.tasks.priority.low": "Low",
+  "admin.tasks.priority.medium": "Medium",
+  "admin.tasks.priority.high": "High",
+  "admin.tasks.priority.urgent": "Urgent",
+
+  // Team workspace
+  "team.badge": "Team",
+  "team.notMember": "Team Access Only",
+  "team.notMemberBody": "You are not a member of any team. Ask your admin to add you.",
+  "team.nav.dashboard": "My Tasks",
+  "team.nav.projects": "Projects",
+  "team.dashboard.title": "My Workspace",
+  "team.dashboard.subtitle": "Tasks assigned to you and your team.",
+  "team.kpi.open": "Open Tasks",
+  "team.kpi.inProgress": "In Progress",
+  "team.kpi.urgent": "Urgent",
+  "team.kpi.done": "Completed",
+  "team.myTasks": "Active Tasks",
+  "team.allCaughtUp": "You're all caught up! 🎉",
+  "team.task.updated": "Task updated",
+  "team.projects.title": "Team Projects",
+  "team.projects.subtitle": "All projects assigned to your team.",
+  "team.projects.empty": "No projects assigned to your team yet.",
+  "team.projects.due": "Due",
+
+  // Client portal
+  "client.badge": "Client",
+  "client.nav.dashboard": "My Projects",
+  "client.dashboard.title": "Welcome back",
+  "client.dashboard.subtitle": "Track your projects from start to delivery.",
+  "client.empty": "You don't have any active projects yet.",
+  "client.startProject": "Start a project",
+  "client.created": "Created",
+  "client.deadline": "Deadline",
+  "client.payDeposit": "Pay Deposit",
+  "client.payFinal": "Pay Final Balance",
+
   // Admin — overview
   "admin.overview.title": "Overview",
   "admin.overview.desc": "Your business at a glance.",
