@@ -1211,6 +1211,13 @@ export const ServiceRequestWizard = () => {
                                 ar: "لا تقلق! فريقنا سيصمّم سيناريو محادثة مخصص بناءً على نشاطك وهدفك — يشمل الترحيب، الأسئلة الشائعة، جمع بيانات العملاء، والردود الذكية. وسنراجعه معك قبل التشغيل.",
                               },
                             },
+                            courseRecommendNotice: {
+                              title: { en: "🎯 We'll recommend the perfect course for you", ar: "🎯 سنرشح لك الكورس الأنسب لمستواك وهدفك" },
+                              body: {
+                                en: "Based on your field, level, goal, and available time — our team will suggest the most suitable course path with a custom learning roadmap. You'll receive the recommendation right after submission.",
+                                ar: "بناءً على مجالك ومستواك وهدفك ووقتك المتاح — فريقنا هيرشحلك مسار الكورس الأنسب مع خارطة طريق تعليمية مخصصة. هتوصلك التوصية بعد تأكيد الطلب مباشرة.",
+                              },
+                            },
                           };
                           const content = noticeContent[f.id] ?? noticeContent.designGiftNotice;
                           return (
