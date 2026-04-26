@@ -712,56 +712,131 @@ export const ServiceRequestWizard = () => {
       case "chatbot":
         return [
           {
-            title: { en: "Platform & purpose", ar: "المنصة والهدف" },
+            title: { en: "Goal & Platform", ar: "الهدف والمنصة" },
             icon: Target,
             fields: [
-              { id: "platform", label: { en: "Platform", ar: "المنصة" }, type: "select", options: [
+              { id: "useCase", label: { en: "Main goal of the bot?", ar: "الهدف الأساسي من البوت؟" }, type: "select", options: [
+                { en: "Customer Support", ar: "دعم العملاء" },
+                { en: "Sales & Orders", ar: "مبيعات وطلبات" },
+                { en: "Bookings & Reservations", ar: "حجوزات ومواعيد" },
+                { en: "Lead Qualification", ar: "تأهيل العملاء المحتملين" },
+                { en: "FAQ / Information", ar: "أسئلة شائعة / معلومات" },
+                { en: "Mixed (more than one)", ar: "متعدد الأهداف" },
+              ], required: true },
+              { id: "platform", label: { en: "Which platform?", ar: "على أي منصة؟" }, type: "select", options: [
                 { en: "WhatsApp", ar: "واتساب" },
                 { en: "Facebook Messenger", ar: "فيسبوك ماسنجر" },
-                { en: "Instagram", ar: "إنستجرام" },
+                { en: "Instagram DM", ar: "رسائل إنستجرام" },
                 { en: "Website widget", ar: "ويدجت على الموقع" },
+                { en: "Telegram", ar: "تليجرام" },
+                { en: "Multiple platforms", ar: "أكثر من منصة" },
               ], required: true },
-              { id: "useCase", label: { en: "Main use case", ar: "حالة الاستخدام الأساسية" }, type: "select", options: [
-                { en: "Lead qualification", ar: "تأهيل العملاء" },
-                { en: "Customer support", ar: "خدمة العملاء" },
-                { en: "Bookings", ar: "حجوزات" },
-                { en: "Sales / orders", ar: "مبيعات / طلبات" },
+              { id: "platformAccess", label: { en: "Do you have official platform access?", ar: "هل لديك حساب رسمي على المنصة؟" }, type: "select", options: [
+                { en: "Yes, WhatsApp Business API ready", ar: "نعم، حساب WhatsApp Business API جاهز" },
+                { en: "Yes, Facebook/Instagram page", ar: "نعم، صفحة فيسبوك/إنستجرام" },
+                { en: "Personal account only", ar: "حساب شخصي فقط" },
+                { en: "Nothing yet, need help setting up", ar: "لا شيء، أحتاج مساعدة في الإعداد" },
               ], required: true },
             ],
           },
           {
-            title: { en: "Scope", ar: "النطاق" },
+            title: { en: "Business & Industry", ar: "النشاط والمجال" },
+            icon: Briefcase,
+            fields: [
+              { id: "businessType", label: { en: "What's your business type?", ar: "ما نوع نشاطك التجاري؟" }, type: "select", options: [
+                { en: "E-commerce / Online store", ar: "متجر إلكتروني" },
+                { en: "Restaurant / Cafe", ar: "مطعم / كافيه" },
+                { en: "Clinic / Medical", ar: "عيادة / طبي" },
+                { en: "Education / Courses", ar: "تعليم / كورسات" },
+                { en: "Real estate", ar: "عقارات" },
+                { en: "Beauty / Salon", ar: "تجميل / صالون" },
+                { en: "Services / Consulting", ar: "خدمات / استشارات" },
+                { en: "Other", ar: "أخرى" },
+              ], required: true },
+              { id: "businessDescription", label: { en: "Briefly describe your business", ar: "اشرح مختصراً عن نشاطك" }, type: "textarea", placeholder: { en: "What you sell / serve, target audience...", ar: "ماذا تبيع / تقدم، الجمهور المستهدف..." }, required: true },
+              { id: "expectedDailyMessages", label: { en: "Expected daily messages", ar: "عدد الرسائل اليومية المتوقع" }, type: "select", options: [
+                { en: "Less than 50", ar: "أقل من 50" },
+                { en: "50 - 200", ar: "50 - 200" },
+                { en: "200 - 1,000", ar: "200 - 1,000" },
+                { en: "More than 1,000", ar: "أكثر من 1,000" },
+                { en: "Not sure yet", ar: "غير محدد" },
+              ], required: true },
+            ],
+          },
+          {
+            title: { en: "Conversation Flow", ar: "سيناريو المحادثة" },
             icon: PackageIcon,
             fields: [
+              { id: "hasFlow", label: { en: "Do you have a ready conversation scenario/flow?", ar: "هل لديك سيناريو محادثة جاهز؟" }, type: "select", options: [
+                { en: "Yes, fully written and ready", ar: "نعم، مكتوب وجاهز بالكامل" },
+                { en: "Partial draft / ideas only", ar: "أفكار مبدئية فقط" },
+                { en: "No, I need you to design it", ar: "لا، أحتاج منكم تصميمه" },
+              ], required: true },
+              { id: "flowDetails", label: { en: "Share or describe your scenario", ar: "شارك أو اشرح السيناريو" }, type: "textarea", placeholder: { en: "Paste link, list main questions/answers, or describe the flow", ar: "رابط، أو اذكر الأسئلة/الردود الرئيسية، أو اشرح التدفق" }, required: false, showIf: { field: "hasFlow", equals: "Yes, fully written and ready" } },
+              { id: "flowDetailsPartial", label: { en: "Share what you have so far", ar: "شارك ما لديك حتى الآن" }, type: "textarea", placeholder: { en: "Mention key questions, ideas, or sample replies", ar: "اذكر الأسئلة الأساسية، الأفكار، أو نماذج للردود" }, required: false, showIf: { field: "hasFlow", equals: "Partial draft / ideas only" } },
+              { id: "flowDesignNotice", label: { en: "", ar: "" }, type: "notice", required: false, showIf: { field: "hasFlow", equals: "No, I need you to design it" } },
               { id: "languages", label: { en: "Supported languages", ar: "اللغات المدعومة" }, type: "select", options: [
                 { en: "Arabic only", ar: "العربية فقط" },
                 { en: "English only", ar: "الإنجليزية فقط" },
                 { en: "Arabic + English", ar: "عربي + إنجليزي" },
                 { en: "Other", ar: "أخرى" },
               ], required: true },
-              { id: "integrations", label: { en: "Integrations needed", ar: "التكاملات المطلوبة" }, type: "text", placeholder: { en: "e.g. CRM, Google Sheets, Stripe", ar: "مثلاً CRM، Google Sheets، Stripe" }, required: false },
             ],
           },
           {
-            title: { en: "Technical", ar: "الجانب التقني" },
+            title: { en: "Support Team & Handoff", ar: "فريق الردود والتحويل" },
             icon: Settings2,
             fields: [
-              { id: "humanHandoff", label: { en: "Do you need human handoff?", ar: "هل تحتاج تحويل لموظف بشري؟" }, type: "select", options: [
-                { en: "Yes", ar: "نعم" }, { en: "No", ar: "لا" },
+              { id: "hasSupportTeam", label: { en: "Do you have a support team to handle replies?", ar: "هل لديك فريق ردود للتعامل مع الرسائل؟" }, type: "select", options: [
+                { en: "Yes, full-time team", ar: "نعم، فريق متفرغ" },
+                { en: "Yes, part-time / 1-2 people", ar: "نعم، شخص أو اثنين بدوام جزئي" },
+                { en: "No, I'll handle it myself", ar: "لا، سأتولى الأمر بنفسي" },
+                { en: "No team, want bot to handle everything", ar: "لا يوجد، أريد البوت يتولى كل شيء" },
               ], required: true },
-              { id: "aiPowered", label: { en: "AI-powered (GPT) or rule-based?", ar: "بالذكاء الاصطناعي (GPT) أم بقواعد ثابتة؟" }, type: "select", options: [
-                { en: "AI-powered (smart)", ar: "بالذكاء الاصطناعي (ذكي)" },
-                { en: "Rule-based (flows)", ar: "قواعد ثابتة (تدفقات)" },
-                { en: "Hybrid", ar: "مزيج بين الاثنين" },
+              { id: "humanHandoff", label: { en: "Do you need human handoff (transfer to agent)?", ar: "هل تحتاج تحويل المحادثة لموظف بشري؟" }, type: "select", options: [
+                { en: "Yes, with notification system", ar: "نعم، مع نظام تنبيهات" },
+                { en: "Yes, basic handoff only", ar: "نعم، تحويل أساسي فقط" },
+                { en: "No, fully automated", ar: "لا، آلي بالكامل" },
+              ], required: true },
+              { id: "workingHours", label: { en: "Working hours coverage", ar: "ساعات العمل" }, type: "select", options: [
+                { en: "24/7 fully automated", ar: "24/7 آلي بالكامل" },
+                { en: "Business hours + bot after-hours", ar: "ساعات العمل + بوت بعدها" },
+                { en: "Business hours only", ar: "ساعات العمل فقط" },
               ], required: true },
             ],
           },
           {
-            title: { en: "Timeline", ar: "الموعد" },
+            title: { en: "Smart Features & Integrations", ar: "المميزات الذكية والتكاملات" },
+            icon: Sparkles,
+            fields: [
+              { id: "aiPowered", label: { en: "AI-powered or rule-based?", ar: "ذكاء اصطناعي أم قواعد ثابتة؟" }, type: "select", options: [
+                { en: "AI-powered (GPT/smart replies)", ar: "ذكاء اصطناعي (GPT/ردود ذكية)" },
+                { en: "Rule-based (fixed flows)", ar: "قواعد ثابتة (تدفقات محددة)" },
+                { en: "Hybrid (AI + rules)", ar: "مزيج (ذكاء + قواعد)" },
+                { en: "Not sure, recommend the best", ar: "مش متأكد، انصحوني" },
+              ], required: true },
+              { id: "integrations", label: { en: "Integrations needed", ar: "التكاملات المطلوبة" }, type: "textarea", placeholder: { en: "e.g. CRM, Google Sheets, Stripe, Calendar, Shopify...", ar: "مثلاً: CRM، Google Sheets، Stripe، تقويم، Shopify..." }, required: false },
+              { id: "needsAnalytics", label: { en: "Do you need analytics dashboard?", ar: "هل تحتاج لوحة تحليلات؟" }, type: "select", options: [
+                { en: "Yes, detailed analytics", ar: "نعم، تحليلات تفصيلية" },
+                { en: "Basic stats only", ar: "إحصائيات أساسية فقط" },
+                { en: "No", ar: "لا" },
+              ], required: true },
+            ],
+          },
+          {
+            title: { en: "Budget & Timeline", ar: "الميزانية والموعد" },
             icon: Clock,
             fields: [
+              { id: "budget", label: { en: "Budget range", ar: "نطاق الميزانية" }, type: "select", options: [
+                { en: "Less than $300", ar: "أقل من 300$" },
+                { en: "$300 - $1,000", ar: "300$ - 1,000$" },
+                { en: "$1,000 - $3,000", ar: "1,000$ - 3,000$" },
+                { en: "$3,000 - $10,000", ar: "3,000$ - 10,000$" },
+                { en: "More than $10,000", ar: "أكثر من 10,000$" },
+                { en: "Need recommendation", ar: "أحتاج توصية" },
+              ], required: true },
               { id: "deadline", label: { en: "Desired delivery date", ar: "موعد التسليم المطلوب" }, type: "select", options: [
-                { en: "ASAP", ar: "في أسرع وقت" },
+                { en: "ASAP (within 1 week)", ar: "في أسرع وقت (خلال أسبوع)" },
                 { en: "Within 2 weeks", ar: "خلال أسبوعين" },
                 { en: "Within a month", ar: "خلال شهر" },
                 { en: "Flexible", ar: "مرن" },
