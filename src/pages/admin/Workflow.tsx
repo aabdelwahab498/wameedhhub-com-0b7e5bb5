@@ -232,7 +232,9 @@ export default function AdminWorkflow() {
               </div>
             </div>
 
-            {active.showLeads ? (
+            {active.key === "ads" ? (
+              <SourcesBreakdown leads={leads} t={t} />
+            ) : active.showLeads ? (
               <LeadsList leads={active.key === "form" ? leads.filter((l) => l.status === "new") : leads.slice(0, 10)} t={t} />
             ) : stageProjects.length === 0 ? (
               <p className="text-sm text-muted-foreground py-8 text-center">{t("admin.workflow.noProjects")}</p>
@@ -384,5 +386,149 @@ function LeadsList({ leads, t }: { leads: LeadRow[]; t: (k: string) => string })
         </li>
       ))}
     </ul>
+  );
+}
+
+// Normalize a lead source string to a known platform key
+function normalizeSource(raw: string | null): { key: string; label: string } {
+  const s = (raw ?? "").toLowerCase().trim();
+  if (!s) return { key: "direct", label: "Direct" };
+  if (s.includes("tiktok")) return { key: "tiktok", label: "TikTok" };
+  if (s.includes("instagram") || s === "ig") return { key: "instagram", label: "Instagram" };
+  if (s.includes("facebook") || s === "fb" || s.includes("meta")) return { key: "meta", label: "Meta / Facebook" };
+  if (s.includes("google") || s.includes("adwords")) return { key: "google", label: "Google Ads" };
+  if (s.includes("youtube") || s.includes("youtu.be")) return { key: "youtube", label: "YouTube" };
+  if (s.includes("linkedin")) return { key: "linkedin", label: "LinkedIn" };
+  if (s.includes("snapchat") || s === "snap") return { key: "snapchat", label: "Snapchat" };
+  if (s.includes("twitter") || s === "x" || s.includes("x.com")) return { key: "twitter", label: "X / Twitter" };
+  if (s.includes("landing") || s.includes("organic") || s.includes("direct")) return { key: "direct", label: "Direct / Organic" };
+  if (s.includes("referral") || s.includes("referrer")) return { key: "referral", label: "Referral" };
+  return { key: "other", label: raw ?? "Other" };
+}
+
+const SOURCE_COLORS: Record<string, string> = {
+  tiktok: "bg-foreground",
+  instagram: "bg-pink-500",
+  meta: "bg-blue-500",
+  google: "bg-amber-500",
+  youtube: "bg-red-500",
+  linkedin: "bg-sky-600",
+  snapchat: "bg-yellow-500",
+  twitter: "bg-foreground",
+  direct: "bg-emerald-500",
+  referral: "bg-violet-500",
+  other: "bg-muted-foreground",
+};
+
+function SourcesBreakdown({ leads, t }: { leads: LeadRow[]; t: (k: string) => string }) {
+  const total = leads.length;
+
+  if (total === 0) {
+    return <p className="text-sm text-muted-foreground py-8 text-center">{t("admin.workflow.noProjects")}</p>;
+  }
+
+  // Aggregate by normalized source
+  const buckets = new Map<string, { key: string; label: string; count: number }>();
+  leads.forEach((l) => {
+    const { key, label } = normalizeSource(l.source);
+    const cur = buckets.get(key) ?? { key, label, count: 0 };
+    cur.count += 1;
+    buckets.set(key, cur);
+  });
+
+  const rows = Array.from(buckets.values())
+    .map((b) => ({ ...b, pct: (b.count / total) * 100 }))
+    .sort((a, b) => b.count - a.count);
+
+  const topShare = rows[0];
+  const lowShare = rows[rows.length - 1];
+
+  return (
+    <div className="space-y-5">
+      {/* Summary cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <MiniStat
+          label={t("admin.workflow.sources.total")}
+          value={String(total)}
+          hint={`${rows.length} ${t("admin.workflow.sources.platforms")}`}
+          accent="text-primary"
+        />
+        <MiniStat
+          label={t("admin.workflow.sources.topSource")}
+          value={`${topShare.pct.toFixed(0)}%`}
+          hint={`${topShare.label} • ${topShare.count}`}
+          accent="text-emerald-500"
+        />
+        <MiniStat
+          label={t("admin.workflow.sources.lowSource")}
+          value={`${lowShare.pct.toFixed(0)}%`}
+          hint={`${lowShare.label} • ${lowShare.count}`}
+          accent="text-amber-500"
+        />
+      </div>
+
+      {/* Stacked bar */}
+      <div>
+        <div className="flex w-full h-3 rounded-full overflow-hidden bg-muted">
+          {rows.map((r) => (
+            <div
+              key={r.key}
+              className={SOURCE_COLORS[r.key] ?? "bg-muted-foreground"}
+              style={{ width: `${r.pct}%` }}
+              title={`${r.label} — ${r.pct.toFixed(1)}%`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Per-source breakdown */}
+      <ul className="space-y-2.5">
+        {rows.map((r, idx) => {
+          const isTop = idx === 0;
+          const isLow = idx === rows.length - 1 && rows.length > 1;
+          return (
+            <li key={r.key} className="rounded-xl border border-border p-3">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${SOURCE_COLORS[r.key] ?? "bg-muted-foreground"}`} />
+                  <span className="font-semibold text-sm truncate">{r.label}</span>
+                  {isTop && (
+                    <Badge className="h-5 text-[10px] bg-emerald-500/10 text-emerald-500 border-emerald-500/20" variant="outline">
+                      {t("admin.workflow.sources.highest")}
+                    </Badge>
+                  )}
+                  {isLow && (
+                    <Badge className="h-5 text-[10px] bg-amber-500/10 text-amber-500 border-amber-500/20" variant="outline">
+                      {t("admin.workflow.sources.lowest")}
+                    </Badge>
+                  )}
+                </div>
+                <div className="text-xs text-muted-foreground shrink-0">
+                  {r.count} • <span className="font-bold text-foreground">{r.pct.toFixed(1)}%</span>
+                </div>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                <div
+                  className={`h-full ${SOURCE_COLORS[r.key] ?? "bg-muted-foreground"}`}
+                  style={{ width: `${r.pct}%` }}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function MiniStat({
+  label, value, hint, accent,
+}: { label: string; value: string; hint?: string; accent?: string }) {
+  return (
+    <div className="rounded-xl border border-border bg-background/50 p-3">
+      <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{label}</p>
+      <p className={`text-xl font-bold mt-1 ${accent ?? ""}`}>{value}</p>
+      {hint && <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{hint}</p>}
+    </div>
   );
 }
