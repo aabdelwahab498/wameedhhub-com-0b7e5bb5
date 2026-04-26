@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Mail, Phone, Calendar, Trash2 } from "lucide-react";
+import { ArrowLeft, Mail, Phone, Calendar, Trash2, Package, CreditCard, ListChecks, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 type LeadStatus = "new" | "contacted" | "converted" | "lost";
@@ -19,6 +19,41 @@ interface Lead {
   id: string; name: string; email: string; phone: string | null;
   message: string | null; status: LeadStatus; notes: string | null;
   source: string | null; created_at: string;
+}
+
+interface ParsedRequest {
+  service?: string;
+  packageName?: string;
+  estimatedPrice?: string;
+  deposit?: string;
+  details: { label: string; value: string }[];
+  raw: string;
+}
+
+// Parses the structured `message` written by ServiceRequestWizard into clean fields.
+function parseServiceRequest(message: string | null): ParsedRequest | null {
+  if (!message) return null;
+  const lines = message.split("\n");
+  const get = (prefix: string) =>
+    lines.find((l) => l.startsWith(prefix))?.slice(prefix.length).trim();
+
+  const service = get("Service:");
+  const packageName = get("Package:");
+  const estimatedPrice = get("Estimated price:");
+  const deposit = get("Deposit:");
+
+  const detailsIdx = lines.findIndex((l) => l.trim() === "Details:");
+  const details: { label: string; value: string }[] = [];
+  if (detailsIdx !== -1) {
+    for (const l of lines.slice(detailsIdx + 1)) {
+      const m = l.match(/^-\s*([^:]+):\s*(.*)$/);
+      if (m) details.push({ label: m[1].trim(), value: m[2].trim() || "—" });
+    }
+  }
+
+  // Only treat as service request if at least the service line is present.
+  if (!service && !packageName && details.length === 0) return null;
+  return { service, packageName, estimatedPrice, deposit, details, raw: message };
 }
 
 export default function AdminLeadDetail() {
