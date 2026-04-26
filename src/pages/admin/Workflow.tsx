@@ -422,14 +422,7 @@ const SOURCE_COLORS: Record<string, string> = {
   other: "bg-muted-foreground",
 };
 
-function SourcesBreakdown({ leads, t }: { leads: LeadRow[]; t: (k: string) => string }) {
-  const total = leads.length;
-
-  if (total === 0) {
-    return <p className="text-sm text-muted-foreground py-8 text-center">{t("admin.workflow.noProjects")}</p>;
-  }
-
-  // Aggregate by normalized source
+function aggregateSources(leads: LeadRow[]) {
   const buckets = new Map<string, { key: string; label: string; count: number }>();
   leads.forEach((l) => {
     const { key, label } = normalizeSource(l.source);
@@ -437,100 +430,121 @@ function SourcesBreakdown({ leads, t }: { leads: LeadRow[]; t: (k: string) => st
     cur.count += 1;
     buckets.set(key, cur);
   });
-
+  const total = leads.length;
   const rows = Array.from(buckets.values())
-    .map((b) => ({ ...b, pct: (b.count / total) * 100 }))
+    .map((b) => ({ ...b, pct: total > 0 ? (b.count / total) * 100 : 0 }))
     .sort((a, b) => b.count - a.count);
-
-  const topShare = rows[0];
-  const lowShare = rows[rows.length - 1];
-
-  return (
-    <div className="space-y-5">
-      {/* Summary cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <MiniStat
-          label={t("admin.workflow.sources.total")}
-          value={String(total)}
-          hint={`${rows.length} ${t("admin.workflow.sources.platforms")}`}
-          accent="text-primary"
-        />
-        <MiniStat
-          label={t("admin.workflow.sources.topSource")}
-          value={`${topShare.pct.toFixed(0)}%`}
-          hint={`${topShare.label} • ${topShare.count}`}
-          accent="text-emerald-500"
-        />
-        <MiniStat
-          label={t("admin.workflow.sources.lowSource")}
-          value={`${lowShare.pct.toFixed(0)}%`}
-          hint={`${lowShare.label} • ${lowShare.count}`}
-          accent="text-amber-500"
-        />
-      </div>
-
-      {/* Stacked bar */}
-      <div>
-        <div className="flex w-full h-3 rounded-full overflow-hidden bg-muted">
-          {rows.map((r) => (
-            <div
-              key={r.key}
-              className={SOURCE_COLORS[r.key] ?? "bg-muted-foreground"}
-              style={{ width: `${r.pct}%` }}
-              title={`${r.label} — ${r.pct.toFixed(1)}%`}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Per-source breakdown */}
-      <ul className="space-y-2.5">
-        {rows.map((r, idx) => {
-          const isTop = idx === 0;
-          const isLow = idx === rows.length - 1 && rows.length > 1;
-          return (
-            <li key={r.key} className="rounded-xl border border-border p-3">
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${SOURCE_COLORS[r.key] ?? "bg-muted-foreground"}`} />
-                  <span className="font-semibold text-sm truncate">{r.label}</span>
-                  {isTop && (
-                    <Badge className="h-5 text-[10px] bg-emerald-500/10 text-emerald-500 border-emerald-500/20" variant="outline">
-                      {t("admin.workflow.sources.highest")}
-                    </Badge>
-                  )}
-                  {isLow && (
-                    <Badge className="h-5 text-[10px] bg-amber-500/10 text-amber-500 border-amber-500/20" variant="outline">
-                      {t("admin.workflow.sources.lowest")}
-                    </Badge>
-                  )}
-                </div>
-                <div className="text-xs text-muted-foreground shrink-0">
-                  {r.count} • <span className="font-bold text-foreground">{r.pct.toFixed(1)}%</span>
-                </div>
-              </div>
-              <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                <div
-                  className={`h-full ${SOURCE_COLORS[r.key] ?? "bg-muted-foreground"}`}
-                  style={{ width: `${r.pct}%` }}
-                />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
+  return { rows, total };
 }
 
-function MiniStat({
-  label, value, hint, accent,
-}: { label: string; value: string; hint?: string; accent?: string }) {
+function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => string }) {
+  const { rows, total } = aggregateSources(leads);
+
+  if (total === 0) {
+    return (
+      <div className="rounded-xl border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
+        {t("admin.workflow.sources.empty")}
+      </div>
+    );
+  }
+
+  const top = rows[0];
+  const low = rows.length > 1 ? rows[rows.length - 1] : null;
+
   return (
-    <div className="rounded-xl border border-border bg-background/50 p-3">
-      <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{label}</p>
-      <p className={`text-xl font-bold mt-1 ${accent ?? ""}`}>{value}</p>
-      {hint && <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{hint}</p>}
-    </div>
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="rounded-xl border border-border bg-card hover:border-primary/40 transition-colors px-3 py-2 text-start"
+        >
+          <div className="flex items-center gap-3">
+            {/* Mini stacked bar */}
+            <div className="flex h-8 w-20 rounded-md overflow-hidden bg-muted">
+              {rows.map((r) => (
+                <div
+                  key={r.key}
+                  className={SOURCE_COLORS[r.key] ?? "bg-muted-foreground"}
+                  style={{ width: `${r.pct}%` }}
+                />
+              ))}
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                {t("admin.workflow.sources.compare")}
+              </p>
+              <p className="text-xs font-bold mt-0.5 truncate">
+                <span className="text-emerald-500">{top.label}</span>{" "}
+                <span className="text-muted-foreground">{top.pct.toFixed(0)}%</span>
+                {low && (
+                  <>
+                    {" • "}
+                    <span className="text-amber-500">{low.label}</span>{" "}
+                    <span className="text-muted-foreground">{low.pct.toFixed(0)}%</span>
+                  </>
+                )}
+              </p>
+            </div>
+          </div>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 p-4">
+        <div className="space-y-3">
+          <div className="flex items-baseline justify-between">
+            <h4 className="font-bold text-sm">{t("admin.workflow.sources.compare")}</h4>
+            <span className="text-[11px] text-muted-foreground">
+              {total} {t("admin.workflow.sources.total")}
+            </span>
+          </div>
+
+          <div className="flex w-full h-2.5 rounded-full overflow-hidden bg-muted">
+            {rows.map((r) => (
+              <div
+                key={r.key}
+                className={SOURCE_COLORS[r.key] ?? "bg-muted-foreground"}
+                style={{ width: `${r.pct}%` }}
+                title={`${r.label} — ${r.pct.toFixed(1)}%`}
+              />
+            ))}
+          </div>
+
+          <ul className="space-y-2 max-h-72 overflow-y-auto">
+            {rows.map((r, idx) => {
+              const isTop = idx === 0;
+              const isLow = idx === rows.length - 1 && rows.length > 1;
+              return (
+                <li key={r.key}>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${SOURCE_COLORS[r.key] ?? "bg-muted-foreground"}`} />
+                      <span className="text-xs font-semibold truncate">{r.label}</span>
+                      {isTop && (
+                        <Badge className="h-4 text-[9px] bg-emerald-500/10 text-emerald-500 border-emerald-500/20" variant="outline">
+                          {t("admin.workflow.sources.highest")}
+                        </Badge>
+                      )}
+                      {isLow && (
+                        <Badge className="h-4 text-[9px] bg-amber-500/10 text-amber-500 border-amber-500/20" variant="outline">
+                          {t("admin.workflow.sources.lowest")}
+                        </Badge>
+                      )}
+                    </div>
+                    <span className="text-[11px] text-muted-foreground shrink-0">
+                      {r.count} • <span className="font-bold text-foreground">{r.pct.toFixed(1)}%</span>
+                    </span>
+                  </div>
+                  <div className="h-1 w-full rounded-full bg-muted overflow-hidden">
+                    <div
+                      className={`h-full ${SOURCE_COLORS[r.key] ?? "bg-muted-foreground"}`}
+                      style={{ width: `${r.pct}%` }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
