@@ -1,0 +1,464 @@
+import { useMemo, useState } from "react";
+import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
+import { useI18n } from "@/lib/i18n";
+import {
+  Megaphone,
+  Bot,
+  Globe,
+  Cog,
+  GraduationCap,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
+  CreditCard,
+  PartyPopper,
+} from "lucide-react";
+
+type ServiceKey = "ads" | "chatbot" | "website" | "custom" | "courses";
+
+interface ServiceDef {
+  key: ServiceKey;
+  title: string;
+  desc: string;
+  icon: React.ComponentType<{ className?: string }>;
+  basePrice: number; // USD
+}
+
+const SERVICES: ServiceDef[] = [
+  { key: "ads", title: "Ads (Facebook / Instagram)", desc: "Performance campaigns that bring real customers.", icon: Megaphone, basePrice: 350 },
+  { key: "chatbot", title: "Chatbot", desc: "Automated conversations that qualify and convert.", icon: Bot, basePrice: 450 },
+  { key: "website", title: "Website Development", desc: "Modern, fast, conversion-focused websites.", icon: Globe, basePrice: 800 },
+  { key: "custom", title: "Custom Systems", desc: "Tailored internal tools, dashboards & automations.", icon: Cog, basePrice: 1200 },
+  { key: "courses", title: "Courses", desc: "Structured learning to master a skill end-to-end.", icon: GraduationCap, basePrice: 199 },
+];
+
+interface PackageDef {
+  key: "basic" | "pro" | "premium";
+  name: string;
+  multiplier: number;
+  features: string[];
+  highlight?: boolean;
+}
+
+const PACKAGES: PackageDef[] = [
+  { key: "basic", name: "Basic", multiplier: 1, features: ["Core delivery", "Email support", "1 revision"] },
+  { key: "pro", name: "Pro", multiplier: 1.8, features: ["Everything in Basic", "Priority support", "3 revisions", "Strategy call"], highlight: true },
+  { key: "premium", name: "Premium", multiplier: 3, features: ["Everything in Pro", "Dedicated manager", "Unlimited revisions", "Performance reporting"] },
+];
+
+const userInfoSchema = z.object({
+  name: z.string().trim().min(2, "Name is too short").max(200),
+  email: z.string().trim().email("Invalid email").max(320),
+  phone: z.string().trim().min(5, "Phone is too short").max(40),
+});
+
+type DynamicAnswers = Record<string, string>;
+
+const STEPS = [
+  { key: "service", label: "Service" },
+  { key: "details", label: "Details" },
+  { key: "info", label: "Your Info" },
+  { key: "pricing", label: "Pricing" },
+  { key: "done", label: "Done" },
+] as const;
+
+export const ServiceRequestWizard = () => {
+  const { t } = useI18n();
+  const [step, setStep] = useState(0);
+  const [service, setService] = useState<ServiceKey | null>(null);
+  const [answers, setAnswers] = useState<DynamicAnswers>({});
+  const [user, setUser] = useState({ name: "", email: "", phone: "" });
+  const [pkg, setPkg] = useState<PackageDef["key"]>("pro");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const selectedService = useMemo(() => SERVICES.find((s) => s.key === service) || null, [service]);
+  const selectedPackage = useMemo(() => PACKAGES.find((p) => p.key === pkg)!, [pkg]);
+  const estimatedPrice = useMemo(() => {
+    if (!selectedService) return 0;
+    return Math.round(selectedService.basePrice * selectedPackage.multiplier);
+  }, [selectedService, selectedPackage]);
+  const depositAmount = useMemo(() => Math.round(estimatedPrice * 0.3), [estimatedPrice]);
+
+  const progress = ((step + 1) / STEPS.length) * 100;
+
+  const dynamicFields = useMemo(() => {
+    switch (service) {
+      case "ads":
+        return [
+          { id: "budget", label: "Monthly ad budget (USD)", type: "number", placeholder: "e.g. 1000", required: true },
+          { id: "businessType", label: "Business type", type: "text", placeholder: "e.g. E-commerce, SaaS, Local store", required: true },
+          { id: "goal", label: "Campaign goal", type: "select", options: ["Leads", "Sales", "Brand awareness", "App installs"], required: true },
+          { id: "audience", label: "Target audience / location", type: "text", placeholder: "e.g. Women 25-40, Cairo", required: false },
+        ];
+      case "chatbot":
+        return [
+          { id: "platform", label: "Platform", type: "select", options: ["WhatsApp", "Facebook Messenger", "Instagram", "Website widget"], required: true },
+          { id: "useCase", label: "Main use case", type: "select", options: ["Lead qualification", "Customer support", "Bookings", "Sales / orders"], required: true },
+          { id: "integrations", label: "Integrations needed", type: "text", placeholder: "e.g. CRM, Google Sheets, Stripe", required: false },
+        ];
+      case "website":
+        return [
+          { id: "websiteType", label: "Website type", type: "select", options: ["Landing page", "Business website", "E-commerce", "Web app"], required: true },
+          { id: "pages", label: "Number of pages", type: "number", placeholder: "e.g. 5", required: true },
+          { id: "references", label: "Reference websites you like", type: "textarea", placeholder: "Paste 1-3 URLs", required: false },
+        ];
+      case "custom":
+        return [
+          { id: "systemType", label: "System type", type: "select", options: ["Internal dashboard", "Booking system", "CRM", "Marketplace", "Other"], required: true },
+          { id: "users", label: "Expected number of users", type: "number", placeholder: "e.g. 50", required: true },
+          { id: "description", label: "Describe what the system should do", type: "textarea", placeholder: "Main features, integrations, workflows…", required: true },
+        ];
+      case "courses":
+        return [
+          { id: "courseInterest", label: "Course interest", type: "select", options: ["Marketing", "Freelancing", "E-commerce", "Mini SaaS", "AI Publishing"], required: true },
+          { id: "level", label: "Your current level", type: "select", options: ["Beginner", "Intermediate", "Advanced"], required: true },
+          { id: "goal", label: "What do you want to achieve?", type: "textarea", placeholder: "e.g. Launch a freelance career in 3 months", required: false },
+        ];
+      default:
+        return [];
+    }
+  }, [service]);
+
+  const validateDynamic = (): boolean => {
+    for (const f of dynamicFields) {
+      if (f.required && !answers[f.id]?.trim()) {
+        toast.error(`Please fill: ${f.label}`);
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const goNext = () => {
+    if (step === 0 && !service) {
+      toast.error("Please select a service");
+      return;
+    }
+    if (step === 1 && !validateDynamic()) return;
+    if (step === 2) {
+      const parsed = userInfoSchema.safeParse(user);
+      if (!parsed.success) {
+        toast.error(parsed.error.issues[0]?.message || "Invalid info");
+        return;
+      }
+    }
+    setStep((s) => Math.min(s + 1, STEPS.length - 1));
+  };
+
+  const goBack = () => setStep((s) => Math.max(s - 1, 0));
+
+  const handleSubmit = async () => {
+    if (!selectedService) return;
+    setSubmitting(true);
+    try {
+      const message = [
+        `Service: ${selectedService.title}`,
+        `Package: ${selectedPackage.name}`,
+        `Estimated price: $${estimatedPrice}`,
+        `Deposit: $${depositAmount}`,
+        "",
+        "Details:",
+        ...dynamicFields.map((f) => `- ${f.label}: ${answers[f.id] || "—"}`),
+      ].join("\n");
+
+      const { error } = await supabase.from("leads").insert({
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        message,
+        source: `service-request:${service}`,
+      });
+      if (error) throw error;
+
+      // Fire-and-forget automation webhook (n8n)
+      supabase.functions
+        .invoke("lead-automation", {
+          body: {
+            name: user.name,
+            email: user.email,
+            phone: user.phone,
+            service: selectedService.title,
+            serviceKey: service,
+            package: selectedPackage.name,
+            estimatedPrice,
+            depositAmount,
+            answers,
+          },
+        })
+        .catch(() => {});
+
+      setSubmitted(true);
+      setStep(STEPS.length - 1);
+      toast.success("Request submitted successfully!");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Something went wrong";
+      toast.error(msg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section id="request" className="py-20 lg:py-28 relative">
+      <div className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute top-0 left-1/4 h-80 w-80 rounded-full bg-secondary/30 blur-[120px]" />
+        <div className="absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-info/30 blur-[120px]" />
+      </div>
+
+      <div className="container max-w-3xl">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-5 py-1.5 text-sm font-semibold text-primary mb-4">
+            <Sparkles className="h-4 w-4" />
+            Service Request
+          </div>
+          <h2 className="text-4xl lg:text-5xl mb-3">Tell us what you need</h2>
+          <p className="text-foreground/70">Answer a few quick questions and get an instant estimate.</p>
+        </div>
+
+        {/* Progress */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-3 text-xs font-medium text-foreground/60">
+            {STEPS.map((s, i) => (
+              <div
+                key={s.key}
+                className={`flex items-center gap-1.5 ${i <= step ? "text-primary" : ""}`}
+              >
+                <span
+                  className={`flex h-6 w-6 items-center justify-center rounded-full border text-[11px] ${
+                    i < step
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : i === step
+                      ? "border-primary text-primary"
+                      : "border-border"
+                  }`}
+                >
+                  {i < step ? <Check className="h-3 w-3" /> : i + 1}
+                </span>
+                <span className="hidden sm:inline">{s.label}</span>
+              </div>
+            ))}
+          </div>
+          <Progress value={progress} className="h-2" />
+        </div>
+
+        <div className="rounded-3xl bg-card border border-border shadow-card p-6 sm:p-8">
+          {/* Step 1: Service */}
+          {step === 0 && (
+            <div className="space-y-4">
+              <h3 className="text-2xl font-semibold mb-2">Pick a service</h3>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {SERVICES.map((s) => {
+                  const Icon = s.icon;
+                  const active = service === s.key;
+                  return (
+                    <button
+                      key={s.key}
+                      type="button"
+                      onClick={() => setService(s.key)}
+                      className={`text-left rounded-2xl border p-4 transition-all hover:border-primary/50 hover:shadow-card ${
+                        active ? "border-primary bg-primary/5 shadow-card" : "border-border bg-background"
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <div
+                          className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                            active ? "bg-primary text-primary-foreground" : "bg-secondary text-primary"
+                          }`}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <div className="flex-1">
+                          <div className="font-semibold">{s.title}</div>
+                          <div className="text-sm text-foreground/60 mt-0.5">{s.desc}</div>
+                          <div className="text-xs text-primary mt-2 font-medium">From ${s.basePrice}</div>
+                        </div>
+                        {active && <Check className="h-5 w-5 text-primary shrink-0" />}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Dynamic Questions */}
+          {step === 1 && selectedService && (
+            <div className="space-y-5">
+              <h3 className="text-2xl font-semibold mb-2">A few details about your {selectedService.title.toLowerCase()}</h3>
+              {dynamicFields.map((f) => (
+                <div key={f.id} className="space-y-2">
+                  <Label htmlFor={f.id}>
+                    {f.label} {f.required && <span className="text-destructive">*</span>}
+                  </Label>
+                  {f.type === "select" ? (
+                    <select
+                      id={f.id}
+                      value={answers[f.id] || ""}
+                      onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <option value="">Select an option…</option>
+                      {f.options?.map((o) => (
+                        <option key={o} value={o}>
+                          {o}
+                        </option>
+                      ))}
+                    </select>
+                  ) : f.type === "textarea" ? (
+                    <Textarea
+                      id={f.id}
+                      placeholder={f.placeholder}
+                      value={answers[f.id] || ""}
+                      onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
+                      rows={3}
+                      maxLength={1000}
+                    />
+                  ) : (
+                    <Input
+                      id={f.id}
+                      type={f.type}
+                      placeholder={f.placeholder}
+                      value={answers[f.id] || ""}
+                      onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
+                      maxLength={300}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Step 3: User Info */}
+          {step === 2 && (
+            <div className="space-y-5">
+              <h3 className="text-2xl font-semibold mb-2">Your contact info</h3>
+              <div className="space-y-2">
+                <Label htmlFor="name">Full name *</Label>
+                <Input id="name" value={user.name} onChange={(e) => setUser({ ...user, name: e.target.value })} maxLength={200} />
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email *</Label>
+                  <Input id="email" type="email" value={user.email} onChange={(e) => setUser({ ...user, email: e.target.value })} maxLength={320} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Phone *</Label>
+                  <Input id="phone" type="tel" value={user.phone} onChange={(e) => setUser({ ...user, phone: e.target.value })} maxLength={40} placeholder="+20 100 000 0000" />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 4: Pricing */}
+          {step === 3 && selectedService && (
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-2xl font-semibold mb-1">Choose your package</h3>
+                <p className="text-sm text-foreground/60">Estimated for {selectedService.title}</p>
+              </div>
+
+              <div className="grid sm:grid-cols-3 gap-3">
+                {PACKAGES.map((p) => {
+                  const active = pkg === p.key;
+                  const price = Math.round(selectedService.basePrice * p.multiplier);
+                  return (
+                    <button
+                      key={p.key}
+                      type="button"
+                      onClick={() => setPkg(p.key)}
+                      className={`relative text-left rounded-2xl border p-4 transition-all hover:border-primary/50 ${
+                        active ? "border-primary bg-primary/5 shadow-card" : "border-border bg-background"
+                      }`}
+                    >
+                      {p.highlight && (
+                        <span className="absolute -top-2 right-3 text-[10px] font-semibold bg-primary text-primary-foreground px-2 py-0.5 rounded-full">
+                          POPULAR
+                        </span>
+                      )}
+                      <div className="font-semibold">{p.name}</div>
+                      <div className="text-2xl font-bold mt-1">${price}</div>
+                      <ul className="mt-3 space-y-1.5">
+                        {p.features.map((f) => (
+                          <li key={f} className="text-xs text-foreground/70 flex items-start gap-1.5">
+                            <Check className="h-3 w-3 text-primary mt-0.5 shrink-0" />
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-foreground/70">Estimated total</span>
+                  <span className="text-2xl font-bold">${estimatedPrice}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-foreground/70">Deposit to start (30%)</span>
+                  <span className="font-semibold text-primary">${depositAmount}</span>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                variant="hero"
+                size="lg"
+                className="w-full"
+                onClick={handleSubmit}
+                disabled={submitting}
+              >
+                <CreditCard />
+                {submitting ? "Submitting…" : `Pay Deposit ($${depositAmount}) to Start`}
+              </Button>
+            </div>
+          )}
+
+          {/* Step 5: Done */}
+          {step === 4 && submitted && (
+            <div className="text-center py-6 space-y-4">
+              <div className="mx-auto h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
+                <PartyPopper className="h-8 w-8 text-primary" />
+              </div>
+              <h3 className="text-2xl font-semibold">Request received!</h3>
+              <p className="text-foreground/70 max-w-md mx-auto">
+                Thanks {user.name.split(" ")[0]}! We received your request for{" "}
+                <span className="font-semibold">{selectedService?.title}</span>. Our team will reach out within 24 hours
+                at <span className="font-semibold">{user.email}</span>.
+              </p>
+            </div>
+          )}
+
+          {/* Nav buttons */}
+          {step < 3 && (
+            <div className="flex items-center justify-between mt-8 pt-6 border-t border-border">
+              <Button variant="ghost" onClick={goBack} disabled={step === 0}>
+                <ChevronLeft /> Back
+              </Button>
+              <Button variant="hero" onClick={goNext}>
+                Continue <ChevronRight />
+              </Button>
+            </div>
+          )}
+          {step === 3 && (
+            <div className="flex items-center justify-start mt-6">
+              <Button variant="ghost" onClick={goBack}>
+                <ChevronLeft /> Back
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
