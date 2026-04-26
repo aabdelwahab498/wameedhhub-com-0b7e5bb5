@@ -20,8 +20,15 @@ import {
 export function AdminSidebar() {
   const { state } = useSidebar();
   const { t, lang } = useI18n();
+  const navigate = useNavigate();
   const collapsed = state === "collapsed";
   const side = lang === "ar" ? "right" : "left";
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    toast.success(lang === "ar" ? "تم تسجيل الخروج" : "Signed out");
+    navigate("/");
+  };
 
   const mainItems = [
     { key: "overview", url: "/admin", icon: LayoutDashboard, end: true },
