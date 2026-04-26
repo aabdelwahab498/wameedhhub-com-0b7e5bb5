@@ -28,6 +28,7 @@ import {
   Clock,
   MessageCircle,
   Gift,
+  Briefcase,
 } from "lucide-react";
 
 type ServiceKey = "ads" | "chatbot" | "website" | "custom" | "courses";
