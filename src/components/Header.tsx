@@ -6,16 +6,40 @@ import { Moon, Sun, Globe, Menu, LayoutDashboard, LogIn, UserPlus } from "lucide
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
+import { getDefaultAppRoute } from "@/lib/user-access";
 
 export const Header = () => {
   const { t, lang, setLang } = useI18n();
   const { theme, toggle } = useTheme();
   const [session, setSession] = useState<Session | null>(null);
+  const [dashboardRoute, setDashboardRoute] = useState<"/admin" | "/team" | "/client">("/client");
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const syncSession = async (nextSession: Session | null) => {
+      setSession(nextSession);
+
+      if (!nextSession) {
+        setDashboardRoute("/client");
+        return;
+      }
+
+      try {
+        const nextRoute = await getDefaultAppRoute(nextSession.user.id);
+        setDashboardRoute(nextRoute);
+      } catch {
+        setDashboardRoute("/client");
+      }
+    };
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      void syncSession(s);
+    });
+
+    supabase.auth.getSession().then(({ data }) => {
+      void syncSession(data.session);
+    });
+
     return () => sub.subscription.unsubscribe();
   }, []);
 
@@ -53,7 +77,7 @@ export const Header = () => {
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
           {session ? (
-            <Link to="/admin">
+            <Link to={dashboardRoute}>
               <Button variant="hero" size="sm">
                 <LayoutDashboard className="h-4 w-4" />
                 <span className="hidden sm:inline ms-1">{t("nav.dashboard")}</span>
