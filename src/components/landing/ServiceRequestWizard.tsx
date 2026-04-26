@@ -531,7 +531,7 @@ export const ServiceRequestWizard = () => {
                 { en: "Yes, with conversion tracking (Pixel/GA)", ar: "نعم، مع تتبع التحويلات (بكسل/جوجل أناليتكس)" },
                 { en: "No, keep them separate", ar: "لا، أريدها منفصلة" },
                 { en: "Not sure, advise me", ar: "مش متأكد، انصحوني" },
-              ], required: true, showIf: { field: "hasAdsCampaign", notEquals: "No, never ran ads" } },
+              ], required: false },
               { id: "growthPlanNotice", label: { en: "", ar: "" }, type: "notice", required: false, showIf: { field: "hasAdsCampaign", equals: "No, never ran ads" } },
               { id: "wantsGrowthPlan", label: { en: "Would you like us to prepare a growth plan to launch your business?", ar: "هل تود أن نجهز لك خطة نمو لإطلاق عملك؟" }, type: "select", options: [
                 { en: "Yes, full marketing & ads plan", ar: "نعم، خطة تسويق وإعلانات متكاملة" },
