@@ -40,6 +40,7 @@ const App = () => (
               <Route path="/checkout-cancelled" element={<Cancelled />} />
               <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
               <Route path="/admin" element={<AdminOverview />} />
+              <Route path="/admin/workflow" element={<AdminWorkflow />} />
               <Route path="/admin/leads" element={<AdminLeads />} />
               <Route path="/admin/leads/:id" element={<AdminLeadDetail />} />
               <Route path="/admin/funnels" element={<AdminFunnels />} />
