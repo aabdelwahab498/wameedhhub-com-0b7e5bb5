@@ -91,10 +91,36 @@ export default function AdminOverview() {
         });
       }
 
+      // Pipeline / workflow counts
+      const leadsList = leads ?? [];
+      const projectsList = projects ?? [];
+      const ads = leadsList.filter((l) =>
+        ["tiktok", "instagram", "facebook", "ads", "ad"].some((s) =>
+          (l.source ?? "").toLowerCase().includes(s)
+        )
+      ).length;
+      const depositPending = projectsList.filter((p) => p.status === "awaiting_deposit").length;
+      const pendingAssignment = projectsList.filter((p) => p.status === "pending_assignment").length;
+      const inProgress = projectsList.filter((p) => p.status === "in_progress").length;
+      const inReview = projectsList.filter((p) => p.status === "in_review").length;
+      const finalPending = projectsList.filter((p) => p.status === "awaiting_final_payment").length;
+      const delivered = projectsList.filter((p) => p.status === "delivered").length;
+
       setStats({
         totalLeads, newLeads, converted,
         revenueCents, todayRevenueCents,
         conversionRate: totalLeads > 0 ? (converted / totalLeads) * 100 : 0,
+      });
+      setPipeline({
+        ads: ads || totalLeads,
+        newLeads,
+        depositTotal: depositPending + pendingAssignment + inProgress + inReview + finalPending + delivered,
+        depositPaid: pendingAssignment + inProgress + inReview + finalPending + delivered,
+        inProgress,
+        inReview,
+        finalPending,
+        delivered,
+        reviews: converted,
       });
       setChart(days);
       setActivities((notifs ?? []) as Activity[]);
