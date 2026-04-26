@@ -174,11 +174,11 @@ export default function AdminWorkflow() {
           </Button>
         </div>
 
-        {/* Pipeline diagram — clickable stages */}
-        <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
-          <h3 className="mb-4 text-base sm:text-lg font-bold">{t("admin.workflow.pipelineTitle")}</h3>
-          <div className="overflow-x-auto pb-2">
-            <div className="flex items-center gap-1 min-w-max">
+        {/* Pipeline diagram — vertical list 1 → 9 */}
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-1 rounded-2xl border border-border bg-card p-4 sm:p-6">
+            <h3 className="mb-4 text-base sm:text-lg font-bold">{t("admin.workflow.pipelineTitle")}</h3>
+            <ol className="space-y-2">
               {stages.map((stage, idx) => {
                 const count = stageCount(stage);
                 const isActive = stage.key === activeStage;
@@ -186,43 +186,42 @@ export default function AdminWorkflow() {
                   .filter(stage.filter)
                   .reduce((sum, p) => sum + (alertsByProject.get(p.id)?.length ?? 0), 0);
                 return (
-                  <div key={stage.key} className="flex items-center">
+                  <li key={stage.key}>
                     <button
                       type="button"
                       onClick={() => setActiveStage(stage.key)}
-                      className={`relative flex flex-col items-center gap-2 px-3 py-2 rounded-xl transition-all ${
-                        isActive ? "bg-primary/5 ring-2 ring-primary" : "hover:bg-muted/50"
+                      className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-start ${
+                        isActive ? "bg-primary/5 ring-2 ring-primary" : "hover:bg-muted/50 border border-border"
                       }`}
                     >
-                      <div className={`grid h-12 w-12 sm:h-14 sm:w-14 place-items-center rounded-full bg-gradient-to-br ${stage.color} ring-4 ring-background`}>
-                        <stage.icon className="h-5 w-5 sm:h-6 sm:w-6" />
+                      <span className="grid h-7 w-7 place-items-center rounded-full bg-muted text-xs font-bold text-muted-foreground shrink-0">
+                        {idx + 1}
+                      </span>
+                      <div className={`grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br ${stage.color} shrink-0`}>
+                        <stage.icon className="h-5 w-5" />
                       </div>
-                      {stageAlertCount > 0 && (
-                        <span className="absolute -top-1 -end-1 grid h-5 w-5 place-items-center rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold">
-                          {stageAlertCount}
-                        </span>
-                      )}
-                      <div className="text-[11px] sm:text-xs font-semibold text-center max-w-[90px]">
-                        {t(`admin.workflow.stage.${stage.key}.title`)}
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm font-semibold truncate">
+                          {t(`admin.workflow.stage.${stage.key}.title`)}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground">
+                          {count} {stageAlertCount > 0 && <span className="text-destructive">• {stageAlertCount} ⚠</span>}
+                        </div>
                       </div>
-                      <div className="text-base sm:text-lg font-extrabold text-primary">
+                      <div className="text-lg font-extrabold text-primary shrink-0">
                         {loading ? "—" : count}
                       </div>
                     </button>
-                    {idx < stages.length - 1 && (
-                      <div className="h-0.5 w-4 sm:w-8 bg-gradient-to-r from-border to-border/30" />
-                    )}
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ol>
           </div>
-        </div>
 
-        {/* Stage details + alerts side-by-side */}
-        <div className="grid gap-4 lg:grid-cols-3">
-          {/* Projects in active stage */}
-          <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-4 sm:p-6">
+          {/* Stage details + alerts */}
+          <div className="lg:col-span-2 space-y-4">
+            {/* Projects in active stage */}
+            <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className={`grid h-10 w-10 place-items-center rounded-lg bg-gradient-to-br ${active.color}`}>
                 <active.icon className="h-5 w-5" />
@@ -346,6 +345,7 @@ export default function AdminWorkflow() {
                 ))}
               </ul>
             )}
+            </div>
           </div>
         </div>
       </div>
