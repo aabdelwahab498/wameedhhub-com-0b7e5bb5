@@ -31,6 +31,13 @@ const Auth = () => {
 
   useEffect(() => {
     const syncSession = async (session: Session | null) => {
+      if (session && switchAccount) {
+        await supabase.auth.signOut();
+        setCurrentSession(null);
+        setDashboardRoute("/client");
+        return;
+      }
+
       setCurrentSession(session);
 
       if (!session) {
@@ -90,9 +97,9 @@ const Auth = () => {
         if (error) throw error;
         toast.success(lang === "ar" ? "تم إنشاء الحساب، افحص بريدك لتأكيده ثم سجّل الدخول." : "Account created. Check your email to confirm it, then sign in.");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        const nextRoute = await getDefaultAppRoute((await supabase.auth.getUser()).data.user?.id ?? "");
+        const nextRoute = await getDefaultAppRoute(data.user.id);
         toast.success(lang === "ar" ? "تم تسجيل الدخول بنجاح" : "Signed in successfully");
         navigate(nextRoute, { replace: true });
       }
