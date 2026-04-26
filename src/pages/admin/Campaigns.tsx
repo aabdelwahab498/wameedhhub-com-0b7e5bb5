@@ -280,6 +280,28 @@ export default function AdminCampaigns() {
                   />
                 </Field>
                 <Field label={t("admin.campaigns.field.url")} required hint={t("admin.campaigns.urlHint")}>
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {platformShortcuts.map((p) => {
+                      const Icon = platformIcon(p.key);
+                      const active = detectPlatform(form.platform_url) === p.key && !!form.platform_url;
+                      return (
+                        <button
+                          key={p.key}
+                          type="button"
+                          onClick={() => setForm({ ...form, platform_url: p.url })}
+                          title={p.label}
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition-colors ${
+                            active
+                              ? `${platformColor(p.key)} border-transparent font-semibold`
+                              : "border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                          <span>{p.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                   <Input
                     type="url"
                     value={form.platform_url}
