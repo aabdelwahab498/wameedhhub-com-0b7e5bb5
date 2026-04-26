@@ -1335,6 +1335,13 @@ export const ServiceRequestWizard = () => {
                                 ar: "بناءً على مجالك ومستواك وهدفك ووقتك المتاح — فريقنا هيرشحلك مسار الكورس الأنسب مع خارطة طريق تعليمية مخصصة. هتوصلك التوصية بعد تأكيد الطلب مباشرة.",
                               },
                             },
+                            systemEstimateNotice: {
+                              title: { en: "💼 We'll send you a tailored cost estimate & roadmap", ar: "💼 سنرسل لك تقدير تكلفة وخريطة طريق مخصصة" },
+                              body: {
+                                en: "Based on your system type, scale, integrations, and timeline — our team will prepare a detailed cost range, technical roadmap, and recommended phases. You can then choose between a free consultation call or pay the deposit to start immediately.",
+                                ar: "بناءً على نوع النظام، الحجم، التكاملات، والوقت — فريقنا هيجهزلك تقدير تكلفة تفصيلي، خريطة طريق تقنية، والمراحل المقترحة. وبعدها تختار بين مكالمة استشارية مجانية أو دفع العربون للبدء فوراً.",
+                              },
+                            },
                           };
                           const content = noticeContent[f.id] ?? noticeContent.designGiftNotice;
                           return (
