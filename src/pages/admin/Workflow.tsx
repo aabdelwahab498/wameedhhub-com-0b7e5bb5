@@ -580,11 +580,15 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
 
       {/* Highest / Lowest summary */}
       <div className="mt-2 flex items-center justify-between text-[11px] gap-2">
-        <span className="truncate">
-          <span className="text-muted-foreground">{t("admin.workflow.sources.highest")}: </span>
-          <span className="font-bold text-emerald-500">{top.label}</span>{" "}
-          <span className="text-muted-foreground">({top.pct.toFixed(0)}%)</span>
-        </span>
+        {top ? (
+          <span className="truncate">
+            <span className="text-muted-foreground">{t("admin.workflow.sources.highest")}: </span>
+            <span className="font-bold text-emerald-500">{top.label}</span>{" "}
+            <span className="text-muted-foreground">({top.pct.toFixed(0)}%)</span>
+          </span>
+        ) : (
+          <span className="text-muted-foreground">{t("admin.workflow.sources.empty")}</span>
+        )}
         {low && (
           <span className="truncate text-end">
             <span className="text-muted-foreground">{t("admin.workflow.sources.lowest")}: </span>
