@@ -324,8 +324,13 @@ export const ServiceRequestWizard = () => {
                 { en: "Business website", ar: "موقع شركة" },
                 { en: "E-commerce store", ar: "متجر إلكتروني" },
                 { en: "Landing page", ar: "صفحة هبوط" },
+                { en: "Portfolio", ar: "بورتفوليو" },
                 { en: "Web app / SaaS", ar: "تطبيق ويب / SaaS" },
               ], required: true },
+              { id: "portfolioType", label: { en: "Portfolio type", ar: "نوع البورتفوليو" }, type: "select", options: [
+                { en: "Personal CV / Resume", ar: "شخصي (صحيفة أعمال / CV)" },
+                { en: "Company portfolio", ar: "بورتفوليو شركة" },
+              ], required: true, showIf: { field: "websiteType", equals: "Portfolio" } },
               { id: "mainGoal", label: { en: "Main goal", ar: "الهدف الأساسي" }, type: "select", options: [
                 { en: "Sales", ar: "مبيعات" },
                 { en: "Lead generation", ar: "جمع عملاء محتملين" },
