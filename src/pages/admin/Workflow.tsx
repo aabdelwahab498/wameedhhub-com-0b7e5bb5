@@ -481,9 +481,9 @@ function PlatformIconTick(props: {
   const Icon = SOURCE_ICON[row?.key ?? "other"] ?? Globe;
   const hex = SOURCE_HEX[row?.key ?? "other"] ?? "#94a3b8";
   return (
-    <g transform={`translate(${x - 26}, ${y - 10})`}>
-      <rect width={20} height={20} rx={5} fill={hex} fillOpacity={0.15} />
-      <foreignObject x={2} y={2} width={16} height={16}>
+    <g transform={`translate(${x - 11}, ${y + 4})`}>
+      <rect width={22} height={22} rx={6} fill={hex} fillOpacity={0.15} />
+      <foreignObject x={3} y={3} width={16} height={16}>
         <div style={{ color: hex, display: "flex", alignItems: "center", justifyContent: "center", width: 16, height: 16 }}>
           <Icon size={14} />
         </div>
@@ -506,7 +506,7 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
   const top = rows[0];
   const low = rows.length > 1 ? rows[rows.length - 1] : null;
   // Chart height grows with row count (min 140, ~28px per row)
-  const chartHeight = Math.max(140, rows.length * 32 + 16);
+  const chartHeight = 200;
 
   return (
     <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 w-full sm:w-[26rem]">
@@ -517,28 +517,29 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
         </span>
       </div>
 
-      {/* Horizontal bar chart: Y = platform icons, X = % */}
+      {/* Vertical bar chart: X = platform icons, Y = % */}
       <div style={{ height: chartHeight }} className="-mx-1">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={rows}
-            layout="vertical"
-            margin={{ top: 4, right: 36, left: 4, bottom: 0 }}
+            margin={{ top: 8, right: 8, left: 0, bottom: 32 }}
           >
-            <XAxis
+            <YAxis
               type="number"
               domain={[0, 100]}
               tickFormatter={(v) => `${v}%`}
               tick={{ fontSize: 10, fill: "currentColor" }}
               className="text-muted-foreground"
               ticks={[0, 25, 50, 75, 100]}
+              width={32}
             />
-            <YAxis
+            <XAxis
               type="category"
               dataKey="label"
-              width={36}
               tickLine={false}
               axisLine={false}
+              interval={0}
+              height={32}
               tick={(p) => <PlatformIconTick {...p} rows={rows} />}
             />
             <RTooltip
@@ -554,7 +555,7 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
                 return [`${p?.count} • ${(p?.pct ?? 0).toFixed(1)}%`, p?.label];
               }}
             />
-            <Bar dataKey="pct" radius={[0, 6, 6, 0]} barSize={16}>
+            <Bar dataKey="pct" radius={[6, 6, 0, 0]} barSize={22}>
               {rows.map((r) => (
                 <Cell key={r.key} fill={SOURCE_HEX[r.key] ?? "#94a3b8"} />
               ))}
