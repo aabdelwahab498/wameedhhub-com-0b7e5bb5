@@ -516,44 +516,126 @@ export const ServiceRequestWizard = () => {
       case "ads":
         return [
           {
-            title: { en: "Business", ar: "النشاط التجاري" },
+            title: { en: "Campaign goal", ar: "هدف الحملة" },
             icon: Target,
             fields: [
-              { id: "businessType", label: { en: "Business type", ar: "نوع النشاط" }, type: "text", placeholder: { en: "e.g. E-commerce, SaaS, Local store", ar: "مثلاً تجارة إلكترونية، SaaS، محل محلي" }, required: true },
+              { id: "platform", label: { en: "Platform", ar: "المنصة الإعلانية" }, type: "select", options: [
+                { en: "Facebook", ar: "فيسبوك" },
+                { en: "Instagram", ar: "إنستجرام" },
+                { en: "Both Facebook & Instagram", ar: "فيسبوك وإنستجرام معاً" },
+                { en: "TikTok", ar: "تيك توك" },
+                { en: "Google Ads", ar: "إعلانات جوجل" },
+                { en: "Snapchat", ar: "سناب شات" },
+                { en: "Multi-platform", ar: "أكثر من منصة" },
+              ], required: true },
               { id: "goal", label: { en: "Campaign goal", ar: "هدف الحملة" }, type: "select", options: [
-                { en: "Leads", ar: "عملاء محتملين" },
-                { en: "Sales", ar: "مبيعات" },
+                { en: "Sales / Conversions", ar: "مبيعات / تحويلات" },
+                { en: "Leads (form submissions)", ar: "Leads (نموذج تواصل)" },
+                { en: "Messages (DMs / WhatsApp)", ar: "رسائل (DMs / واتساب)" },
                 { en: "Brand awareness", ar: "الوعي بالعلامة التجارية" },
-                { en: "App installs", ar: "تنزيلات التطبيق" },
+                { en: "Engagement (likes / comments)", ar: "تفاعل (لايكات / كومنتات)" },
+                { en: "Website traffic", ar: "زيارات للموقع" },
+                { en: "Video views", ar: "مشاهدات فيديو" },
+                { en: "App installs", ar: "تنزيلات تطبيق" },
+                { en: "Store visits / Footfall", ar: "زيارات للمحل" },
               ], required: true },
             ],
           },
           {
-            title: { en: "Budget & audience", ar: "الميزانية والجمهور" },
+            title: { en: "Budget", ar: "الميزانية" },
             icon: PackageIcon,
             fields: [
-              { id: "budget", label: { en: "Monthly ad budget (USD)", ar: "ميزانية الإعلان الشهرية (دولار)" }, type: "number", placeholder: { en: "e.g. 1000", ar: "مثلاً 1000" }, required: true },
-              { id: "audience", label: { en: "Target audience / location", ar: "الجمهور المستهدف / الموقع" }, type: "text", placeholder: { en: "e.g. Women 25-40, Cairo", ar: "مثلاً نساء 25-40، القاهرة" }, required: false },
+              { id: "budgetRange", label: { en: "Monthly ad budget", ar: "الميزانية الإعلانية الشهرية" }, type: "select", options: [
+                { en: "Less than $300", ar: "أقل من 300$" },
+                { en: "$300 - $1,000", ar: "300$ - 1,000$" },
+                { en: "$1,000 - $3,000", ar: "1,000$ - 3,000$" },
+                { en: "$3,000 - $10,000", ar: "3,000$ - 10,000$" },
+                { en: "$10,000 - $30,000", ar: "10,000$ - 30,000$" },
+                { en: "More than $30,000", ar: "أكثر من 30,000$" },
+                { en: "Need recommendation", ar: "أحتاج توصية" },
+              ], required: true },
+              { id: "budgetExact", label: { en: "Exact monthly budget (USD) — optional", ar: "ميزانية شهرية محددة (بالدولار) — اختياري" }, type: "number", placeholder: { en: "e.g. 1500", ar: "مثلاً 1500" }, required: false },
             ],
           },
           {
-            title: { en: "Assets", ar: "الأصول الإبداعية" },
+            title: { en: "Business", ar: "النشاط التجاري" },
+            icon: Settings2,
+            fields: [
+              { id: "businessType", label: { en: "Business type", ar: "نوع البيزنس" }, type: "text", placeholder: { en: "e.g. E-commerce, Clinic, Restaurant, SaaS", ar: "مثلاً: تجارة إلكترونية، عيادة، مطعم، SaaS" }, required: true },
+              { id: "hasOnlinePresence", label: { en: "Do you have a website or page?", ar: "هل عندك موقع أو صفحة؟" }, type: "select", options: [
+                { en: "Yes, website + social pages", ar: "نعم، موقع + صفحات سوشيال" },
+                { en: "Website only", ar: "موقع فقط" },
+                { en: "Social pages only", ar: "صفحات سوشيال فقط" },
+                { en: "Nothing yet", ar: "لا شيء حتى الآن" },
+              ], required: true },
+              { id: "presenceLink", label: { en: "Share your website / page link", ar: "شارك لينك الموقع / الصفحة" }, type: "text", placeholder: { en: "https://...", ar: "https://..." }, required: false },
+            ],
+          },
+          {
+            title: { en: "Experience", ar: "الخبرة السابقة" },
+            icon: Sparkles,
+            fields: [
+              { id: "ranAdsBefore", label: { en: "Have you run ads before?", ar: "هل شغلت إعلانات قبل كده؟" }, type: "select", options: [
+                { en: "Yes, with good results", ar: "نعم، بنتائج جيدة" },
+                { en: "Yes, but results were weak", ar: "نعم، لكن النتائج كانت ضعيفة" },
+                { en: "Yes, mixed results", ar: "نعم، نتائج متفاوتة" },
+                { en: "No, this is my first time", ar: "لا، هذه أول مرة" },
+              ], required: true },
+              { id: "previousResults", label: { en: "Briefly describe previous results (optional)", ar: "اوصف نتائج الإعلانات السابقة باختصار (اختياري)" }, type: "textarea", placeholder: { en: "e.g. Spent $500, got 30 leads at $16 each", ar: "مثلاً: صرفت 500$ وجبت 30 ليد بـ 16$ لكل واحد" }, required: false, showIf: undefined },
+              { id: "hasAdAccount", label: { en: "Do you have an ad account ready?", ar: "هل عندك حساب إعلاني جاهز؟" }, type: "select", options: [
+                { en: "Yes, Business Manager + Ad Account ready", ar: "نعم، Business Manager وحساب إعلاني جاهز" },
+                { en: "Have page but no ad account", ar: "عندي صفحة بس مش عندي حساب إعلاني" },
+                { en: "No, need full setup", ar: "لا، محتاج إعداد كامل" },
+              ], required: true },
+            ],
+          },
+          {
+            title: { en: "Target audience", ar: "الجمهور المستهدف" },
+            icon: Target,
+            fields: [
+              { id: "targetCountry", label: { en: "Target country / region", ar: "الدولة / المنطقة المستهدفة" }, type: "text", placeholder: { en: "e.g. Egypt, Gulf, Worldwide", ar: "مثلاً: مصر، الخليج، عالمي" }, required: true },
+              { id: "targetGender", label: { en: "Gender", ar: "الجنس" }, type: "select", options: [
+                { en: "All", ar: "الكل" },
+                { en: "Males", ar: "ذكور" },
+                { en: "Females", ar: "إناث" },
+              ], required: true },
+              { id: "targetAge", label: { en: "Age range", ar: "الفئة العمرية" }, type: "select", options: [
+                { en: "13-17", ar: "13-17" },
+                { en: "18-24", ar: "18-24" },
+                { en: "25-34", ar: "25-34" },
+                { en: "35-44", ar: "35-44" },
+                { en: "45-54", ar: "45-54" },
+                { en: "55-64", ar: "55-64" },
+                { en: "65+", ar: "65+" },
+                { en: "All ages", ar: "كل الأعمار" },
+                { en: "Not sure", ar: "مش متأكد" },
+              ], required: true },
+              { id: "audienceInterests", label: { en: "Audience interests / behavior", ar: "اهتمامات الجمهور / سلوكه" }, type: "textarea", placeholder: { en: "e.g. Fitness enthusiasts, new parents, online shoppers", ar: "مثلاً: مهتمين باللياقة، آباء جدد، متسوقين أونلاين" }, required: false },
+            ],
+          },
+          {
+            title: { en: "Creatives", ar: "الأصول الإبداعية" },
             icon: Palette,
             fields: [
               { id: "creatives", label: { en: "Do you have creatives ready? (images / videos)", ar: "هل عندك تصاميم جاهزة؟ (صور / فيديوهات)" }, type: "select", options: [
-                { en: "Yes", ar: "نعم" }, { en: "Partially", ar: "جزئياً" }, { en: "No, I need design", ar: "لا، محتاج تصميم" },
+                { en: "Yes, fully ready", ar: "نعم، جاهزة بالكامل" },
+                { en: "Partially ready", ar: "جزء منها جاهز" },
+                { en: "No, I need design", ar: "لا، محتاج تصميم" },
               ], required: true },
               { id: "landingPage", label: { en: "Do you have a landing page?", ar: "هل عندك صفحة هبوط؟" }, type: "select", options: [
-                { en: "Yes", ar: "نعم" }, { en: "No, I need one", ar: "لا، محتاج واحدة" },
+                { en: "Yes", ar: "نعم" },
+                { en: "No, I need one", ar: "لا، محتاج واحدة" },
+                { en: "Not sure if I need one", ar: "مش متأكد إذا كنت محتاجها" },
               ], required: true },
             ],
           },
           {
-            title: { en: "Timeline", ar: "الموعد" },
+            title: { en: "Timeline", ar: "موعد الإطلاق" },
             icon: Clock,
             fields: [
-              { id: "deadline", label: { en: "When do you want to launch?", ar: "متى تريد الإطلاق؟" }, type: "select", options: [
+              { id: "deadline", label: { en: "When do you want to launch?", ar: "متى تريد إطلاق الحملة؟" }, type: "select", options: [
                 { en: "ASAP", ar: "في أسرع وقت" },
+                { en: "Within a week", ar: "خلال أسبوع" },
                 { en: "Within 2 weeks", ar: "خلال أسبوعين" },
                 { en: "Within a month", ar: "خلال شهر" },
                 { en: "Flexible", ar: "مرن" },
