@@ -879,6 +879,12 @@ const ar: Dict = {
   "admin.workflow.severity.critical": "حرج",
   "admin.workflow.resolve": "تحديد كمحلول",
   "admin.workflow.alertsCount": "{n} تنبيه نشط",
+  "admin.workflow.sources.total": "إجمالي الزوار",
+  "admin.workflow.sources.platforms": "منصة",
+  "admin.workflow.sources.topSource": "أعلى مصدر",
+  "admin.workflow.sources.lowSource": "أقل مصدر",
+  "admin.workflow.sources.highest": "الأعلى",
+  "admin.workflow.sources.lowest": "الأقل",
 
   // Common
   "common.loading": "جاري التحميل…",
