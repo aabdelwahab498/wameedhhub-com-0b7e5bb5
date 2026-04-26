@@ -20,20 +20,33 @@ const Auth = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialMode = searchParams.get("mode") === "signup" ? "signup" : "signin";
+  const switchAccount = searchParams.get("switch") === "1";
   const [mode, setMode] = useState<"signin" | "signup">(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [currentSession, setCurrentSession] = useState<Session | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate("/admin", { replace: true });
+      setCurrentSession(data.session);
+      // Only auto-redirect if NOT explicitly switching account and NOT explicitly visiting auth page
+      if (data.session && !switchAccount && !searchParams.get("mode")) {
+        navigate("/admin", { replace: true });
+      }
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
-      if (s) navigate("/admin", { replace: true });
+      setCurrentSession(s);
     });
     return () => sub.subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, searchParams, switchAccount]);
+
+  const handleSignOutCurrent = async () => {
+    await supabase.auth.signOut();
+    setCurrentSession(null);
+    toast.success(lang === "ar" ? "تم تسجيل الخروج من الحساب الحالي" : "Signed out from current account");
+  };
+
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
