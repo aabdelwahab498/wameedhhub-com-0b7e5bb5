@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
 import { Users, TrendingUp, DollarSign, Target } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from "recharts";
 
@@ -27,6 +28,8 @@ interface ChartPoint {
 }
 
 export default function AdminOverview() {
+  const { t, lang } = useI18n();
+  const locale = lang === "ar" ? "ar-EG" : undefined;
   const [stats, setStats] = useState<Stats>({
     totalLeads: 0, newLeads: 0, converted: 0, revenueCents: 0, todayRevenueCents: 0, conversionRate: 0,
   });
@@ -52,7 +55,6 @@ export default function AdminOverview() {
         .filter((p) => new Date(p.created_at) >= todayStart)
         .reduce((s, p) => s + p.amount, 0);
 
-      // Build last 14-day revenue chart
       const days: ChartPoint[] = [];
       for (let i = 13; i >= 0; i--) {
         const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
@@ -61,7 +63,7 @@ export default function AdminOverview() {
           .filter((p) => { const t = new Date(p.created_at); return t >= d && t < next; })
           .reduce((s, p) => s + p.amount, 0);
         days.push({
-          date: d.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+          date: d.toLocaleDateString(locale, { month: "short", day: "numeric" }),
           revenue: cents / 100,
         });
       }
@@ -75,20 +77,20 @@ export default function AdminOverview() {
       setActivities((notifs ?? []) as Activity[]);
       setLoading(false);
     })();
-  }, []);
+  }, [locale]);
 
   return (
-    <AdminLayout title="Overview" description="Your business at a glance.">
+    <AdminLayout title={t("admin.overview.title")} description={t("admin.overview.desc")}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        <StatCard icon={Users} label="Total leads" value={stats.totalLeads} hint={`${stats.newLeads} new`} />
-        <StatCard icon={Target} label="Conversion rate" value={`${stats.conversionRate.toFixed(1)}%`} hint={`${stats.converted} converted`} />
-        <StatCard icon={DollarSign} label="Revenue today" value={`$${(stats.todayRevenueCents / 100).toFixed(2)}`} />
-        <StatCard icon={TrendingUp} label="Total revenue" value={`$${(stats.revenueCents / 100).toFixed(2)}`} />
+        <StatCard icon={Users} label={t("admin.overview.totalLeads")} value={stats.totalLeads} hint={t("admin.overview.newCount").replace("{n}", String(stats.newLeads))} />
+        <StatCard icon={Target} label={t("admin.overview.conversion")} value={`${stats.conversionRate.toFixed(1)}%`} hint={t("admin.overview.convertedCount").replace("{n}", String(stats.converted))} />
+        <StatCard icon={DollarSign} label={t("admin.overview.revenueToday")} value={`$${(stats.todayRevenueCents / 100).toFixed(2)}`} />
+        <StatCard icon={TrendingUp} label={t("admin.overview.totalRevenue")} value={`$${(stats.revenueCents / 100).toFixed(2)}`} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 rounded-2xl bg-card border border-border p-6 shadow-card">
-          <h3 className="font-bold mb-4">Revenue (last 14 days)</h3>
+          <h3 className="font-bold mb-4">{t("admin.overview.revenueChart")}</h3>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chart}>
@@ -103,11 +105,11 @@ export default function AdminOverview() {
         </div>
 
         <div className="rounded-2xl bg-card border border-border p-6 shadow-card">
-          <h3 className="font-bold mb-4">Recent activity</h3>
+          <h3 className="font-bold mb-4">{t("admin.overview.recent")}</h3>
           {loading ? (
-            <p className="text-sm text-muted-foreground">Loading…</p>
+            <p className="text-sm text-muted-foreground">{t("admin.loading")}</p>
           ) : activities.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No activity yet.</p>
+            <p className="text-sm text-muted-foreground">{t("admin.overview.noActivity")}</p>
           ) : (
             <ul className="space-y-3">
               {activities.map((a) => (
@@ -117,7 +119,7 @@ export default function AdminOverview() {
                     <p className="text-sm font-medium truncate">{a.title}</p>
                     {a.body && <p className="text-xs text-muted-foreground truncate">{a.body}</p>}
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {new Date(a.created_at).toLocaleString()}
+                      {new Date(a.created_at).toLocaleString(locale)}
                     </p>
                   </div>
                 </li>

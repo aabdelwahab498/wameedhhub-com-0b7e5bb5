@@ -1,14 +1,11 @@
 import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
 import { Shield, User as UserIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -17,6 +14,7 @@ type AppRole = "admin" | "client";
 interface RoleRow { id: string; user_id: string; role: AppRole; created_at: string; }
 
 export default function AdminUsers() {
+  const { t } = useI18n();
   const [rows, setRows] = useState<RoleRow[]>([]);
   const [me, setMe] = useState<string | null>(null);
 
@@ -30,8 +28,6 @@ export default function AdminUsers() {
     setRows((data ?? []) as RoleRow[]);
   };
 
-  // Note: we cannot query auth.users from the client; show user IDs only.
-  // Aggregate roles by user_id for display.
   const userMap = new Map<string, AppRole[]>();
   for (const r of rows) {
     const arr = userMap.get(r.user_id) ?? [];
@@ -40,31 +36,29 @@ export default function AdminUsers() {
   }
 
   return (
-    <AdminLayout title="Users & Roles" description="Manage who can access the admin dashboard.">
+    <AdminLayout title={t("admin.users.title")} description={t("admin.users.desc")}>
       <div className="rounded-2xl bg-card border border-border p-6 shadow-card mb-6">
-        <h3 className="font-bold mb-2 flex items-center gap-2"><Shield className="h-4 w-4" /> Permissions model</h3>
-        <ul className="text-sm text-muted-foreground space-y-1 list-disc pl-5">
-          <li><strong>Admin</strong> — full access to leads, funnels, services, payments, settings.</li>
-          <li><strong>Client</strong> — default role for new signups. No admin access.</li>
+        <h3 className="font-bold mb-2 flex items-center gap-2"><Shield className="h-4 w-4" /> {t("admin.users.permissions")}</h3>
+        <ul className="text-sm text-muted-foreground space-y-1 list-disc ps-5">
+          <li><strong>Admin</strong> — {t("admin.users.adminDesc")}</li>
+          <li><strong>Client</strong> — {t("admin.users.clientDesc")}</li>
         </ul>
-        <p className="text-xs text-muted-foreground mt-3">
-          To promote a user to admin, ask them to sign up first, then update their role here.
-        </p>
+        <p className="text-xs text-muted-foreground mt-3">{t("admin.users.note")}</p>
       </div>
 
       <div className="rounded-2xl bg-card border border-border shadow-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>User ID</TableHead>
-              <TableHead>Roles</TableHead>
-              <TableHead>You?</TableHead>
+              <TableHead>{t("admin.users.col.userId")}</TableHead>
+              <TableHead>{t("admin.users.col.roles")}</TableHead>
+              <TableHead>{t("admin.users.col.you")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {Array.from(userMap.entries()).length === 0 ? (
               <TableRow><TableCell colSpan={3} className="text-center py-8 text-muted-foreground">
-                <UserIcon className="h-10 w-10 mx-auto mb-2 opacity-60" />No users.
+                <UserIcon className="h-10 w-10 mx-auto mb-2 opacity-60" />{t("admin.users.empty")}
               </TableCell></TableRow>
             ) : Array.from(userMap.entries()).map(([uid, roles]) => (
               <TableRow key={uid}>
@@ -76,7 +70,7 @@ export default function AdminUsers() {
                     ))}
                   </div>
                 </TableCell>
-                <TableCell>{uid === me && <Badge variant="outline">You</Badge>}</TableCell>
+                <TableCell>{uid === me && <Badge variant="outline">{t("admin.users.you")}</Badge>}</TableCell>
               </TableRow>
             ))}
           </TableBody>
