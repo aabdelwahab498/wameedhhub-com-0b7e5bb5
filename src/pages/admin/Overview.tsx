@@ -137,6 +137,43 @@ export default function AdminOverview() {
         <StatCard icon={TrendingUp} label={t("admin.overview.totalRevenue")} value={`$${(stats.revenueCents / 100).toFixed(2)}`} />
       </div>
 
+      {/* Team workflow pipeline */}
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-card mb-6">
+        <h3 className="mb-6 text-lg font-bold">{t("admin.workflow.pipelineTitle")}</h3>
+        <div className="overflow-x-auto pb-2">
+          <div className="flex items-center gap-2 min-w-max">
+            {[
+              { key: "ads", icon: Megaphone, count: pipeline.ads, color: "from-pink-500/20 to-rose-500/10 text-pink-500", link: "/admin/leads" },
+              { key: "form", icon: FileEdit, count: pipeline.newLeads, color: "from-blue-500/20 to-cyan-500/10 text-blue-500", link: "/admin/leads" },
+              { key: "deposit", icon: CreditCard, count: pipeline.depositTotal, color: "from-amber-500/20 to-yellow-500/10 text-amber-500", link: "/admin/payments" },
+              { key: "assign", icon: ListChecks, count: pipeline.depositPaid, color: "from-violet-500/20 to-purple-500/10 text-violet-500", link: "/admin/projects" },
+              { key: "execute", icon: Hammer, count: pipeline.inProgress, color: "from-orange-500/20 to-red-500/10 text-orange-500", link: "/admin/projects" },
+              { key: "review", icon: Eye, count: pipeline.inReview, color: "from-teal-500/20 to-emerald-500/10 text-teal-500", link: "/admin/projects" },
+              { key: "final", icon: Wallet, count: pipeline.finalPending, color: "from-amber-500/20 to-orange-500/10 text-amber-600", link: "/admin/payments" },
+              { key: "delivery", icon: PackageCheck, count: pipeline.delivered, color: "from-green-500/20 to-emerald-500/10 text-green-500", link: "/admin/projects" },
+              { key: "reviewStar", icon: Star, count: pipeline.reviews, color: "from-yellow-500/20 to-amber-500/10 text-yellow-500", link: "/admin/analytics" },
+            ].map((stage, idx, arr) => (
+              <div key={stage.key} className="flex items-center">
+                <Link to={stage.link} className="flex flex-col items-center gap-2 px-3 group">
+                  <div className={`grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br ${stage.color} ring-4 ring-background transition-transform group-hover:scale-105`}>
+                    <stage.icon className="h-6 w-6" />
+                  </div>
+                  <div className="text-xs font-semibold text-center max-w-[100px]">
+                    {t(`admin.workflow.stage.${stage.key}.title`)}
+                  </div>
+                  <div className="text-lg font-extrabold text-primary">
+                    {loading ? "—" : stage.count}
+                  </div>
+                </Link>
+                {idx < arr.length - 1 && (
+                  <div className="h-0.5 w-8 bg-gradient-to-r from-border to-border/30" />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 rounded-2xl bg-card border border-border p-6 shadow-card">
           <h3 className="font-bold mb-4">{t("admin.overview.revenueChart")}</h3>
