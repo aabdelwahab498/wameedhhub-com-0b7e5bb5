@@ -345,6 +345,7 @@ export default function AdminWorkflow() {
                 ))}
               </ul>
             )}
+            </div>
           </div>
         </div>
       </div>
