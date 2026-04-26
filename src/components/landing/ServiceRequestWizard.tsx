@@ -547,14 +547,14 @@ export const ServiceRequestWizard = () => {
     setSubmitting(true);
     try {
       const message = [
-        `Service: ${selectedService.title}`,
-        `Package: ${selectedPackage.name}`,
+        `Service: ${selectedService.title.en}`,
+        `Package: ${selectedPackage.name.en}`,
         `Estimated price: $${estimatedPrice}`,
         `Deposit: $${depositAmount}`,
         `WhatsApp: ${user.whatsapp}`,
         "",
         "Details:",
-        ...dynamicFields.map((f) => `- ${f.label}: ${answers[f.id] || "—"}`),
+        ...dynamicFields.map((f) => `- ${f.label.en}: ${answers[f.id] || "—"}`),
       ].join("\n");
 
       const { error } = await supabase.from("leads").insert({
@@ -574,21 +574,22 @@ export const ServiceRequestWizard = () => {
             email: user.email,
             phone: user.phone,
             whatsapp: user.whatsapp,
-            service: selectedService.title,
+            service: selectedService.title.en,
             serviceKey: service,
-            package: selectedPackage.name,
+            package: selectedPackage.name.en,
             estimatedPrice,
             depositAmount,
             answers,
+            language: lang,
           },
         })
         .catch(() => {});
 
       setSubmitted(true);
       setStep(STEPS.length - 1);
-      toast.success("Request submitted successfully!");
+      toast.success(ui.success);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Something went wrong";
+      const msg = err instanceof Error ? err.message : ui.somethingWrong;
       toast.error(msg);
     } finally {
       setSubmitting(false);
