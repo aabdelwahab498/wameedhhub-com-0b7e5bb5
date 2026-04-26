@@ -261,6 +261,129 @@ export type Database = {
           },
         ]
       }
+      project_status_log: {
+        Row: {
+          changed_by: string | null
+          created_at: string
+          from_status: Database["public"]["Enums"]["project_status"] | null
+          id: string
+          note: string | null
+          project_id: string
+          to_status: Database["public"]["Enums"]["project_status"]
+        }
+        Insert: {
+          changed_by?: string | null
+          created_at?: string
+          from_status?: Database["public"]["Enums"]["project_status"] | null
+          id?: string
+          note?: string | null
+          project_id: string
+          to_status: Database["public"]["Enums"]["project_status"]
+        }
+        Update: {
+          changed_by?: string | null
+          created_at?: string
+          from_status?: Database["public"]["Enums"]["project_status"] | null
+          id?: string
+          note?: string | null
+          project_id?: string
+          to_status?: Database["public"]["Enums"]["project_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_status_log_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          client_email: string
+          client_name: string | null
+          client_user_id: string | null
+          created_at: string
+          deadline: string | null
+          delivered_at: string | null
+          deposit_amount_cents: number
+          deposit_paid: boolean
+          description: string | null
+          final_paid: boolean
+          id: string
+          lead_id: string | null
+          service_id: string | null
+          status: Database["public"]["Enums"]["project_status"]
+          team_id: string | null
+          title: string
+          total_amount_cents: number
+          updated_at: string
+        }
+        Insert: {
+          client_email: string
+          client_name?: string | null
+          client_user_id?: string | null
+          created_at?: string
+          deadline?: string | null
+          delivered_at?: string | null
+          deposit_amount_cents?: number
+          deposit_paid?: boolean
+          description?: string | null
+          final_paid?: boolean
+          id?: string
+          lead_id?: string | null
+          service_id?: string | null
+          status?: Database["public"]["Enums"]["project_status"]
+          team_id?: string | null
+          title: string
+          total_amount_cents?: number
+          updated_at?: string
+        }
+        Update: {
+          client_email?: string
+          client_name?: string | null
+          client_user_id?: string | null
+          created_at?: string
+          deadline?: string | null
+          delivered_at?: string | null
+          deposit_amount_cents?: number
+          deposit_paid?: boolean
+          description?: string | null
+          final_paid?: boolean
+          id?: string
+          lead_id?: string | null
+          service_id?: string | null
+          status?: Database["public"]["Enums"]["project_status"]
+          team_id?: string | null
+          title?: string
+          total_amount_cents?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_categories: {
         Row: {
           color: string | null
@@ -329,6 +452,131 @@ export type Database = {
           },
         ]
       }
+      tasks: {
+        Row: {
+          assigned_to: string | null
+          completed_at: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          id: string
+          position: number
+          priority: Database["public"]["Enums"]["task_priority"]
+          project_id: string
+          status: Database["public"]["Enums"]["task_status"]
+          team_id: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          position?: number
+          priority?: Database["public"]["Enums"]["task_priority"]
+          project_id: string
+          status?: Database["public"]["Enums"]["task_status"]
+          team_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          position?: number
+          priority?: Database["public"]["Enums"]["task_priority"]
+          project_id?: string
+          status?: Database["public"]["Enums"]["task_status"]
+          team_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_members: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          id: string
+          is_lead: boolean
+          team_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          is_lead?: boolean
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          is_lead?: boolean
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teams: {
+        Row: {
+          color: string | null
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          team_type: Database["public"]["Enums"]["team_type"]
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          team_type: Database["public"]["Enums"]["team_type"]
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          team_type?: Database["public"]["Enums"]["team_type"]
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -362,14 +610,41 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_team_member: {
+        Args: { _team_id: string; _user_id: string }
+        Returns: boolean
+      }
+      user_team_ids: {
+        Args: { _user_id: string }
+        Returns: {
+          team_id: string
+        }[]
+      }
     }
     Enums: {
-      app_role: "admin" | "client"
+      app_role: "admin" | "client" | "team_member"
       funnel_status: "draft" | "active" | "archived"
       funnel_step_type: "landing" | "offer" | "checkout" | "thank_you"
       lead_status: "new" | "contacted" | "converted" | "lost"
       notification_type: "new_lead" | "new_payment" | "system"
       payment_status: "pending" | "succeeded" | "failed" | "refunded"
+      project_status:
+        | "awaiting_deposit"
+        | "pending_assignment"
+        | "in_progress"
+        | "in_review"
+        | "awaiting_final_payment"
+        | "delivered"
+        | "cancelled"
+      task_priority: "low" | "medium" | "high" | "urgent"
+      task_status: "todo" | "in_progress" | "in_review" | "done" | "blocked"
+      team_type:
+        | "design"
+        | "development"
+        | "marketing"
+        | "content"
+        | "web"
+        | "systems"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -497,12 +772,31 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "client"],
+      app_role: ["admin", "client", "team_member"],
       funnel_status: ["draft", "active", "archived"],
       funnel_step_type: ["landing", "offer", "checkout", "thank_you"],
       lead_status: ["new", "contacted", "converted", "lost"],
       notification_type: ["new_lead", "new_payment", "system"],
       payment_status: ["pending", "succeeded", "failed", "refunded"],
+      project_status: [
+        "awaiting_deposit",
+        "pending_assignment",
+        "in_progress",
+        "in_review",
+        "awaiting_final_payment",
+        "delivered",
+        "cancelled",
+      ],
+      task_priority: ["low", "medium", "high", "urgent"],
+      task_status: ["todo", "in_progress", "in_review", "done", "blocked"],
+      team_type: [
+        "design",
+        "development",
+        "marketing",
+        "content",
+        "web",
+        "systems",
+      ],
     },
   },
 } as const
