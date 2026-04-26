@@ -23,6 +23,7 @@ import AdminNotifications from "./pages/admin/Notifications.tsx";
 import AdminSettings from "./pages/admin/Settings.tsx";
 import AdminProjects from "./pages/admin/Projects.tsx";
 import AdminProjectDetail from "./pages/admin/ProjectDetail.tsx";
+import AdminCampaigns from "./pages/admin/Campaigns.tsx";
 import TeamDashboard from "./pages/team/TeamDashboard.tsx";
 import TeamProjects from "./pages/team/TeamProjects.tsx";
 import ClientDashboard from "./pages/client/ClientDashboard.tsx";
@@ -46,6 +47,7 @@ const App = () => (
               <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
               <Route path="/admin" element={<AdminOverview />} />
               <Route path="/admin/workflow" element={<AdminWorkflow />} />
+              <Route path="/admin/campaigns" element={<AdminCampaigns />} />
               <Route path="/admin/leads" element={<AdminLeads />} />
               <Route path="/admin/leads/:id" element={<AdminLeadDetail />} />
               <Route path="/admin/funnels" element={<AdminFunnels />} />

@@ -14,6 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
+      ad_campaigns: {
+        Row: {
+          budget_cents: number
+          clicks: number
+          conversions: number
+          created_at: string
+          creative_url: string | null
+          currency: string
+          end_date: string | null
+          id: string
+          impressions: number
+          name: string
+          notes: string | null
+          platform: Database["public"]["Enums"]["ad_platform"]
+          platform_url: string
+          spend_cents: number
+          start_date: string | null
+          status: Database["public"]["Enums"]["ad_campaign_status"]
+          updated_at: string
+          utm_campaign: string | null
+        }
+        Insert: {
+          budget_cents?: number
+          clicks?: number
+          conversions?: number
+          created_at?: string
+          creative_url?: string | null
+          currency?: string
+          end_date?: string | null
+          id?: string
+          impressions?: number
+          name: string
+          notes?: string | null
+          platform?: Database["public"]["Enums"]["ad_platform"]
+          platform_url: string
+          spend_cents?: number
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["ad_campaign_status"]
+          updated_at?: string
+          utm_campaign?: string | null
+        }
+        Update: {
+          budget_cents?: number
+          clicks?: number
+          conversions?: number
+          created_at?: string
+          creative_url?: string | null
+          currency?: string
+          end_date?: string | null
+          id?: string
+          impressions?: number
+          name?: string
+          notes?: string | null
+          platform?: Database["public"]["Enums"]["ad_platform"]
+          platform_url?: string
+          spend_cents?: number
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["ad_campaign_status"]
+          updated_at?: string
+          utm_campaign?: string | null
+        }
+        Relationships: []
+      }
       app_settings: {
         Row: {
           contact_email: string | null
@@ -680,6 +743,18 @@ export type Database = {
       }
     }
     Enums: {
+      ad_campaign_status: "draft" | "active" | "paused" | "ended"
+      ad_platform:
+        | "facebook"
+        | "instagram"
+        | "meta"
+        | "tiktok"
+        | "google"
+        | "youtube"
+        | "snapchat"
+        | "twitter"
+        | "linkedin"
+        | "other"
       app_role: "admin" | "client" | "team_member"
       funnel_status: "draft" | "active" | "archived"
       funnel_step_type: "landing" | "offer" | "checkout" | "thank_you"
@@ -839,6 +914,19 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      ad_campaign_status: ["draft", "active", "paused", "ended"],
+      ad_platform: [
+        "facebook",
+        "instagram",
+        "meta",
+        "tiktok",
+        "google",
+        "youtube",
+        "snapchat",
+        "twitter",
+        "linkedin",
+        "other",
+      ],
       app_role: ["admin", "client", "team_member"],
       funnel_status: ["draft", "active", "archived"],
       funnel_step_type: ["landing", "offer", "checkout", "thank_you"],
