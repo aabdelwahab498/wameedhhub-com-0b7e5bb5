@@ -88,6 +88,28 @@ export function AdminSidebar() {
         {renderGroup(t("admin.sidebar.insights"), insightsItems)}
         {renderGroup(t("admin.sidebar.admin"), adminItems)}
       </SidebarContent>
+      <SidebarFooter className="border-t border-sidebar-border p-2 gap-1">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild tooltip={lang === "ar" ? "الصفحة الرئيسية" : "Back to site"}>
+              <Link to="/" className={linkClass}>
+                <Home className="h-4 w-4 shrink-0" />
+                {!collapsed && <span>{lang === "ar" ? "الصفحة الرئيسية" : "Back to site"}</span>}
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={handleLogout}
+              tooltip={lang === "ar" ? "تسجيل الخروج" : "Sign out"}
+              className={`${linkClass} text-destructive hover:text-destructive`}
+            >
+              <LogOut className="h-4 w-4 shrink-0" />
+              {!collapsed && <span>{lang === "ar" ? "تسجيل الخروج" : "Sign out"}</span>}
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }
