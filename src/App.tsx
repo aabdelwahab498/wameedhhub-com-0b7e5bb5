@@ -55,6 +55,11 @@ const App = () => (
               <Route path="/admin/analytics" element={<AdminAnalytics />} />
               <Route path="/admin/notifications" element={<AdminNotifications />} />
               <Route path="/admin/settings" element={<AdminSettings />} />
+              <Route path="/admin/projects" element={<AdminProjects />} />
+              <Route path="/admin/projects/:id" element={<AdminProjectDetail />} />
+              <Route path="/team" element={<TeamDashboard />} />
+              <Route path="/team/projects" element={<TeamProjects />} />
+              <Route path="/client" element={<ClientDashboard />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
