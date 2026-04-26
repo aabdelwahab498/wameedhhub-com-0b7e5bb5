@@ -209,6 +209,21 @@ export default function AdminLeadDetail() {
             <h3 className="font-bold mb-2">{t("admin.lead.contact")}</h3>
             <div className="flex items-center gap-2"><Mail className="h-4 w-4 text-muted-foreground" /> {lead.email}</div>
             {lead.phone && <div className="flex items-center gap-2"><Phone className="h-4 w-4 text-muted-foreground" /> {lead.phone}</div>}
+            {(() => {
+              const parsed = parseServiceRequest(lead.message);
+              if (!parsed?.whatsapp) return null;
+              const wa = parsed.whatsapp.replace(/[^\d]/g, "");
+              return (
+                <a
+                  href={`https://wa.me/${wa}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2 text-primary hover:underline"
+                >
+                  <MessageCircle className="h-4 w-4" /> {parsed.whatsapp}
+                </a>
+              );
+            })()}
             <div className="flex items-center gap-2"><Calendar className="h-4 w-4 text-muted-foreground" /> {new Date(lead.created_at).toLocaleString(locale)}</div>
             {lead.source && <Badge variant="secondary">{lead.source}</Badge>}
           </div>
