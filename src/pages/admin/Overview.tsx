@@ -2,8 +2,12 @@ import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
-import { Users, TrendingUp, DollarSign, Target } from "lucide-react";
+import {
+  Users, TrendingUp, DollarSign, Target,
+  Megaphone, FileEdit, CreditCard, ListChecks, Hammer, Eye, Wallet, PackageCheck, Star,
+} from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from "recharts";
+import { Link } from "react-router-dom";
 
 interface Stats {
   totalLeads: number;
