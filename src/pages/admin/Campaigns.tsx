@@ -62,6 +62,11 @@ const platformIcon = (p: Platform) => {
     case "facebook": case "meta": return Facebook;
     case "instagram": return Instagram;
     case "youtube": return Youtube;
+    case "tiktok": return Music2;
+    case "google": return Chrome;
+    case "linkedin": return Linkedin;
+    case "snapchat": return Ghost;
+    case "twitter": return Twitter;
     default: return Megaphone;
   }
 };
@@ -73,9 +78,25 @@ const platformColor = (p: Platform): string => {
     case "tiktok": return "text-foreground bg-foreground/10";
     case "google": return "text-amber-500 bg-amber-500/10";
     case "youtube": return "text-red-500 bg-red-500/10";
+    case "linkedin": return "text-sky-600 bg-sky-600/10";
+    case "snapchat": return "text-yellow-500 bg-yellow-500/10";
+    case "twitter": return "text-foreground bg-foreground/10";
     default: return "text-muted-foreground bg-muted";
   }
 };
+
+// Quick-pick platform shortcuts for the form
+const platformShortcuts: { key: Platform; label: string; url: string }[] = [
+  { key: "facebook", label: "Facebook", url: "https://www.facebook.com/" },
+  { key: "instagram", label: "Instagram", url: "https://www.instagram.com/" },
+  { key: "meta", label: "Meta Ads", url: "https://business.facebook.com/adsmanager/" },
+  { key: "tiktok", label: "TikTok", url: "https://ads.tiktok.com/" },
+  { key: "google", label: "Google Ads", url: "https://ads.google.com/" },
+  { key: "youtube", label: "YouTube", url: "https://www.youtube.com/" },
+  { key: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/campaignmanager/" },
+  { key: "snapchat", label: "Snapchat", url: "https://ads.snapchat.com/" },
+  { key: "twitter", label: "X / Twitter", url: "https://ads.x.com/" },
+];
 
 const statusColor = (s: Status) => {
   switch (s) {
