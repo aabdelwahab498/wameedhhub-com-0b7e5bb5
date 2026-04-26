@@ -700,7 +700,9 @@ export const ServiceRequestWizard = () => {
                       <h4 className="font-semibold text-base">{tr(section.title)}</h4>
                     </div>
                     <div className="space-y-4">
-                      {section.fields.map((f) => (
+                      {section.fields.map((f) => {
+                        if (f.showIf && answers[f.showIf.field] !== f.showIf.equals) return null;
+                        return (
                         <div key={f.id} className="space-y-2">
                           <Label htmlFor={f.id}>
                             {tr(f.label)} {f.required && <span className="text-destructive">*</span>}
@@ -728,6 +730,12 @@ export const ServiceRequestWizard = () => {
                               rows={3}
                               maxLength={1000}
                             />
+                          ) : f.type === "colorPalette" ? (
+                            <ColorPaletteField
+                              value={answers[f.id] || ""}
+                              onChange={(v) => setAnswers({ ...answers, [f.id]: v })}
+                              lang={lang}
+                            />
                           ) : (
                             <Input
                               id={f.id}
@@ -739,7 +747,8 @@ export const ServiceRequestWizard = () => {
                             />
                           )}
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 );
