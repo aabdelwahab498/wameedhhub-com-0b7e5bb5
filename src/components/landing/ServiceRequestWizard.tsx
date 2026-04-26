@@ -112,43 +112,180 @@ export const ServiceRequestWizard = () => {
 
   const progress = ((step + 1) / STEPS.length) * 100;
 
-  const dynamicFields = useMemo(() => {
+  const fieldSections = useMemo<FieldSection[]>(() => {
     switch (service) {
+      case "website":
+        return [
+          {
+            title: "Project understanding",
+            icon: Target,
+            fields: [
+              { id: "websiteType", label: "Website type", type: "select", options: ["Business website", "E-commerce store", "Landing page", "Web app / SaaS"], required: true },
+              { id: "mainGoal", label: "Main goal", type: "select", options: ["Sales", "Lead generation", "Showcase services", "Bookings"], required: true },
+            ],
+          },
+          {
+            title: "Project scope",
+            icon: PackageIcon,
+            fields: [
+              { id: "pages", label: "Number of pages", type: "number", placeholder: "e.g. 5", required: true },
+              { id: "contentReady", label: "Do you have content ready? (texts / images)", type: "select", options: ["Yes, fully ready", "Partially ready", "No, I need help"], required: true },
+            ],
+          },
+          {
+            title: "Design",
+            icon: Palette,
+            fields: [
+              { id: "references", label: "Any website example you like? (URLs)", type: "textarea", placeholder: "Paste 1-3 inspiration URLs", required: false },
+              { id: "brandIdentity", label: "Do you have brand identity? (Logo / Colors)", type: "select", options: ["Yes, complete identity", "Logo only", "No, I need design"], required: true },
+            ],
+          },
+          {
+            title: "Technical",
+            icon: Settings2,
+            fields: [
+              { id: "needsDashboard", label: "Do you need an admin dashboard?", type: "select", options: ["Yes", "No", "Not sure"], required: true },
+              { id: "needsPayment", label: "Do you need online payment integration?", type: "select", options: ["Yes", "No", "Maybe later"], required: true },
+            ],
+          },
+          {
+            title: "Timeline",
+            icon: Clock,
+            fields: [
+              { id: "deadline", label: "When do you want it delivered?", type: "select", options: ["ASAP (within 2 weeks)", "1 month", "2-3 months", "Flexible"], required: true },
+            ],
+          },
+        ];
       case "ads":
         return [
-          { id: "budget", label: "Monthly ad budget (USD)", type: "number", placeholder: "e.g. 1000", required: true },
-          { id: "businessType", label: "Business type", type: "text", placeholder: "e.g. E-commerce, SaaS, Local store", required: true },
-          { id: "goal", label: "Campaign goal", type: "select", options: ["Leads", "Sales", "Brand awareness", "App installs"], required: true },
-          { id: "audience", label: "Target audience / location", type: "text", placeholder: "e.g. Women 25-40, Cairo", required: false },
+          {
+            title: "Business",
+            icon: Target,
+            fields: [
+              { id: "businessType", label: "Business type", type: "text", placeholder: "e.g. E-commerce, SaaS, Local store", required: true },
+              { id: "goal", label: "Campaign goal", type: "select", options: ["Leads", "Sales", "Brand awareness", "App installs"], required: true },
+            ],
+          },
+          {
+            title: "Budget & audience",
+            icon: PackageIcon,
+            fields: [
+              { id: "budget", label: "Monthly ad budget (USD)", type: "number", placeholder: "e.g. 1000", required: true },
+              { id: "audience", label: "Target audience / location", type: "text", placeholder: "e.g. Women 25-40, Cairo", required: false },
+            ],
+          },
+          {
+            title: "Assets",
+            icon: Palette,
+            fields: [
+              { id: "creatives", label: "Do you have creatives ready? (images / videos)", type: "select", options: ["Yes", "Partially", "No, I need design"], required: true },
+              { id: "landingPage", label: "Do you have a landing page?", type: "select", options: ["Yes", "No, I need one"], required: true },
+            ],
+          },
+          {
+            title: "Timeline",
+            icon: Clock,
+            fields: [
+              { id: "deadline", label: "When do you want to launch?", type: "select", options: ["ASAP", "Within 2 weeks", "Within a month", "Flexible"], required: true },
+            ],
+          },
         ];
       case "chatbot":
         return [
-          { id: "platform", label: "Platform", type: "select", options: ["WhatsApp", "Facebook Messenger", "Instagram", "Website widget"], required: true },
-          { id: "useCase", label: "Main use case", type: "select", options: ["Lead qualification", "Customer support", "Bookings", "Sales / orders"], required: true },
-          { id: "integrations", label: "Integrations needed", type: "text", placeholder: "e.g. CRM, Google Sheets, Stripe", required: false },
-        ];
-      case "website":
-        return [
-          { id: "websiteType", label: "Website type", type: "select", options: ["Landing page", "Business website", "E-commerce", "Web app"], required: true },
-          { id: "pages", label: "Number of pages", type: "number", placeholder: "e.g. 5", required: true },
-          { id: "references", label: "Reference websites you like", type: "textarea", placeholder: "Paste 1-3 URLs", required: false },
+          {
+            title: "Platform & purpose",
+            icon: Target,
+            fields: [
+              { id: "platform", label: "Platform", type: "select", options: ["WhatsApp", "Facebook Messenger", "Instagram", "Website widget"], required: true },
+              { id: "useCase", label: "Main use case", type: "select", options: ["Lead qualification", "Customer support", "Bookings", "Sales / orders"], required: true },
+            ],
+          },
+          {
+            title: "Scope",
+            icon: PackageIcon,
+            fields: [
+              { id: "languages", label: "Supported languages", type: "select", options: ["Arabic only", "English only", "Arabic + English", "Other"], required: true },
+              { id: "integrations", label: "Integrations needed", type: "text", placeholder: "e.g. CRM, Google Sheets, Stripe", required: false },
+            ],
+          },
+          {
+            title: "Technical",
+            icon: Settings2,
+            fields: [
+              { id: "humanHandoff", label: "Do you need human handoff?", type: "select", options: ["Yes", "No"], required: true },
+              { id: "aiPowered", label: "AI-powered (GPT) or rule-based?", type: "select", options: ["AI-powered (smart)", "Rule-based (flows)", "Hybrid"], required: true },
+            ],
+          },
+          {
+            title: "Timeline",
+            icon: Clock,
+            fields: [
+              { id: "deadline", label: "Desired delivery date", type: "select", options: ["ASAP", "Within 2 weeks", "Within a month", "Flexible"], required: true },
+            ],
+          },
         ];
       case "custom":
         return [
-          { id: "systemType", label: "System type", type: "select", options: ["Internal dashboard", "Booking system", "CRM", "Marketplace", "Other"], required: true },
-          { id: "users", label: "Expected number of users", type: "number", placeholder: "e.g. 50", required: true },
-          { id: "description", label: "Describe what the system should do", type: "textarea", placeholder: "Main features, integrations, workflows…", required: true },
+          {
+            title: "System overview",
+            icon: Target,
+            fields: [
+              { id: "systemType", label: "System type", type: "select", options: ["Internal dashboard", "Booking system", "CRM", "Marketplace", "Other"], required: true },
+              { id: "description", label: "Describe what the system should do", type: "textarea", placeholder: "Main features, workflows…", required: true },
+            ],
+          },
+          {
+            title: "Scale",
+            icon: PackageIcon,
+            fields: [
+              { id: "users", label: "Expected number of users", type: "number", placeholder: "e.g. 50", required: true },
+              { id: "roles", label: "User roles needed", type: "text", placeholder: "e.g. Admin, Manager, Customer", required: false },
+            ],
+          },
+          {
+            title: "Integrations",
+            icon: Settings2,
+            fields: [
+              { id: "integrations", label: "Required integrations", type: "text", placeholder: "e.g. Stripe, WhatsApp API, Google Sheets", required: false },
+              { id: "auth", label: "Authentication method", type: "select", options: ["Email + password", "Social login (Google)", "Phone OTP", "Not sure"], required: false },
+            ],
+          },
+          {
+            title: "Timeline",
+            icon: Clock,
+            fields: [
+              { id: "deadline", label: "When do you need it delivered?", type: "select", options: ["ASAP", "1 month", "2-3 months", "Flexible"], required: true },
+            ],
+          },
         ];
       case "courses":
         return [
-          { id: "courseInterest", label: "Course interest", type: "select", options: ["Marketing", "Freelancing", "E-commerce", "Mini SaaS", "AI Publishing"], required: true },
-          { id: "level", label: "Your current level", type: "select", options: ["Beginner", "Intermediate", "Advanced"], required: true },
-          { id: "goal", label: "What do you want to achieve?", type: "textarea", placeholder: "e.g. Launch a freelance career in 3 months", required: false },
+          {
+            title: "Your interest",
+            icon: Target,
+            fields: [
+              { id: "courseInterest", label: "Course interest", type: "select", options: ["Marketing", "Freelancing", "E-commerce", "Mini SaaS", "AI Publishing"], required: true },
+              { id: "level", label: "Your current level", type: "select", options: ["Beginner", "Intermediate", "Advanced"], required: true },
+            ],
+          },
+          {
+            title: "Goals",
+            icon: PackageIcon,
+            fields: [
+              { id: "goal", label: "What do you want to achieve?", type: "textarea", placeholder: "e.g. Launch a freelance career in 3 months", required: true },
+              { id: "timePerWeek", label: "Hours you can dedicate per week", type: "select", options: ["1-3 hours", "4-7 hours", "8+ hours"], required: false },
+            ],
+          },
         ];
       default:
         return [];
     }
   }, [service]);
+
+  const dynamicFields = useMemo(
+    () => fieldSections.flatMap((s) => s.fields),
+    [fieldSections]
+  );
 
   const validateDynamic = (): boolean => {
     for (const f of dynamicFields) {
