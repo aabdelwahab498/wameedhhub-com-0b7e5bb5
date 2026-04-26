@@ -102,6 +102,40 @@ const Auth = () => {
             {mode === "signin" ? "Welcome back." : "Start building funnels in minutes."}
           </p>
 
+          {currentSession && (
+            <div className="mb-5 rounded-xl border border-border bg-muted/40 p-4 text-sm space-y-3">
+              <div>
+                <p className="font-semibold text-foreground">
+                  {lang === "ar" ? "أنت مسجّل دخول بالفعل" : "You're already signed in"}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1 break-all">
+                  {currentSession.user.email}
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Button
+                  type="button"
+                  variant="hero"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => navigate("/admin")}
+                >
+                  {lang === "ar" ? "الذهاب للداشبورد" : "Go to Dashboard"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                  onClick={handleSignOutCurrent}
+                >
+                  <LogOut className="h-4 w-4" />
+                  {lang === "ar" ? "تسجيل دخول بحساب آخر" : "Sign in with another account"}
+                </Button>
+              </div>
+            </div>
+          )}
+
           <form onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">{t("auth.email")}</Label>
