@@ -31,6 +31,23 @@ interface ChartPoint {
   revenue: number;
 }
 
+interface PipelineCounts {
+  ads: number;
+  newLeads: number;
+  depositTotal: number;
+  depositPaid: number;
+  inProgress: number;
+  inReview: number;
+  finalPending: number;
+  delivered: number;
+  reviews: number;
+}
+
+const initialPipeline: PipelineCounts = {
+  ads: 0, newLeads: 0, depositTotal: 0, depositPaid: 0,
+  inProgress: 0, inReview: 0, finalPending: 0, delivered: 0, reviews: 0,
+};
+
 export default function AdminOverview() {
   const { t, lang } = useI18n();
   const locale = lang === "ar" ? "ar-EG" : undefined;
