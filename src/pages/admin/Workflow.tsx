@@ -153,7 +153,11 @@ export default function AdminWorkflow() {
     Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
 
   return (
-    <AdminLayout title={t("admin.workflow.title")} description={t("admin.workflow.subtitle")}>
+    <AdminLayout
+      title={t("admin.workflow.title")}
+      description={t("admin.workflow.subtitle")}
+      actions={<SourcesCompareCard leads={leads} t={t} />}
+    >
       <div className="space-y-6">
         {/* Header bar with rescan */}
         <div className="flex flex-wrap items-center justify-between gap-3">
