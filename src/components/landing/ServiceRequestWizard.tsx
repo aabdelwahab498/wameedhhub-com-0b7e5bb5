@@ -286,6 +286,7 @@ export const ServiceRequestWizard = () => {
                 { en: "Logo only", ar: "لوجو فقط" },
                 { en: "No, I need design", ar: "لا، محتاج تصميم" },
               ], required: true },
+              { id: "preferredColor", label: { en: "Preferred / closest brand color", ar: "اللون المفضل أو الأقرب لهويتك" }, type: "colorPalette", required: false, showIf: { field: "brandIdentity", equals: "Yes, complete identity" } },
             ],
           },
           {
