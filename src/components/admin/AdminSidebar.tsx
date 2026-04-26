@@ -15,8 +15,9 @@ import {
 
 export function AdminSidebar() {
   const { state } = useSidebar();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const collapsed = state === "collapsed";
+  const side = lang === "ar" ? "right" : "left";
 
   const mainItems = [
     { key: "overview", url: "/admin", icon: LayoutDashboard, end: true },
@@ -61,7 +62,7 @@ export function AdminSidebar() {
   );
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" side={side}>
       <SidebarContent>
         <div className="flex items-center gap-2 px-4 py-5 border-b border-sidebar-border">
           <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
