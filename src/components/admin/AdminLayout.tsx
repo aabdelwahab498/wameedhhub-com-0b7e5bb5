@@ -1,13 +1,13 @@
 import { ReactNode, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AdminSidebar } from "./AdminSidebar";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/lib/theme";
-import { Moon, Sun, LogOut, Bell, ShieldAlert } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
+import { Moon, Sun, LogOut, Bell, ShieldAlert, Globe } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Link } from "react-router-dom";
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -19,6 +19,7 @@ interface AdminLayoutProps {
 export function AdminLayout({ children, title, description, actions }: AdminLayoutProps) {
   const navigate = useNavigate();
   const { theme, toggle } = useTheme();
+  const { t, lang, setLang } = useI18n();
   const [checking, setChecking] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [unread, setUnread] = useState(0);
@@ -60,7 +61,7 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
   };
 
   if (checking) {
-    return <div className="min-h-screen grid place-items-center text-muted-foreground">Loading…</div>;
+    return <div className="min-h-screen grid place-items-center text-muted-foreground">{t("admin.loading")}</div>;
   }
 
   if (!isAdmin) {
@@ -68,12 +69,10 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
       <div className="min-h-screen grid place-items-center px-4">
         <div className="rounded-2xl bg-card border border-border p-8 text-center max-w-md">
           <ShieldAlert className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-          <h2 className="text-xl font-bold mb-2">Admin access required</h2>
-          <p className="text-sm text-muted-foreground mb-6">
-            Your account does not have admin permissions.
-          </p>
+          <h2 className="text-xl font-bold mb-2">{t("admin.accessRequired")}</h2>
+          <p className="text-sm text-muted-foreground mb-6">{t("admin.accessRequiredBody")}</p>
           <Button onClick={signOut} variant="outline">
-            <LogOut className="h-4 w-4" /> Sign out
+            <LogOut className="h-4 w-4" /> {t("admin.signOut")}
           </Button>
         </div>
       </div>
@@ -85,11 +84,21 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
       <div className="min-h-screen flex w-full bg-background">
         <AdminSidebar />
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 border-b border-border bg-card/50 backdrop-blur-md flex items-center px-4 gap-3 sticky top-0 z-10">
+          <header className="h-14 border-b border-border bg-card/50 backdrop-blur-md flex items-center px-4 gap-2 sticky top-0 z-10">
             <SidebarTrigger />
             <div className="flex-1" />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLang(lang === "en" ? "ar" : "en")}
+              aria-label="Toggle language"
+              className="rounded-full px-2"
+            >
+              <Globe className="h-4 w-4" />
+              <span className="ms-1 text-xs font-semibold">{lang === "en" ? "AR" : "EN"}</span>
+            </Button>
             <Link to="/admin/notifications" className="relative">
-              <Button variant="ghost" size="icon" aria-label="Notifications">
+              <Button variant="ghost" size="icon" aria-label={t("admin.notifications")}>
                 <Bell className="h-4 w-4" />
                 {unread > 0 && (
                   <Badge className="absolute -top-1 -right-1 h-5 min-w-5 px-1 text-[10px]" variant="destructive">
@@ -102,7 +111,7 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
             <Button variant="ghost" size="sm" onClick={signOut}>
-              <LogOut className="h-4 w-4" /> Sign out
+              <LogOut className="h-4 w-4" /> {t("admin.signOut")}
             </Button>
           </header>
 
