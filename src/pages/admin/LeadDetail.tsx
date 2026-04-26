@@ -26,6 +26,7 @@ interface ParsedRequest {
   packageName?: string;
   estimatedPrice?: string;
   deposit?: string;
+  whatsapp?: string;
   details: { label: string; value: string }[];
   raw: string;
 }
@@ -41,6 +42,7 @@ function parseServiceRequest(message: string | null): ParsedRequest | null {
   const packageName = get("Package:");
   const estimatedPrice = get("Estimated price:");
   const deposit = get("Deposit:");
+  const whatsapp = get("WhatsApp:");
 
   const detailsIdx = lines.findIndex((l) => l.trim() === "Details:");
   const details: { label: string; value: string }[] = [];
@@ -53,7 +55,7 @@ function parseServiceRequest(message: string | null): ParsedRequest | null {
 
   // Only treat as service request if at least the service line is present.
   if (!service && !packageName && details.length === 0) return null;
-  return { service, packageName, estimatedPrice, deposit, details, raw: message };
+  return { service, packageName, estimatedPrice, deposit, whatsapp, details, raw: message };
 }
 
 export default function AdminLeadDetail() {
