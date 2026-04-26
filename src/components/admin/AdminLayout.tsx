@@ -1,0 +1,123 @@
+import { ReactNode, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { AdminSidebar } from "./AdminSidebar";
+import { Button } from "@/components/ui/button";
+import { useTheme } from "@/lib/theme";
+import { Moon, Sun, LogOut, Bell, ShieldAlert } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Link } from "react-router-dom";
+
+interface AdminLayoutProps {
+  children: ReactNode;
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+}
+
+export function AdminLayout({ children, title, description, actions }: AdminLayoutProps) {
+  const navigate = useNavigate();
+  const { theme, toggle } = useTheme();
+  const [checking, setChecking] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    let mounted = true;
+    const init = async () => {
+      const { data: sess } = await supabase.auth.getSession();
+      if (!sess.session) {
+        navigate("/auth", { replace: true });
+        return;
+      }
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", sess.session.user.id);
+      const admin = roles?.some((r) => r.role === "admin") ?? false;
+      if (!mounted) return;
+      setIsAdmin(admin);
+      setChecking(false);
+
+      if (admin) {
+        const { count } = await supabase
+          .from("notifications")
+          .select("*", { count: "exact", head: true })
+          .eq("read", false);
+        setUnread(count ?? 0);
+      }
+    };
+    init();
+    return () => {
+      mounted = false;
+    };
+  }, [navigate]);
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    navigate("/auth", { replace: true });
+  };
+
+  if (checking) {
+    return <div className="min-h-screen grid place-items-center text-muted-foreground">Loading…</div>;
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen grid place-items-center px-4">
+        <div className="rounded-2xl bg-card border border-border p-8 text-center max-w-md">
+          <ShieldAlert className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+          <h2 className="text-xl font-bold mb-2">Admin access required</h2>
+          <p className="text-sm text-muted-foreground mb-6">
+            Your account does not have admin permissions.
+          </p>
+          <Button onClick={signOut} variant="outline">
+            <LogOut className="h-4 w-4" /> Sign out
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full bg-background">
+        <AdminSidebar />
+        <div className="flex-1 flex flex-col min-w-0">
+          <header className="h-14 border-b border-border bg-card/50 backdrop-blur-md flex items-center px-4 gap-3 sticky top-0 z-10">
+            <SidebarTrigger />
+            <div className="flex-1" />
+            <Link to="/admin/notifications" className="relative">
+              <Button variant="ghost" size="icon" aria-label="Notifications">
+                <Bell className="h-4 w-4" />
+                {unread > 0 && (
+                  <Badge className="absolute -top-1 -right-1 h-5 min-w-5 px-1 text-[10px]" variant="destructive">
+                    {unread}
+                  </Badge>
+                )}
+              </Button>
+            </Link>
+            <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme">
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={signOut}>
+              <LogOut className="h-4 w-4" /> Sign out
+            </Button>
+          </header>
+
+          <main className="flex-1 p-6 lg:p-8 overflow-x-hidden">
+            <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
+              <div>
+                <h1 className="text-2xl lg:text-3xl font-bold">{title}</h1>
+                {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
+              </div>
+              {actions}
+            </div>
+            {children}
+          </main>
+        </div>
+      </div>
+    </SidebarProvider>
+  );
+}
