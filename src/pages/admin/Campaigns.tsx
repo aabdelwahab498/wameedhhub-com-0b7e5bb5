@@ -153,9 +153,9 @@ export default function AdminCampaigns() {
 
   useEffect(() => { load(); }, []);
 
-  const openNew = () => {
+  const openNew = (prefillUrl?: string) => {
     setEditing(null);
-    setForm(blankForm);
+    setForm({ ...blankForm, platform_url: prefillUrl ?? "" });
     setOpen(true);
   };
 
