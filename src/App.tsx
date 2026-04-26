@@ -21,6 +21,11 @@ import AdminUsers from "./pages/admin/Users.tsx";
 import AdminAnalytics from "./pages/admin/Analytics.tsx";
 import AdminNotifications from "./pages/admin/Notifications.tsx";
 import AdminSettings from "./pages/admin/Settings.tsx";
+import AdminProjects from "./pages/admin/Projects.tsx";
+import AdminProjectDetail from "./pages/admin/ProjectDetail.tsx";
+import TeamDashboard from "./pages/team/TeamDashboard.tsx";
+import TeamProjects from "./pages/team/TeamProjects.tsx";
+import ClientDashboard from "./pages/client/ClientDashboard.tsx";
 import { Navigate } from "react-router-dom";
 
 const queryClient = new QueryClient();
