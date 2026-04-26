@@ -423,7 +423,7 @@ export default function AdminCampaigns() {
           <div className="rounded-2xl border border-dashed border-border p-12 text-center">
             <Megaphone className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
             <p className="text-sm text-muted-foreground mb-4">{t("admin.campaigns.empty")}</p>
-            <Button onClick={openNew}>
+            <Button onClick={() => openNew()}>
               <Plus className="h-4 w-4 me-2" />
               {t("admin.campaigns.add")}
             </Button>
