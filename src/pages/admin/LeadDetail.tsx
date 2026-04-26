@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Mail, Phone, Calendar, Trash2 } from "lucide-react";
+import { ArrowLeft, Mail, Phone, Calendar, Trash2, Package, CreditCard, ListChecks, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 type LeadStatus = "new" | "contacted" | "converted" | "lost";
@@ -19,6 +19,41 @@ interface Lead {
   id: string; name: string; email: string; phone: string | null;
   message: string | null; status: LeadStatus; notes: string | null;
   source: string | null; created_at: string;
+}
+
+interface ParsedRequest {
+  service?: string;
+  packageName?: string;
+  estimatedPrice?: string;
+  deposit?: string;
+  details: { label: string; value: string }[];
+  raw: string;
+}
+
+// Parses the structured `message` written by ServiceRequestWizard into clean fields.
+function parseServiceRequest(message: string | null): ParsedRequest | null {
+  if (!message) return null;
+  const lines = message.split("\n");
+  const get = (prefix: string) =>
+    lines.find((l) => l.startsWith(prefix))?.slice(prefix.length).trim();
+
+  const service = get("Service:");
+  const packageName = get("Package:");
+  const estimatedPrice = get("Estimated price:");
+  const deposit = get("Deposit:");
+
+  const detailsIdx = lines.findIndex((l) => l.trim() === "Details:");
+  const details: { label: string; value: string }[] = [];
+  if (detailsIdx !== -1) {
+    for (const l of lines.slice(detailsIdx + 1)) {
+      const m = l.match(/^-\s*([^:]+):\s*(.*)$/);
+      if (m) details.push({ label: m[1].trim(), value: m[2].trim() || "—" });
+    }
+  }
+
+  // Only treat as service request if at least the service line is present.
+  if (!service && !packageName && details.length === 0) return null;
+  return { service, packageName, estimatedPrice, deposit, details, raw: message };
 }
 
 export default function AdminLeadDetail() {
@@ -68,12 +103,79 @@ export default function AdminLeadDetail() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
-          <div className="rounded-2xl bg-card border border-border p-6 shadow-card">
-            <h3 className="font-bold mb-4">{t("admin.lead.message")}</h3>
-            <p className="text-sm whitespace-pre-wrap text-muted-foreground">
-              {lead.message || t("admin.lead.noMessage")}
-            </p>
-          </div>
+          {(() => {
+            const parsed = parseServiceRequest(lead.message);
+            if (!parsed) {
+              return (
+                <div className="rounded-2xl bg-card border border-border p-6 shadow-card">
+                  <h3 className="font-bold mb-4">{t("admin.lead.message")}</h3>
+                  <p className="text-sm whitespace-pre-wrap text-muted-foreground">
+                    {lead.message || t("admin.lead.noMessage")}
+                  </p>
+                </div>
+              );
+            }
+            return (
+              <div className="rounded-2xl bg-card border border-border p-6 shadow-card space-y-5">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  <h3 className="font-bold">{t("admin.lead.serviceRequest")}</h3>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {parsed.service && (
+                    <div className="rounded-xl border border-border bg-background p-4">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                        <Package className="h-3.5 w-3.5" /> {t("admin.lead.field.service")}
+                      </div>
+                      <div className="font-semibold text-sm">{parsed.service}</div>
+                    </div>
+                  )}
+                  {parsed.packageName && (
+                    <div className="rounded-xl border border-border bg-background p-4">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                        <Sparkles className="h-3.5 w-3.5" /> {t("admin.lead.field.package")}
+                      </div>
+                      <div className="font-semibold text-sm">{parsed.packageName}</div>
+                    </div>
+                  )}
+                  {parsed.estimatedPrice && (
+                    <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                        <CreditCard className="h-3.5 w-3.5" /> {t("admin.lead.field.estimatedPrice")}
+                      </div>
+                      <div className="font-bold text-base text-primary">{parsed.estimatedPrice}</div>
+                    </div>
+                  )}
+                  {parsed.deposit && (
+                    <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                        <CreditCard className="h-3.5 w-3.5" /> {t("admin.lead.field.deposit")}
+                      </div>
+                      <div className="font-bold text-base text-primary">{parsed.deposit}</div>
+                    </div>
+                  )}
+                </div>
+
+                {parsed.details.length > 0 && (
+                  <div>
+                    <div className="flex items-center gap-2 text-sm font-semibold mb-3">
+                      <ListChecks className="h-4 w-4 text-muted-foreground" />
+                      {t("admin.lead.field.answers")}
+                    </div>
+                    <dl className="divide-y divide-border rounded-xl border border-border overflow-hidden">
+                      {parsed.details.map((d, i) => (
+                        <div key={i} className="grid grid-cols-3 gap-3 px-4 py-2.5 text-sm">
+                          <dt className="text-muted-foreground col-span-1">{d.label}</dt>
+                          <dd className="col-span-2 font-medium break-words">{d.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
           <div className="rounded-2xl bg-card border border-border p-6 shadow-card">
             <Label htmlFor="notes" className="font-bold">{t("admin.lead.notes")}</Label>
             <Textarea
