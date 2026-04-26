@@ -294,6 +294,12 @@ const en: Dict = {
   "admin.workflow.severity.critical": "Critical",
   "admin.workflow.resolve": "Mark resolved",
   "admin.workflow.alertsCount": "{n} active alerts",
+  "admin.workflow.sources.total": "Total visitors",
+  "admin.workflow.sources.platforms": "platforms",
+  "admin.workflow.sources.topSource": "Top source",
+  "admin.workflow.sources.lowSource": "Lowest source",
+  "admin.workflow.sources.highest": "Highest",
+  "admin.workflow.sources.lowest": "Lowest",
 
   // Common
   "common.loading": "Loading…",
