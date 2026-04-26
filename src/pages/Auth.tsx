@@ -16,7 +16,7 @@ const schema = z.object({
 });
 
 const Auth = () => {
-  const { t, dir } = useI18n();
+  const { t, dir, lang } = useI18n();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialMode = searchParams.get("mode") === "signup" ? "signup" : "signin";
