@@ -236,8 +236,8 @@ const en: Dict = {
   "admin.nav.campaigns": "Ad Campaigns",
 
   // Admin — workflow
-  "admin.workflow.title": "Client Workflow",
-  "admin.workflow.subtitle": "Visualize the full journey from ads to delivery.",
+  "admin.workflow.title": "Team Workflow",
+  "admin.workflow.subtitle": "Visualize the full journey from ads to delivery — what each team owns at every step.",
   "admin.workflow.pipelineTitle": "End-to-End Pipeline",
   "admin.workflow.viewDetails": "View details",
   "admin.workflow.step.1": "Step 1",
