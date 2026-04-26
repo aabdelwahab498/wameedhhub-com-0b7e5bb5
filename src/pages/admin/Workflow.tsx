@@ -510,7 +510,7 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
   const top = rows[0];
   const low = rows.length > 1 ? rows[rows.length - 1] : null;
   // Chart height grows with row count (min 140, ~28px per row)
-  const chartHeight = 200;
+  const chartHeight = 220;
 
   return (
     <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 w-full sm:w-[26rem]">
