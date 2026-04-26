@@ -5,11 +5,11 @@ import { useI18n } from "@/lib/i18n";
 import {
   Megaphone, FileEdit, CreditCard, ListChecks, Hammer, Eye, Wallet, PackageCheck, Star,
   AlertTriangle, AlertCircle, Info, RefreshCw, ExternalLink, CheckCircle2, Clock,
+  Facebook, Instagram, Youtube, Linkedin, Music2, Chrome, Ghost, Twitter, Globe,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { BarChart, Bar, XAxis, YAxis, Cell, Tooltip as RTooltip, ResponsiveContainer } from "recharts";
 import { toast } from "sonner";
 
