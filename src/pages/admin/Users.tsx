@@ -47,6 +47,7 @@ export default function AdminUsers() {
       </div>
 
       <div className="rounded-2xl bg-card border border-border shadow-card overflow-hidden">
+        <div className="overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
@@ -75,6 +76,7 @@ export default function AdminUsers() {
             ))}
           </TableBody>
         </Table>
+        </div>
       </div>
     </AdminLayout>
   );
