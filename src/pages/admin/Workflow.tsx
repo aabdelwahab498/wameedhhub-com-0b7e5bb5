@@ -5,11 +5,11 @@ import { useI18n } from "@/lib/i18n";
 import {
   Megaphone, FileEdit, CreditCard, ListChecks, Hammer, Eye, Wallet, PackageCheck, Star,
   AlertTriangle, AlertCircle, Info, RefreshCw, ExternalLink, CheckCircle2, Clock,
+  Facebook, Instagram, Youtube, Linkedin, Music2, Chrome, Ghost, Twitter, Globe,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { BarChart, Bar, XAxis, YAxis, Cell, Tooltip as RTooltip, ResponsiveContainer } from "recharts";
 import { toast } from "sonner";
 
@@ -454,6 +454,44 @@ function aggregateSources(leads: LeadRow[]) {
   return { rows, total };
 }
 
+// Lucide icon for each platform key
+const SOURCE_ICON: Record<string, typeof Globe> = {
+  tiktok: Music2,
+  instagram: Instagram,
+  meta: Facebook,
+  google: Chrome,
+  youtube: Youtube,
+  linkedin: Linkedin,
+  snapchat: Ghost,
+  twitter: Twitter,
+  direct: Globe,
+  referral: ExternalLink,
+  other: Globe,
+};
+
+// Custom Y-axis tick that renders the platform icon
+function PlatformIconTick(props: {
+  x?: number;
+  y?: number;
+  payload?: { value: string };
+  rows: { key: string; label: string }[];
+}) {
+  const { x = 0, y = 0, payload, rows } = props;
+  const row = rows.find((r) => r.label === payload?.value);
+  const Icon = SOURCE_ICON[row?.key ?? "other"] ?? Globe;
+  const hex = SOURCE_HEX[row?.key ?? "other"] ?? "#94a3b8";
+  return (
+    <g transform={`translate(${x - 26}, ${y - 10})`}>
+      <rect width={20} height={20} rx={5} fill={hex} fillOpacity={0.15} />
+      <foreignObject x={2} y={2} width={16} height={16}>
+        <div style={{ color: hex, display: "flex", alignItems: "center", justifyContent: "center", width: 16, height: 16 }}>
+          <Icon size={14} />
+        </div>
+      </foreignObject>
+    </g>
+  );
+}
+
 function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => string }) {
   const { rows, total } = aggregateSources(leads);
 
@@ -467,132 +505,79 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
 
   const top = rows[0];
   const low = rows.length > 1 ? rows[rows.length - 1] : null;
+  // Chart height grows with row count (min 140, ~28px per row)
+  const chartHeight = Math.max(140, rows.length * 32 + 16);
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className="rounded-xl border border-border bg-card hover:border-primary/40 transition-colors px-3 py-2 text-start"
-        >
-          <div className="flex items-center gap-3">
-            {/* Mini stacked bar */}
-            <div className="flex h-8 w-20 rounded-md overflow-hidden bg-muted">
+    <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 w-full sm:w-[26rem]">
+      <div className="flex items-baseline justify-between mb-2">
+        <h4 className="font-bold text-sm">{t("admin.workflow.sources.compare")}</h4>
+        <span className="text-[11px] text-muted-foreground">
+          {total} {t("admin.workflow.sources.total")}
+        </span>
+      </div>
+
+      {/* Horizontal bar chart: Y = platform icons, X = % */}
+      <div style={{ height: chartHeight }} className="-mx-1">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={rows}
+            layout="vertical"
+            margin={{ top: 4, right: 36, left: 4, bottom: 0 }}
+          >
+            <XAxis
+              type="number"
+              domain={[0, 100]}
+              tickFormatter={(v) => `${v}%`}
+              tick={{ fontSize: 10, fill: "currentColor" }}
+              className="text-muted-foreground"
+              ticks={[0, 25, 50, 75, 100]}
+            />
+            <YAxis
+              type="category"
+              dataKey="label"
+              width={36}
+              tickLine={false}
+              axisLine={false}
+              tick={(p) => <PlatformIconTick {...p} rows={rows} />}
+            />
+            <RTooltip
+              cursor={{ fill: "hsl(var(--muted) / 0.4)" }}
+              contentStyle={{
+                background: "hsl(var(--card))",
+                border: "1px solid hsl(var(--border))",
+                borderRadius: 8,
+                fontSize: 12,
+              }}
+              formatter={(_v: number, _n, props) => {
+                const p = props?.payload;
+                return [`${p?.count} • ${(p?.pct ?? 0).toFixed(1)}%`, p?.label];
+              }}
+            />
+            <Bar dataKey="pct" radius={[0, 6, 6, 0]} barSize={16}>
               {rows.map((r) => (
-                <div
-                  key={r.key}
-                  className={SOURCE_COLORS[r.key] ?? "bg-muted-foreground"}
-                  style={{ width: `${r.pct}%` }}
-                />
+                <Cell key={r.key} fill={SOURCE_HEX[r.key] ?? "#94a3b8"} />
               ))}
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                {t("admin.workflow.sources.compare")}
-              </p>
-              <p className="text-xs font-bold mt-0.5 truncate">
-                <span className="text-emerald-500">{top.label}</span>{" "}
-                <span className="text-muted-foreground">{top.pct.toFixed(0)}%</span>
-                {low && (
-                  <>
-                    {" • "}
-                    <span className="text-amber-500">{low.label}</span>{" "}
-                    <span className="text-muted-foreground">{low.pct.toFixed(0)}%</span>
-                  </>
-                )}
-              </p>
-            </div>
-          </div>
-        </button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-[22rem] sm:w-[26rem] p-4">
-        <div className="space-y-3">
-          <div className="flex items-baseline justify-between">
-            <h4 className="font-bold text-sm">{t("admin.workflow.sources.compare")}</h4>
-            <span className="text-[11px] text-muted-foreground">
-              {total} {t("admin.workflow.sources.total")}
-            </span>
-          </div>
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
 
-          {/* Bar chart per platform */}
-          <div className="h-44 -mx-2">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                <XAxis
-                  dataKey="label"
-                  tick={{ fontSize: 10, fill: "currentColor" }}
-                  className="text-muted-foreground"
-                  interval={0}
-                  angle={-20}
-                  textAnchor="end"
-                  height={48}
-                />
-                <YAxis
-                  allowDecimals={false}
-                  tick={{ fontSize: 10, fill: "currentColor" }}
-                  className="text-muted-foreground"
-                  width={28}
-                />
-                <RTooltip
-                  cursor={{ fill: "hsl(var(--muted) / 0.4)" }}
-                  contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                    borderRadius: 8,
-                    fontSize: 12,
-                  }}
-                  formatter={(value: number, _name, props) => {
-                    const pct = (props?.payload?.pct ?? 0).toFixed(1);
-                    return [`${value} (${pct}%)`, t("admin.workflow.sources.total")];
-                  }}
-                />
-                <Bar dataKey="count" radius={[6, 6, 0, 0]}>
-                  {rows.map((r) => (
-                    <Cell key={r.key} fill={SOURCE_HEX[r.key] ?? "#94a3b8"} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* Per-platform list */}
-          <ul className="space-y-2 max-h-56 overflow-y-auto pt-1">
-            {rows.map((r, idx) => {
-              const isTop = idx === 0;
-              const isLow = idx === rows.length - 1 && rows.length > 1;
-              return (
-                <li key={r.key}>
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${SOURCE_COLORS[r.key] ?? "bg-muted-foreground"}`} />
-                      <span className="text-xs font-semibold truncate">{r.label}</span>
-                      {isTop && (
-                        <Badge className="h-4 text-[9px] bg-emerald-500/10 text-emerald-500 border-emerald-500/20" variant="outline">
-                          {t("admin.workflow.sources.highest")}
-                        </Badge>
-                      )}
-                      {isLow && (
-                        <Badge className="h-4 text-[9px] bg-amber-500/10 text-amber-500 border-amber-500/20" variant="outline">
-                          {t("admin.workflow.sources.lowest")}
-                        </Badge>
-                      )}
-                    </div>
-                    <span className="text-[11px] text-muted-foreground shrink-0">
-                      {r.count} • <span className="font-bold text-foreground">{r.pct.toFixed(1)}%</span>
-                    </span>
-                  </div>
-                  <div className="h-1 w-full rounded-full bg-muted overflow-hidden">
-                    <div
-                      className={`h-full ${SOURCE_COLORS[r.key] ?? "bg-muted-foreground"}`}
-                      style={{ width: `${r.pct}%` }}
-                    />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </PopoverContent>
-    </Popover>
+      {/* Highest / Lowest summary */}
+      <div className="mt-2 flex items-center justify-between text-[11px] gap-2">
+        <span className="truncate">
+          <span className="text-muted-foreground">{t("admin.workflow.sources.highest")}: </span>
+          <span className="font-bold text-emerald-500">{top.label}</span>{" "}
+          <span className="text-muted-foreground">({top.pct.toFixed(0)}%)</span>
+        </span>
+        {low && (
+          <span className="truncate text-end">
+            <span className="text-muted-foreground">{t("admin.workflow.sources.lowest")}: </span>
+            <span className="font-bold text-amber-500">{low.label}</span>{" "}
+            <span className="text-muted-foreground">({low.pct.toFixed(0)}%)</span>
+          </span>
+        )}
+      </div>
+    </div>
   );
 }
