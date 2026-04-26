@@ -544,26 +544,6 @@ export const ServiceRequestWizard = () => {
             </div>
           )}
 
-          {/* Step 3: User Info */}
-          {step === 2 && (
-            <div className="space-y-5">
-              <h3 className="text-2xl font-semibold mb-2">Your contact info</h3>
-              <div className="space-y-2">
-                <Label htmlFor="name">Full name *</Label>
-                <Input id="name" value={user.name} onChange={(e) => setUser({ ...user, name: e.target.value })} maxLength={200} />
-              </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email *</Label>
-                  <Input id="email" type="email" value={user.email} onChange={(e) => setUser({ ...user, email: e.target.value })} maxLength={320} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="phone">Phone *</Label>
-                  <Input id="phone" type="tel" value={user.phone} onChange={(e) => setUser({ ...user, phone: e.target.value })} maxLength={40} placeholder="+20 100 000 0000" />
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* Step 4: Pricing */}
           {step === 3 && selectedService && (
