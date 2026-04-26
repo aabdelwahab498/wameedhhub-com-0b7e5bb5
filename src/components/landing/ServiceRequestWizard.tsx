@@ -898,33 +898,83 @@ export const ServiceRequestWizard = () => {
       case "courses":
         return [
           {
-            title: { en: "Your interest", ar: "اهتمامك" },
+            title: { en: "Field & Category", ar: "المجال والفئة" },
             icon: Target,
             fields: [
-              { id: "courseInterest", label: { en: "Course interest", ar: "الكورس المهتم به" }, type: "select", options: [
-                { en: "Marketing", ar: "تسويق" },
+              { id: "courseInterest", label: { en: "Course category / field", ar: "مجال الكورس" }, type: "select", options: [
+                { en: "Digital Marketing", ar: "التسويق الرقمي" },
+                { en: "Paid Ads (Facebook/Google)", ar: "الإعلانات الممولة (فيسبوك/جوجل)" },
                 { en: "Freelancing", ar: "العمل الحر" },
-                { en: "E-commerce", ar: "تجارة إلكترونية" },
-                { en: "Mini SaaS", ar: "Mini SaaS" },
+                { en: "E-commerce", ar: "التجارة الإلكترونية" },
+                { en: "Web Design / Development", ar: "تصميم وتطوير المواقع" },
+                { en: "Graphic Design", ar: "تصميم جرافيك" },
+                { en: "Video Editing", ar: "مونتاج الفيديو" },
+                { en: "Content Creation", ar: "صناعة المحتوى" },
+                { en: "AI & Automation", ar: "الذكاء الاصطناعي والأتمتة" },
+                { en: "Mini SaaS / Building products", ar: "Mini SaaS / بناء المنتجات" },
                 { en: "AI Publishing", ar: "النشر بالذكاء الاصطناعي" },
+                { en: "Other", ar: "أخرى" },
               ], required: true },
-              { id: "level", label: { en: "Your current level", ar: "مستواك الحالي" }, type: "select", options: [
-                { en: "Beginner", ar: "مبتدئ" },
-                { en: "Intermediate", ar: "متوسط" },
-                { en: "Advanced", ar: "متقدم" },
+              { id: "courseInterestOther", label: { en: "Specify your field", ar: "حدد المجال" }, type: "text", placeholder: { en: "Tell us the field you're interested in", ar: "اذكر المجال الذي تهتم به" }, required: false, showIf: { field: "courseInterest", equals: "Other" } },
+              { id: "level", label: { en: "Your current level in this field", ar: "مستواك الحالي في هذا المجال" }, type: "select", options: [
+                { en: "Absolute Beginner (zero experience)", ar: "مبتدئ تماماً (بدون خبرة)" },
+                { en: "Beginner (some basics)", ar: "مبتدئ (بعض الأساسيات)" },
+                { en: "Intermediate (working knowledge)", ar: "متوسط (خبرة عملية)" },
+                { en: "Advanced (looking to specialize)", ar: "متقدم (أبحث عن التخصص)" },
+                { en: "Professional (need to upgrade skills)", ar: "محترف (أحتاج تطوير مهاراتي)" },
               ], required: true },
             ],
           },
           {
-            title: { en: "Goals", ar: "الأهداف" },
+            title: { en: "Your Goal", ar: "هدفك" },
             icon: PackageIcon,
             fields: [
-              { id: "goal", label: { en: "What do you want to achieve?", ar: "ما الذي تريد تحقيقه؟" }, type: "textarea", placeholder: { en: "e.g. Launch a freelance career in 3 months", ar: "مثلاً أبدأ مسيرة Freelance خلال 3 شهور" }, required: true },
-              { id: "timePerWeek", label: { en: "Hours you can dedicate per week", ar: "عدد الساعات اللي ممكن تذاكر فيها أسبوعياً" }, type: "select", options: [
-                { en: "1-3 hours", ar: "1-3 ساعات" },
-                { en: "4-7 hours", ar: "4-7 ساعات" },
-                { en: "8+ hours", ar: "8 ساعات أو أكثر" },
-              ], required: false },
+              { id: "mainGoal", label: { en: "Main goal from the course", ar: "هدفك الأساسي من الكورس" }, type: "select", options: [
+                { en: "Start a freelance career", ar: "بدء مسيرة Freelance" },
+                { en: "Launch my own business / project", ar: "إطلاق مشروعي / بيزنس خاص" },
+                { en: "Get a job in this field", ar: "الحصول على وظيفة في المجال" },
+                { en: "Increase income from current work", ar: "زيادة الدخل من عملي الحالي" },
+                { en: "Develop existing business / brand", ar: "تطوير بيزنس / براند قائم" },
+                { en: "Personal development / hobby", ar: "تطوير شخصي / هواية" },
+                { en: "Switch career", ar: "تغيير مساري المهني" },
+              ], required: true },
+              { id: "goalDetails", label: { en: "Tell us more about your goal", ar: "اشرح هدفك بشكل أوضح" }, type: "textarea", placeholder: { en: "e.g. Launch a freelance career in 3 months and reach $1000/month", ar: "مثلاً: أبدأ Freelance خلال 3 شهور وأوصل لـ 1000$/شهر" }, required: true },
+              { id: "timeline", label: { en: "When do you want to achieve this goal?", ar: "متى تريد تحقيق هذا الهدف؟" }, type: "select", options: [
+                { en: "Within 1 month", ar: "خلال شهر" },
+                { en: "1-3 months", ar: "1-3 شهور" },
+                { en: "3-6 months", ar: "3-6 شهور" },
+                { en: "6-12 months", ar: "6-12 شهر" },
+                { en: "No specific deadline", ar: "بدون موعد محدد" },
+              ], required: true },
+            ],
+          },
+          {
+            title: { en: "Available Time & Learning Style", ar: "الوقت المتاح وأسلوب التعلم" },
+            icon: Clock,
+            fields: [
+              { id: "timePerWeek", label: { en: "Hours you can dedicate per week", ar: "عدد الساعات المتاحة أسبوعياً" }, type: "select", options: [
+                { en: "Less than 3 hours", ar: "أقل من 3 ساعات" },
+                { en: "3-7 hours", ar: "3-7 ساعات" },
+                { en: "8-15 hours", ar: "8-15 ساعة" },
+                { en: "More than 15 hours", ar: "أكثر من 15 ساعة" },
+              ], required: true },
+              { id: "preferredFormat", label: { en: "Preferred learning format", ar: "أسلوب التعلم المفضل" }, type: "select", options: [
+                { en: "Recorded videos (self-paced)", ar: "فيديوهات مسجلة (وقتك الخاص)" },
+                { en: "Live sessions (group)", ar: "جلسات مباشرة (جماعية)" },
+                { en: "1-on-1 mentoring", ar: "متابعة فردية (1-on-1)" },
+                { en: "Mixed (videos + live)", ar: "مزيج (فيديوهات + مباشر)" },
+              ], required: true },
+              { id: "preferredLanguage", label: { en: "Preferred language", ar: "اللغة المفضلة" }, type: "select", options: [
+                { en: "Arabic", ar: "العربية" },
+                { en: "English", ar: "الإنجليزية" },
+                { en: "Both", ar: "الاثنان" },
+              ], required: true },
+              { id: "previousCourses", label: { en: "Did you take similar courses before?", ar: "هل أخذت كورسات مشابهة من قبل؟" }, type: "select", options: [
+                { en: "Yes, and I finished them", ar: "نعم، وأنهيتها" },
+                { en: "Yes, but didn't finish", ar: "نعم، لكن لم أكملها" },
+                { en: "No, this is my first time", ar: "لا، هذه أول مرة" },
+              ], required: true },
+              { id: "courseRecommendNotice", label: { en: "", ar: "" }, type: "notice", required: false },
             ],
           },
         ];
@@ -1159,6 +1209,13 @@ export const ServiceRequestWizard = () => {
                               body: {
                                 en: "No problem! Our team will craft a tailored conversation flow based on your business type and goal — including greetings, FAQs, lead capture, and smart replies. We'll review it with you before going live.",
                                 ar: "لا تقلق! فريقنا سيصمّم سيناريو محادثة مخصص بناءً على نشاطك وهدفك — يشمل الترحيب، الأسئلة الشائعة، جمع بيانات العملاء، والردود الذكية. وسنراجعه معك قبل التشغيل.",
+                              },
+                            },
+                            courseRecommendNotice: {
+                              title: { en: "🎯 We'll recommend the perfect course for you", ar: "🎯 سنرشح لك الكورس الأنسب لمستواك وهدفك" },
+                              body: {
+                                en: "Based on your field, level, goal, and available time — our team will suggest the most suitable course path with a custom learning roadmap. You'll receive the recommendation right after submission.",
+                                ar: "بناءً على مجالك ومستواك وهدفك ووقتك المتاح — فريقنا هيرشحلك مسار الكورس الأنسب مع خارطة طريق تعليمية مخصصة. هتوصلك التوصية بعد تأكيد الطلب مباشرة.",
                               },
                             },
                           };
