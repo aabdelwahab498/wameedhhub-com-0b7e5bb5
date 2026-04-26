@@ -300,6 +300,8 @@ const en: Dict = {
   "admin.workflow.sources.lowSource": "Lowest source",
   "admin.workflow.sources.highest": "Highest",
   "admin.workflow.sources.lowest": "Lowest",
+  "admin.workflow.sources.compare": "Ad platforms compare",
+  "admin.workflow.sources.empty": "No leads yet to compare",
 
   // Common
   "common.loading": "Loading…",
