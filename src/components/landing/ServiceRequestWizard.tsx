@@ -517,7 +517,7 @@ export const ServiceRequestWizard = () => {
   const validateDynamic = (): boolean => {
     for (const f of dynamicFields) {
       if (f.required && !answers[f.id]?.trim()) {
-        toast.error(`Please fill: ${f.label}`);
+        toast.error(ui.pleaseFill(tr(f.label)));
         return false;
       }
     }
@@ -526,14 +526,14 @@ export const ServiceRequestWizard = () => {
 
   const goNext = () => {
     if (step === 0 && !service) {
-      toast.error("Please select a service");
+      toast.error(ui.pleaseSelect);
       return;
     }
     if (step === 1 && !validateDynamic()) return;
     if (step === 2) {
       const parsed = userInfoSchema.safeParse(user);
       if (!parsed.success) {
-        toast.error(parsed.error.issues[0]?.message || "Invalid info");
+        toast.error(ui.invalidInfo);
         return;
       }
     }
