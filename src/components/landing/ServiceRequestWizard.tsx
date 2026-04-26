@@ -27,6 +27,7 @@ import {
   Settings2,
   Clock,
   MessageCircle,
+  Gift,
 } from "lucide-react";
 
 type ServiceKey = "ads" | "chatbot" | "website" | "custom" | "courses";
@@ -201,7 +202,7 @@ function ColorPaletteField({ value, onChange, lang }: { value: string; onChange:
 interface DynamicField {
   id: string;
   label: { en: string; ar: string };
-  type: "text" | "number" | "email" | "tel" | "select" | "textarea" | "colorPalette";
+  type: "text" | "number" | "email" | "tel" | "select" | "textarea" | "colorPalette" | "notice";
   placeholder?: { en: string; ar: string };
   options?: { en: string; ar: string }[];
   required?: boolean;
@@ -355,6 +356,29 @@ export const ServiceRequestWizard = () => {
                 { en: "Logo only", ar: "لوجو فقط" },
                 { en: "No, I need design", ar: "لا، محتاج تصميم" },
               ], required: true },
+              { id: "designGiftNotice", label: { en: "", ar: "" }, type: "notice", required: false, showIf: { field: "brandIdentity", equals: "No, I need design" } },
+              { id: "logoStyle", label: { en: "Preferred logo style", ar: "شكل اللوجو المفضل" }, type: "select", options: [
+                { en: "Minimal / Modern", ar: "بسيط / عصري" },
+                { en: "Classic / Elegant", ar: "كلاسيكي / أنيق" },
+                { en: "Bold / Playful", ar: "جريء / مرح" },
+                { en: "Luxury / Premium", ar: "فاخر / راقي" },
+                { en: "Tech / Futuristic", ar: "تقني / مستقبلي" },
+                { en: "Hand-drawn / Artistic", ar: "مرسوم يدوياً / فني" },
+              ], required: true, showIf: { field: "brandIdentity", equals: "No, I need design" } },
+              { id: "logoType", label: { en: "Logo type preference", ar: "نوع اللوجو المفضل" }, type: "select", options: [
+                { en: "Wordmark (text only)", ar: "نصي (حروف فقط)" },
+                { en: "Icon + Text", ar: "أيقونة + نص" },
+                { en: "Symbol / Emblem", ar: "رمز / شعار" },
+                { en: "Let designer decide", ar: "أترك القرار للمصمم" },
+              ], required: true, showIf: { field: "brandIdentity", equals: "No, I need design" } },
+              { id: "brandPersonality", label: { en: "Brand personality (3 words)", ar: "شخصية البراند (3 كلمات)" }, type: "text", placeholder: { en: "e.g. Trustworthy, Modern, Friendly", ar: "مثلاً: موثوق، عصري، ودود" }, required: false, showIf: { field: "brandIdentity", equals: "No, I need design" } },
+              { id: "pageStyle", label: { en: "Preferred page style", ar: "شكل الصفحة المطلوب" }, type: "select", options: [
+                { en: "Clean & spacious", ar: "نظيف وفسيح" },
+                { en: "Rich & detailed", ar: "غني بالتفاصيل" },
+                { en: "Dark & dramatic", ar: "داكن ومميز" },
+                { en: "Light & airy", ar: "فاتح ومريح" },
+                { en: "Colorful & energetic", ar: "ملون وحيوي" },
+              ], required: true, showIf: { field: "brandIdentity", equals: "No, I need design" } },
               { id: "preferredColor", label: { en: "Preferred / closest brand color", ar: "اللون المفضل أو الأقرب لهويتك" }, type: "colorPalette", required: false },
             ],
           },
@@ -586,6 +610,8 @@ export const ServiceRequestWizard = () => {
 
   const validateDynamic = (): boolean => {
     for (const f of dynamicFields) {
+      if (f.showIf && answers[f.showIf.field] !== f.showIf.equals) continue;
+      if (f.type === "notice") continue;
       if (f.required && !answers[f.id]?.trim()) {
         toast.error(ui.pleaseFill(tr(f.label)));
         return false;
@@ -770,6 +796,25 @@ export const ServiceRequestWizard = () => {
                     <div className="space-y-4">
                       {section.fields.map((f) => {
                         if (f.showIf && answers[f.showIf.field] !== f.showIf.equals) return null;
+                        if (f.type === "notice") {
+                          return (
+                            <div key={f.id} className="rounded-xl border border-primary/30 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 flex gap-3 items-start">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                                <Gift className="h-5 w-5" />
+                              </div>
+                              <div className="space-y-1">
+                                <p className="font-semibold text-sm text-foreground">
+                                  {lang === "ar" ? "🎁 ممتاز! سنساعدك بهدية مجانية" : "🎁 Awesome! We'll help you with a free gift"}
+                                </p>
+                                <p className="text-xs text-foreground/70 leading-relaxed">
+                                  {lang === "ar"
+                                    ? "تصميم اللوجو والهوية البصرية الأساسية للموقع هدية منا. جاوب على الأسئلة التالية عشان نوصل لشكل قريب من اللي بتحلم بيه."
+                                    : "Designing your logo and basic brand identity for the site is a gift from us. Answer the following questions so we can craft something close to your vision."}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        }
                         return (
                         <div key={f.id} className="space-y-2">
                           <Label htmlFor={f.id}>
