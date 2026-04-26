@@ -97,7 +97,7 @@ export const ServiceRequestWizard = () => {
   const [step, setStep] = useState(0);
   const [service, setService] = useState<ServiceKey | null>(null);
   const [answers, setAnswers] = useState<DynamicAnswers>({});
-  const [user, setUser] = useState({ name: "", email: "", phone: "" });
+  const [user, setUser] = useState({ name: "", email: "", phone: "", whatsapp: "" });
   const [pkg, setPkg] = useState<PackageDef["key"]>("pro");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
