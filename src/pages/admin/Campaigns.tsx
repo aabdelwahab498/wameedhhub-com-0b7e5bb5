@@ -252,17 +252,16 @@ export default function AdminCampaigns() {
           {platformShortcuts.map((p) => {
             const Icon = platformIcon(p.key);
             return (
-              <a
+              <button
                 key={p.key}
-                href={p.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={p.label}
-                aria-label={p.label}
+                type="button"
+                onClick={() => openNew(p.url)}
+                title={`${t("admin.campaigns.add")} — ${p.label}`}
+                aria-label={`${t("admin.campaigns.add")} ${p.label}`}
                 className={`grid h-9 w-9 place-items-center rounded-lg border border-border bg-card hover:scale-105 transition-transform ${platformColor(p.key)}`}
               >
                 <Icon className="h-4 w-4" />
-              </a>
+              </button>
             );
           })}
         </div>
