@@ -29,67 +29,128 @@ import {
 } from "lucide-react";
 
 type ServiceKey = "ads" | "chatbot" | "website" | "custom" | "courses";
+type Lang = "en" | "ar";
 
 interface ServiceDef {
   key: ServiceKey;
-  title: string;
-  desc: string;
+  title: { en: string; ar: string };
+  desc: { en: string; ar: string };
   icon: React.ComponentType<{ className?: string }>;
   basePrice: number; // USD
 }
 
 const SERVICES: ServiceDef[] = [
-  { key: "ads", title: "Ads (Facebook / Instagram)", desc: "Performance campaigns that bring real customers.", icon: Megaphone, basePrice: 350 },
-  { key: "chatbot", title: "Chatbot", desc: "Automated conversations that qualify and convert.", icon: Bot, basePrice: 450 },
-  { key: "website", title: "Website Development", desc: "Modern, fast, conversion-focused websites.", icon: Globe, basePrice: 800 },
-  { key: "custom", title: "Custom Systems", desc: "Tailored internal tools, dashboards & automations.", icon: Cog, basePrice: 1200 },
-  { key: "courses", title: "Courses", desc: "Structured learning to master a skill end-to-end.", icon: GraduationCap, basePrice: 199 },
+  {
+    key: "ads",
+    title: { en: "Ads (Facebook / Instagram)", ar: "إعلانات (فيسبوك / إنستجرام)" },
+    desc: { en: "Performance campaigns that bring real customers.", ar: "حملات إعلانية تجيب عملاء حقيقيين." },
+    icon: Megaphone,
+    basePrice: 350,
+  },
+  {
+    key: "chatbot",
+    title: { en: "Chatbot", ar: "شات بوت" },
+    desc: { en: "Automated conversations that qualify and convert.", ar: "محادثات أوتوماتيكية بتأهّل العملاء وتحوّلهم لمبيعات." },
+    icon: Bot,
+    basePrice: 450,
+  },
+  {
+    key: "website",
+    title: { en: "Website Development", ar: "تصميم وتطوير المواقع" },
+    desc: { en: "Modern, fast, conversion-focused websites.", ar: "مواقع حديثة وسريعة ومُعدّة للتحويل." },
+    icon: Globe,
+    basePrice: 800,
+  },
+  {
+    key: "custom",
+    title: { en: "Custom Systems", ar: "أنظمة مخصصة" },
+    desc: { en: "Tailored internal tools, dashboards & automations.", ar: "أدوات داخلية ولوحات تحكم وأتمتة على مقاسك." },
+    icon: Cog,
+    basePrice: 1200,
+  },
+  {
+    key: "courses",
+    title: { en: "Courses", ar: "كورسات" },
+    desc: { en: "Structured learning to master a skill end-to-end.", ar: "تعلّم منظّم يخليك تتقن مهارة من الصفر للاحتراف." },
+    icon: GraduationCap,
+    basePrice: 199,
+  },
 ];
 
 interface PackageDef {
   key: "basic" | "pro" | "premium";
-  name: string;
+  name: { en: string; ar: string };
   multiplier: number;
-  features: string[];
+  features: { en: string; ar: string }[];
   highlight?: boolean;
 }
 
 const PACKAGES: PackageDef[] = [
-  { key: "basic", name: "Basic", multiplier: 1, features: ["Core delivery", "Email support", "1 revision"] },
-  { key: "pro", name: "Pro", multiplier: 1.8, features: ["Everything in Basic", "Priority support", "3 revisions", "Strategy call"], highlight: true },
-  { key: "premium", name: "Premium", multiplier: 3, features: ["Everything in Pro", "Dedicated manager", "Unlimited revisions", "Performance reporting"] },
+  {
+    key: "basic",
+    name: { en: "Basic", ar: "أساسي" },
+    multiplier: 1,
+    features: [
+      { en: "Core delivery", ar: "تسليم أساسي" },
+      { en: "Email support", ar: "دعم عبر الإيميل" },
+      { en: "1 revision", ar: "تعديل واحد" },
+    ],
+  },
+  {
+    key: "pro",
+    name: { en: "Pro", ar: "احترافي" },
+    multiplier: 1.8,
+    features: [
+      { en: "Everything in Basic", ar: "كل مزايا الأساسي" },
+      { en: "Priority support", ar: "دعم بأولوية" },
+      { en: "3 revisions", ar: "٣ تعديلات" },
+      { en: "Strategy call", ar: "جلسة استراتيجية" },
+    ],
+    highlight: true,
+  },
+  {
+    key: "premium",
+    name: { en: "Premium", ar: "بريميوم" },
+    multiplier: 3,
+    features: [
+      { en: "Everything in Pro", ar: "كل مزايا الاحترافي" },
+      { en: "Dedicated manager", ar: "مدير حساب مخصص" },
+      { en: "Unlimited revisions", ar: "تعديلات غير محدودة" },
+      { en: "Performance reporting", ar: "تقارير أداء" },
+    ],
+  },
 ];
 
 const userInfoSchema = z.object({
-  name: z.string().trim().min(2, "Name is too short").max(200),
-  email: z.string().trim().email("Invalid email").max(320),
-  phone: z.string().trim().min(5, "Phone is too short").max(40),
-  whatsapp: z.string().trim().min(5, "WhatsApp is too short").max(40),
+  name: z.string().trim().min(2).max(200),
+  email: z.string().trim().email().max(320),
+  phone: z.string().trim().min(5).max(40),
+  whatsapp: z.string().trim().min(5).max(40),
 });
 
 type DynamicAnswers = Record<string, string>;
 
 interface DynamicField {
   id: string;
-  label: string;
+  label: { en: string; ar: string };
   type: "text" | "number" | "email" | "tel" | "select" | "textarea";
-  placeholder?: string;
-  options?: string[];
+  placeholder?: { en: string; ar: string };
+  options?: { en: string; ar: string }[];
   required?: boolean;
 }
 
 interface FieldSection {
-  title: string;
+  title: { en: string; ar: string };
   icon: React.ComponentType<{ className?: string }>;
   fields: DynamicField[];
 }
 
 const STEPS = [
-  { key: "service", label: "Service" },
-  { key: "details", label: "Details" },
-  { key: "info", label: "Your Info" },
-  { key: "pricing", label: "Pricing" },
-  { key: "done", label: "Done" },
+  { key: "service", label: { en: "Service", ar: "الخدمة" } },
+  { key: "details", label: { en: "Details", ar: "التفاصيل" } },
+  { key: "info", label: { en: "Your Info", ar: "بياناتك" } },
+  { key: "pricing", label: { en: "Pricing", ar: "الأسعار" } },
+  { key: "done", label: { en: "Done", ar: "تم" } },
 ] as const;
 
 export const ServiceRequestWizard = () => {
