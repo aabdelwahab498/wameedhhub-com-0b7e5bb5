@@ -122,21 +122,21 @@ export default function AdminWorkflow() {
       icon: ListChecks,
       count: counts.depositPaid,
       color: "from-violet-500/20 to-purple-500/10 text-violet-500",
-      link: "/admin/users",
+      link: "/admin/projects",
     },
     {
       key: "execute",
       icon: Hammer,
       count: counts.inProgress,
       color: "from-orange-500/20 to-red-500/10 text-orange-500",
-      link: "/admin/leads",
+      link: "/admin/projects",
     },
     {
       key: "review",
       icon: Eye,
       count: counts.inReview,
       color: "from-teal-500/20 to-emerald-500/10 text-teal-500",
-      link: "/admin/leads",
+      link: "/admin/projects",
     },
     {
       key: "final",
@@ -150,7 +150,7 @@ export default function AdminWorkflow() {
       icon: PackageCheck,
       count: counts.delivered,
       color: "from-green-500/20 to-emerald-500/10 text-green-500",
-      link: "/admin/payments",
+      link: "/admin/projects",
     },
     {
       key: "reviewStar",
