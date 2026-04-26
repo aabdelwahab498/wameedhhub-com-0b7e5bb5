@@ -794,6 +794,25 @@ export const ServiceRequestWizard = () => {
                     <div className="space-y-4">
                       {section.fields.map((f) => {
                         if (f.showIf && answers[f.showIf.field] !== f.showIf.equals) return null;
+                        if (f.type === "notice") {
+                          return (
+                            <div key={f.id} className="rounded-xl border border-primary/30 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 flex gap-3 items-start">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                                <Gift className="h-5 w-5" />
+                              </div>
+                              <div className="space-y-1">
+                                <p className="font-semibold text-sm text-foreground">
+                                  {lang === "ar" ? "🎁 ممتاز! سنساعدك بهدية مجانية" : "🎁 Awesome! We'll help you with a free gift"}
+                                </p>
+                                <p className="text-xs text-foreground/70 leading-relaxed">
+                                  {lang === "ar"
+                                    ? "تصميم اللوجو والهوية البصرية الأساسية للموقع هدية منا. جاوب على الأسئلة التالية عشان نوصل لشكل قريب من اللي بتحلم بيه."
+                                    : "Designing your logo and basic brand identity for the site is a gift from us. Answer the following questions so we can craft something close to your vision."}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        }
                         return (
                         <div key={f.id} className="space-y-2">
                           <Label htmlFor={f.id}>
