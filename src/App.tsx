@@ -11,6 +11,7 @@ import ThankYou from "./pages/ThankYou.tsx";
 import Cancelled from "./pages/Cancelled.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import AdminOverview from "./pages/admin/Overview.tsx";
+import AdminWorkflow from "./pages/admin/Workflow.tsx";
 import AdminLeads from "./pages/admin/Leads.tsx";
 import AdminLeadDetail from "./pages/admin/LeadDetail.tsx";
 import AdminFunnels from "./pages/admin/Funnels.tsx";
