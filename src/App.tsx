@@ -7,10 +7,20 @@ import { I18nProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
 import Index from "./pages/Index.tsx";
 import Auth from "./pages/Auth.tsx";
-import Dashboard from "./pages/Dashboard.tsx";
 import ThankYou from "./pages/ThankYou.tsx";
 import Cancelled from "./pages/Cancelled.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import AdminOverview from "./pages/admin/Overview.tsx";
+import AdminLeads from "./pages/admin/Leads.tsx";
+import AdminLeadDetail from "./pages/admin/LeadDetail.tsx";
+import AdminFunnels from "./pages/admin/Funnels.tsx";
+import AdminServices from "./pages/admin/Services.tsx";
+import AdminPayments from "./pages/admin/Payments.tsx";
+import AdminUsers from "./pages/admin/Users.tsx";
+import AdminAnalytics from "./pages/admin/Analytics.tsx";
+import AdminNotifications from "./pages/admin/Notifications.tsx";
+import AdminSettings from "./pages/admin/Settings.tsx";
+import { Navigate } from "react-router-dom";
 
 const queryClient = new QueryClient();
 
@@ -25,9 +35,19 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/auth" element={<Auth />} />
-              <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/thank-you" element={<ThankYou />} />
               <Route path="/checkout-cancelled" element={<Cancelled />} />
+              <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
+              <Route path="/admin" element={<AdminOverview />} />
+              <Route path="/admin/leads" element={<AdminLeads />} />
+              <Route path="/admin/leads/:id" element={<AdminLeadDetail />} />
+              <Route path="/admin/funnels" element={<AdminFunnels />} />
+              <Route path="/admin/services" element={<AdminServices />} />
+              <Route path="/admin/payments" element={<AdminPayments />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
+              <Route path="/admin/analytics" element={<AdminAnalytics />} />
+              <Route path="/admin/notifications" element={<AdminNotifications />} />
+              <Route path="/admin/settings" element={<AdminSettings />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
