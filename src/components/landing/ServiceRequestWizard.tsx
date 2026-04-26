@@ -58,9 +58,25 @@ const userInfoSchema = z.object({
   name: z.string().trim().min(2, "Name is too short").max(200),
   email: z.string().trim().email("Invalid email").max(320),
   phone: z.string().trim().min(5, "Phone is too short").max(40),
+  whatsapp: z.string().trim().min(5, "WhatsApp is too short").max(40),
 });
 
 type DynamicAnswers = Record<string, string>;
+
+interface DynamicField {
+  id: string;
+  label: string;
+  type: "text" | "number" | "email" | "tel" | "select" | "textarea";
+  placeholder?: string;
+  options?: string[];
+  required?: boolean;
+}
+
+interface FieldSection {
+  title: string;
+  icon: React.ComponentType<{ className?: string }>;
+  fields: DynamicField[];
+}
 
 const STEPS = [
   { key: "service", label: "Service" },
