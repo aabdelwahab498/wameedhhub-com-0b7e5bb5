@@ -244,7 +244,30 @@ export default function AdminCampaigns() {
   );
 
   return (
-    <AdminLayout title={t("admin.campaigns.title")} description={t("admin.campaigns.subtitle")}>
+    <AdminLayout
+      title={t("admin.campaigns.title")}
+      description={t("admin.campaigns.subtitle")}
+      actions={
+        <div className="flex flex-wrap items-center gap-1.5">
+          {platformShortcuts.map((p) => {
+            const Icon = platformIcon(p.key);
+            return (
+              <a
+                key={p.key}
+                href={p.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={p.label}
+                aria-label={p.label}
+                className={`grid h-9 w-9 place-items-center rounded-lg border border-border bg-card hover:scale-105 transition-transform ${platformColor(p.key)}`}
+              >
+                <Icon className="h-4 w-4" />
+              </a>
+            );
+          })}
+        </div>
+      }
+    >
       <div className="space-y-6">
         {/* KPI summary */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
