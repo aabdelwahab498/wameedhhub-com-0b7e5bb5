@@ -10,7 +10,7 @@ import {
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { BarChart, Bar, XAxis, YAxis, Cell, Tooltip as RTooltip, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Cell, Tooltip as RTooltip, ResponsiveContainer, LabelList } from "recharts";
 import { toast } from "sonner";
 
 type ProjectStatus =
@@ -509,11 +509,11 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
 
   const top = rows[0];
   const low = rows.length > 1 ? rows[rows.length - 1] : null;
-  // Chart height grows with row count (min 140, ~28px per row)
+  // Dynamic chart height — slightly taller for the value labels above bars
   const chartHeight = 220;
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 w-full sm:w-[26rem]">
+    <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 w-full sm:w-[28rem]">
       <div className="flex items-baseline justify-between mb-2">
         <h4 className="font-bold text-sm">{t("admin.workflow.sources.compare")}</h4>
         <span className="text-[11px] text-muted-foreground">
@@ -521,21 +521,18 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
         </span>
       </div>
 
-      {/* Vertical bar chart: X = platform icons, Y = % */}
+      {/* Vertical bar chart styled like the reference: colored bars, value labels on top, platform icons under each bar */}
       <div style={{ height: chartHeight }} className="-mx-1">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={rows}
-            margin={{ top: 8, right: 8, left: 0, bottom: 40 }}
+            margin={{ top: 24, right: 8, left: 8, bottom: 40 }}
+            barCategoryGap="20%"
           >
             <YAxis
               type="number"
-              domain={[0, 100]}
-              tickFormatter={(v) => `${v}%`}
-              tick={{ fontSize: 10, fill: "currentColor" }}
-              className="text-muted-foreground"
-              ticks={[0, 25, 50, 75, 100]}
-              width={32}
+              domain={[0, (dataMax: number) => Math.max(10, Math.ceil(dataMax * 1.25))]}
+              hide
             />
             <XAxis
               type="category"
@@ -559,10 +556,16 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
                 return [`${p?.count} • ${(p?.pct ?? 0).toFixed(1)}%`, p?.label];
               }}
             />
-            <Bar dataKey="pct" radius={[6, 6, 0, 0]} barSize={22}>
+            <Bar dataKey="pct" radius={[6, 6, 0, 0]} barSize={28}>
               {rows.map((r) => (
                 <Cell key={r.key} fill={SOURCE_HEX[r.key] ?? "#94a3b8"} />
               ))}
+              <LabelList
+                dataKey="pct"
+                position="top"
+                formatter={(v: number) => `${Math.round(v)}%`}
+                style={{ fill: "hsl(var(--foreground))", fontSize: 11, fontWeight: 700 }}
+              />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
