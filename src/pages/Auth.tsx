@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,13 +28,32 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [currentSession, setCurrentSession] = useState<Session | null>(null);
   const [dashboardRoute, setDashboardRoute] = useState<"/admin" | "/team" | "/client">("/client");
+  const switchHandledRef = useRef(false);
 
   useEffect(() => {
+    setMode(searchParams.get("mode") === "signup" ? "signup" : "signin");
+
+    if (switchAccount) {
+      switchHandledRef.current = false;
+    }
+  }, [searchParams, switchAccount]);
+
+  useEffect(() => {
+    const clearSwitchParam = () => {
+      if (!switchAccount) return;
+
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("switch");
+      setSearchParams(nextParams, { replace: true });
+    };
+
     const syncSession = async (session: Session | null) => {
-      if (session && switchAccount) {
+      if (session && switchAccount && !switchHandledRef.current) {
+        switchHandledRef.current = true;
         await supabase.auth.signOut();
         setCurrentSession(null);
         setDashboardRoute("/client");
+        clearSwitchParam();
         return;
       }
 
@@ -42,6 +61,9 @@ const Auth = () => {
 
       if (!session) {
         setDashboardRoute("/client");
+        if (switchAccount) {
+          clearSwitchParam();
+        }
         return;
       }
 
@@ -70,7 +92,7 @@ const Auth = () => {
     });
 
     return () => sub.subscription.unsubscribe();
-  }, [navigate, searchParams, switchAccount]);
+  }, [navigate, searchParams, setSearchParams, switchAccount]);
 
   const handleSignOutCurrent = async () => {
     await supabase.auth.signOut();
