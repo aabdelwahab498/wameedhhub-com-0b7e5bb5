@@ -478,6 +478,26 @@ export const ServiceRequestWizard = () => {
               { id: "needsPayment", label: { en: "Do you need online payment integration?", ar: "هل تحتاج ربط دفع أونلاين؟" }, type: "select", options: [
                 { en: "Yes", ar: "نعم" }, { en: "No", ar: "لا" }, { en: "Maybe later", ar: "ربما لاحقاً" },
               ], required: true },
+              { id: "hasDomain", label: { en: "Do you already have a domain?", ar: "هل لديك دومين بالفعل؟" }, type: "select", options: [
+                { en: "Yes, I own a domain", ar: "نعم، أمتلك دومين" },
+                { en: "No, I need to buy one", ar: "لا، أحتاج شراء واحد" },
+                { en: "I need help choosing", ar: "أحتاج مساعدة في الاختيار" },
+              ], required: true },
+              { id: "domainName", label: { en: "Your domain name", ar: "اسم الدومين الخاص بك" }, type: "text", placeholder: { en: "example.com", ar: "example.com" }, required: false, showIf: { field: "hasDomain", equals: "Yes, I own a domain" } },
+              { id: "needsHosting", label: { en: "Do you need hosting?", ar: "هل تحتاج استضافة (هوستنج)؟" }, type: "select", options: [
+                { en: "Yes, I need hosting", ar: "نعم، أحتاج استضافة" },
+                { en: "No, I have hosting already", ar: "لا، عندي استضافة بالفعل" },
+                { en: "Not sure / Need recommendation", ar: "مش متأكد / أحتاج توصية" },
+              ], required: true },
+              { id: "expectedTraffic", label: { en: "Expected monthly visitors", ar: "عدد الزوار الشهري المتوقع" }, type: "select", options: [
+                { en: "Less than 1,000", ar: "أقل من 1,000" },
+                { en: "1,000 - 10,000", ar: "1,000 - 10,000" },
+                { en: "10,000 - 50,000", ar: "10,000 - 50,000" },
+                { en: "50,000 - 100,000", ar: "50,000 - 100,000" },
+                { en: "100,000 - 500,000", ar: "100,000 - 500,000" },
+                { en: "More than 500,000", ar: "أكثر من 500,000" },
+                { en: "Not sure yet", ar: "مش متأكد لسه" },
+              ], required: true },
             ],
           },
           {
