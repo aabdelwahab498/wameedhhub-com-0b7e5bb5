@@ -9,6 +9,7 @@ import { Philosophy } from "@/components/landing/Philosophy";
 import { Workshops } from "@/components/landing/Workshops";
 import { Pricing } from "@/components/landing/Pricing";
 import { ContactSection } from "@/components/landing/ContactSection";
+import { ServiceRequestWizard } from "@/components/landing/ServiceRequestWizard";
 import { FollowJourney } from "@/components/landing/FollowJourney";
 import { FinalCTA } from "@/components/landing/FinalCTA";
 import { Footer } from "@/components/landing/Footer";
@@ -28,6 +29,7 @@ const Index = () => {
         <Philosophy />
         <Workshops />
         <Pricing />
+        <ServiceRequestWizard />
         <ContactSection />
         <FollowJourney />
         <FinalCTA />
