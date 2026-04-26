@@ -247,163 +247,260 @@ export const ServiceRequestWizard = () => {
       case "website":
         return [
           {
-            title: "Project understanding",
+            title: { en: "Project understanding", ar: "فهم المشروع" },
             icon: Target,
             fields: [
-              { id: "websiteType", label: "Website type", type: "select", options: ["Business website", "E-commerce store", "Landing page", "Web app / SaaS"], required: true },
-              { id: "mainGoal", label: "Main goal", type: "select", options: ["Sales", "Lead generation", "Showcase services", "Bookings"], required: true },
+              { id: "websiteType", label: { en: "Website type", ar: "نوع الموقع" }, type: "select", options: [
+                { en: "Business website", ar: "موقع شركة" },
+                { en: "E-commerce store", ar: "متجر إلكتروني" },
+                { en: "Landing page", ar: "صفحة هبوط" },
+                { en: "Web app / SaaS", ar: "تطبيق ويب / SaaS" },
+              ], required: true },
+              { id: "mainGoal", label: { en: "Main goal", ar: "الهدف الأساسي" }, type: "select", options: [
+                { en: "Sales", ar: "مبيعات" },
+                { en: "Lead generation", ar: "جمع عملاء محتملين" },
+                { en: "Showcase services", ar: "عرض الخدمات" },
+                { en: "Bookings", ar: "حجوزات" },
+              ], required: true },
             ],
           },
           {
-            title: "Project scope",
+            title: { en: "Project scope", ar: "نطاق المشروع" },
             icon: PackageIcon,
             fields: [
-              { id: "pages", label: "Number of pages", type: "number", placeholder: "e.g. 5", required: true },
-              { id: "contentReady", label: "Do you have content ready? (texts / images)", type: "select", options: ["Yes, fully ready", "Partially ready", "No, I need help"], required: true },
+              { id: "pages", label: { en: "Number of pages", ar: "عدد الصفحات" }, type: "number", placeholder: { en: "e.g. 5", ar: "مثلاً 5" }, required: true },
+              { id: "contentReady", label: { en: "Do you have content ready? (texts / images)", ar: "هل عندك محتوى جاهز؟ (نصوص / صور)" }, type: "select", options: [
+                { en: "Yes, fully ready", ar: "نعم، جاهز بالكامل" },
+                { en: "Partially ready", ar: "جزء منه جاهز" },
+                { en: "No, I need help", ar: "لا، محتاج مساعدة" },
+              ], required: true },
             ],
           },
           {
-            title: "Design",
+            title: { en: "Design", ar: "التصميم" },
             icon: Palette,
             fields: [
-              { id: "references", label: "Any website example you like? (URLs)", type: "textarea", placeholder: "Paste 1-3 inspiration URLs", required: false },
-              { id: "brandIdentity", label: "Do you have brand identity? (Logo / Colors)", type: "select", options: ["Yes, complete identity", "Logo only", "No, I need design"], required: true },
+              { id: "references", label: { en: "Any website example you like? (URLs)", ar: "هل عندك مثال موقع عاجبك؟ (روابط)" }, type: "textarea", placeholder: { en: "Paste 1-3 inspiration URLs", ar: "ضع 1-3 روابط مرجعية" }, required: false },
+              { id: "brandIdentity", label: { en: "Do you have brand identity? (Logo / Colors)", ar: "هل عندك هوية بصرية؟ (لوجو / ألوان)" }, type: "select", options: [
+                { en: "Yes, complete identity", ar: "نعم، هوية كاملة" },
+                { en: "Logo only", ar: "لوجو فقط" },
+                { en: "No, I need design", ar: "لا، محتاج تصميم" },
+              ], required: true },
             ],
           },
           {
-            title: "Technical",
+            title: { en: "Technical", ar: "الجانب التقني" },
             icon: Settings2,
             fields: [
-              { id: "needsDashboard", label: "Do you need an admin dashboard?", type: "select", options: ["Yes", "No", "Not sure"], required: true },
-              { id: "needsPayment", label: "Do you need online payment integration?", type: "select", options: ["Yes", "No", "Maybe later"], required: true },
+              { id: "needsDashboard", label: { en: "Do you need an admin dashboard?", ar: "هل تحتاج لوحة تحكم؟" }, type: "select", options: [
+                { en: "Yes", ar: "نعم" }, { en: "No", ar: "لا" }, { en: "Not sure", ar: "مش متأكد" },
+              ], required: true },
+              { id: "needsPayment", label: { en: "Do you need online payment integration?", ar: "هل تحتاج ربط دفع أونلاين؟" }, type: "select", options: [
+                { en: "Yes", ar: "نعم" }, { en: "No", ar: "لا" }, { en: "Maybe later", ar: "ربما لاحقاً" },
+              ], required: true },
             ],
           },
           {
-            title: "Timeline",
+            title: { en: "Timeline", ar: "الموعد" },
             icon: Clock,
             fields: [
-              { id: "deadline", label: "When do you want it delivered?", type: "select", options: ["ASAP (within 2 weeks)", "1 month", "2-3 months", "Flexible"], required: true },
+              { id: "deadline", label: { en: "When do you want it delivered?", ar: "متى تريد التسليم؟" }, type: "select", options: [
+                { en: "ASAP (within 2 weeks)", ar: "في أسرع وقت (خلال أسبوعين)" },
+                { en: "1 month", ar: "شهر" },
+                { en: "2-3 months", ar: "2-3 شهور" },
+                { en: "Flexible", ar: "مرن" },
+              ], required: true },
             ],
           },
         ];
       case "ads":
         return [
           {
-            title: "Business",
+            title: { en: "Business", ar: "النشاط التجاري" },
             icon: Target,
             fields: [
-              { id: "businessType", label: "Business type", type: "text", placeholder: "e.g. E-commerce, SaaS, Local store", required: true },
-              { id: "goal", label: "Campaign goal", type: "select", options: ["Leads", "Sales", "Brand awareness", "App installs"], required: true },
+              { id: "businessType", label: { en: "Business type", ar: "نوع النشاط" }, type: "text", placeholder: { en: "e.g. E-commerce, SaaS, Local store", ar: "مثلاً تجارة إلكترونية، SaaS، محل محلي" }, required: true },
+              { id: "goal", label: { en: "Campaign goal", ar: "هدف الحملة" }, type: "select", options: [
+                { en: "Leads", ar: "عملاء محتملين" },
+                { en: "Sales", ar: "مبيعات" },
+                { en: "Brand awareness", ar: "الوعي بالعلامة التجارية" },
+                { en: "App installs", ar: "تنزيلات التطبيق" },
+              ], required: true },
             ],
           },
           {
-            title: "Budget & audience",
+            title: { en: "Budget & audience", ar: "الميزانية والجمهور" },
             icon: PackageIcon,
             fields: [
-              { id: "budget", label: "Monthly ad budget (USD)", type: "number", placeholder: "e.g. 1000", required: true },
-              { id: "audience", label: "Target audience / location", type: "text", placeholder: "e.g. Women 25-40, Cairo", required: false },
+              { id: "budget", label: { en: "Monthly ad budget (USD)", ar: "ميزانية الإعلان الشهرية (دولار)" }, type: "number", placeholder: { en: "e.g. 1000", ar: "مثلاً 1000" }, required: true },
+              { id: "audience", label: { en: "Target audience / location", ar: "الجمهور المستهدف / الموقع" }, type: "text", placeholder: { en: "e.g. Women 25-40, Cairo", ar: "مثلاً نساء 25-40، القاهرة" }, required: false },
             ],
           },
           {
-            title: "Assets",
+            title: { en: "Assets", ar: "الأصول الإبداعية" },
             icon: Palette,
             fields: [
-              { id: "creatives", label: "Do you have creatives ready? (images / videos)", type: "select", options: ["Yes", "Partially", "No, I need design"], required: true },
-              { id: "landingPage", label: "Do you have a landing page?", type: "select", options: ["Yes", "No, I need one"], required: true },
+              { id: "creatives", label: { en: "Do you have creatives ready? (images / videos)", ar: "هل عندك تصاميم جاهزة؟ (صور / فيديوهات)" }, type: "select", options: [
+                { en: "Yes", ar: "نعم" }, { en: "Partially", ar: "جزئياً" }, { en: "No, I need design", ar: "لا، محتاج تصميم" },
+              ], required: true },
+              { id: "landingPage", label: { en: "Do you have a landing page?", ar: "هل عندك صفحة هبوط؟" }, type: "select", options: [
+                { en: "Yes", ar: "نعم" }, { en: "No, I need one", ar: "لا، محتاج واحدة" },
+              ], required: true },
             ],
           },
           {
-            title: "Timeline",
+            title: { en: "Timeline", ar: "الموعد" },
             icon: Clock,
             fields: [
-              { id: "deadline", label: "When do you want to launch?", type: "select", options: ["ASAP", "Within 2 weeks", "Within a month", "Flexible"], required: true },
+              { id: "deadline", label: { en: "When do you want to launch?", ar: "متى تريد الإطلاق؟" }, type: "select", options: [
+                { en: "ASAP", ar: "في أسرع وقت" },
+                { en: "Within 2 weeks", ar: "خلال أسبوعين" },
+                { en: "Within a month", ar: "خلال شهر" },
+                { en: "Flexible", ar: "مرن" },
+              ], required: true },
             ],
           },
         ];
       case "chatbot":
         return [
           {
-            title: "Platform & purpose",
+            title: { en: "Platform & purpose", ar: "المنصة والهدف" },
             icon: Target,
             fields: [
-              { id: "platform", label: "Platform", type: "select", options: ["WhatsApp", "Facebook Messenger", "Instagram", "Website widget"], required: true },
-              { id: "useCase", label: "Main use case", type: "select", options: ["Lead qualification", "Customer support", "Bookings", "Sales / orders"], required: true },
+              { id: "platform", label: { en: "Platform", ar: "المنصة" }, type: "select", options: [
+                { en: "WhatsApp", ar: "واتساب" },
+                { en: "Facebook Messenger", ar: "فيسبوك ماسنجر" },
+                { en: "Instagram", ar: "إنستجرام" },
+                { en: "Website widget", ar: "ويدجت على الموقع" },
+              ], required: true },
+              { id: "useCase", label: { en: "Main use case", ar: "حالة الاستخدام الأساسية" }, type: "select", options: [
+                { en: "Lead qualification", ar: "تأهيل العملاء" },
+                { en: "Customer support", ar: "خدمة العملاء" },
+                { en: "Bookings", ar: "حجوزات" },
+                { en: "Sales / orders", ar: "مبيعات / طلبات" },
+              ], required: true },
             ],
           },
           {
-            title: "Scope",
+            title: { en: "Scope", ar: "النطاق" },
             icon: PackageIcon,
             fields: [
-              { id: "languages", label: "Supported languages", type: "select", options: ["Arabic only", "English only", "Arabic + English", "Other"], required: true },
-              { id: "integrations", label: "Integrations needed", type: "text", placeholder: "e.g. CRM, Google Sheets, Stripe", required: false },
+              { id: "languages", label: { en: "Supported languages", ar: "اللغات المدعومة" }, type: "select", options: [
+                { en: "Arabic only", ar: "العربية فقط" },
+                { en: "English only", ar: "الإنجليزية فقط" },
+                { en: "Arabic + English", ar: "عربي + إنجليزي" },
+                { en: "Other", ar: "أخرى" },
+              ], required: true },
+              { id: "integrations", label: { en: "Integrations needed", ar: "التكاملات المطلوبة" }, type: "text", placeholder: { en: "e.g. CRM, Google Sheets, Stripe", ar: "مثلاً CRM، Google Sheets، Stripe" }, required: false },
             ],
           },
           {
-            title: "Technical",
+            title: { en: "Technical", ar: "الجانب التقني" },
             icon: Settings2,
             fields: [
-              { id: "humanHandoff", label: "Do you need human handoff?", type: "select", options: ["Yes", "No"], required: true },
-              { id: "aiPowered", label: "AI-powered (GPT) or rule-based?", type: "select", options: ["AI-powered (smart)", "Rule-based (flows)", "Hybrid"], required: true },
+              { id: "humanHandoff", label: { en: "Do you need human handoff?", ar: "هل تحتاج تحويل لموظف بشري؟" }, type: "select", options: [
+                { en: "Yes", ar: "نعم" }, { en: "No", ar: "لا" },
+              ], required: true },
+              { id: "aiPowered", label: { en: "AI-powered (GPT) or rule-based?", ar: "بالذكاء الاصطناعي (GPT) أم بقواعد ثابتة؟" }, type: "select", options: [
+                { en: "AI-powered (smart)", ar: "بالذكاء الاصطناعي (ذكي)" },
+                { en: "Rule-based (flows)", ar: "قواعد ثابتة (تدفقات)" },
+                { en: "Hybrid", ar: "مزيج بين الاثنين" },
+              ], required: true },
             ],
           },
           {
-            title: "Timeline",
+            title: { en: "Timeline", ar: "الموعد" },
             icon: Clock,
             fields: [
-              { id: "deadline", label: "Desired delivery date", type: "select", options: ["ASAP", "Within 2 weeks", "Within a month", "Flexible"], required: true },
+              { id: "deadline", label: { en: "Desired delivery date", ar: "موعد التسليم المطلوب" }, type: "select", options: [
+                { en: "ASAP", ar: "في أسرع وقت" },
+                { en: "Within 2 weeks", ar: "خلال أسبوعين" },
+                { en: "Within a month", ar: "خلال شهر" },
+                { en: "Flexible", ar: "مرن" },
+              ], required: true },
             ],
           },
         ];
       case "custom":
         return [
           {
-            title: "System overview",
+            title: { en: "System overview", ar: "نظرة عامة على النظام" },
             icon: Target,
             fields: [
-              { id: "systemType", label: "System type", type: "select", options: ["Internal dashboard", "Booking system", "CRM", "Marketplace", "Other"], required: true },
-              { id: "description", label: "Describe what the system should do", type: "textarea", placeholder: "Main features, workflows…", required: true },
+              { id: "systemType", label: { en: "System type", ar: "نوع النظام" }, type: "select", options: [
+                { en: "Internal dashboard", ar: "لوحة تحكم داخلية" },
+                { en: "Booking system", ar: "نظام حجوزات" },
+                { en: "CRM", ar: "إدارة علاقات العملاء (CRM)" },
+                { en: "Marketplace", ar: "منصة سوق (Marketplace)" },
+                { en: "Other", ar: "أخرى" },
+              ], required: true },
+              { id: "description", label: { en: "Describe what the system should do", ar: "اشرح ما الذي تحتاج النظام أن يقوم به" }, type: "textarea", placeholder: { en: "Main features, workflows…", ar: "المزايا الأساسية، التدفقات…" }, required: true },
             ],
           },
           {
-            title: "Scale",
+            title: { en: "Scale", ar: "الحجم" },
             icon: PackageIcon,
             fields: [
-              { id: "users", label: "Expected number of users", type: "number", placeholder: "e.g. 50", required: true },
-              { id: "roles", label: "User roles needed", type: "text", placeholder: "e.g. Admin, Manager, Customer", required: false },
+              { id: "users", label: { en: "Expected number of users", ar: "العدد المتوقع للمستخدمين" }, type: "number", placeholder: { en: "e.g. 50", ar: "مثلاً 50" }, required: true },
+              { id: "roles", label: { en: "User roles needed", ar: "الأدوار المطلوبة" }, type: "text", placeholder: { en: "e.g. Admin, Manager, Customer", ar: "مثلاً مدير، موظف، عميل" }, required: false },
             ],
           },
           {
-            title: "Integrations",
+            title: { en: "Integrations", ar: "التكاملات" },
             icon: Settings2,
             fields: [
-              { id: "integrations", label: "Required integrations", type: "text", placeholder: "e.g. Stripe, WhatsApp API, Google Sheets", required: false },
-              { id: "auth", label: "Authentication method", type: "select", options: ["Email + password", "Social login (Google)", "Phone OTP", "Not sure"], required: false },
+              { id: "integrations", label: { en: "Required integrations", ar: "التكاملات المطلوبة" }, type: "text", placeholder: { en: "e.g. Stripe, WhatsApp API, Google Sheets", ar: "مثلاً Stripe، واتساب API، Google Sheets" }, required: false },
+              { id: "auth", label: { en: "Authentication method", ar: "طريقة تسجيل الدخول" }, type: "select", options: [
+                { en: "Email + password", ar: "إيميل + كلمة سر" },
+                { en: "Social login (Google)", ar: "دخول عبر Google" },
+                { en: "Phone OTP", ar: "كود OTP عبر الموبايل" },
+                { en: "Not sure", ar: "مش متأكد" },
+              ], required: false },
             ],
           },
           {
-            title: "Timeline",
+            title: { en: "Timeline", ar: "الموعد" },
             icon: Clock,
             fields: [
-              { id: "deadline", label: "When do you need it delivered?", type: "select", options: ["ASAP", "1 month", "2-3 months", "Flexible"], required: true },
+              { id: "deadline", label: { en: "When do you need it delivered?", ar: "متى تحتاج التسليم؟" }, type: "select", options: [
+                { en: "ASAP", ar: "في أسرع وقت" },
+                { en: "1 month", ar: "شهر" },
+                { en: "2-3 months", ar: "2-3 شهور" },
+                { en: "Flexible", ar: "مرن" },
+              ], required: true },
             ],
           },
         ];
       case "courses":
         return [
           {
-            title: "Your interest",
+            title: { en: "Your interest", ar: "اهتمامك" },
             icon: Target,
             fields: [
-              { id: "courseInterest", label: "Course interest", type: "select", options: ["Marketing", "Freelancing", "E-commerce", "Mini SaaS", "AI Publishing"], required: true },
-              { id: "level", label: "Your current level", type: "select", options: ["Beginner", "Intermediate", "Advanced"], required: true },
+              { id: "courseInterest", label: { en: "Course interest", ar: "الكورس المهتم به" }, type: "select", options: [
+                { en: "Marketing", ar: "تسويق" },
+                { en: "Freelancing", ar: "العمل الحر" },
+                { en: "E-commerce", ar: "تجارة إلكترونية" },
+                { en: "Mini SaaS", ar: "Mini SaaS" },
+                { en: "AI Publishing", ar: "النشر بالذكاء الاصطناعي" },
+              ], required: true },
+              { id: "level", label: { en: "Your current level", ar: "مستواك الحالي" }, type: "select", options: [
+                { en: "Beginner", ar: "مبتدئ" },
+                { en: "Intermediate", ar: "متوسط" },
+                { en: "Advanced", ar: "متقدم" },
+              ], required: true },
             ],
           },
           {
-            title: "Goals",
+            title: { en: "Goals", ar: "الأهداف" },
             icon: PackageIcon,
             fields: [
-              { id: "goal", label: "What do you want to achieve?", type: "textarea", placeholder: "e.g. Launch a freelance career in 3 months", required: true },
-              { id: "timePerWeek", label: "Hours you can dedicate per week", type: "select", options: ["1-3 hours", "4-7 hours", "8+ hours"], required: false },
+              { id: "goal", label: { en: "What do you want to achieve?", ar: "ما الذي تريد تحقيقه؟" }, type: "textarea", placeholder: { en: "e.g. Launch a freelance career in 3 months", ar: "مثلاً أبدأ مسيرة Freelance خلال 3 شهور" }, required: true },
+              { id: "timePerWeek", label: { en: "Hours you can dedicate per week", ar: "عدد الساعات اللي ممكن تذاكر فيها أسبوعياً" }, type: "select", options: [
+                { en: "1-3 hours", ar: "1-3 ساعات" },
+                { en: "4-7 hours", ar: "4-7 ساعات" },
+                { en: "8+ hours", ar: "8 ساعات أو أكثر" },
+              ], required: false },
             ],
           },
         ];
