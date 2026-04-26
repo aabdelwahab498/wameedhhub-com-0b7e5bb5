@@ -512,20 +512,12 @@ function PlatformIconTick(props: {
 }
 
 function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => string }) {
-  const { rows, total } = aggregateSources(leads);
+  const { rows, ranked, total } = aggregateSources(leads);
 
-  if (total === 0) {
-    return (
-      <div className="rounded-xl border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
-        {t("admin.workflow.sources.empty")}
-      </div>
-    );
-  }
-
-  const top = rows[0];
-  const low = rows.length > 1 ? rows[rows.length - 1] : null;
-  // Dynamic chart height — slightly taller for the value labels above bars
-  const chartHeight = 220;
+  const top = ranked[0] ?? null;
+  const low = ranked.length > 1 ? ranked[ranked.length - 1] : null;
+  // Wider card so all platform bars fit comfortably
+  const chartHeight = 240;
 
   return (
     <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 w-full sm:w-[28rem]">
