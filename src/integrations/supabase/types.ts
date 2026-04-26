@@ -312,6 +312,7 @@ export type Database = {
           description: string | null
           final_paid: boolean
           id: string
+          last_status_change_at: string
           lead_id: string | null
           service_id: string | null
           status: Database["public"]["Enums"]["project_status"]
@@ -332,6 +333,7 @@ export type Database = {
           description?: string | null
           final_paid?: boolean
           id?: string
+          last_status_change_at?: string
           lead_id?: string | null
           service_id?: string | null
           status?: Database["public"]["Enums"]["project_status"]
@@ -352,6 +354,7 @@ export type Database = {
           description?: string | null
           final_paid?: boolean
           id?: string
+          last_status_change_at?: string
           lead_id?: string | null
           service_id?: string | null
           status?: Database["public"]["Enums"]["project_status"]
@@ -598,6 +601,60 @@ export type Database = {
         }
         Relationships: []
       }
+      workflow_alerts: {
+        Row: {
+          alert_type: Database["public"]["Enums"]["workflow_alert_type"]
+          created_at: string
+          id: string
+          message: string
+          project_id: string | null
+          resolved: boolean
+          resolved_at: string | null
+          severity: Database["public"]["Enums"]["workflow_alert_severity"]
+          task_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          alert_type: Database["public"]["Enums"]["workflow_alert_type"]
+          created_at?: string
+          id?: string
+          message: string
+          project_id?: string | null
+          resolved?: boolean
+          resolved_at?: string | null
+          severity?: Database["public"]["Enums"]["workflow_alert_severity"]
+          task_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          alert_type?: Database["public"]["Enums"]["workflow_alert_type"]
+          created_at?: string
+          id?: string
+          message?: string
+          project_id?: string | null
+          resolved?: boolean
+          resolved_at?: string | null
+          severity?: Database["public"]["Enums"]["workflow_alert_severity"]
+          task_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workflow_alerts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workflow_alerts_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -614,6 +671,7 @@ export type Database = {
         Args: { _team_id: string; _user_id: string }
         Returns: boolean
       }
+      scan_workflow_issues: { Args: never; Returns: Json }
       user_team_ids: {
         Args: { _user_id: string }
         Returns: {
@@ -645,6 +703,15 @@ export type Database = {
         | "content"
         | "web"
         | "systems"
+      workflow_alert_severity: "info" | "warning" | "critical"
+      workflow_alert_type:
+        | "stuck_in_stage"
+        | "overdue_project"
+        | "overdue_task"
+        | "unassigned_task"
+        | "no_team_assigned"
+        | "payment_pending_long"
+        | "no_tasks_created"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -796,6 +863,16 @@ export const Constants = {
         "content",
         "web",
         "systems",
+      ],
+      workflow_alert_severity: ["info", "warning", "critical"],
+      workflow_alert_type: [
+        "stuck_in_stage",
+        "overdue_project",
+        "overdue_task",
+        "unassigned_task",
+        "no_team_assigned",
+        "payment_pending_long",
+        "no_tasks_created",
       ],
     },
   },
