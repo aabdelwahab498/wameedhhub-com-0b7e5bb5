@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
-import { Sparkles, ArrowLeft } from "lucide-react";
+import { ArrowLeft, LogOut } from "lucide-react";
+import type { Session } from "@supabase/supabase-js";
 
 const schema = z.object({
   email: z.string().trim().email().max(320),
@@ -15,24 +16,37 @@ const schema = z.object({
 });
 
 const Auth = () => {
-  const { t, dir } = useI18n();
+  const { t, dir, lang } = useI18n();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialMode = searchParams.get("mode") === "signup" ? "signup" : "signin";
+  const switchAccount = searchParams.get("switch") === "1";
   const [mode, setMode] = useState<"signin" | "signup">(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [currentSession, setCurrentSession] = useState<Session | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate("/admin", { replace: true });
+      setCurrentSession(data.session);
+      // Only auto-redirect if NOT explicitly switching account and NOT explicitly visiting auth page
+      if (data.session && !switchAccount && !searchParams.get("mode")) {
+        navigate("/admin", { replace: true });
+      }
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
-      if (s) navigate("/admin", { replace: true });
+      setCurrentSession(s);
     });
     return () => sub.subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, searchParams, switchAccount]);
+
+  const handleSignOutCurrent = async () => {
+    await supabase.auth.signOut();
+    setCurrentSession(null);
+    toast.success(lang === "ar" ? "تم تسجيل الخروج من الحساب الحالي" : "Signed out from current account");
+  };
+
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,6 +101,40 @@ const Auth = () => {
           <p className="text-sm text-muted-foreground mb-6">
             {mode === "signin" ? "Welcome back." : "Start building funnels in minutes."}
           </p>
+
+          {currentSession && (
+            <div className="mb-5 rounded-xl border border-border bg-muted/40 p-4 text-sm space-y-3">
+              <div>
+                <p className="font-semibold text-foreground">
+                  {lang === "ar" ? "أنت مسجّل دخول بالفعل" : "You're already signed in"}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1 break-all">
+                  {currentSession.user.email}
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Button
+                  type="button"
+                  variant="hero"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => navigate("/admin")}
+                >
+                  {lang === "ar" ? "الذهاب للداشبورد" : "Go to Dashboard"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                  onClick={handleSignOutCurrent}
+                >
+                  <LogOut className="h-4 w-4" />
+                  {lang === "ar" ? "تسجيل دخول بحساب آخر" : "Sign in with another account"}
+                </Button>
+              </div>
+            </div>
+          )}
 
           <form onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-2">
