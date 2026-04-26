@@ -1,3 +1,4 @@
+import * as React from "react";
 import { useMemo, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -130,13 +131,81 @@ const userInfoSchema = z.object({
 
 type DynamicAnswers = Record<string, string>;
 
+const COLOR_PALETTE: { name: { en: string; ar: string }; value: string }[] = [
+  { name: { en: "Royal Blue", ar: "أزرق ملكي" }, value: "#1E40AF" },
+  { name: { en: "Sky Blue", ar: "أزرق سماوي" }, value: "#0EA5E9" },
+  { name: { en: "Teal", ar: "تركوازي" }, value: "#0D9488" },
+  { name: { en: "Emerald", ar: "أخضر زمردي" }, value: "#059669" },
+  { name: { en: "Lime", ar: "أخضر ليموني" }, value: "#65A30D" },
+  { name: { en: "Amber", ar: "كهرماني" }, value: "#D97706" },
+  { name: { en: "Orange", ar: "برتقالي" }, value: "#EA580C" },
+  { name: { en: "Red", ar: "أحمر" }, value: "#DC2626" },
+  { name: { en: "Rose", ar: "وردي" }, value: "#E11D48" },
+  { name: { en: "Pink", ar: "زهري" }, value: "#DB2777" },
+  { name: { en: "Fuchsia", ar: "فوشيا" }, value: "#C026D3" },
+  { name: { en: "Purple", ar: "بنفسجي" }, value: "#7C3AED" },
+  { name: { en: "Indigo", ar: "نيلي" }, value: "#4F46E5" },
+  { name: { en: "Slate", ar: "رمادي مزرق" }, value: "#475569" },
+  { name: { en: "Stone", ar: "حجري" }, value: "#78716C" },
+  { name: { en: "Black", ar: "أسود" }, value: "#111827" },
+  { name: { en: "Gold", ar: "ذهبي" }, value: "#CA8A04" },
+  { name: { en: "Bronze", ar: "برونزي" }, value: "#92400E" },
+];
+
+function ColorPaletteField({ value, onChange, lang }: { value: string; onChange: (v: string) => void; lang: string }) {
+  const [custom, setCustom] = React.useState(value && !COLOR_PALETTE.some((c) => c.value === value) ? value : "");
+  const isCustom = !!custom && value === custom;
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-6 sm:grid-cols-9 gap-2">
+        {COLOR_PALETTE.map((c) => {
+          const selected = value === c.value;
+          return (
+            <button
+              key={c.value}
+              type="button"
+              onClick={() => { onChange(c.value); setCustom(""); }}
+              title={lang === "ar" ? c.name.ar : c.name.en}
+              aria-label={lang === "ar" ? c.name.ar : c.name.en}
+              className={`relative h-10 w-full rounded-lg border-2 transition-all hover:scale-105 ${selected ? "border-foreground ring-2 ring-primary ring-offset-2 ring-offset-background" : "border-border/50"}`}
+              style={{ backgroundColor: c.value }}
+            />
+          );
+        })}
+      </div>
+      <div className="flex items-center gap-3 pt-1">
+        <Label htmlFor="customColor" className="text-xs text-foreground/60 whitespace-nowrap">
+          {lang === "ar" ? "أو لون مخصص:" : "Or custom color:"}
+        </Label>
+        <input
+          id="customColor"
+          type="color"
+          value={custom || "#000000"}
+          onChange={(e) => { setCustom(e.target.value); onChange(e.target.value); }}
+          className="h-9 w-14 rounded cursor-pointer border border-border bg-background"
+        />
+        {isCustom && (
+          <span className="text-xs font-mono text-foreground/70">{custom}</span>
+        )}
+        {value && (
+          <span className="text-xs text-foreground/60 ms-auto">
+            {lang === "ar" ? "المختار:" : "Selected:"} <span className="font-mono">{value}</span>
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+
 interface DynamicField {
   id: string;
   label: { en: string; ar: string };
-  type: "text" | "number" | "email" | "tel" | "select" | "textarea";
+  type: "text" | "number" | "email" | "tel" | "select" | "textarea" | "colorPalette";
   placeholder?: { en: string; ar: string };
   options?: { en: string; ar: string }[];
   required?: boolean;
+  showIf?: { field: string; equals: string };
 }
 
 interface FieldSection {
@@ -286,6 +355,7 @@ export const ServiceRequestWizard = () => {
                 { en: "Logo only", ar: "لوجو فقط" },
                 { en: "No, I need design", ar: "لا، محتاج تصميم" },
               ], required: true },
+              { id: "preferredColor", label: { en: "Preferred / closest brand color", ar: "اللون المفضل أو الأقرب لهويتك" }, type: "colorPalette", required: false, showIf: { field: "brandIdentity", equals: "Yes, complete identity" } },
             ],
           },
           {
@@ -698,7 +768,9 @@ export const ServiceRequestWizard = () => {
                       <h4 className="font-semibold text-base">{tr(section.title)}</h4>
                     </div>
                     <div className="space-y-4">
-                      {section.fields.map((f) => (
+                      {section.fields.map((f) => {
+                        if (f.showIf && answers[f.showIf.field] !== f.showIf.equals) return null;
+                        return (
                         <div key={f.id} className="space-y-2">
                           <Label htmlFor={f.id}>
                             {tr(f.label)} {f.required && <span className="text-destructive">*</span>}
@@ -726,6 +798,12 @@ export const ServiceRequestWizard = () => {
                               rows={3}
                               maxLength={1000}
                             />
+                          ) : f.type === "colorPalette" ? (
+                            <ColorPaletteField
+                              value={answers[f.id] || ""}
+                              onChange={(v) => setAnswers({ ...answers, [f.id]: v })}
+                              lang={lang}
+                            />
                           ) : (
                             <Input
                               id={f.id}
@@ -737,7 +815,8 @@ export const ServiceRequestWizard = () => {
                             />
                           )}
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 );
