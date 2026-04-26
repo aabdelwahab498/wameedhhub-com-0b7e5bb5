@@ -481,9 +481,9 @@ function PlatformIconTick(props: {
   const Icon = SOURCE_ICON[row?.key ?? "other"] ?? Globe;
   const hex = SOURCE_HEX[row?.key ?? "other"] ?? "#94a3b8";
   return (
-    <g transform={`translate(${x - 26}, ${y - 10})`}>
-      <rect width={20} height={20} rx={5} fill={hex} fillOpacity={0.15} />
-      <foreignObject x={2} y={2} width={16} height={16}>
+    <g transform={`translate(${x - 11}, ${y + 4})`}>
+      <rect width={22} height={22} rx={6} fill={hex} fillOpacity={0.15} />
+      <foreignObject x={3} y={3} width={16} height={16}>
         <div style={{ color: hex, display: "flex", alignItems: "center", justifyContent: "center", width: 16, height: 16 }}>
           <Icon size={14} />
         </div>
