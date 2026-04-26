@@ -84,7 +84,7 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
       <div className="min-h-screen flex w-full bg-background">
         <AdminSidebar />
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 border-b border-border bg-card/50 backdrop-blur-md flex items-center px-4 gap-2 sticky top-0 z-10">
+          <header className="h-14 border-b border-border bg-card/50 backdrop-blur-md flex items-center px-3 sm:px-4 gap-1 sm:gap-2 sticky top-0 z-10">
             <SidebarTrigger />
             <div className="flex-1" />
             <Button
@@ -110,16 +110,19 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
             <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme">
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
-            <Button variant="ghost" size="sm" onClick={signOut}>
+            <Button variant="ghost" size="icon" onClick={signOut} aria-label={t("admin.signOut")} className="sm:hidden">
+              <LogOut className="h-4 w-4" />
+            </Button>
+            <Button variant="ghost" size="sm" onClick={signOut} className="hidden sm:inline-flex">
               <LogOut className="h-4 w-4" /> {t("admin.signOut")}
             </Button>
           </header>
 
-          <main className="flex-1 p-6 lg:p-8 overflow-x-hidden">
-            <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
-              <div>
-                <h1 className="text-2xl lg:text-3xl font-bold">{title}</h1>
-                {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
+          <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+            <div className="flex items-center justify-between flex-wrap gap-3 sm:gap-4 mb-5 sm:mb-6">
+              <div className="min-w-0">
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold truncate">{title}</h1>
+                {description && <p className="text-xs sm:text-sm text-muted-foreground mt-1">{description}</p>}
               </div>
               {actions}
             </div>
