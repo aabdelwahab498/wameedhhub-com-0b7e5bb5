@@ -501,6 +501,55 @@ export const ServiceRequestWizard = () => {
             ],
           },
           {
+            title: { en: "Marketing & Ads", ar: "التسويق والإعلانات" },
+            icon: Megaphone,
+            fields: [
+              { id: "hasAdsCampaign", label: { en: "Do you currently run an ads campaign?", ar: "هل لديك حملة إعلانية حالياً؟" }, type: "select", options: [
+                { en: "Yes, currently running", ar: "نعم، شغالة حالياً" },
+                { en: "Ran ads before, stopped now", ar: "شغلت قبل كده ووقفت" },
+                { en: "No, never ran ads", ar: "لا، لم أشغل إعلانات أبداً" },
+                { en: "Planning to start soon", ar: "أخطط للبدء قريباً" },
+              ], required: true },
+              { id: "adsPlatforms", label: { en: "Which platforms?", ar: "على أي منصات؟" }, type: "select", options: [
+                { en: "Facebook / Instagram", ar: "فيسبوك / انستجرام" },
+                { en: "Google Ads", ar: "جوجل" },
+                { en: "TikTok Ads", ar: "تيك توك" },
+                { en: "Snapchat", ar: "سناب شات" },
+                { en: "Multiple platforms", ar: "أكثر من منصة" },
+                { en: "Other", ar: "أخرى" },
+              ], required: false, showIf: { field: "hasAdsCampaign", equals: "Yes, currently running" } },
+              { id: "adsExecution", label: { en: "How are ads being executed?", ar: "كيف يتم تنفيذ الإعلانات؟" }, type: "select", options: [
+                { en: "By myself", ar: "بنفسي" },
+                { en: "In-house marketing team", ar: "فريق تسويق داخلي" },
+                { en: "Freelancer / Specialist", ar: "فريلانسر / متخصص" },
+                { en: "Marketing agency", ar: "وكالة تسويق" },
+                { en: "Not yet decided", ar: "لم أقرر بعد" },
+              ], required: false, showIf: { field: "hasAdsCampaign", equals: "Yes, currently running" } },
+              { id: "linkAdsToSite", label: { en: "Do you want to link your ads to the new website?", ar: "هل تود ربط إعلاناتك بالموقع الجديد؟" }, type: "select", options: [
+                { en: "Yes, redirect ads to the new site", ar: "نعم، توجيه الإعلانات للموقع الجديد" },
+                { en: "Yes, build dedicated landing pages", ar: "نعم، إنشاء صفحات هبوط مخصصة" },
+                { en: "Yes, with conversion tracking (Pixel/GA)", ar: "نعم، مع تتبع التحويلات (بكسل/جوجل أناليتكس)" },
+                { en: "No, keep them separate", ar: "لا، أريدها منفصلة" },
+                { en: "Not sure, advise me", ar: "مش متأكد، انصحوني" },
+              ], required: false },
+              { id: "growthPlanNotice", label: { en: "", ar: "" }, type: "notice", required: false, showIf: { field: "hasAdsCampaign", equals: "No, never ran ads" } },
+              { id: "wantsGrowthPlan", label: { en: "Would you like us to prepare a growth plan to launch your business?", ar: "هل تود أن نجهز لك خطة نمو لإطلاق عملك؟" }, type: "select", options: [
+                { en: "Yes, full marketing & ads plan", ar: "نعم، خطة تسويق وإعلانات متكاملة" },
+                { en: "Yes, basic launch plan only", ar: "نعم، خطة إطلاق أساسية فقط" },
+                { en: "Maybe later, focus on the site now", ar: "ربما لاحقاً، نركز على الموقع حالياً" },
+                { en: "No, thanks", ar: "لا، شكراً" },
+              ], required: true, showIf: { field: "hasAdsCampaign", equals: "No, never ran ads" } },
+              { id: "marketingBudget", label: { en: "Estimated monthly marketing budget", ar: "الميزانية الشهرية التقديرية للتسويق" }, type: "select", options: [
+                { en: "Less than $300", ar: "أقل من 300$" },
+                { en: "$300 - $1,000", ar: "300$ - 1,000$" },
+                { en: "$1,000 - $5,000", ar: "1,000$ - 5,000$" },
+                { en: "$5,000 - $20,000", ar: "5,000$ - 20,000$" },
+                { en: "More than $20,000", ar: "أكثر من 20,000$" },
+                { en: "Not sure yet", ar: "مش محدد لسه" },
+              ], required: false },
+            ],
+          },
+          {
             title: { en: "Timeline", ar: "الموعد" },
             icon: Clock,
             fields: [
@@ -1020,6 +1069,13 @@ export const ServiceRequestWizard = () => {
                               body: {
                                 en: "Without a destination, ads won't convert well. We'll build a high-converting site/landing page tailored to your campaign. Tell us what you need below.",
                                 ar: "من غير وجهة للزائر، الإعلانات مش هتجيب نتايج كويسة. هننشئلك موقع/صفحة هبوط مخصصة لحملتك بأعلى معدل تحويل. حدد لنا اللي محتاجه تحت.",
+                              },
+                            },
+                            growthPlanNotice: {
+                              title: { en: "📈 We'll craft a growth plan to launch your business", ar: "📈 سنُجهّز لك خطة نمو لإطلاق عملك" },
+                              body: {
+                                en: "Since you haven't run ads before, our team will prepare a complete growth plan: target audience, suitable platforms, monthly budget, and ready-to-launch creatives — alongside your new website.",
+                                ar: "بما إنك لسه ما شغلتش إعلانات، فريقنا هيجهزلك خطة نمو متكاملة: الجمهور المستهدف، المنصات المناسبة، الميزانية الشهرية، وإبداعات جاهزة للإطلاق — جنب موقعك الجديد.",
                               },
                             },
                           };
