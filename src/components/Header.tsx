@@ -53,13 +53,18 @@ export const Header = () => {
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
           {session ? (
-            <Link to="/dashboard">
+            <Link to="/admin">
               <Button variant="hero" size="sm">{t("nav.dashboard")}</Button>
             </Link>
           ) : (
-            <a href="#contact" className="hidden sm:block">
-              <Button variant="hero" size="default">{t("nav.getStarted")}</Button>
-            </a>
+            <>
+              <Link to="/auth" className="hidden sm:block">
+                <Button variant="ghost" size="sm">{t("auth.signIn")}</Button>
+              </Link>
+              <Link to="/auth" className="hidden sm:block">
+                <Button variant="hero" size="default">{t("auth.signUp")}</Button>
+              </Link>
+            </>
           )}
           <Button variant="ghost" size="icon" className="md:hidden rounded-full" onClick={() => setOpen(!open)} aria-label="Menu">
             <Menu className="h-5 w-5" />

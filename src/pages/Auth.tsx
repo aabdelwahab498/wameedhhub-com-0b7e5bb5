@@ -24,10 +24,10 @@ const Auth = () => {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate("/dashboard", { replace: true });
+      if (data.session) navigate("/admin", { replace: true });
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
-      if (s) navigate("/dashboard", { replace: true });
+      if (s) navigate("/admin", { replace: true });
     });
     return () => sub.subscription.unsubscribe();
   }, [navigate]);
@@ -49,10 +49,12 @@ const Auth = () => {
         });
         if (error) throw error;
         toast.success("Account created!");
+        navigate("/admin", { replace: true });
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         toast.success("Signed in!");
+        navigate("/admin", { replace: true });
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Auth error";
