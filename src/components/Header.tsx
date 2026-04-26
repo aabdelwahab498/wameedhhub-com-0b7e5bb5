@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
-import { Moon, Sun, Globe, Menu } from "lucide-react";
+import { Moon, Sun, Globe, Menu, LayoutDashboard, LogIn, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
@@ -54,15 +54,24 @@ export const Header = () => {
           </Button>
           {session ? (
             <Link to="/admin">
-              <Button variant="hero" size="sm">{t("nav.dashboard")}</Button>
+              <Button variant="hero" size="sm">
+                <LayoutDashboard className="h-4 w-4" />
+                <span className="hidden sm:inline ms-1">{t("nav.dashboard")}</span>
+              </Button>
             </Link>
           ) : (
             <>
-              <Link to="/auth" className="hidden sm:block">
-                <Button variant="ghost" size="sm">{t("auth.signIn")}</Button>
+              <Link to="/auth?mode=signin">
+                <Button variant="ghost" size="sm">
+                  <LogIn className="h-4 w-4 sm:hidden" />
+                  <span className="hidden sm:inline">{t("auth.signIn")}</span>
+                </Button>
               </Link>
-              <Link to="/auth" className="hidden sm:block">
-                <Button variant="hero" size="default">{t("auth.signUp")}</Button>
+              <Link to="/auth?mode=signup">
+                <Button variant="hero" size="sm">
+                  <UserPlus className="h-4 w-4 sm:hidden" />
+                  <span className="hidden sm:inline">{t("auth.signUp")}</span>
+                </Button>
               </Link>
             </>
           )}
