@@ -520,7 +520,7 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
   const chartHeight = 240;
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 w-full sm:w-[28rem]">
+    <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 w-full sm:w-[34rem]">
       <div className="flex items-baseline justify-between mb-2">
         <h4 className="font-bold text-sm">{t("admin.workflow.sources.compare")}</h4>
         <span className="text-[11px] text-muted-foreground">
