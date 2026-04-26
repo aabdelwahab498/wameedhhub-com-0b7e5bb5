@@ -300,6 +300,8 @@ const en: Dict = {
   "admin.workflow.sources.lowSource": "Lowest source",
   "admin.workflow.sources.highest": "Highest",
   "admin.workflow.sources.lowest": "Lowest",
+  "admin.workflow.sources.compare": "Ad platforms compare",
+  "admin.workflow.sources.empty": "No leads yet to compare",
 
   // Common
   "common.loading": "Loading…",
@@ -885,6 +887,8 @@ const ar: Dict = {
   "admin.workflow.sources.lowSource": "أقل مصدر",
   "admin.workflow.sources.highest": "الأعلى",
   "admin.workflow.sources.lowest": "الأقل",
+  "admin.workflow.sources.compare": "مقارنة منصات الإعلانات",
+  "admin.workflow.sources.empty": "مفيش زوار لسه للمقارنة",
 
   // Common
   "common.loading": "جاري التحميل…",
