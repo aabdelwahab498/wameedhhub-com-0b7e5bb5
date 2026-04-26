@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Mail, Phone, Calendar, Trash2, Package, CreditCard, ListChecks, Sparkles } from "lucide-react";
+import { ArrowLeft, Mail, Phone, Calendar, Trash2, Package, CreditCard, ListChecks, Sparkles, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 
 type LeadStatus = "new" | "contacted" | "converted" | "lost";
