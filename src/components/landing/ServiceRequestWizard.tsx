@@ -748,28 +748,28 @@ export const ServiceRequestWizard = () => {
           {/* Step 3: User Info */}
           {step === 2 && (
             <div className="space-y-5">
-              <h3 className="text-2xl font-semibold mb-2">Your contact info</h3>
+              <h3 className="text-2xl font-semibold mb-2">{ui.contactInfo}</h3>
               <div className="space-y-2">
-                <Label htmlFor="name">Full name *</Label>
+                <Label htmlFor="name">{ui.fullName} *</Label>
                 <Input id="name" value={user.name} onChange={(e) => setUser({ ...user, name: e.target.value })} maxLength={200} />
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email (Gmail preferred) *</Label>
+                  <Label htmlFor="email">{ui.emailLabel} *</Label>
                   <Input id="email" type="email" value={user.email} onChange={(e) => setUser({ ...user, email: e.target.value })} maxLength={320} placeholder="you@gmail.com" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="phone">Phone *</Label>
+                  <Label htmlFor="phone">{ui.phoneLabel} *</Label>
                   <Input id="phone" type="tel" value={user.phone} onChange={(e) => setUser({ ...user, phone: e.target.value })} maxLength={40} placeholder="+20 100 000 0000" />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="whatsapp" className="flex items-center gap-1.5">
                   <MessageCircle className="h-3.5 w-3.5 text-primary" />
-                  WhatsApp number *
+                  {ui.whatsappLabel} *
                 </Label>
                 <Input id="whatsapp" type="tel" value={user.whatsapp} onChange={(e) => setUser({ ...user, whatsapp: e.target.value })} maxLength={40} placeholder="+20 100 000 0000" />
-                <p className="text-xs text-foreground/60">We'll reach out on WhatsApp within 24 hours.</p>
+                <p className="text-xs text-foreground/60">{ui.whatsappNote}</p>
               </div>
             </div>
           )}
@@ -779,8 +779,8 @@ export const ServiceRequestWizard = () => {
           {step === 3 && selectedService && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-2xl font-semibold mb-1">Choose your package</h3>
-                <p className="text-sm text-foreground/60">Estimated for {selectedService.title}</p>
+                <h3 className="text-2xl font-semibold mb-1">{ui.choosePackage}</h3>
+                <p className="text-sm text-foreground/60">{ui.estimatedFor} {tr(selectedService.title)}</p>
               </div>
 
               <div className="grid sm:grid-cols-3 gap-3">
@@ -797,17 +797,17 @@ export const ServiceRequestWizard = () => {
                       }`}
                     >
                       {p.highlight && (
-                        <span className="absolute -top-2 right-3 text-[10px] font-semibold bg-primary text-primary-foreground px-2 py-0.5 rounded-full">
-                          POPULAR
+                        <span className={`absolute -top-2 ${isAr ? "left-3" : "right-3"} text-[10px] font-semibold bg-primary text-primary-foreground px-2 py-0.5 rounded-full`}>
+                          {ui.popular}
                         </span>
                       )}
-                      <div className="font-semibold">{p.name}</div>
+                      <div className="font-semibold">{tr(p.name)}</div>
                       <div className="text-2xl font-bold mt-1">${price}</div>
                       <ul className="mt-3 space-y-1.5">
                         {p.features.map((f) => (
-                          <li key={f} className="text-xs text-foreground/70 flex items-start gap-1.5">
+                          <li key={f.en} className="text-xs text-foreground/70 flex items-start gap-1.5">
                             <Check className="h-3 w-3 text-primary mt-0.5 shrink-0" />
-                            {f}
+                            {tr(f)}
                           </li>
                         ))}
                       </ul>
@@ -818,11 +818,11 @@ export const ServiceRequestWizard = () => {
 
               <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-foreground/70">Estimated total</span>
+                  <span className="text-sm text-foreground/70">{ui.estimatedTotal}</span>
                   <span className="text-2xl font-bold">${estimatedPrice}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-foreground/70">Deposit to start (30%)</span>
+                  <span className="text-foreground/70">{ui.depositToStart}</span>
                   <span className="font-semibold text-primary">${depositAmount}</span>
                 </div>
               </div>
@@ -836,7 +836,7 @@ export const ServiceRequestWizard = () => {
                 disabled={submitting}
               >
                 <CreditCard />
-                {submitting ? "Submitting…" : `Pay Deposit ($${depositAmount}) to Start`}
+                {submitting ? ui.submitting : ui.payDeposit(depositAmount)}
               </Button>
             </div>
           )}
@@ -847,11 +847,9 @@ export const ServiceRequestWizard = () => {
               <div className="mx-auto h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
                 <PartyPopper className="h-8 w-8 text-primary" />
               </div>
-              <h3 className="text-2xl font-semibold">Request received!</h3>
+              <h3 className="text-2xl font-semibold">{ui.requestReceived}</h3>
               <p className="text-foreground/70 max-w-md mx-auto">
-                Thanks {user.name.split(" ")[0]}! We received your request for{" "}
-                <span className="font-semibold">{selectedService?.title}</span>. Our team will reach out within 24 hours
-                at <span className="font-semibold">{user.email}</span>.
+                {ui.thankYou(user.name.split(" ")[0], tr(selectedService!.title), user.email)}
               </p>
             </div>
           )}
@@ -860,17 +858,17 @@ export const ServiceRequestWizard = () => {
           {step < 3 && (
             <div className="flex items-center justify-between mt-8 pt-6 border-t border-border">
               <Button variant="ghost" onClick={goBack} disabled={step === 0}>
-                <ChevronLeft /> Back
+                {isAr ? <ChevronRight /> : <ChevronLeft />} {ui.back}
               </Button>
               <Button variant="hero" onClick={goNext}>
-                Continue <ChevronRight />
+                {ui.continue} {isAr ? <ChevronLeft /> : <ChevronRight />}
               </Button>
             </div>
           )}
           {step === 3 && (
             <div className="flex items-center justify-start mt-6">
               <Button variant="ghost" onClick={goBack}>
-                <ChevronLeft /> Back
+                {isAr ? <ChevronRight /> : <ChevronLeft />} {ui.back}
               </Button>
             </div>
           )}
