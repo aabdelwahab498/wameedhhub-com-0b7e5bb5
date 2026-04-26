@@ -748,6 +748,11 @@ export const ServiceRequestWizard = () => {
     if (!selectedService) return;
     setSubmitting(true);
     try {
+      const visibleFields = dynamicFields.filter((f) => {
+        if (f.type === "notice") return false;
+        if (f.showIf && answers[f.showIf.field] !== f.showIf.equals) return false;
+        return true;
+      });
       const message = [
         `Service: ${selectedService.title.en}`,
         `Package: ${selectedPackage.name.en}`,
@@ -756,7 +761,7 @@ export const ServiceRequestWizard = () => {
         `WhatsApp: ${user.whatsapp}`,
         "",
         "Details:",
-        ...dynamicFields.map((f) => `- ${f.label.en}: ${answers[f.id] || "—"}`),
+        ...visibleFields.map((f) => `- ${f.label.en}: ${answers[f.id] || "—"}`),
       ].join("\n");
 
       const { error } = await supabase.from("leads").insert({
