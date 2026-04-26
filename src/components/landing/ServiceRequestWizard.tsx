@@ -350,6 +350,11 @@ export const ServiceRequestWizard = () => {
             icon: Palette,
             fields: [
               { id: "references", label: { en: "Any website example you like? (URLs)", ar: "هل عندك مثال موقع عاجبك؟ (روابط)" }, type: "textarea", placeholder: { en: "Paste 1-3 inspiration URLs", ar: "ضع 1-3 روابط مرجعية" }, required: false },
+              { id: "brandIdentity", label: { en: "Do you have brand identity? (Logo / Colors)", ar: "هل عندك هوية بصرية؟ (لوجو / ألوان)" }, type: "select", options: [
+                { en: "Yes, complete identity", ar: "نعم، هوية كاملة" },
+                { en: "Logo only", ar: "لوجو فقط" },
+                { en: "No, I need design", ar: "لا، محتاج تصميم" },
+              ], required: true },
               { id: "preferredColor", label: { en: "Preferred / closest brand color", ar: "اللون المفضل أو الأقرب لهويتك" }, type: "colorPalette", required: false },
             ],
           },
