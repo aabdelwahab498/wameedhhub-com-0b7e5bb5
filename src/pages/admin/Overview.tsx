@@ -56,6 +56,7 @@ export default function AdminOverview() {
   });
   const [activities, setActivities] = useState<Activity[]>([]);
   const [chart, setChart] = useState<ChartPoint[]>([]);
+  const [pipeline, setPipeline] = useState<PipelineCounts>(initialPipeline);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
