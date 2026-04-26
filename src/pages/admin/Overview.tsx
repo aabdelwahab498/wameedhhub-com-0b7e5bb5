@@ -61,10 +61,11 @@ export default function AdminOverview() {
 
   useEffect(() => {
     (async () => {
-      const [{ data: leads }, { data: payments }, { data: notifs }] = await Promise.all([
-        supabase.from("leads").select("id,status,created_at"),
+      const [{ data: leads }, { data: payments }, { data: notifs }, { data: projects }] = await Promise.all([
+        supabase.from("leads").select("id,status,source,created_at"),
         supabase.from("payments").select("amount,status,created_at"),
         supabase.from("notifications").select("id,type,title,body,created_at").order("created_at", { ascending: false }).limit(8),
+        supabase.from("projects").select("status, deposit_paid, final_paid"),
       ]);
 
       const totalLeads = leads?.length ?? 0;
