@@ -505,7 +505,7 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
           </div>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-4">
+      <PopoverContent align="end" className="w-[22rem] sm:w-[26rem] p-4">
         <div className="space-y-3">
           <div className="flex items-baseline justify-between">
             <h4 className="font-bold text-sm">{t("admin.workflow.sources.compare")}</h4>
@@ -514,18 +514,49 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
             </span>
           </div>
 
-          <div className="flex w-full h-2.5 rounded-full overflow-hidden bg-muted">
-            {rows.map((r) => (
-              <div
-                key={r.key}
-                className={SOURCE_COLORS[r.key] ?? "bg-muted-foreground"}
-                style={{ width: `${r.pct}%` }}
-                title={`${r.label} — ${r.pct.toFixed(1)}%`}
-              />
-            ))}
+          {/* Bar chart per platform */}
+          <div className="h-44 -mx-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                <XAxis
+                  dataKey="label"
+                  tick={{ fontSize: 10, fill: "currentColor" }}
+                  className="text-muted-foreground"
+                  interval={0}
+                  angle={-20}
+                  textAnchor="end"
+                  height={48}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  tick={{ fontSize: 10, fill: "currentColor" }}
+                  className="text-muted-foreground"
+                  width={28}
+                />
+                <RTooltip
+                  cursor={{ fill: "hsl(var(--muted) / 0.4)" }}
+                  contentStyle={{
+                    background: "hsl(var(--card))",
+                    border: "1px solid hsl(var(--border))",
+                    borderRadius: 8,
+                    fontSize: 12,
+                  }}
+                  formatter={(value: number, _name, props) => {
+                    const pct = (props?.payload?.pct ?? 0).toFixed(1);
+                    return [`${value} (${pct}%)`, t("admin.workflow.sources.total")];
+                  }}
+                />
+                <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+                  {rows.map((r) => (
+                    <Cell key={r.key} fill={SOURCE_HEX[r.key] ?? "#94a3b8"} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
           </div>
 
-          <ul className="space-y-2 max-h-72 overflow-y-auto">
+          {/* Per-platform list */}
+          <ul className="space-y-2 max-h-56 overflow-y-auto pt-1">
             {rows.map((r, idx) => {
               const isTop = idx === 0;
               const isLow = idx === rows.length - 1 && rows.length > 1;
