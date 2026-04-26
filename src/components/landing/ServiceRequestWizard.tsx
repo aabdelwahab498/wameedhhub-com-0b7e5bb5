@@ -848,50 +848,167 @@ export const ServiceRequestWizard = () => {
       case "custom":
         return [
           {
-            title: { en: "System overview", ar: "نظرة عامة على النظام" },
+            title: { en: "System type", ar: "نوع النظام" },
+            icon: Cog,
+            fields: [
+              { id: "systemType", label: { en: "What type of system do you need?", ar: "ما نوع النظام الذي تحتاجه؟" }, type: "select", options: [
+                { en: "CRM (Customer Relationship Management)", ar: "CRM - إدارة علاقات العملاء" },
+                { en: "ERP (Enterprise Resource Planning)", ar: "ERP - تخطيط موارد المؤسسة" },
+                { en: "Dashboard / Internal Admin Panel", ar: "لوحة تحكم / Dashboard داخلية" },
+                { en: "Booking / Reservation System", ar: "نظام حجوزات" },
+                { en: "Inventory / Warehouse Management", ar: "نظام مخزون / مستودعات" },
+                { en: "POS (Point of Sale)", ar: "نظام نقاط بيع POS" },
+                { en: "HR / Employees Management", ar: "نظام موارد بشرية / موظفين" },
+                { en: "Marketplace / Multi-vendor Platform", ar: "منصة Marketplace متعددة البائعين" },
+                { en: "Custom System (other)", ar: "نظام مخصص (آخر)" },
+              ], required: true },
+              { id: "systemTypeOther", label: { en: "Tell us more about it", ar: "أخبرنا أكثر عنه" }, type: "text", placeholder: { en: "Describe your custom system…", ar: "اشرح نظامك المخصص…" }, required: false, showIf: { field: "systemType", equals: "Custom System (other)" } },
+            ],
+          },
+          {
+            title: { en: "Main goal", ar: "الهدف الأساسي" },
             icon: Target,
             fields: [
-              { id: "systemType", label: { en: "System type", ar: "نوع النظام" }, type: "select", options: [
-                { en: "Internal dashboard", ar: "لوحة تحكم داخلية" },
-                { en: "Booking system", ar: "نظام حجوزات" },
-                { en: "CRM", ar: "إدارة علاقات العملاء (CRM)" },
-                { en: "Marketplace", ar: "منصة سوق (Marketplace)" },
-                { en: "Other", ar: "أخرى" },
+              { id: "mainGoal", label: { en: "What's the primary goal of this system?", ar: "ما الهدف الأساسي من هذا النظام؟" }, type: "select", options: [
+                { en: "Manage customers & sales", ar: "إدارة العملاء والمبيعات" },
+                { en: "Manage inventory & products", ar: "إدارة المخزون والمنتجات" },
+                { en: "Manage employees & tasks", ar: "إدارة الموظفين والمهام" },
+                { en: "Reports & analytics", ar: "تقارير وتحليلات" },
+                { en: "Automate daily operations", ar: "أتمتة العمليات اليومية" },
+                { en: "Track finances & invoices", ar: "متابعة الحسابات والفواتير" },
+                { en: "Multiple goals (full ERP)", ar: "أهداف متعددة (ERP متكامل)" },
               ], required: true },
-              { id: "description", label: { en: "Describe what the system should do", ar: "اشرح ما الذي تحتاج النظام أن يقوم به" }, type: "textarea", placeholder: { en: "Main features, workflows…", ar: "المزايا الأساسية، التدفقات…" }, required: true },
+              { id: "businessType", label: { en: "Your business / industry", ar: "مجال نشاطك" }, type: "text", placeholder: { en: "e.g. Restaurant, Clinic, E-commerce, Real Estate", ar: "مثلاً مطعم، عيادة، متجر إلكتروني، عقارات" }, required: true },
             ],
           },
           {
-            title: { en: "Scale", ar: "الحجم" },
+            title: { en: "Users & scale", ar: "المستخدمون والحجم" },
             icon: PackageIcon,
             fields: [
-              { id: "users", label: { en: "Expected number of users", ar: "العدد المتوقع للمستخدمين" }, type: "number", placeholder: { en: "e.g. 50", ar: "مثلاً 50" }, required: true },
-              { id: "roles", label: { en: "User roles needed", ar: "الأدوار المطلوبة" }, type: "text", placeholder: { en: "e.g. Admin, Manager, Customer", ar: "مثلاً مدير، موظف، عميل" }, required: false },
-            ],
-          },
-          {
-            title: { en: "Integrations", ar: "التكاملات" },
-            icon: Settings2,
-            fields: [
-              { id: "integrations", label: { en: "Required integrations", ar: "التكاملات المطلوبة" }, type: "text", placeholder: { en: "e.g. Stripe, WhatsApp API, Google Sheets", ar: "مثلاً Stripe، واتساب API، Google Sheets" }, required: false },
-              { id: "auth", label: { en: "Authentication method", ar: "طريقة تسجيل الدخول" }, type: "select", options: [
-                { en: "Email + password", ar: "إيميل + كلمة سر" },
-                { en: "Social login (Google)", ar: "دخول عبر Google" },
-                { en: "Phone OTP", ar: "كود OTP عبر الموبايل" },
-                { en: "Not sure", ar: "مش متأكد" },
+              { id: "usersCount", label: { en: "How many users will use the system?", ar: "كم عدد المستخدمين الذين سيستخدمون النظام؟" }, type: "select", options: [
+                { en: "1 - 5 users", ar: "1 - 5 مستخدمين" },
+                { en: "5 - 20 users", ar: "5 - 20 مستخدم" },
+                { en: "20 - 50 users", ar: "20 - 50 مستخدم" },
+                { en: "50 - 200 users", ar: "50 - 200 مستخدم" },
+                { en: "200+ users", ar: "أكثر من 200 مستخدم" },
+              ], required: true },
+              { id: "expectedGrowth", label: { en: "Expected growth in 1 year", ar: "النمو المتوقع خلال سنة" }, type: "select", options: [
+                { en: "Stable (no major growth)", ar: "ثابت (بدون نمو كبير)" },
+                { en: "Will double", ar: "سيتضاعف" },
+                { en: "Rapid growth (5x or more)", ar: "نمو سريع (5 أضعاف أو أكثر)" },
+                { en: "Not sure yet", ar: "غير متأكد بعد" },
               ], required: false },
             ],
           },
           {
-            title: { en: "Timeline", ar: "الموعد" },
+            title: { en: "Roles & permissions", ar: "الصلاحيات والأدوار" },
+            icon: Briefcase,
+            fields: [
+              { id: "hasMultipleRoles", label: { en: "Do you need different roles & permissions?", ar: "هل تحتاج أدوار وصلاحيات مختلفة؟" }, type: "select", options: [
+                { en: "Yes, multiple roles needed", ar: "نعم، أدوار متعددة" },
+                { en: "Just admin & employee", ar: "مدير وموظف فقط" },
+                { en: "Single role for everyone", ar: "صلاحية واحدة للجميع" },
+                { en: "Not sure, need advice", ar: "غير متأكد، أحتاج استشارة" },
+              ], required: true },
+              { id: "rolesList", label: { en: "List the roles you need", ar: "اذكر الأدوار التي تحتاجها" }, type: "text", placeholder: { en: "e.g. Admin, Manager, Sales, Accountant, Employee", ar: "مثلاً مدير، مشرف، مبيعات، محاسب، موظف" }, required: false, showIf: { field: "hasMultipleRoles", equals: "Yes, multiple roles needed" } },
+            ],
+          },
+          {
+            title: { en: "Workflow", ar: "سير العمل اليومي" },
+            icon: Settings2,
+            fields: [
+              { id: "workflowDescription", label: { en: "Describe your daily process step by step", ar: "اشرح عمليتك اليومية خطوة بخطوة" }, type: "textarea", placeholder: { en: "e.g. Customer fills form → Sales rep follows up → Quote sent → Deal closed → Invoice issued…", ar: "مثلاً: عميل يدخل بياناته → موظف المبيعات يتابع → يتم إرسال عرض السعر → إتمام الصفقة → إصدار الفاتورة…" }, required: true },
+              { id: "currentTools", label: { en: "What tools are you using now?", ar: "ما الأدوات التي تستخدمها حالياً؟" }, type: "text", placeholder: { en: "e.g. Excel sheets, WhatsApp, paper, another system", ar: "مثلاً Excel، واتساب، ورقي، نظام آخر" }, required: false },
+            ],
+          },
+          {
+            title: { en: "Branding & design", ar: "الهوية والتصميم" },
+            icon: Palette,
+            fields: [
+              { id: "hasLogo", label: { en: "Do you have a logo?", ar: "هل لديك لوجو؟" }, type: "select", options: [
+                { en: "Yes, ready to share", ar: "نعم، جاهز للمشاركة" },
+                { en: "No, need you to design it", ar: "لا، أحتاجكم لتصميمه" },
+              ], required: true },
+              { id: "hasBrandColors", label: { en: "Do you have brand colors?", ar: "هل لديك ألوان محددة للهوية؟" }, type: "select", options: [
+                { en: "Yes, I have specific colors", ar: "نعم، لدي ألوان محددة" },
+                { en: "No, suggest suitable colors", ar: "لا، اقترحوا ألواناً مناسبة" },
+              ], required: true },
+              { id: "brandColorsDetails", label: { en: "Specify your colors", ar: "حدد ألوانك" }, type: "text", placeholder: { en: "e.g. #2563EB, gold, dark green", ar: "مثلاً #2563EB، ذهبي، أخضر داكن" }, required: false, showIf: { field: "hasBrandColors", equals: "Yes, I have specific colors" } },
+              { id: "uiStyle", label: { en: "Preferred UI style", ar: "النمط المفضل للواجهة" }, type: "select", options: [
+                { en: "Modern SaaS (clean & minimal)", ar: "Modern SaaS (نظيف وبسيط)" },
+                { en: "Dark mode / Premium", ar: "Dark Mode / فاخر" },
+                { en: "Colorful & playful", ar: "ملوّن وحيوي" },
+                { en: "Classic & professional", ar: "كلاسيكي ومهني" },
+                { en: "I trust your design taste", ar: "أثق في ذوقكم" },
+              ], required: true },
+            ],
+          },
+          {
+            title: { en: "Integrations", ar: "التكاملات" },
+            icon: Sparkles,
+            fields: [
+              { id: "needsWhatsapp", label: { en: "WhatsApp integration?", ar: "تكامل مع واتساب؟" }, type: "select", options: [
+                { en: "Yes, WhatsApp Business API", ar: "نعم، WhatsApp Business API" },
+                { en: "Just notifications via WhatsApp", ar: "إشعارات عبر واتساب فقط" },
+                { en: "No", ar: "لا" },
+              ], required: true },
+              { id: "needsPayment", label: { en: "Payment gateway?", ar: "بوابة دفع؟" }, type: "select", options: [
+                { en: "Yes, online payment (Stripe/Paymob/Fawry)", ar: "نعم، دفع أونلاين (Stripe/Paymob/فوري)" },
+                { en: "Cash & manual only", ar: "كاش ويدوي فقط" },
+                { en: "No, not needed", ar: "لا، غير مطلوب" },
+              ], required: true },
+              { id: "needsExternalApi", label: { en: "External APIs?", ar: "ربط مع APIs خارجية؟" }, type: "select", options: [
+                { en: "Yes, I have specific APIs to integrate", ar: "نعم، لدي APIs محددة للتكامل" },
+                { en: "Maybe later", ar: "ربما لاحقاً" },
+                { en: "No", ar: "لا" },
+              ], required: true },
+              { id: "externalApiDetails", label: { en: "Which APIs?", ar: "ما هي الـ APIs؟" }, type: "text", placeholder: { en: "e.g. Shipping, accounting software, ERP, Google Maps", ar: "مثلاً شحن، برنامج محاسبة، ERP، خرائط Google" }, required: false, showIf: { field: "needsExternalApi", equals: "Yes, I have specific APIs to integrate" } },
+              { id: "needsAuth", label: { en: "Authentication method", ar: "طريقة تسجيل الدخول" }, type: "select", options: [
+                { en: "Email + password", ar: "إيميل + كلمة سر" },
+                { en: "Google / Social login", ar: "Google / تسجيل اجتماعي" },
+                { en: "Phone OTP", ar: "OTP عبر الموبايل" },
+                { en: "All of the above", ar: "كل ما سبق" },
+              ], required: true },
+            ],
+          },
+          {
+            title: { en: "Platforms", ar: "المنصات" },
+            icon: Globe,
+            fields: [
+              { id: "platforms", label: { en: "Which platforms do you need?", ar: "ما المنصات التي تحتاجها؟" }, type: "select", options: [
+                { en: "Web only (browser-based)", ar: "ويب فقط (متصفح)" },
+                { en: "Web + Mobile App (iOS & Android)", ar: "ويب + تطبيق موبايل (iOS و Android)" },
+                { en: "Web + Mobile responsive (no app)", ar: "ويب + متجاوب للموبايل (بدون تطبيق)" },
+                { en: "Mobile App only", ar: "تطبيق موبايل فقط" },
+                { en: "Desktop App", ar: "تطبيق ديسكتوب" },
+              ], required: true },
+              { id: "needsOffline", label: { en: "Need offline mode?", ar: "هل تحتاج وضع Offline؟" }, type: "select", options: [
+                { en: "Yes, must work offline", ar: "نعم، يجب أن يعمل أوفلاين" },
+                { en: "Partially (basic features only)", ar: "جزئياً (وظائف أساسية فقط)" },
+                { en: "No, online is fine", ar: "لا، أونلاين كافٍ" },
+              ], required: false },
+            ],
+          },
+          {
+            title: { en: "Budget & timeline", ar: "الميزانية والموعد" },
             icon: Clock,
             fields: [
-              { id: "deadline", label: { en: "When do you need it delivered?", ar: "متى تحتاج التسليم؟" }, type: "select", options: [
-                { en: "ASAP", ar: "في أسرع وقت" },
-                { en: "1 month", ar: "شهر" },
-                { en: "2-3 months", ar: "2-3 شهور" },
-                { en: "Flexible", ar: "مرن" },
+              { id: "budget", label: { en: "Estimated budget", ar: "الميزانية التقديرية" }, type: "select", options: [
+                { en: "Less than $1,000", ar: "أقل من 1,000$" },
+                { en: "$1,000 - $3,000", ar: "1,000$ - 3,000$" },
+                { en: "$3,000 - $7,000", ar: "3,000$ - 7,000$" },
+                { en: "$7,000 - $15,000", ar: "7,000$ - 15,000$" },
+                { en: "$15,000+", ar: "أكثر من 15,000$" },
+                { en: "Need a quote", ar: "أحتاج عرض سعر" },
               ], required: true },
+              { id: "timeline", label: { en: "Expected delivery time", ar: "الوقت المتوقع للتسليم" }, type: "select", options: [
+                { en: "ASAP (2-4 weeks MVP)", ar: "في أسرع وقت (MVP خلال 2-4 أسابيع)" },
+                { en: "1 - 2 months", ar: "1 - 2 شهر" },
+                { en: "2 - 4 months", ar: "2 - 4 شهور" },
+                { en: "4 - 6 months", ar: "4 - 6 شهور" },
+                { en: "Flexible / phased delivery", ar: "مرن / تسليم على مراحل" },
+              ], required: true },
+              { id: "systemEstimateNotice", label: { en: "", ar: "" }, type: "notice", required: false },
             ],
           },
         ];
@@ -1216,6 +1333,13 @@ export const ServiceRequestWizard = () => {
                               body: {
                                 en: "Based on your field, level, goal, and available time — our team will suggest the most suitable course path with a custom learning roadmap. You'll receive the recommendation right after submission.",
                                 ar: "بناءً على مجالك ومستواك وهدفك ووقتك المتاح — فريقنا هيرشحلك مسار الكورس الأنسب مع خارطة طريق تعليمية مخصصة. هتوصلك التوصية بعد تأكيد الطلب مباشرة.",
+                              },
+                            },
+                            systemEstimateNotice: {
+                              title: { en: "💼 We'll send you a tailored cost estimate & roadmap", ar: "💼 سنرسل لك تقدير تكلفة وخريطة طريق مخصصة" },
+                              body: {
+                                en: "Based on your system type, scale, integrations, and timeline — our team will prepare a detailed cost range, technical roadmap, and recommended phases. You can then choose between a free consultation call or pay the deposit to start immediately.",
+                                ar: "بناءً على نوع النظام، الحجم، التكاملات، والوقت — فريقنا هيجهزلك تقدير تكلفة تفصيلي، خريطة طريق تقنية، والمراحل المقترحة. وبعدها تختار بين مكالمة استشارية مجانية أو دفع العربون للبدء فوراً.",
                               },
                             },
                           };
