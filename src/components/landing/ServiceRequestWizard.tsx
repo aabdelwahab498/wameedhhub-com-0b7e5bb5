@@ -154,7 +154,76 @@ const STEPS = [
 ] as const;
 
 export const ServiceRequestWizard = () => {
-  const { t } = useI18n();
+  const { lang } = useI18n();
+  const isAr = lang === "ar";
+  const tr = (s: { en: string; ar: string }) => (isAr ? s.ar : s.en);
+  const ui = isAr
+    ? {
+        badge: "طلب خدمة",
+        heroTitle: "قلنا محتاج إيه",
+        heroDesc: "جاوب على شوية أسئلة سريعة واحصل على عرض سعر مبدئي.",
+        pickService: "اختر الخدمة",
+        from: "ابتداءً من",
+        detailsTitleA: "شوية تفاصيل عن",
+        detailsDesc: "ساعدنا نفصّل لك أنسب حل.",
+        selectOption: "اختر…",
+        contactInfo: "بياناتك للتواصل",
+        fullName: "الاسم بالكامل",
+        emailLabel: "الإيميل (يفضل Gmail)",
+        phoneLabel: "رقم الموبايل",
+        whatsappLabel: "رقم الواتساب",
+        whatsappNote: "هنتواصل معاك على الواتساب خلال 24 ساعة.",
+        choosePackage: "اختر الباقة",
+        estimatedFor: "السعر التقديري لـ",
+        popular: "الأكثر طلبًا",
+        estimatedTotal: "الإجمالي التقديري",
+        depositToStart: "العربون للبدء (30%)",
+        payDeposit: (amt: number) => `ادفع العربون (${amt}$) للبدء`,
+        submitting: "جاري الإرسال…",
+        requestReceived: "استلمنا طلبك!",
+        thankYou: (name: string, service: string, email: string) =>
+          `شكرًا ${name}! استلمنا طلبك لخدمة ${service}. هنتواصل معاك خلال 24 ساعة على ${email}.`,
+        back: "رجوع",
+        continue: "التالي",
+        pleaseSelect: "اختر خدمة من فضلك",
+        pleaseFill: (label: string) => `من فضلك املأ: ${label}`,
+        invalidInfo: "بياناتك غير صحيحة، راجعها من فضلك",
+        success: "تم إرسال الطلب بنجاح!",
+        somethingWrong: "حصل خطأ، حاول تاني",
+      }
+    : {
+        badge: "Service Request",
+        heroTitle: "Tell us what you need",
+        heroDesc: "Answer a few quick questions and get an instant estimate.",
+        pickService: "Pick a service",
+        from: "From",
+        detailsTitleA: "A few details about your",
+        detailsDesc: "Help us tailor the perfect solution for you.",
+        selectOption: "Select an option…",
+        contactInfo: "Your contact info",
+        fullName: "Full name",
+        emailLabel: "Email (Gmail preferred)",
+        phoneLabel: "Phone",
+        whatsappLabel: "WhatsApp number",
+        whatsappNote: "We'll reach out on WhatsApp within 24 hours.",
+        choosePackage: "Choose your package",
+        estimatedFor: "Estimated for",
+        popular: "POPULAR",
+        estimatedTotal: "Estimated total",
+        depositToStart: "Deposit to start (30%)",
+        payDeposit: (amt: number) => `Pay Deposit ($${amt}) to Start`,
+        submitting: "Submitting…",
+        requestReceived: "Request received!",
+        thankYou: (name: string, service: string, email: string) =>
+          `Thanks ${name}! We received your request for ${service}. Our team will reach out within 24 hours at ${email}.`,
+        back: "Back",
+        continue: "Continue",
+        pleaseSelect: "Please select a service",
+        pleaseFill: (label: string) => `Please fill: ${label}`,
+        invalidInfo: "Invalid info, please check your details",
+        success: "Request submitted successfully!",
+        somethingWrong: "Something went wrong",
+      };
   const [step, setStep] = useState(0);
   const [service, setService] = useState<ServiceKey | null>(null);
   const [answers, setAnswers] = useState<DynamicAnswers>({});
