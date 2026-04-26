@@ -133,10 +133,11 @@ type DynamicAnswers = Record<string, string>;
 interface DynamicField {
   id: string;
   label: { en: string; ar: string };
-  type: "text" | "number" | "email" | "tel" | "select" | "textarea";
+  type: "text" | "number" | "email" | "tel" | "select" | "textarea" | "colorPalette";
   placeholder?: { en: string; ar: string };
   options?: { en: string; ar: string }[];
   required?: boolean;
+  showIf?: { field: string; equals: string };
 }
 
 interface FieldSection {
