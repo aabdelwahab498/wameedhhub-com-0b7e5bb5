@@ -424,34 +424,49 @@ const SOURCE_COLORS: Record<string, string> = {
   other: "bg-muted-foreground",
 };
 
-// Hex equivalents for the chart fills (recharts can't read Tailwind classes)
+// Brand-accurate hex colors for the chart fills (recharts can't read Tailwind classes)
 const SOURCE_HEX: Record<string, string> = {
-  tiktok: "#0f172a",
-  instagram: "#ec4899",
-  meta: "#3b82f6",
-  google: "#f59e0b",
-  youtube: "#ef4444",
-  linkedin: "#0284c7",
-  snapchat: "#eab308",
-  twitter: "#0f172a",
+  tiktok: "#000000",
+  instagram: "#E4405F",
+  meta: "#1877F2",
+  google: "#4285F4",
+  youtube: "#FF0000",
+  linkedin: "#0A66C2",
+  snapchat: "#FFFC00",
+  twitter: "#000000",
   direct: "#10b981",
   referral: "#8b5cf6",
   other: "#94a3b8",
 };
 
+// Fixed display order — all ad platforms always visible in the comparison chart
+const COMPARE_PLATFORMS: { key: string; label: string }[] = [
+  { key: "meta", label: "Meta / Facebook" },
+  { key: "instagram", label: "Instagram" },
+  { key: "tiktok", label: "TikTok" },
+  { key: "google", label: "Google Ads" },
+  { key: "youtube", label: "YouTube" },
+  { key: "snapchat", label: "Snapchat" },
+  { key: "twitter", label: "X / Twitter" },
+  { key: "linkedin", label: "LinkedIn" },
+];
+
 function aggregateSources(leads: LeadRow[]) {
-  const buckets = new Map<string, { key: string; label: string; count: number }>();
+  // Count leads per platform key
+  const counts = new Map<string, number>();
   leads.forEach((l) => {
-    const { key, label } = normalizeSource(l.source);
-    const cur = buckets.get(key) ?? { key, label, count: 0 };
-    cur.count += 1;
-    buckets.set(key, cur);
+    const { key } = normalizeSource(l.source);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
   });
   const total = leads.length;
-  const rows = Array.from(buckets.values())
-    .map((b) => ({ ...b, pct: total > 0 ? (b.count / total) * 100 : 0 }))
-    .sort((a, b) => b.count - a.count);
-  return { rows, total };
+  // Always include every ad platform — even with 0 — so the chart layout stays stable
+  const rows = COMPARE_PLATFORMS.map((p) => {
+    const count = counts.get(p.key) ?? 0;
+    return { ...p, count, pct: total > 0 ? (count / total) * 100 : 0 };
+  });
+  // For "highest / lowest" summary use only platforms with at least 1 visit
+  const ranked = [...rows].filter((r) => r.count > 0).sort((a, b) => b.pct - a.pct);
+  return { rows, ranked, total };
 }
 
 // Lucide icon for each platform key
@@ -497,23 +512,15 @@ function PlatformIconTick(props: {
 }
 
 function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => string }) {
-  const { rows, total } = aggregateSources(leads);
+  const { rows, ranked, total } = aggregateSources(leads);
 
-  if (total === 0) {
-    return (
-      <div className="rounded-xl border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
-        {t("admin.workflow.sources.empty")}
-      </div>
-    );
-  }
-
-  const top = rows[0];
-  const low = rows.length > 1 ? rows[rows.length - 1] : null;
-  // Dynamic chart height — slightly taller for the value labels above bars
-  const chartHeight = 220;
+  const top = ranked[0] ?? null;
+  const low = ranked.length > 1 ? ranked[ranked.length - 1] : null;
+  // Wider card so all platform bars fit comfortably
+  const chartHeight = 240;
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 w-full sm:w-[28rem]">
+    <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 w-full sm:w-[34rem]">
       <div className="flex items-baseline justify-between mb-2">
         <h4 className="font-bold text-sm">{t("admin.workflow.sources.compare")}</h4>
         <span className="text-[11px] text-muted-foreground">
@@ -556,14 +563,14 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
                 return [`${p?.count} • ${(p?.pct ?? 0).toFixed(1)}%`, p?.label];
               }}
             />
-            <Bar dataKey="pct" radius={[6, 6, 0, 0]} barSize={28}>
+            <Bar dataKey="pct" radius={[6, 6, 0, 0]} barSize={26} minPointSize={2}>
               {rows.map((r) => (
                 <Cell key={r.key} fill={SOURCE_HEX[r.key] ?? "#94a3b8"} />
               ))}
               <LabelList
                 dataKey="pct"
                 position="top"
-                formatter={(v: number) => `${Math.round(v)}%`}
+                formatter={(v: number) => (v > 0 ? `${Math.round(v)}%` : "")}
                 style={{ fill: "hsl(var(--foreground))", fontSize: 11, fontWeight: 700 }}
               />
             </Bar>
@@ -573,11 +580,15 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
 
       {/* Highest / Lowest summary */}
       <div className="mt-2 flex items-center justify-between text-[11px] gap-2">
-        <span className="truncate">
-          <span className="text-muted-foreground">{t("admin.workflow.sources.highest")}: </span>
-          <span className="font-bold text-emerald-500">{top.label}</span>{" "}
-          <span className="text-muted-foreground">({top.pct.toFixed(0)}%)</span>
-        </span>
+        {top ? (
+          <span className="truncate">
+            <span className="text-muted-foreground">{t("admin.workflow.sources.highest")}: </span>
+            <span className="font-bold text-emerald-500">{top.label}</span>{" "}
+            <span className="text-muted-foreground">({top.pct.toFixed(0)}%)</span>
+          </span>
+        ) : (
+          <span className="text-muted-foreground">{t("admin.workflow.sources.empty")}</span>
+        )}
         {low && (
           <span className="truncate text-end">
             <span className="text-muted-foreground">{t("admin.workflow.sources.lowest")}: </span>
