@@ -424,34 +424,49 @@ const SOURCE_COLORS: Record<string, string> = {
   other: "bg-muted-foreground",
 };
 
-// Hex equivalents for the chart fills (recharts can't read Tailwind classes)
+// Brand-accurate hex colors for the chart fills (recharts can't read Tailwind classes)
 const SOURCE_HEX: Record<string, string> = {
-  tiktok: "#0f172a",
-  instagram: "#ec4899",
-  meta: "#3b82f6",
-  google: "#f59e0b",
-  youtube: "#ef4444",
-  linkedin: "#0284c7",
-  snapchat: "#eab308",
-  twitter: "#0f172a",
+  tiktok: "#000000",
+  instagram: "#E4405F",
+  meta: "#1877F2",
+  google: "#4285F4",
+  youtube: "#FF0000",
+  linkedin: "#0A66C2",
+  snapchat: "#FFFC00",
+  twitter: "#000000",
   direct: "#10b981",
   referral: "#8b5cf6",
   other: "#94a3b8",
 };
 
+// Fixed display order — all ad platforms always visible in the comparison chart
+const COMPARE_PLATFORMS: { key: string; label: string }[] = [
+  { key: "meta", label: "Meta / Facebook" },
+  { key: "instagram", label: "Instagram" },
+  { key: "tiktok", label: "TikTok" },
+  { key: "google", label: "Google Ads" },
+  { key: "youtube", label: "YouTube" },
+  { key: "snapchat", label: "Snapchat" },
+  { key: "twitter", label: "X / Twitter" },
+  { key: "linkedin", label: "LinkedIn" },
+];
+
 function aggregateSources(leads: LeadRow[]) {
-  const buckets = new Map<string, { key: string; label: string; count: number }>();
+  // Count leads per platform key
+  const counts = new Map<string, number>();
   leads.forEach((l) => {
-    const { key, label } = normalizeSource(l.source);
-    const cur = buckets.get(key) ?? { key, label, count: 0 };
-    cur.count += 1;
-    buckets.set(key, cur);
+    const { key } = normalizeSource(l.source);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
   });
   const total = leads.length;
-  const rows = Array.from(buckets.values())
-    .map((b) => ({ ...b, pct: total > 0 ? (b.count / total) * 100 : 0 }))
-    .sort((a, b) => b.count - a.count);
-  return { rows, total };
+  // Always include every ad platform — even with 0 — so the chart layout stays stable
+  const rows = COMPARE_PLATFORMS.map((p) => {
+    const count = counts.get(p.key) ?? 0;
+    return { ...p, count, pct: total > 0 ? (count / total) * 100 : 0 };
+  });
+  // For "highest / lowest" summary use only platforms with at least 1 visit
+  const ranked = [...rows].filter((r) => r.count > 0).sort((a, b) => b.pct - a.pct);
+  return { rows, ranked, total };
 }
 
 // Lucide icon for each platform key
