@@ -87,7 +87,7 @@ const platformColor = (p: Platform): string => {
 
 // Quick-pick platform shortcuts for the form
 const platformShortcuts: { key: Platform; label: string; url: string }[] = [
-  { key: "facebook", label: "Facebook", url: "https://www.facebook.com/" },
+  
   { key: "instagram", label: "Instagram", url: "https://www.instagram.com/" },
   { key: "meta", label: "Meta Ads", url: "https://business.facebook.com/adsmanager/" },
   { key: "tiktok", label: "TikTok", url: "https://ads.tiktok.com/" },
