@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 import { ArrowLeft, LogOut } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
+import { getDefaultAppRoute } from "@/lib/user-access";
 
 const schema = z.object({
   email: z.string().trim().email().max(320),
@@ -26,18 +27,48 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [currentSession, setCurrentSession] = useState<Session | null>(null);
+  const [dashboardRoute, setDashboardRoute] = useState<"/admin" | "/team" | "/client">("/client");
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setCurrentSession(data.session);
-      // Only auto-redirect if NOT explicitly switching account and NOT explicitly visiting auth page
-      if (data.session && !switchAccount && !searchParams.get("mode")) {
-        navigate("/admin", { replace: true });
+    const syncSession = async (session: Session | null) => {
+      if (session && switchAccount) {
+        await supabase.auth.signOut();
+        setCurrentSession(null);
+        setDashboardRoute("/client");
+        return;
       }
+
+      setCurrentSession(session);
+
+      if (!session) {
+        setDashboardRoute("/client");
+        return;
+      }
+
+      try {
+        const nextRoute = await getDefaultAppRoute(session.user.id);
+        setDashboardRoute(nextRoute);
+
+        if (!switchAccount && !searchParams.get("mode")) {
+          navigate(nextRoute, { replace: true });
+        }
+      } catch {
+        setDashboardRoute("/client");
+
+        if (!switchAccount && !searchParams.get("mode")) {
+          navigate("/client", { replace: true });
+        }
+      }
+    };
+
+    supabase.auth.getSession().then(({ data }) => {
+      void syncSession(data.session);
     });
+
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
-      setCurrentSession(s);
+      void syncSession(s);
     });
+
     return () => sub.subscription.unsubscribe();
   }, [navigate, searchParams, switchAccount]);
 
@@ -61,16 +92,16 @@ const Auth = () => {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+          options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        toast.success("Account created!");
-        navigate("/admin", { replace: true });
+        toast.success(lang === "ar" ? "تم إنشاء الحساب، افحص بريدك لتأكيده ثم سجّل الدخول." : "Account created. Check your email to confirm it, then sign in.");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        toast.success("Signed in!");
-        navigate("/admin", { replace: true });
+        const nextRoute = await getDefaultAppRoute(data.user.id);
+        toast.success(lang === "ar" ? "تم تسجيل الدخول بنجاح" : "Signed in successfully");
+        navigate(nextRoute, { replace: true });
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Auth error";
@@ -118,7 +149,7 @@ const Auth = () => {
                   variant="hero"
                   size="sm"
                   className="flex-1"
-                  onClick={() => navigate("/admin")}
+                  onClick={() => navigate(dashboardRoute)}
                 >
                   {lang === "ar" ? "الذهاب للداشبورد" : "Go to Dashboard"}
                 </Button>

@@ -2,22 +2,51 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
-import { Moon, Sun, Globe, Menu, LayoutDashboard, LogIn, UserPlus } from "lucide-react";
+import { Moon, Sun, Globe, Menu, LayoutDashboard, LogIn, UserPlus, LogOut } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
+import { getDefaultAppRoute } from "@/lib/user-access";
 
 export const Header = () => {
   const { t, lang, setLang } = useI18n();
   const { theme, toggle } = useTheme();
   const [session, setSession] = useState<Session | null>(null);
+  const [dashboardRoute, setDashboardRoute] = useState<"/admin" | "/team" | "/client">("/client");
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const syncSession = async (nextSession: Session | null) => {
+      setSession(nextSession);
+
+      if (!nextSession) {
+        setDashboardRoute("/client");
+        return;
+      }
+
+      try {
+        const nextRoute = await getDefaultAppRoute(nextSession.user.id);
+        setDashboardRoute(nextRoute);
+      } catch {
+        setDashboardRoute("/client");
+      }
+    };
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      void syncSession(s);
+    });
+
+    supabase.auth.getSession().then(({ data }) => {
+      void syncSession(data.session);
+    });
+
     return () => sub.subscription.unsubscribe();
   }, []);
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    setOpen(false);
+  };
 
   const navLinks = (
     <>
@@ -53,12 +82,23 @@ export const Header = () => {
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
           {session ? (
-            <Link to="/admin">
-              <Button variant="hero" size="sm">
-                <LayoutDashboard className="h-4 w-4" />
-                <span className="hidden sm:inline ms-1">{t("nav.dashboard")}</span>
+            <>
+              <Link to={dashboardRoute}>
+                <Button variant="hero" size="sm">
+                  <LayoutDashboard className="h-4 w-4" />
+                  <span className="hidden sm:inline ms-1">{t("nav.dashboard")}</span>
+                </Button>
+              </Link>
+              <Link to="/auth?mode=signin&switch=1">
+                <Button variant="ghost" size="sm">
+                  <LogIn className="h-4 w-4 sm:hidden" />
+                  <span className="hidden sm:inline">{t("auth.signIn")}</span>
+                </Button>
+              </Link>
+              <Button variant="ghost" size="icon" onClick={handleSignOut} aria-label={t("admin.signOut")} className="hidden sm:inline-flex">
+                <LogOut className="h-4 w-4" />
               </Button>
-            </Link>
+            </>
           ) : (
             <>
               <Link to="/auth?mode=signin">
@@ -84,6 +124,16 @@ export const Header = () => {
         <nav className="md:hidden border-t border-border bg-background">
           <div className="container py-4 flex flex-col gap-3 text-sm font-medium text-muted-foreground">
             {navLinks}
+            {session && (
+              <>
+                <Link to="/auth?mode=signin&switch=1" onClick={() => setOpen(false)} className="hover:text-foreground transition-colors">
+                  {t("auth.signIn")}
+                </Link>
+                <button onClick={handleSignOut} className="text-start hover:text-foreground transition-colors">
+                  {t("admin.signOut")}
+                </button>
+              </>
+            )}
           </div>
         </nav>
       )}
