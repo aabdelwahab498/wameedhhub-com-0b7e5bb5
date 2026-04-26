@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import {
   Plus, ExternalLink, Pencil, Trash2, Megaphone, Facebook, Instagram, Youtube,
+  Linkedin, Music2, Chrome, Ghost, Twitter,
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
