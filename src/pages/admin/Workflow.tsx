@@ -570,7 +570,7 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
               <LabelList
                 dataKey="pct"
                 position="top"
-                formatter={(v: number) => `${Math.round(v)}%`}
+                formatter={(v: number) => (v > 0 ? `${Math.round(v)}%` : "")}
                 style={{ fill: "hsl(var(--foreground))", fontSize: 11, fontWeight: 700 }}
               />
             </Bar>
