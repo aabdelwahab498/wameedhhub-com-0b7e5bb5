@@ -20,6 +20,12 @@ import {
   Sparkles,
   CreditCard,
   PartyPopper,
+  Target,
+  Package as PackageIcon,
+  Palette,
+  Settings2,
+  Clock,
+  MessageCircle,
 } from "lucide-react";
 
 type ServiceKey = "ads" | "chatbot" | "website" | "custom" | "courses";
