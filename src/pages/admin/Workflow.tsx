@@ -563,7 +563,7 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
                 return [`${p?.count} • ${(p?.pct ?? 0).toFixed(1)}%`, p?.label];
               }}
             />
-            <Bar dataKey="pct" radius={[6, 6, 0, 0]} barSize={28}>
+            <Bar dataKey="pct" radius={[6, 6, 0, 0]} barSize={26} minPointSize={2}>
               {rows.map((r) => (
                 <Cell key={r.key} fill={SOURCE_HEX[r.key] ?? "#94a3b8"} />
               ))}
