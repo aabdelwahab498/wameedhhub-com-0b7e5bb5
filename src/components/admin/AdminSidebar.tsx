@@ -21,6 +21,7 @@ export function AdminSidebar() {
 
   const mainItems = [
     { key: "overview", url: "/admin", icon: LayoutDashboard, end: true },
+    { key: "workflow", url: "/admin/workflow", icon: Workflow },
     { key: "leads", url: "/admin/leads", icon: Users },
     { key: "funnels", url: "/admin/funnels", icon: GitBranch },
     { key: "services", url: "/admin/services", icon: Package },
