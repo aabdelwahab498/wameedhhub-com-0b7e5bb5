@@ -282,7 +282,7 @@ export default function AdminCampaigns() {
           <h2 className="text-lg font-bold">{t("admin.campaigns.list")}</h2>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button onClick={openNew}>
+              <Button onClick={() => openNew()}>
                 <Plus className="h-4 w-4 me-2" />
                 {t("admin.campaigns.add")}
               </Button>
