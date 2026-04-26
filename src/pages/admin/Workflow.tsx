@@ -232,7 +232,9 @@ export default function AdminWorkflow() {
               </div>
             </div>
 
-            {active.showLeads ? (
+            {active.key === "ads" ? (
+              <SourcesBreakdown leads={leads} t={t} />
+            ) : active.showLeads ? (
               <LeadsList leads={active.key === "form" ? leads.filter((l) => l.status === "new") : leads.slice(0, 10)} t={t} />
             ) : stageProjects.length === 0 ? (
               <p className="text-sm text-muted-foreground py-8 text-center">{t("admin.workflow.noProjects")}</p>
