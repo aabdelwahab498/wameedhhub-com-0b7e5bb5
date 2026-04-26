@@ -526,7 +526,7 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={rows}
-            margin={{ top: 8, right: 8, left: 0, bottom: 32 }}
+            margin={{ top: 8, right: 8, left: 0, bottom: 40 }}
           >
             <YAxis
               type="number"
