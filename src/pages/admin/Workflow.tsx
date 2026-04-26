@@ -543,7 +543,7 @@ function SourcesCompareCard({ leads, t }: { leads: LeadRow[]; t: (k: string) => 
               tickLine={false}
               axisLine={false}
               interval={0}
-              height={32}
+              height={40}
               tick={(p) => <PlatformIconTick {...p} rows={rows} />}
             />
             <RTooltip
