@@ -1154,6 +1154,13 @@ export const ServiceRequestWizard = () => {
                                 ar: "بما إنك لسه ما شغلتش إعلانات، فريقنا هيجهزلك خطة نمو متكاملة: الجمهور المستهدف، المنصات المناسبة، الميزانية الشهرية، وإبداعات جاهزة للإطلاق — جنب موقعك الجديد.",
                               },
                             },
+                            flowDesignNotice: {
+                              title: { en: "🤖 We'll design the conversation flow for you", ar: "🤖 سنُصمّم لك سيناريو المحادثة بالكامل" },
+                              body: {
+                                en: "No problem! Our team will craft a tailored conversation flow based on your business type and goal — including greetings, FAQs, lead capture, and smart replies. We'll review it with you before going live.",
+                                ar: "لا تقلق! فريقنا سيصمّم سيناريو محادثة مخصص بناءً على نشاطك وهدفك — يشمل الترحيب، الأسئلة الشائعة، جمع بيانات العملاء، والردود الذكية. وسنراجعه معك قبل التشغيل.",
+                              },
+                            },
                           };
                           const content = noticeContent[f.id] ?? noticeContent.designGiftNotice;
                           return (
