@@ -1,9 +1,13 @@
-import { LayoutDashboard, Users, GitBranch, Package, CreditCard, Shield, BarChart3, Bell, Settings, Sparkles, Workflow, Briefcase, Megaphone } from "lucide-react";
+import { LayoutDashboard, Users, GitBranch, Package, CreditCard, Shield, BarChart3, Bell, Settings, Sparkles, Workflow, Briefcase, Megaphone, Home, LogOut } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
+import { Link, useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
