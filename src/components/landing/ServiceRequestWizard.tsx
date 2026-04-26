@@ -20,6 +20,12 @@ import {
   Sparkles,
   CreditCard,
   PartyPopper,
+  Target,
+  Package as PackageIcon,
+  Palette,
+  Settings2,
+  Clock,
+  MessageCircle,
 } from "lucide-react";
 
 type ServiceKey = "ads" | "chatbot" | "website" | "custom" | "courses";
@@ -58,9 +64,25 @@ const userInfoSchema = z.object({
   name: z.string().trim().min(2, "Name is too short").max(200),
   email: z.string().trim().email("Invalid email").max(320),
   phone: z.string().trim().min(5, "Phone is too short").max(40),
+  whatsapp: z.string().trim().min(5, "WhatsApp is too short").max(40),
 });
 
 type DynamicAnswers = Record<string, string>;
+
+interface DynamicField {
+  id: string;
+  label: string;
+  type: "text" | "number" | "email" | "tel" | "select" | "textarea";
+  placeholder?: string;
+  options?: string[];
+  required?: boolean;
+}
+
+interface FieldSection {
+  title: string;
+  icon: React.ComponentType<{ className?: string }>;
+  fields: DynamicField[];
+}
 
 const STEPS = [
   { key: "service", label: "Service" },
@@ -75,7 +97,7 @@ export const ServiceRequestWizard = () => {
   const [step, setStep] = useState(0);
   const [service, setService] = useState<ServiceKey | null>(null);
   const [answers, setAnswers] = useState<DynamicAnswers>({});
-  const [user, setUser] = useState({ name: "", email: "", phone: "" });
+  const [user, setUser] = useState({ name: "", email: "", phone: "", whatsapp: "" });
   const [pkg, setPkg] = useState<PackageDef["key"]>("pro");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -90,43 +112,180 @@ export const ServiceRequestWizard = () => {
 
   const progress = ((step + 1) / STEPS.length) * 100;
 
-  const dynamicFields = useMemo(() => {
+  const fieldSections = useMemo<FieldSection[]>(() => {
     switch (service) {
+      case "website":
+        return [
+          {
+            title: "Project understanding",
+            icon: Target,
+            fields: [
+              { id: "websiteType", label: "Website type", type: "select", options: ["Business website", "E-commerce store", "Landing page", "Web app / SaaS"], required: true },
+              { id: "mainGoal", label: "Main goal", type: "select", options: ["Sales", "Lead generation", "Showcase services", "Bookings"], required: true },
+            ],
+          },
+          {
+            title: "Project scope",
+            icon: PackageIcon,
+            fields: [
+              { id: "pages", label: "Number of pages", type: "number", placeholder: "e.g. 5", required: true },
+              { id: "contentReady", label: "Do you have content ready? (texts / images)", type: "select", options: ["Yes, fully ready", "Partially ready", "No, I need help"], required: true },
+            ],
+          },
+          {
+            title: "Design",
+            icon: Palette,
+            fields: [
+              { id: "references", label: "Any website example you like? (URLs)", type: "textarea", placeholder: "Paste 1-3 inspiration URLs", required: false },
+              { id: "brandIdentity", label: "Do you have brand identity? (Logo / Colors)", type: "select", options: ["Yes, complete identity", "Logo only", "No, I need design"], required: true },
+            ],
+          },
+          {
+            title: "Technical",
+            icon: Settings2,
+            fields: [
+              { id: "needsDashboard", label: "Do you need an admin dashboard?", type: "select", options: ["Yes", "No", "Not sure"], required: true },
+              { id: "needsPayment", label: "Do you need online payment integration?", type: "select", options: ["Yes", "No", "Maybe later"], required: true },
+            ],
+          },
+          {
+            title: "Timeline",
+            icon: Clock,
+            fields: [
+              { id: "deadline", label: "When do you want it delivered?", type: "select", options: ["ASAP (within 2 weeks)", "1 month", "2-3 months", "Flexible"], required: true },
+            ],
+          },
+        ];
       case "ads":
         return [
-          { id: "budget", label: "Monthly ad budget (USD)", type: "number", placeholder: "e.g. 1000", required: true },
-          { id: "businessType", label: "Business type", type: "text", placeholder: "e.g. E-commerce, SaaS, Local store", required: true },
-          { id: "goal", label: "Campaign goal", type: "select", options: ["Leads", "Sales", "Brand awareness", "App installs"], required: true },
-          { id: "audience", label: "Target audience / location", type: "text", placeholder: "e.g. Women 25-40, Cairo", required: false },
+          {
+            title: "Business",
+            icon: Target,
+            fields: [
+              { id: "businessType", label: "Business type", type: "text", placeholder: "e.g. E-commerce, SaaS, Local store", required: true },
+              { id: "goal", label: "Campaign goal", type: "select", options: ["Leads", "Sales", "Brand awareness", "App installs"], required: true },
+            ],
+          },
+          {
+            title: "Budget & audience",
+            icon: PackageIcon,
+            fields: [
+              { id: "budget", label: "Monthly ad budget (USD)", type: "number", placeholder: "e.g. 1000", required: true },
+              { id: "audience", label: "Target audience / location", type: "text", placeholder: "e.g. Women 25-40, Cairo", required: false },
+            ],
+          },
+          {
+            title: "Assets",
+            icon: Palette,
+            fields: [
+              { id: "creatives", label: "Do you have creatives ready? (images / videos)", type: "select", options: ["Yes", "Partially", "No, I need design"], required: true },
+              { id: "landingPage", label: "Do you have a landing page?", type: "select", options: ["Yes", "No, I need one"], required: true },
+            ],
+          },
+          {
+            title: "Timeline",
+            icon: Clock,
+            fields: [
+              { id: "deadline", label: "When do you want to launch?", type: "select", options: ["ASAP", "Within 2 weeks", "Within a month", "Flexible"], required: true },
+            ],
+          },
         ];
       case "chatbot":
         return [
-          { id: "platform", label: "Platform", type: "select", options: ["WhatsApp", "Facebook Messenger", "Instagram", "Website widget"], required: true },
-          { id: "useCase", label: "Main use case", type: "select", options: ["Lead qualification", "Customer support", "Bookings", "Sales / orders"], required: true },
-          { id: "integrations", label: "Integrations needed", type: "text", placeholder: "e.g. CRM, Google Sheets, Stripe", required: false },
-        ];
-      case "website":
-        return [
-          { id: "websiteType", label: "Website type", type: "select", options: ["Landing page", "Business website", "E-commerce", "Web app"], required: true },
-          { id: "pages", label: "Number of pages", type: "number", placeholder: "e.g. 5", required: true },
-          { id: "references", label: "Reference websites you like", type: "textarea", placeholder: "Paste 1-3 URLs", required: false },
+          {
+            title: "Platform & purpose",
+            icon: Target,
+            fields: [
+              { id: "platform", label: "Platform", type: "select", options: ["WhatsApp", "Facebook Messenger", "Instagram", "Website widget"], required: true },
+              { id: "useCase", label: "Main use case", type: "select", options: ["Lead qualification", "Customer support", "Bookings", "Sales / orders"], required: true },
+            ],
+          },
+          {
+            title: "Scope",
+            icon: PackageIcon,
+            fields: [
+              { id: "languages", label: "Supported languages", type: "select", options: ["Arabic only", "English only", "Arabic + English", "Other"], required: true },
+              { id: "integrations", label: "Integrations needed", type: "text", placeholder: "e.g. CRM, Google Sheets, Stripe", required: false },
+            ],
+          },
+          {
+            title: "Technical",
+            icon: Settings2,
+            fields: [
+              { id: "humanHandoff", label: "Do you need human handoff?", type: "select", options: ["Yes", "No"], required: true },
+              { id: "aiPowered", label: "AI-powered (GPT) or rule-based?", type: "select", options: ["AI-powered (smart)", "Rule-based (flows)", "Hybrid"], required: true },
+            ],
+          },
+          {
+            title: "Timeline",
+            icon: Clock,
+            fields: [
+              { id: "deadline", label: "Desired delivery date", type: "select", options: ["ASAP", "Within 2 weeks", "Within a month", "Flexible"], required: true },
+            ],
+          },
         ];
       case "custom":
         return [
-          { id: "systemType", label: "System type", type: "select", options: ["Internal dashboard", "Booking system", "CRM", "Marketplace", "Other"], required: true },
-          { id: "users", label: "Expected number of users", type: "number", placeholder: "e.g. 50", required: true },
-          { id: "description", label: "Describe what the system should do", type: "textarea", placeholder: "Main features, integrations, workflows…", required: true },
+          {
+            title: "System overview",
+            icon: Target,
+            fields: [
+              { id: "systemType", label: "System type", type: "select", options: ["Internal dashboard", "Booking system", "CRM", "Marketplace", "Other"], required: true },
+              { id: "description", label: "Describe what the system should do", type: "textarea", placeholder: "Main features, workflows…", required: true },
+            ],
+          },
+          {
+            title: "Scale",
+            icon: PackageIcon,
+            fields: [
+              { id: "users", label: "Expected number of users", type: "number", placeholder: "e.g. 50", required: true },
+              { id: "roles", label: "User roles needed", type: "text", placeholder: "e.g. Admin, Manager, Customer", required: false },
+            ],
+          },
+          {
+            title: "Integrations",
+            icon: Settings2,
+            fields: [
+              { id: "integrations", label: "Required integrations", type: "text", placeholder: "e.g. Stripe, WhatsApp API, Google Sheets", required: false },
+              { id: "auth", label: "Authentication method", type: "select", options: ["Email + password", "Social login (Google)", "Phone OTP", "Not sure"], required: false },
+            ],
+          },
+          {
+            title: "Timeline",
+            icon: Clock,
+            fields: [
+              { id: "deadline", label: "When do you need it delivered?", type: "select", options: ["ASAP", "1 month", "2-3 months", "Flexible"], required: true },
+            ],
+          },
         ];
       case "courses":
         return [
-          { id: "courseInterest", label: "Course interest", type: "select", options: ["Marketing", "Freelancing", "E-commerce", "Mini SaaS", "AI Publishing"], required: true },
-          { id: "level", label: "Your current level", type: "select", options: ["Beginner", "Intermediate", "Advanced"], required: true },
-          { id: "goal", label: "What do you want to achieve?", type: "textarea", placeholder: "e.g. Launch a freelance career in 3 months", required: false },
+          {
+            title: "Your interest",
+            icon: Target,
+            fields: [
+              { id: "courseInterest", label: "Course interest", type: "select", options: ["Marketing", "Freelancing", "E-commerce", "Mini SaaS", "AI Publishing"], required: true },
+              { id: "level", label: "Your current level", type: "select", options: ["Beginner", "Intermediate", "Advanced"], required: true },
+            ],
+          },
+          {
+            title: "Goals",
+            icon: PackageIcon,
+            fields: [
+              { id: "goal", label: "What do you want to achieve?", type: "textarea", placeholder: "e.g. Launch a freelance career in 3 months", required: true },
+              { id: "timePerWeek", label: "Hours you can dedicate per week", type: "select", options: ["1-3 hours", "4-7 hours", "8+ hours"], required: false },
+            ],
+          },
         ];
       default:
         return [];
     }
   }, [service]);
+
+  const dynamicFields = useMemo(
+    () => fieldSections.flatMap((s) => s.fields),
+    [fieldSections]
+  );
 
   const validateDynamic = (): boolean => {
     for (const f of dynamicFields) {
@@ -165,6 +324,7 @@ export const ServiceRequestWizard = () => {
         `Package: ${selectedPackage.name}`,
         `Estimated price: $${estimatedPrice}`,
         `Deposit: $${depositAmount}`,
+        `WhatsApp: ${user.whatsapp}`,
         "",
         "Details:",
         ...dynamicFields.map((f) => `- ${f.label}: ${answers[f.id] || "—"}`),
@@ -186,6 +346,7 @@ export const ServiceRequestWizard = () => {
             name: user.name,
             email: user.email,
             phone: user.phone,
+            whatsapp: user.whatsapp,
             service: selectedService.title,
             serviceKey: service,
             package: selectedPackage.name,
@@ -290,50 +451,69 @@ export const ServiceRequestWizard = () => {
             </div>
           )}
 
-          {/* Step 2: Dynamic Questions */}
+          {/* Step 2: Dynamic Questions (grouped by section) */}
           {step === 1 && selectedService && (
-            <div className="space-y-5">
-              <h3 className="text-2xl font-semibold mb-2">A few details about your {selectedService.title.toLowerCase()}</h3>
-              {dynamicFields.map((f) => (
-                <div key={f.id} className="space-y-2">
-                  <Label htmlFor={f.id}>
-                    {f.label} {f.required && <span className="text-destructive">*</span>}
-                  </Label>
-                  {f.type === "select" ? (
-                    <select
-                      id={f.id}
-                      value={answers[f.id] || ""}
-                      onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <option value="">Select an option…</option>
-                      {f.options?.map((o) => (
-                        <option key={o} value={o}>
-                          {o}
-                        </option>
+            <div className="space-y-7">
+              <div>
+                <h3 className="text-2xl font-semibold mb-1">A few details about your {selectedService.title.toLowerCase()}</h3>
+                <p className="text-sm text-foreground/60">Help us tailor the perfect solution for you.</p>
+              </div>
+
+              {fieldSections.map((section) => {
+                const SecIcon = section.icon;
+                return (
+                  <div key={section.title} className="rounded-2xl border border-border bg-background/50 p-5">
+                    <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <SecIcon className="h-4 w-4" />
+                      </div>
+                      <h4 className="font-semibold text-base">{section.title}</h4>
+                    </div>
+                    <div className="space-y-4">
+                      {section.fields.map((f) => (
+                        <div key={f.id} className="space-y-2">
+                          <Label htmlFor={f.id}>
+                            {f.label} {f.required && <span className="text-destructive">*</span>}
+                          </Label>
+                          {f.type === "select" ? (
+                            <select
+                              id={f.id}
+                              value={answers[f.id] || ""}
+                              onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
+                              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              <option value="">Select an option…</option>
+                              {f.options?.map((o) => (
+                                <option key={o} value={o}>
+                                  {o}
+                                </option>
+                              ))}
+                            </select>
+                          ) : f.type === "textarea" ? (
+                            <Textarea
+                              id={f.id}
+                              placeholder={f.placeholder}
+                              value={answers[f.id] || ""}
+                              onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
+                              rows={3}
+                              maxLength={1000}
+                            />
+                          ) : (
+                            <Input
+                              id={f.id}
+                              type={f.type}
+                              placeholder={f.placeholder}
+                              value={answers[f.id] || ""}
+                              onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
+                              maxLength={300}
+                            />
+                          )}
+                        </div>
                       ))}
-                    </select>
-                  ) : f.type === "textarea" ? (
-                    <Textarea
-                      id={f.id}
-                      placeholder={f.placeholder}
-                      value={answers[f.id] || ""}
-                      onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
-                      rows={3}
-                      maxLength={1000}
-                    />
-                  ) : (
-                    <Input
-                      id={f.id}
-                      type={f.type}
-                      placeholder={f.placeholder}
-                      value={answers[f.id] || ""}
-                      onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
-                      maxLength={300}
-                    />
-                  )}
-                </div>
-              ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
 
@@ -347,16 +527,25 @@ export const ServiceRequestWizard = () => {
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email *</Label>
-                  <Input id="email" type="email" value={user.email} onChange={(e) => setUser({ ...user, email: e.target.value })} maxLength={320} />
+                  <Label htmlFor="email">Email (Gmail preferred) *</Label>
+                  <Input id="email" type="email" value={user.email} onChange={(e) => setUser({ ...user, email: e.target.value })} maxLength={320} placeholder="you@gmail.com" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="phone">Phone *</Label>
                   <Input id="phone" type="tel" value={user.phone} onChange={(e) => setUser({ ...user, phone: e.target.value })} maxLength={40} placeholder="+20 100 000 0000" />
                 </div>
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="whatsapp" className="flex items-center gap-1.5">
+                  <MessageCircle className="h-3.5 w-3.5 text-primary" />
+                  WhatsApp number *
+                </Label>
+                <Input id="whatsapp" type="tel" value={user.whatsapp} onChange={(e) => setUser({ ...user, whatsapp: e.target.value })} maxLength={40} placeholder="+20 100 000 0000" />
+                <p className="text-xs text-foreground/60">We'll reach out on WhatsApp within 24 hours.</p>
+              </div>
             </div>
           )}
+
 
           {/* Step 4: Pricing */}
           {step === 3 && selectedService && (

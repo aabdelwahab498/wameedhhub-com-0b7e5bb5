@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Mail, Phone, Calendar, Trash2, Package, CreditCard, ListChecks, Sparkles } from "lucide-react";
+import { ArrowLeft, Mail, Phone, Calendar, Trash2, Package, CreditCard, ListChecks, Sparkles, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 
 type LeadStatus = "new" | "contacted" | "converted" | "lost";
@@ -26,6 +26,7 @@ interface ParsedRequest {
   packageName?: string;
   estimatedPrice?: string;
   deposit?: string;
+  whatsapp?: string;
   details: { label: string; value: string }[];
   raw: string;
 }
@@ -41,6 +42,7 @@ function parseServiceRequest(message: string | null): ParsedRequest | null {
   const packageName = get("Package:");
   const estimatedPrice = get("Estimated price:");
   const deposit = get("Deposit:");
+  const whatsapp = get("WhatsApp:");
 
   const detailsIdx = lines.findIndex((l) => l.trim() === "Details:");
   const details: { label: string; value: string }[] = [];
@@ -53,7 +55,7 @@ function parseServiceRequest(message: string | null): ParsedRequest | null {
 
   // Only treat as service request if at least the service line is present.
   if (!service && !packageName && details.length === 0) return null;
-  return { service, packageName, estimatedPrice, deposit, details, raw: message };
+  return { service, packageName, estimatedPrice, deposit, whatsapp, details, raw: message };
 }
 
 export default function AdminLeadDetail() {
@@ -207,6 +209,21 @@ export default function AdminLeadDetail() {
             <h3 className="font-bold mb-2">{t("admin.lead.contact")}</h3>
             <div className="flex items-center gap-2"><Mail className="h-4 w-4 text-muted-foreground" /> {lead.email}</div>
             {lead.phone && <div className="flex items-center gap-2"><Phone className="h-4 w-4 text-muted-foreground" /> {lead.phone}</div>}
+            {(() => {
+              const parsed = parseServiceRequest(lead.message);
+              if (!parsed?.whatsapp) return null;
+              const wa = parsed.whatsapp.replace(/[^\d]/g, "");
+              return (
+                <a
+                  href={`https://wa.me/${wa}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2 text-primary hover:underline"
+                >
+                  <MessageCircle className="h-4 w-4" /> {parsed.whatsapp}
+                </a>
+              );
+            })()}
             <div className="flex items-center gap-2"><Calendar className="h-4 w-4 text-muted-foreground" /> {new Date(lead.created_at).toLocaleString(locale)}</div>
             {lead.source && <Badge variant="secondary">{lead.source}</Badge>}
           </div>
