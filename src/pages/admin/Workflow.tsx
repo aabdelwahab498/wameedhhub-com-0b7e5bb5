@@ -178,7 +178,7 @@ export default function AdminWorkflow() {
   ];
 
   return (
-    <AdminLayout title={t("admin.workflow.title")} subtitle={t("admin.workflow.subtitle")}>
+    <AdminLayout title={t("admin.workflow.title")} description={t("admin.workflow.subtitle")}>
       <div className="space-y-8">
         {/* Pipeline cards */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
