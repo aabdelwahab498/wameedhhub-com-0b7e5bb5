@@ -1,5 +1,6 @@
 import { LayoutDashboard, Users, GitBranch, Package, CreditCard, Shield, BarChart3, Bell, Settings, Sparkles } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
+import { useI18n } from "@/lib/i18n";
 import {
   Sidebar,
   SidebarContent,
@@ -12,27 +13,28 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
-const mainItems = [
-  { title: "Overview", url: "/admin", icon: LayoutDashboard, end: true },
-  { title: "Leads", url: "/admin/leads", icon: Users },
-  { title: "Funnels", url: "/admin/funnels", icon: GitBranch },
-  { title: "Services", url: "/admin/services", icon: Package },
-  { title: "Payments", url: "/admin/payments", icon: CreditCard },
-];
-
-const insightsItems = [
-  { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
-  { title: "Notifications", url: "/admin/notifications", icon: Bell },
-];
-
-const adminItems = [
-  { title: "Users & Roles", url: "/admin/users", icon: Shield },
-  { title: "Settings", url: "/admin/settings", icon: Settings },
-];
-
 export function AdminSidebar() {
   const { state } = useSidebar();
+  const { t } = useI18n();
   const collapsed = state === "collapsed";
+
+  const mainItems = [
+    { key: "overview", url: "/admin", icon: LayoutDashboard, end: true },
+    { key: "leads", url: "/admin/leads", icon: Users },
+    { key: "funnels", url: "/admin/funnels", icon: GitBranch },
+    { key: "services", url: "/admin/services", icon: Package },
+    { key: "payments", url: "/admin/payments", icon: CreditCard },
+  ];
+
+  const insightsItems = [
+    { key: "analytics", url: "/admin/analytics", icon: BarChart3 },
+    { key: "notifications", url: "/admin/notifications", icon: Bell },
+  ];
+
+  const adminItems = [
+    { key: "users", url: "/admin/users", icon: Shield },
+    { key: "settings", url: "/admin/settings", icon: Settings },
+  ];
 
   const linkClass =
     "flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
@@ -44,11 +46,11 @@ export function AdminSidebar() {
       <SidebarGroupContent>
         <SidebarMenu>
           {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
+            <SidebarMenuItem key={item.key}>
               <SidebarMenuButton asChild>
-                <NavLink to={item.url} end={item.end} className={linkClass} activeClassName={activeClass}>
+                <NavLink to={item.url} end={(item as { end?: boolean }).end} className={linkClass} activeClassName={activeClass}>
                   <item.icon className="h-4 w-4 shrink-0" />
-                  {!collapsed && <span>{item.title}</span>}
+                  {!collapsed && <span>{t(`admin.nav.${item.key}`)}</span>}
                 </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -65,11 +67,11 @@ export function AdminSidebar() {
           <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
             <Sparkles className="h-4 w-4" />
           </div>
-          {!collapsed && <span className="font-extrabold tracking-[0.2em] text-sm">WAMEEDH</span>}
+          {!collapsed && <span className="font-extrabold tracking-[0.2em] text-sm">{t("brand.name")}</span>}
         </div>
-        {renderGroup("Main", mainItems)}
-        {renderGroup("Insights", insightsItems)}
-        {renderGroup("Admin", adminItems)}
+        {renderGroup(t("admin.sidebar.main"), mainItems)}
+        {renderGroup(t("admin.sidebar.insights"), insightsItems)}
+        {renderGroup(t("admin.sidebar.admin"), adminItems)}
       </SidebarContent>
     </Sidebar>
   );
