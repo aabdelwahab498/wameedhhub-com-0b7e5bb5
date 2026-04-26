@@ -21,6 +21,11 @@ import AdminUsers from "./pages/admin/Users.tsx";
 import AdminAnalytics from "./pages/admin/Analytics.tsx";
 import AdminNotifications from "./pages/admin/Notifications.tsx";
 import AdminSettings from "./pages/admin/Settings.tsx";
+import AdminProjects from "./pages/admin/Projects.tsx";
+import AdminProjectDetail from "./pages/admin/ProjectDetail.tsx";
+import TeamDashboard from "./pages/team/TeamDashboard.tsx";
+import TeamProjects from "./pages/team/TeamProjects.tsx";
+import ClientDashboard from "./pages/client/ClientDashboard.tsx";
 import { Navigate } from "react-router-dom";
 
 const queryClient = new QueryClient();
@@ -50,6 +55,11 @@ const App = () => (
               <Route path="/admin/analytics" element={<AdminAnalytics />} />
               <Route path="/admin/notifications" element={<AdminNotifications />} />
               <Route path="/admin/settings" element={<AdminSettings />} />
+              <Route path="/admin/projects" element={<AdminProjects />} />
+              <Route path="/admin/projects/:id" element={<AdminProjectDetail />} />
+              <Route path="/team" element={<TeamDashboard />} />
+              <Route path="/team/projects" element={<TeamProjects />} />
+              <Route path="/client" element={<ClientDashboard />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

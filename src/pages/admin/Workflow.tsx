@@ -50,13 +50,13 @@ export default function AdminWorkflow() {
   useEffect(() => {
     const load = async () => {
       setLoading(true);
-      const [leadsRes, paymentsRes] = await Promise.all([
+      const [leadsRes, projectsRes] = await Promise.all([
         supabase.from("leads").select("status, source"),
-        supabase.from("payments").select("status, plan_name, amount"),
+        supabase.from("projects").select("status, deposit_paid, final_paid"),
       ]);
 
       const leads = leadsRes.data ?? [];
-      const payments = paymentsRes.data ?? [];
+      const projects = projectsRes.data ?? [];
 
       const ads = leads.filter((l) =>
         ["tiktok", "instagram", "facebook", "ads", "ad"].some((s) =>
@@ -68,30 +68,14 @@ export default function AdminWorkflow() {
       const contacted = leads.filter((l) => l.status === "contacted").length;
       const converted = leads.filter((l) => l.status === "converted").length;
 
-      const depositPaid = payments.filter(
-        (p) =>
-          p.status === "succeeded" &&
-          (p.plan_name ?? "").toLowerCase().includes("deposit")
-      ).length;
-      const depositPending = payments.filter(
-        (p) =>
-          p.status === "pending" &&
-          (p.plan_name ?? "").toLowerCase().includes("deposit")
-      ).length;
-      const finalPending = payments.filter(
-        (p) =>
-          p.status === "pending" &&
-          (p.plan_name ?? "").toLowerCase().includes("final")
-      ).length;
-      const delivered = payments.filter(
-        (p) =>
-          p.status === "succeeded" &&
-          (p.plan_name ?? "").toLowerCase().includes("final")
-      ).length;
-
-      // Heuristic placeholders until projects/tasks tables exist
-      const inProgress = Math.max(depositPaid - delivered - 0, 0);
-      const inReview = 0;
+      // Real project-driven counts
+      const depositPending = projects.filter((p) => p.status === "awaiting_deposit").length;
+      const depositPaid = projects.filter((p) => p.deposit_paid).length;
+      const pendingAssignment = projects.filter((p) => p.status === "pending_assignment").length;
+      const inProgress = projects.filter((p) => p.status === "in_progress").length;
+      const inReview = projects.filter((p) => p.status === "in_review").length;
+      const finalPending = projects.filter((p) => p.status === "awaiting_final_payment").length;
+      const delivered = projects.filter((p) => p.status === "delivered").length;
       const reviews = converted;
 
       setCounts({
@@ -99,7 +83,7 @@ export default function AdminWorkflow() {
         newLeads,
         contacted,
         depositPending,
-        depositPaid,
+        depositPaid: pendingAssignment + inProgress + inReview + finalPending + delivered,
         inProgress,
         inReview,
         finalPending,
@@ -138,21 +122,21 @@ export default function AdminWorkflow() {
       icon: ListChecks,
       count: counts.depositPaid,
       color: "from-violet-500/20 to-purple-500/10 text-violet-500",
-      link: "/admin/users",
+      link: "/admin/projects",
     },
     {
       key: "execute",
       icon: Hammer,
       count: counts.inProgress,
       color: "from-orange-500/20 to-red-500/10 text-orange-500",
-      link: "/admin/leads",
+      link: "/admin/projects",
     },
     {
       key: "review",
       icon: Eye,
       count: counts.inReview,
       color: "from-teal-500/20 to-emerald-500/10 text-teal-500",
-      link: "/admin/leads",
+      link: "/admin/projects",
     },
     {
       key: "final",
@@ -166,7 +150,7 @@ export default function AdminWorkflow() {
       icon: PackageCheck,
       count: counts.delivered,
       color: "from-green-500/20 to-emerald-500/10 text-green-500",
-      link: "/admin/payments",
+      link: "/admin/projects",
     },
     {
       key: "reviewStar",

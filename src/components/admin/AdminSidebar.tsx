@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, GitBranch, Package, CreditCard, Shield, BarChart3, Bell, Settings, Sparkles, Workflow } from "lucide-react";
+import { LayoutDashboard, Users, GitBranch, Package, CreditCard, Shield, BarChart3, Bell, Settings, Sparkles, Workflow, Briefcase } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -22,6 +22,7 @@ export function AdminSidebar() {
   const mainItems = [
     { key: "overview", url: "/admin", icon: LayoutDashboard, end: true },
     { key: "workflow", url: "/admin/workflow", icon: Workflow },
+    { key: "projects", url: "/admin/projects", icon: Briefcase },
     { key: "leads", url: "/admin/leads", icon: Users },
     { key: "funnels", url: "/admin/funnels", icon: GitBranch },
     { key: "services", url: "/admin/services", icon: Package },
