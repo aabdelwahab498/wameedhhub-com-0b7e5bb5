@@ -610,6 +610,8 @@ export const ServiceRequestWizard = () => {
 
   const validateDynamic = (): boolean => {
     for (const f of dynamicFields) {
+      if (f.showIf && answers[f.showIf.field] !== f.showIf.equals) continue;
+      if (f.type === "notice") continue;
       if (f.required && !answers[f.id]?.trim()) {
         toast.error(ui.pleaseFill(tr(f.label)));
         return false;
