@@ -13,6 +13,8 @@ import { ArrowLeft, Mail, Phone, MessageCircle, ShieldCheck, User as UserIcon, G
 export default function TeamProfile() {
   const navigate = useNavigate();
   const { lang, setLang } = useI18n();
+  const [searchParams] = useSearchParams();
+  const isWelcome = searchParams.get("welcome") === "1";
   const t = (ar: string, en: string) => (lang === "ar" ? ar : en);
 
   const [userId, setUserId] = useState<string | null>(null);
