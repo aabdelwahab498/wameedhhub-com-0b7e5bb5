@@ -62,13 +62,39 @@ export default function AdminOverview() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (roleLoading) return;
     (async () => {
-      const [{ data: leads }, { data: payments }, { data: notifs }, { data: projects }] = await Promise.all([
-        supabase.from("leads").select("id,status,source,created_at"),
-        supabase.from("payments").select("amount,status,created_at"),
-        supabase.from("notifications").select("id,type,title,body,created_at").order("created_at", { ascending: false }).limit(8),
-        supabase.from("projects").select("status, deposit_paid, final_paid"),
-      ]);
+      // Team members can't read leads/payments/notifications — query projects only,
+      // and (for non-admin) restrict to projects where they have an assigned task
+      const queries: [
+        Promise<{ data: { id: string; status: string; source: string | null; created_at: string }[] | null }>,
+        Promise<{ data: { amount: number; status: string; created_at: string }[] | null }>,
+        Promise<{ data: Activity[] | null }>,
+        Promise<{ data: { id: string; status: string; deposit_paid: boolean; final_paid: boolean }[] | null }>,
+      ] = [
+        isAdmin
+          ? supabase.from("leads").select("id,status,source,created_at")
+          : Promise.resolve({ data: [] }),
+        isAdmin
+          ? supabase.from("payments").select("amount,status,created_at")
+          : Promise.resolve({ data: [] }),
+        isAdmin
+          ? supabase.from("notifications").select("id,type,title,body,created_at").order("created_at", { ascending: false }).limit(8)
+          : Promise.resolve({ data: [] }),
+        supabase.from("projects").select("id, status, deposit_paid, final_paid"),
+      ];
+
+      const [{ data: leads }, { data: payments }, { data: notifs }, { data: projectsRaw }] = await Promise.all(queries);
+
+      let projects = projectsRaw ?? [];
+      if (!isAdmin && userId) {
+        const { data: myTasks } = await supabase
+          .from("tasks")
+          .select("project_id")
+          .eq("assigned_to", userId);
+        const allowed = new Set((myTasks ?? []).map((t) => t.project_id));
+        projects = projects.filter((p) => allowed.has(p.id));
+      }
 
       const totalLeads = leads?.length ?? 0;
       const newLeads = leads?.filter((l) => l.status === "new").length ?? 0;
@@ -128,7 +154,7 @@ export default function AdminOverview() {
       setActivities((notifs ?? []) as Activity[]);
       setLoading(false);
     })();
-  }, [locale]);
+  }, [locale, isAdmin, userId, roleLoading]);
 
   return (
     <AdminLayout title={t("admin.overview.title")} description={t("admin.overview.desc")}>
