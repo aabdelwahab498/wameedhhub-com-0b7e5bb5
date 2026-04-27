@@ -13,6 +13,7 @@ import {
   Megaphone,
   Bot,
   Globe,
+  Smartphone,
   Cog,
   GraduationCap,
   Check,
