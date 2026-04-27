@@ -14,6 +14,7 @@ import { BarChart, Bar, XAxis, YAxis, Cell, Tooltip as RTooltip, ResponsiveConta
 import { toast } from "sonner";
 import { PaymentProofsReview } from "@/components/admin/PaymentProofsReview";
 import { AssignTaskCard } from "@/components/admin/AssignTaskCard";
+import { ProductionReleaseCard } from "@/components/admin/ProductionReleaseCard";
 
 type ProjectStatus =
   | "awaiting_deposit" | "pending_assignment" | "in_progress"
