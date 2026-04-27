@@ -53,7 +53,7 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
   ];
 
   const mainItems = isAdmin
-    ? [memberItems[0], adminMainExtra[0], memberItems[1], memberItems[2], ...adminMainExtra.slice(1)]
+    ? [memberItems[0], adminMainExtra[0], memberItems[1], memberItems[2], ...adminMainExtra.slice(1), memberItems[3]]
     : memberItems;
 
   const insightsItems = isAdmin
