@@ -21,6 +21,7 @@ import {
   MoreHorizontal,
 } from "lucide-react";
 import { toast } from "sonner";
+import { SocialShareCard } from "./SocialShareCard";
 
 type DeliverableKind = "link" | "file" | "credentials" | "documentation" | "training" | "other";
 interface Deliverable {
