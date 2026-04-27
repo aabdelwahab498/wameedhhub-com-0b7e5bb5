@@ -169,15 +169,15 @@ export default function AdminOverview() {
         <div className="overflow-x-auto pb-2">
           <div className="flex items-center gap-2 min-w-max">
             {[
-              { key: "ads", icon: Megaphone, count: pipeline.ads, color: "from-pink-500/20 to-rose-500/10 text-pink-500", link: "/admin/leads" },
-              { key: "form", icon: FileEdit, count: pipeline.newLeads, color: "from-blue-500/20 to-cyan-500/10 text-blue-500", link: "/admin/leads" },
-              { key: "deposit", icon: CreditCard, count: pipeline.depositTotal, color: "from-amber-500/20 to-yellow-500/10 text-amber-500", link: "/admin/payments" },
+              { key: "ads", icon: Megaphone, count: pipeline.ads, color: "from-pink-500/20 to-rose-500/10 text-pink-500", link: isAdmin ? "/admin/leads" : "/admin/workflow" },
+              { key: "form", icon: FileEdit, count: pipeline.newLeads, color: "from-blue-500/20 to-cyan-500/10 text-blue-500", link: isAdmin ? "/admin/leads" : "/admin/workflow" },
+              { key: "deposit", icon: CreditCard, count: pipeline.depositTotal, color: "from-amber-500/20 to-yellow-500/10 text-amber-500", link: isAdmin ? "/admin/payments" : "/admin/workflow" },
               { key: "assign", icon: ListChecks, count: pipeline.depositPaid, color: "from-violet-500/20 to-purple-500/10 text-violet-500", link: "/admin/projects" },
               { key: "execute", icon: Hammer, count: pipeline.inProgress, color: "from-orange-500/20 to-red-500/10 text-orange-500", link: "/admin/projects" },
               { key: "review", icon: Eye, count: pipeline.inReview, color: "from-teal-500/20 to-emerald-500/10 text-teal-500", link: "/admin/projects" },
-              { key: "final", icon: Wallet, count: pipeline.finalPending, color: "from-amber-500/20 to-orange-500/10 text-amber-600", link: "/admin/payments" },
+              { key: "final", icon: Wallet, count: pipeline.finalPending, color: "from-amber-500/20 to-orange-500/10 text-amber-600", link: isAdmin ? "/admin/payments" : "/admin/workflow" },
               { key: "delivery", icon: PackageCheck, count: pipeline.delivered, color: "from-green-500/20 to-emerald-500/10 text-green-500", link: "/admin/projects" },
-              { key: "reviewStar", icon: Star, count: pipeline.reviews, color: "from-yellow-500/20 to-amber-500/10 text-yellow-500", link: "/admin/analytics" },
+              { key: "reviewStar", icon: Star, count: pipeline.reviews, color: "from-yellow-500/20 to-amber-500/10 text-yellow-500", link: isAdmin ? "/admin/analytics" : "/admin/workflow" },
             ].map((stage, idx, arr) => (
               <div key={stage.key} className="flex items-center">
                 <Link to={stage.link} className="flex flex-col items-center gap-2 px-3 group">
