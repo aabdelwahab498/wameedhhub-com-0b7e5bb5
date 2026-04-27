@@ -285,6 +285,22 @@ export default function ClientDashboard() {
                     </Button>
                   )}
                 </div>
+
+                {me && (
+                  <PreviewReviewCard
+                    projectId={p.id}
+                    projectStatus={p.status}
+                    previewUrl={p.preview_url}
+                    previewApprovedAt={p.preview_approved_at}
+                    finalPaid={p.final_paid}
+                    finalRating={p.final_rating}
+                    finalReviewText={p.final_review_text}
+                    productionReleasedAt={p.production_released_at}
+                    productionUrl={p.production_url}
+                    clientEmail={me.email}
+                    onChanged={load}
+                  />
+                )}
               </div>
             );
           })}
