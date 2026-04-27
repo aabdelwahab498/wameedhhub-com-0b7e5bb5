@@ -66,27 +66,23 @@ export default function AdminOverview() {
     (async () => {
       // Team members can't read leads/payments/notifications — query projects only,
       // and (for non-admin) restrict to projects where they have an assigned task
-      const queries: [
-        Promise<{ data: { id: string; status: string; source: string | null; created_at: string }[] | null }>,
-        Promise<{ data: { amount: number; status: string; created_at: string }[] | null }>,
-        Promise<{ data: Activity[] | null }>,
-        Promise<{ data: { id: string; status: string; deposit_paid: boolean; final_paid: boolean }[] | null }>,
-      ] = [
+      const [leadsRes, paymentsRes, notifsRes, projectsRes] = await Promise.all([
         isAdmin
-          ? supabase.from("leads").select("id,status,source,created_at")
-          : Promise.resolve({ data: [] }),
+          ? supabase.from("leads").select("id,status,source,created_at").then((r) => r)
+          : Promise.resolve({ data: [] as Array<{ id: string; status: string; source: string | null; created_at: string }> }),
         isAdmin
-          ? supabase.from("payments").select("amount,status,created_at")
-          : Promise.resolve({ data: [] }),
+          ? supabase.from("payments").select("amount,status,created_at").then((r) => r)
+          : Promise.resolve({ data: [] as Array<{ amount: number; status: string; created_at: string }> }),
         isAdmin
-          ? supabase.from("notifications").select("id,type,title,body,created_at").order("created_at", { ascending: false }).limit(8)
-          : Promise.resolve({ data: [] }),
-        supabase.from("projects").select("id, status, deposit_paid, final_paid"),
-      ];
+          ? supabase.from("notifications").select("id,type,title,body,created_at").order("created_at", { ascending: false }).limit(8).then((r) => r)
+          : Promise.resolve({ data: [] as Activity[] }),
+        supabase.from("projects").select("id, status, deposit_paid, final_paid").then((r) => r),
+      ]);
+      const leads = leadsRes.data as Array<{ id: string; status: string; source: string | null; created_at: string }> | null;
+      const payments = paymentsRes.data as Array<{ amount: number; status: string; created_at: string }> | null;
+      const notifs = notifsRes.data as Activity[] | null;
+      let projects = (projectsRes.data ?? []) as Array<{ id: string; status: string; deposit_paid: boolean; final_paid: boolean }>;
 
-      const [{ data: leads }, { data: payments }, { data: notifs }, { data: projectsRaw }] = await Promise.all(queries);
-
-      let projects = projectsRaw ?? [];
       if (!isAdmin && userId) {
         const { data: myTasks } = await supabase
           .from("tasks")
