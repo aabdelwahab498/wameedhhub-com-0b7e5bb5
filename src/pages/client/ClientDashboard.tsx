@@ -304,6 +304,8 @@ export default function ClientDashboard() {
                       finalReviewText={p.final_review_text}
                       productionReleasedAt={p.production_released_at}
                       productionUrl={p.production_url}
+                      deliveryConfirmedAt={p.delivery_confirmed_at}
+                      deliveryNotes={p.delivery_notes}
                       clientEmail={me.email}
                       finalAmountCents={finalAmountCents}
                       hasPendingFinalProof={hasPendingFinalProof}
