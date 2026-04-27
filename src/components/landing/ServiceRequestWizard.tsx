@@ -32,7 +32,7 @@ import {
   Briefcase,
 } from "lucide-react";
 
-type ServiceKey = "ads" | "chatbot" | "website" | "custom" | "courses";
+type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "custom" | "courses";
 type Lang = "en" | "ar";
 
 interface ServiceDef {
