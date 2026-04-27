@@ -597,7 +597,7 @@ export const ServiceRequestWizard = () => {
             title: { en: "Features needed", ar: "المميزات المطلوبة" },
             icon: Settings2,
             fields: [
-              { id: "features", label: { en: "Core features", ar: "المميزات الأساسية" }, type: "multiselect", options: [
+              { id: "features", label: { en: "Most important feature", ar: "أهم ميزة في التطبيق" }, type: "select", options: [
                 { en: "User authentication / accounts", ar: "تسجيل دخول وحسابات" },
                 { en: "Payments / subscriptions", ar: "مدفوعات / اشتراكات" },
                 { en: "Push notifications", ar: "إشعارات Push" },
@@ -606,7 +606,8 @@ export const ServiceRequestWizard = () => {
                 { en: "Admin dashboard", ar: "لوحة تحكم أدمن" },
                 { en: "AI / automation", ar: "ذكاء اصطناعي / أتمتة" },
                 { en: "Offline mode", ar: "العمل أوفلاين" },
-              ] },
+              ], required: true },
+              { id: "extraFeatures", label: { en: "Other features you need", ar: "ميزات إضافية تحتاجها" }, type: "textarea", placeholder: { en: "List any additional features...", ar: "اكتب أي ميزات إضافية..." } },
               { id: "userCount", label: { en: "Expected users in first 6 months", ar: "عدد المستخدمين المتوقع في 6 شهور" }, type: "select", options: [
                 { en: "Under 1,000", ar: "أقل من 1,000" },
                 { en: "1,000 - 10,000", ar: "1,000 - 10,000" },
