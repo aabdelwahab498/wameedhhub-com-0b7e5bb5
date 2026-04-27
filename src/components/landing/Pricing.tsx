@@ -88,24 +88,24 @@ export const Pricing = () => {
   };
 
   return (
-    <section id="pricing" className="py-20 lg:py-28 relative">
+    <section id="pricing" className="py-12 sm:py-20 lg:py-28 relative">
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 h-80 w-[600px] rounded-full bg-secondary/30 blur-[120px]" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 h-60 sm:h-80 w-[90%] sm:w-[600px] rounded-full bg-secondary/30 blur-[120px]" />
       </div>
       <div className="container">
-        <div className="text-center mb-12 max-w-2xl mx-auto">
-          <div className="inline-flex items-center rounded-full bg-secondary px-5 py-1.5 text-sm font-semibold text-primary mb-5">
+        <div className="text-center mb-8 sm:mb-12 max-w-2xl mx-auto">
+          <div className="inline-flex items-center rounded-full bg-secondary px-4 sm:px-5 py-1.5 text-xs sm:text-sm font-semibold text-primary mb-4 sm:mb-5">
             {t("pricing.eyebrow")}
           </div>
-          <h2 className="text-4xl lg:text-5xl mb-4">{t("pricing.title")}</h2>
-          <p className="text-lg text-foreground/70">{t("pricing.subtitle")}</p>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl mb-3 sm:mb-4">{t("pricing.title")}</h2>
+          <p className="text-base sm:text-lg text-foreground/70">{t("pricing.subtitle")}</p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-5 sm:gap-6 max-w-6xl mx-auto">
           {plans.map((p) => (
             <div
               key={p.id}
-              className={`relative flex flex-col p-8 rounded-3xl border transition-all ${
+              className={`relative flex flex-col p-6 sm:p-8 rounded-3xl border transition-all ${
                 p.popular
                   ? "border-primary/30 shadow-elevate bg-pastel-violet"
                   : "border-border bg-card shadow-card hover:shadow-elevate"
@@ -117,11 +117,11 @@ export const Pricing = () => {
                   {t("pricing.popular")}
                 </div>
               )}
-              <h3 className="text-2xl">{p.name}</h3>
-              <p className="text-sm opacity-70 mt-1 mb-6">{p.tagline}</p>
-              <div className="mb-6 flex items-baseline gap-1">
-                <span className="text-5xl font-bold">{p.price}</span>
-                <span className="opacity-70">{t("pricing.month")}</span>
+              <h3 className="text-xl sm:text-2xl">{p.name}</h3>
+              <p className="text-sm opacity-70 mt-1 mb-4 sm:mb-6">{p.tagline}</p>
+              <div className="mb-5 sm:mb-6 flex items-baseline gap-1">
+                <span className="text-4xl sm:text-5xl font-bold">{p.price}</span>
+                <span className="opacity-70 text-sm sm:text-base">{t("pricing.month")}</span>
               </div>
               <ul className="flex-grow space-y-3 mb-8">
                 {p.features.map((f, i) => (
