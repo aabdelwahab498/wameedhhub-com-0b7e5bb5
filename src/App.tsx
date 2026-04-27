@@ -25,6 +25,7 @@ import AdminSettings from "./pages/admin/Settings.tsx";
 import AdminProjects from "./pages/admin/Projects.tsx";
 import AdminProjectDetail from "./pages/admin/ProjectDetail.tsx";
 import AdminCampaigns from "./pages/admin/Campaigns.tsx";
+import AdminLearning from "./pages/admin/Learning.tsx";
 import TeamDashboard from "./pages/team/TeamDashboard.tsx";
 import TeamProjects from "./pages/team/TeamProjects.tsx";
 import TeamProfile from "./pages/team/TeamProfile.tsx";
