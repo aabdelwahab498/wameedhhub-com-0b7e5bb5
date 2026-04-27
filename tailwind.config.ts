@@ -103,6 +103,14 @@ export default {
           "0%, 100%": { opacity: "0.4" },
           "50%": { opacity: "0.7" },
         },
+        "marquee-up": {
+          "0%": { transform: "translateY(0)" },
+          "100%": { transform: "translateY(-50%)" },
+        },
+        "marquee-down": {
+          "0%": { transform: "translateY(-50%)" },
+          "100%": { transform: "translateY(0)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -111,6 +119,9 @@ export default {
         "scale-in": "scale-in 0.3s ease-out",
         "float": "float 6s ease-in-out infinite",
         "glow-pulse": "glow-pulse 4s ease-in-out infinite",
+        "marquee-up": "marquee-up 40s linear infinite",
+        "marquee-up-slow": "marquee-up 60s linear infinite",
+        "marquee-down": "marquee-down 50s linear infinite",
       },
     },
   },
