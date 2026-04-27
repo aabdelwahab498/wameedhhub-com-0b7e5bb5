@@ -41,6 +41,8 @@ interface ClientProject {
   final_review_text: string | null;
   production_released_at: string | null;
   production_url: string | null;
+  delivery_confirmed_at: string | null;
+  delivery_notes: string | null;
 }
 
 const JOURNEY: { status: ProjectStatus; icon: typeof Circle }[] = [
