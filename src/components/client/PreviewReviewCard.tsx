@@ -50,6 +50,8 @@ interface Props {
   finalReviewText: string | null;
   productionReleasedAt: string | null;
   productionUrl: string | null;
+  deliveryConfirmedAt: string | null;
+  deliveryNotes: string | null;
   clientEmail: string;
   finalAmountCents: number;
   hasPendingFinalProof: boolean;
@@ -66,6 +68,17 @@ export function PreviewReviewCard(p: Props) {
   const [rating, setRating] = useState<number>(p.finalRating ?? 0);
   const [hoverRating, setHoverRating] = useState(0);
   const [reviewText, setReviewText] = useState(p.finalReviewText ?? "");
+  const [deliverables, setDeliverables] = useState<Deliverable[]>([]);
+
+  useEffect(() => {
+    if (!p.finalPaid) return;
+    supabase
+      .from("project_deliverables")
+      .select("id, kind, title, url, notes, created_at")
+      .eq("project_id", p.projectId)
+      .order("created_at", { ascending: false })
+      .then(({ data }) => setDeliverables((data as Deliverable[]) ?? []));
+  }, [p.projectId, p.finalPaid, p.deliveryConfirmedAt]);
 
   const canApprovePreview = p.projectStatus === "in_review" && !p.previewApprovedAt;
   const canSubmitFinalReview = p.previewApprovedAt && p.finalPaid && !p.finalRating;
