@@ -40,7 +40,14 @@ interface Campaign {
   conversions: number;
   creative_url: string | null;
   notes: string | null;
+  manager_id: string | null;
   created_at: string;
+}
+
+interface ManagerOption {
+  user_id: string;
+  email: string;
+  full_name: string | null;
 }
 
 function detectPlatform(url: string): Platform {
@@ -121,13 +128,14 @@ const campaignSchema = z.object({
   conversions: z.coerce.number().int().min(0).default(0),
   creative_url: z.string().trim().url().max(2000).optional().or(z.literal("")),
   notes: z.string().trim().max(2000).optional().or(z.literal("")),
+  manager_id: z.string().uuid().optional().or(z.literal("")),
 });
 
 const blankForm = {
   name: "", platform_url: "", status: "draft" as Status,
   utm_campaign: "", start_date: "", end_date: "",
   budget: "0", spend: "0", impressions: "0", clicks: "0", conversions: "0",
-  creative_url: "", notes: "",
+  creative_url: "", notes: "", manager_id: "",
 };
 
 export default function AdminCampaigns() {
@@ -139,6 +147,7 @@ export default function AdminCampaigns() {
   const [editing, setEditing] = useState<Campaign | null>(null);
   const [form, setForm] = useState(blankForm);
   const [saving, setSaving] = useState(false);
+  const [managers, setManagers] = useState<ManagerOption[]>([]);
 
   const load = async () => {
     setLoading(true);
@@ -151,7 +160,29 @@ export default function AdminCampaigns() {
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, []);
+  const loadManagers = async () => {
+    const { data, error } = await supabase.rpc("admin_list_team_members");
+    if (error) {
+      // Non-admin viewers will hit this; ignore silently
+      return;
+    }
+    setManagers(
+      (data ?? []).map((m: any) => ({
+        user_id: m.user_id,
+        email: m.email,
+        full_name: m.full_name,
+      }))
+    );
+  };
+
+  useEffect(() => { load(); loadManagers(); }, []);
+
+  const managerLabel = (id: string | null) => {
+    if (!id) return null;
+    const m = managers.find((x) => x.user_id === id);
+    if (!m) return null;
+    return m.full_name?.trim() || m.email;
+  };
 
   const openNew = (prefillUrl?: string) => {
     setEditing(null);
@@ -175,6 +206,7 @@ export default function AdminCampaigns() {
       conversions: String(c.conversions),
       creative_url: c.creative_url ?? "",
       notes: c.notes ?? "",
+      manager_id: c.manager_id ?? "",
     });
     setOpen(true);
   };
@@ -203,6 +235,7 @@ export default function AdminCampaigns() {
       conversions: v.conversions ?? 0,
       creative_url: v.creative_url || null,
       notes: v.notes || null,
+      manager_id: v.manager_id || null,
     };
 
     const { error } = editing
@@ -387,6 +420,24 @@ export default function AdminCampaigns() {
                     <Input type="number" min={0} value={form.conversions} onChange={(e) => setForm({ ...form, conversions: e.target.value })} />
                   </Field>
                 </div>
+                <Field label={isAr ? "مسؤول الحملة" : "Campaign Manager"} hint={isAr ? "العضو المسؤول عن إدارة هذه الحملة واستقبال العملاء منها" : "Team member responsible for this campaign and incoming leads"}>
+                  <Select
+                    value={form.manager_id || "none"}
+                    onValueChange={(v) => setForm({ ...form, manager_id: v === "none" ? "" : v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={isAr ? "اختر مسؤولاً" : "Select a manager"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">{isAr ? "بدون مسؤول" : "Unassigned"}</SelectItem>
+                      {managers.map((m) => (
+                        <SelectItem key={m.user_id} value={m.user_id}>
+                          {m.full_name?.trim() || m.email}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
                 <Field label={t("admin.campaigns.field.creative")} hint={t("admin.campaigns.creativeHint")}>
                   <Input
                     type="url"
@@ -460,6 +511,18 @@ export default function AdminCampaigns() {
                     <ExternalLink className="h-3 w-3 shrink-0" />
                     <span className="truncate">{c.platform_url}</span>
                   </a>
+
+                  {c.manager_id && managerLabel(c.manager_id) && (
+                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-primary text-[10px] font-bold">
+                        {(managerLabel(c.manager_id) || "?").charAt(0).toUpperCase()}
+                      </span>
+                      <span className="truncate">
+                        {isAr ? "المسؤول: " : "Manager: "}
+                        <span className="font-semibold text-foreground">{managerLabel(c.manager_id)}</span>
+                      </span>
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-3 gap-2 text-center text-xs pt-2 border-t border-border">
                     <Stat label={t("admin.campaigns.kpi.spend")} value={`$${(c.spend_cents / 100).toFixed(0)}`} />

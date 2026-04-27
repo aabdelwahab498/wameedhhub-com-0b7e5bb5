@@ -25,6 +25,7 @@ export type Database = {
           end_date: string | null
           id: string
           impressions: number
+          manager_id: string | null
           name: string
           notes: string | null
           platform: Database["public"]["Enums"]["ad_platform"]
@@ -45,6 +46,7 @@ export type Database = {
           end_date?: string | null
           id?: string
           impressions?: number
+          manager_id?: string | null
           name: string
           notes?: string | null
           platform?: Database["public"]["Enums"]["ad_platform"]
@@ -65,6 +67,7 @@ export type Database = {
           end_date?: string | null
           id?: string
           impressions?: number
+          manager_id?: string | null
           name?: string
           notes?: string | null
           platform?: Database["public"]["Enums"]["ad_platform"]
