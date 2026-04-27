@@ -96,18 +96,18 @@ export const Header = () => {
         </nav>
 
         <div className="flex flex-col items-end gap-1.5">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setLang(lang === "en" ? "ar" : "en")}
             aria-label="Toggle language"
-            className="rounded-full"
+            className="rounded-full h-9 w-9 sm:h-10 sm:w-10"
           >
             <Globe className="h-4 w-4" />
-            <span className="ms-1 text-xs font-semibold">{lang === "en" ? "AR" : "EN"}</span>
+            <span className="ms-1 text-[10px] sm:text-xs font-semibold">{lang === "en" ? "AR" : "EN"}</span>
           </Button>
-          <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme" className="rounded-full">
+          <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme" className="rounded-full h-9 w-9 sm:h-10 sm:w-10">
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
           {session ? (
