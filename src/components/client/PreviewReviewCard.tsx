@@ -1,0 +1,232 @@
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle2, RefreshCw, Star, ExternalLink, Lock } from "lucide-react";
+import { toast } from "sonner";
+
+interface Props {
+  projectId: string;
+  projectStatus: string;
+  previewUrl: string | null;
+  previewApprovedAt: string | null;
+  finalPaid: boolean;
+  finalRating: number | null;
+  finalReviewText: string | null;
+  productionReleasedAt: string | null;
+  productionUrl: string | null;
+  clientEmail: string;
+  onChanged: () => void;
+}
+
+export function PreviewReviewCard(p: Props) {
+  const { lang } = useI18n();
+  const ar = lang === "ar";
+  const [busy, setBusy] = useState(false);
+  const [revisionMsg, setRevisionMsg] = useState("");
+  const [showRevision, setShowRevision] = useState(false);
+  const [rating, setRating] = useState<number>(p.finalRating ?? 0);
+  const [hoverRating, setHoverRating] = useState(0);
+  const [reviewText, setReviewText] = useState(p.finalReviewText ?? "");
+
+  const canApprovePreview = p.projectStatus === "in_review" && !p.previewApprovedAt;
+  const canSubmitFinalReview = p.previewApprovedAt && p.finalPaid && !p.finalRating;
+  const isReleased = !!p.productionReleasedAt;
+
+  const submit = async (kind: "preview_approval" | "preview_revision_request" | "final_review") => {
+    setBusy(true);
+    const payload: {
+      project_id: string;
+      client_email: string;
+      kind: typeof kind;
+      comment?: string;
+      rating?: number;
+    } = { project_id: p.projectId, client_email: p.clientEmail, kind };
+    if (kind === "preview_revision_request") payload.comment = revisionMsg;
+    if (kind === "final_review") {
+      payload.rating = rating;
+      payload.comment = reviewText;
+    }
+    const { error } = await supabase.from("client_reviews").insert(payload);
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success(ar ? "تم الإرسال بنجاح" : "Submitted successfully");
+    setRevisionMsg("");
+    setShowRevision(false);
+    p.onChanged();
+  };
+
+  if (
+    !["in_review", "awaiting_final_payment", "delivered"].includes(p.projectStatus) &&
+    !p.previewApprovedAt
+  ) {
+    return null;
+  }
+
+  return (
+    <div className="mt-5 pt-5 border-t border-border space-y-4">
+      <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+        <CheckCircle2 className="h-4 w-4" />
+        {ar ? "مراجعة العميل والتسليم" : "Review & Delivery"}
+      </h4>
+
+      {p.previewUrl && (
+        <div className="rounded-lg border border-border p-3 flex items-center justify-between gap-2 flex-wrap">
+          <div className="text-sm">
+            <div className="font-semibold">{ar ? "رابط المعاينة" : "Preview link"}</div>
+            <div className="text-xs text-muted-foreground truncate max-w-[280px]">{p.previewUrl}</div>
+          </div>
+          <a href={p.previewUrl} target="_blank" rel="noopener noreferrer">
+            <Button variant="outline" size="sm">
+              <ExternalLink className="h-3.5 w-3.5" />
+              {ar ? "فتح" : "Open"}
+            </Button>
+          </a>
+        </div>
+      )}
+
+      {canApprovePreview && (
+        <div className="rounded-lg bg-teal-500/5 border border-teal-500/20 p-4 space-y-3">
+          <p className="text-sm">
+            {ar
+              ? "راجع المعاينة جيداً. لا يتم تسليم النسخة النهائية للإنتاج إلا بعد موافقتك على البريفيو ودفع الدفعة النهائية."
+              : "Review the preview carefully. The production release happens only after you approve the preview AND complete the final payment."}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => submit("preview_approval")} disabled={busy}>
+              <CheckCircle2 className="h-4 w-4" />
+              {ar ? "أوافق على البريفيو" : "I approve the preview"}
+            </Button>
+            <Button variant="outline" onClick={() => setShowRevision((s) => !s)} disabled={busy}>
+              <RefreshCw className="h-4 w-4" />
+              {ar ? "أحتاج تعديلات" : "Request revisions"}
+            </Button>
+          </div>
+          {showRevision && (
+            <div className="space-y-2">
+              <Textarea
+                rows={3}
+                placeholder={ar ? "ما الذي تريد تعديله؟" : "What would you like changed?"}
+                value={revisionMsg}
+                onChange={(e) => setRevisionMsg(e.target.value)}
+              />
+              <Button
+                size="sm"
+                onClick={() => submit("preview_revision_request")}
+                disabled={busy || revisionMsg.trim().length < 3}
+              >
+                {ar ? "إرسال طلب التعديل" : "Send revision request"}
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {p.previewApprovedAt && (
+        <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-3 text-sm flex items-center gap-2">
+          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          <span className="font-semibold">
+            {ar ? "وافقت على البريفيو" : "You approved the preview"}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {new Date(p.previewApprovedAt).toLocaleString(ar ? "ar-EG" : undefined)}
+          </span>
+        </div>
+      )}
+
+      {p.previewApprovedAt && !p.finalPaid && !isReleased && (
+        <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 p-3 text-sm flex items-start gap-2">
+          <Lock className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
+          <div>
+            <div className="font-semibold">
+              {ar ? "بانتظار الدفعة النهائية" : "Awaiting final payment"}
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {ar
+                ? "للتسليم النهائي للإنتاج، الرجاء رفع إثبات الدفعة النهائية أعلاه."
+                : "Please upload your final payment proof above to release the production version."}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {canSubmitFinalReview && (
+        <div className="rounded-lg bg-yellow-500/5 border border-yellow-500/20 p-4 space-y-3">
+          <div className="text-sm font-semibold">
+            {ar ? "كيف كانت تجربتك؟" : "How was your experience?"}
+          </div>
+          <div className="flex items-center gap-1">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                onMouseEnter={() => setHoverRating(n)}
+                onMouseLeave={() => setHoverRating(0)}
+                onClick={() => setRating(n)}
+                className="p-1"
+              >
+                <Star
+                  className={`h-7 w-7 transition-all ${
+                    (hoverRating || rating) >= n
+                      ? "fill-yellow-500 text-yellow-500"
+                      : "text-muted-foreground"
+                  }`}
+                />
+              </button>
+            ))}
+          </div>
+          <Textarea
+            rows={3}
+            placeholder={ar ? "اكتب رأيك (اختياري)" : "Share your thoughts (optional)"}
+            value={reviewText}
+            onChange={(e) => setReviewText(e.target.value)}
+          />
+          <Button onClick={() => submit("final_review")} disabled={busy || rating === 0}>
+            {ar ? "إرسال الريفيو النهائي" : "Submit final review"}
+          </Button>
+        </div>
+      )}
+
+      {p.finalRating && (
+        <div className="rounded-lg bg-muted/40 p-3 space-y-1">
+          <div className="flex items-center gap-1">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <Star
+                key={n}
+                className={`h-4 w-4 ${n <= (p.finalRating ?? 0) ? "fill-yellow-500 text-yellow-500" : "text-muted-foreground"}`}
+              />
+            ))}
+            <Badge variant="outline" className="ms-2 text-[10px]">
+              {ar ? "ريفيوك النهائي" : "Your final review"}
+            </Badge>
+          </div>
+          {p.finalReviewText && <p className="text-xs text-muted-foreground">{p.finalReviewText}</p>}
+        </div>
+      )}
+
+      {isReleased && (
+        <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-3 space-y-2">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            <span className="text-sm font-semibold">
+              {ar ? "تم تسليم النسخة النهائية للإنتاج 🎉" : "Production version released 🎉"}
+            </span>
+          </div>
+          {p.productionUrl && (
+            <a href={p.productionUrl} target="_blank" rel="noopener noreferrer">
+              <Button size="sm" variant="outline">
+                <ExternalLink className="h-3.5 w-3.5" />
+                {ar ? "فتح النسخة النهائية" : "Open production"}
+              </Button>
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
