@@ -15,20 +15,20 @@ export const Hero = () => {
       </div>
 
       <div className="container grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-        <div className="animate-fade-in order-2 lg:order-1">
+        <div className="relative animate-fade-in order-2 lg:order-1">
+          {/* Logo as background watermark behind the text */}
+          <img
+            src={wameedhLogoFull}
+            aria-hidden="true"
+            alt=""
+            className="pointer-events-none select-none absolute inset-0 w-full h-full object-contain opacity-20 -z-10"
+          />
           <h1 className="text-5xl sm:text-6xl lg:text-7xl xl:text-[5.5rem] font-extrabold leading-[1.02] mb-6 text-foreground">
             {t("hero.title")}
           </h1>
-          <p className="text-lg lg:text-xl font-semibold text-foreground mb-8 max-w-xl leading-relaxed">
+          <p className="text-lg lg:text-xl font-semibold text-foreground max-w-xl leading-relaxed">
             {t("hero.subtitle")}
           </p>
-          <img
-            src={wameedhLogoFull}
-            alt="WAMEEDH Agency logo"
-            width={240}
-            height={240}
-            className="h-40 w-40 lg:h-52 lg:w-52 object-contain"
-          />
         </div>
 
         <div className="relative order-1 lg:order-2 animate-scale-in">
