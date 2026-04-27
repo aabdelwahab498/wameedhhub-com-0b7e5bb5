@@ -7,6 +7,7 @@ const en: Dict = {
   // Brand & Nav
   "brand.name": "WAMEEDH",
   "nav.home": "Home",
+  "nav.services": "Our services",
   "nav.about": "About us",
   "nav.contact": "Contact us",
   "nav.signIn": "Sign In",
@@ -620,6 +621,7 @@ const en: Dict = {
 const ar: Dict = {
   "brand.name": "وميض",
   "nav.home": "الرئيسية",
+  "nav.services": "خدماتنا",
   "nav.about": "من نحن",
   "nav.contact": "تواصل معنا",
   "nav.signIn": "تسجيل الدخول",
