@@ -406,13 +406,15 @@ export default function AdminProjectDetail() {
                       <div key={tk.id} className="rounded-lg bg-card border border-border p-3 shadow-sm group">
                         <div className="flex items-start justify-between gap-2 mb-2">
                           <h5 className="text-sm font-semibold">{tk.title}</h5>
-                          <button
-                            onClick={() => deleteTask(tk.id)}
-                            className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
-                            aria-label="delete"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </button>
+                          {isAdmin && (
+                            <button
+                              onClick={() => deleteTask(tk.id)}
+                              className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+                              aria-label="delete"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          )}
                         </div>
                         {tk.description && (
                           <p className="text-xs text-muted-foreground line-clamp-2 mb-2">{tk.description}</p>
