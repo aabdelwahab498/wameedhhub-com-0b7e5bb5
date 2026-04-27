@@ -20,10 +20,11 @@ export const WhatsAppFloat = () => {
       });
   }, []);
 
-  if (hidden || !number) return null;
+  if (hidden) return null;
 
-  // Sanitize number: keep digits only for wa.me link
-  const cleaned = number.replace(/[^\d]/g, "");
+  // Use admin's number if set, otherwise fallback placeholder
+  const rawNumber = number || "+201000000000";
+  const cleaned = rawNumber.replace(/[^\d]/g, "");
   const href = `https://wa.me/${cleaned}`;
 
   return (
