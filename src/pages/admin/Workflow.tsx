@@ -189,27 +189,29 @@ export default function AdminWorkflow() {
     <AdminLayout
       title={t("admin.workflow.title")}
       description={t("admin.workflow.subtitle")}
-      actions={<SourcesCompareCard leads={leads} t={t} />}
+      actions={isAdmin ? <SourcesCompareCard leads={leads} t={t} /> : null}
     >
       <div className="space-y-6">
-        {/* Header bar with rescan */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-amber-500" />
-            <span className="font-semibold">
-              {t("admin.workflow.alertsCount").replace("{n}", String(alerts.length))}
-            </span>
-            {lastScan && (
-              <span className="text-xs text-muted-foreground ms-2">
-                {t("admin.workflow.lastScan")}: {lastScan.toLocaleTimeString(isAr ? "ar-EG" : "en-US")}
+        {/* Header bar with rescan — admin only */}
+        {isAdmin && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              <span className="font-semibold">
+                {t("admin.workflow.alertsCount").replace("{n}", String(alerts.length))}
               </span>
-            )}
+              {lastScan && (
+                <span className="text-xs text-muted-foreground ms-2">
+                  {t("admin.workflow.lastScan")}: {lastScan.toLocaleTimeString(isAr ? "ar-EG" : "en-US")}
+                </span>
+              )}
+            </div>
+            <Button onClick={runScan} disabled={scanning} variant="outline" size="sm">
+              <RefreshCw className={`h-4 w-4 me-2 ${scanning ? "animate-spin" : ""}`} />
+              {scanning ? t("admin.workflow.scanning") : t("admin.workflow.rescan")}
+            </Button>
           </div>
-          <Button onClick={runScan} disabled={scanning} variant="outline" size="sm">
-            <RefreshCw className={`h-4 w-4 me-2 ${scanning ? "animate-spin" : ""}`} />
-            {scanning ? t("admin.workflow.scanning") : t("admin.workflow.rescan")}
-          </Button>
-        </div>
+        )}
 
         {/* Pipeline diagram — vertical list 1 → 9 */}
         <div className="grid gap-4 lg:grid-cols-3">
