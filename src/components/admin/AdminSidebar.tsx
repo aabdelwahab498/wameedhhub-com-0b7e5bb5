@@ -100,9 +100,13 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
     <Sidebar collapsible="icon" side={side}>
       <SidebarContent>
         <div className="flex items-center gap-2 px-4 py-5 border-b border-sidebar-border">
-          <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <Sparkles className="h-4 w-4" />
-          </div>
+          <img
+            src={wameedhFlame}
+            alt="WAMEEDH logo"
+            width={40}
+            height={40}
+            className="h-10 w-10 object-contain shrink-0"
+          />
           {!collapsed && <span className="font-extrabold tracking-[0.2em] text-sm">{t("brand.name")}</span>}
         </div>
         {renderGroup(t("admin.sidebar.main"), mainItems)}
