@@ -7,6 +7,7 @@ const en: Dict = {
   // Brand & Nav
   "brand.name": "WAMEEDH",
   "nav.home": "Home",
+  "nav.services": "Our services",
   "nav.about": "About us",
   "nav.contact": "Contact us",
   "nav.signIn": "Sign In",
