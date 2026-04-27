@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { useUserRole } from "@/hooks/use-user-role";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -94,6 +95,7 @@ const PRIORITY_COLORS: Record<TaskPriority, string> = {
 export default function AdminProjectDetail() {
   const { id } = useParams();
   const { t } = useI18n();
+  const { isAdmin } = useUserRole();
   const [project, setProject] = useState<Project | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
@@ -255,40 +257,48 @@ export default function AdminProjectDetail() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3">
-              {t("admin.projects.assignTeam")}
-            </h3>
-            <Select value={project.team_id ?? ""} onValueChange={assignTeam}>
-              <SelectTrigger>
-                <SelectValue placeholder={t("admin.projects.selectTeam")} />
-              </SelectTrigger>
-              <SelectContent>
-                {teams.map((tm) => (
-                  <SelectItem key={tm.id} value={tm.id}>
-                    {tm.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          {isAdmin && (
+            <div className="rounded-2xl border border-border bg-card p-5">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3">
+                {t("admin.projects.assignTeam")}
+              </h3>
+              <Select value={project.team_id ?? ""} onValueChange={assignTeam}>
+                <SelectTrigger>
+                  <SelectValue placeholder={t("admin.projects.selectTeam")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {teams.map((tm) => (
+                    <SelectItem key={tm.id} value={tm.id}>
+                      {tm.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
           <div className="rounded-2xl border border-border bg-card p-5">
             <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3">
               {t("admin.projects.changeStatus")}
             </h3>
-            <Select value={project.status} onValueChange={(v) => updateProjectStatus(v as ProjectStatus)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PROJECT_STATUSES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {t(`admin.projects.status.${s}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {isAdmin ? (
+              <Select value={project.status} onValueChange={(v) => updateProjectStatus(v as ProjectStatus)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PROJECT_STATUSES.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {t(`admin.projects.status.${s}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <Badge variant="outline" className="text-sm">
+                {t(`admin.projects.status.${project.status}`)}
+              </Badge>
+            )}
           </div>
 
           {history.length > 0 && (
@@ -396,13 +406,15 @@ export default function AdminProjectDetail() {
                       <div key={tk.id} className="rounded-lg bg-card border border-border p-3 shadow-sm group">
                         <div className="flex items-start justify-between gap-2 mb-2">
                           <h5 className="text-sm font-semibold">{tk.title}</h5>
-                          <button
-                            onClick={() => deleteTask(tk.id)}
-                            className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
-                            aria-label="delete"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </button>
+                          {isAdmin && (
+                            <button
+                              onClick={() => deleteTask(tk.id)}
+                              className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+                              aria-label="delete"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          )}
                         </div>
                         {tk.description && (
                           <p className="text-xs text-muted-foreground line-clamp-2 mb-2">{tk.description}</p>
