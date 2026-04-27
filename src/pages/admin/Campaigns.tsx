@@ -147,6 +147,7 @@ export default function AdminCampaigns() {
   const [editing, setEditing] = useState<Campaign | null>(null);
   const [form, setForm] = useState(blankForm);
   const [saving, setSaving] = useState(false);
+  const [managers, setManagers] = useState<ManagerOption[]>([]);
 
   const load = async () => {
     setLoading(true);
@@ -159,7 +160,29 @@ export default function AdminCampaigns() {
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, []);
+  const loadManagers = async () => {
+    const { data, error } = await supabase.rpc("admin_list_team_members");
+    if (error) {
+      // Non-admin viewers will hit this; ignore silently
+      return;
+    }
+    setManagers(
+      (data ?? []).map((m: any) => ({
+        user_id: m.user_id,
+        email: m.email,
+        full_name: m.full_name,
+      }))
+    );
+  };
+
+  useEffect(() => { load(); loadManagers(); }, []);
+
+  const managerLabel = (id: string | null) => {
+    if (!id) return null;
+    const m = managers.find((x) => x.user_id === id);
+    if (!m) return null;
+    return m.full_name?.trim() || m.email;
+  };
 
   const openNew = (prefillUrl?: string) => {
     setEditing(null);
@@ -183,6 +206,7 @@ export default function AdminCampaigns() {
       conversions: String(c.conversions),
       creative_url: c.creative_url ?? "",
       notes: c.notes ?? "",
+      manager_id: c.manager_id ?? "",
     });
     setOpen(true);
   };
@@ -211,6 +235,7 @@ export default function AdminCampaigns() {
       conversions: v.conversions ?? 0,
       creative_url: v.creative_url || null,
       notes: v.notes || null,
+      manager_id: v.manager_id || null,
     };
 
     const { error } = editing
