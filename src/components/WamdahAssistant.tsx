@@ -22,7 +22,7 @@ export const WamdahAssistant = () => {
   const [input, setInput] = useState("");
   const scrollerRef = useRef<HTMLDivElement>(null);
 
-  const isAr = locale === "ar";
+  const isAr = lang === "ar";
   const hidden = /^\/(admin|team|client|auth)/.test(location.pathname);
 
   useEffect(() => {
