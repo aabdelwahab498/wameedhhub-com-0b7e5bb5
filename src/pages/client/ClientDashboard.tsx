@@ -307,6 +307,7 @@ export default function ClientDashboard() {
                       deliveryConfirmedAt={p.delivery_confirmed_at}
                       deliveryNotes={p.delivery_notes}
                       clientEmail={me.email}
+                      projectTitle={p.title}
                       finalAmountCents={finalAmountCents}
                       hasPendingFinalProof={hasPendingFinalProof}
                       onChanged={load}
