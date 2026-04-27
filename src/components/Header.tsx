@@ -60,17 +60,17 @@ export const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl">
-      <div className="container flex min-h-24 items-center justify-between gap-4 py-3">
-        <div className="flex flex-col items-start gap-2">
-          <Link to="/" className="flex items-center gap-1">
+      <div className="container flex min-h-16 sm:min-h-24 items-center justify-between gap-2 sm:gap-4 py-2 sm:py-3">
+        <div className="flex flex-col items-start gap-2 min-w-0">
+          <Link to="/" className="flex items-center gap-1 min-w-0">
             <img
               src={wameedhFlame}
               alt="WAMEEDH logo"
               width={56}
               height={56}
-              className="h-14 w-auto object-contain"
+              className="h-10 sm:h-14 w-auto object-contain shrink-0"
             />
-            <span className="font-extrabold text-base tracking-[0.2em] text-foreground/80">
+            <span className="font-extrabold text-xs sm:text-base tracking-[0.15em] sm:tracking-[0.2em] text-foreground/80 truncate">
               {t("brand.name")}
             </span>
           </Link>
