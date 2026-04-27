@@ -420,6 +420,24 @@ export default function AdminCampaigns() {
                     <Input type="number" min={0} value={form.conversions} onChange={(e) => setForm({ ...form, conversions: e.target.value })} />
                   </Field>
                 </div>
+                <Field label={isAr ? "مسؤول الحملة" : "Campaign Manager"} hint={isAr ? "العضو المسؤول عن إدارة هذه الحملة واستقبال العملاء منها" : "Team member responsible for this campaign and incoming leads"}>
+                  <Select
+                    value={form.manager_id || "none"}
+                    onValueChange={(v) => setForm({ ...form, manager_id: v === "none" ? "" : v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={isAr ? "اختر مسؤولاً" : "Select a manager"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">{isAr ? "بدون مسؤول" : "Unassigned"}</SelectItem>
+                      {managers.map((m) => (
+                        <SelectItem key={m.user_id} value={m.user_id}>
+                          {m.full_name?.trim() || m.email}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
                 <Field label={t("admin.campaigns.field.creative")} hint={t("admin.campaigns.creativeHint")}>
                   <Input
                     type="url"
