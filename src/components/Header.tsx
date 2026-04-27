@@ -61,7 +61,7 @@ export const Header = () => {
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl">
       <div className="container flex h-20 items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2.5">
+        <Link to="/" className="flex items-center gap-0">
           <img
             src={wameedhFlame}
             alt="WAMEEDH logo"
