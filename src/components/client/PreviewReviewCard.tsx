@@ -21,6 +21,7 @@ import {
   MoreHorizontal,
 } from "lucide-react";
 import { toast } from "sonner";
+import { SocialShareCard } from "./SocialShareCard";
 
 type DeliverableKind = "link" | "file" | "credentials" | "documentation" | "training" | "other";
 interface Deliverable {
@@ -53,6 +54,7 @@ interface Props {
   deliveryConfirmedAt: string | null;
   deliveryNotes: string | null;
   clientEmail: string;
+  projectTitle?: string;
   finalAmountCents: number;
   hasPendingFinalProof: boolean;
   onChanged: () => void;
@@ -368,6 +370,15 @@ export function PreviewReviewCard(p: Props) {
             })}
           </div>
         </div>
+      )}
+
+      {/* Social media share request — after delivery is confirmed */}
+      {p.deliveryConfirmedAt && (
+        <SocialShareCard
+          projectId={p.projectId}
+          clientEmail={p.clientEmail}
+          projectTitle={p.projectTitle ?? ""}
+        />
       )}
     </div>
   );

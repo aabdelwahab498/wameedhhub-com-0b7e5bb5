@@ -80,9 +80,12 @@ export type Database = {
       app_settings: {
         Row: {
           contact_email: string | null
+          facebook_page_url: string | null
           id: string
+          instagram_page_url: string | null
           notify_on_new_lead: boolean
           notify_on_new_payment: boolean
+          social_share_message: string | null
           stripe_publishable_key: string | null
           updated_at: string
           webhook_url: string | null
@@ -90,9 +93,12 @@ export type Database = {
         }
         Insert: {
           contact_email?: string | null
+          facebook_page_url?: string | null
           id?: string
+          instagram_page_url?: string | null
           notify_on_new_lead?: boolean
           notify_on_new_payment?: boolean
+          social_share_message?: string | null
           stripe_publishable_key?: string | null
           updated_at?: string
           webhook_url?: string | null
@@ -100,9 +106,12 @@ export type Database = {
         }
         Update: {
           contact_email?: string | null
+          facebook_page_url?: string | null
           id?: string
+          instagram_page_url?: string | null
           notify_on_new_lead?: boolean
           notify_on_new_payment?: boolean
+          social_share_message?: string | null
           stripe_publishable_key?: string | null
           updated_at?: string
           webhook_url?: string | null
@@ -140,6 +149,51 @@ export type Database = {
           kind?: Database["public"]["Enums"]["client_review_kind"]
           project_id?: string
           rating?: number | null
+        }
+        Relationships: []
+      }
+      client_social_shares: {
+        Row: {
+          client_email: string
+          client_user_id: string | null
+          created_at: string
+          id: string
+          note: string | null
+          platform: Database["public"]["Enums"]["social_share_platform"]
+          post_url: string
+          project_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["social_share_status"]
+          updated_at: string
+        }
+        Insert: {
+          client_email: string
+          client_user_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          platform: Database["public"]["Enums"]["social_share_platform"]
+          post_url: string
+          project_id: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["social_share_status"]
+          updated_at?: string
+        }
+        Update: {
+          client_email?: string
+          client_user_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          platform?: Database["public"]["Enums"]["social_share_platform"]
+          post_url?: string
+          project_id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["social_share_status"]
+          updated_at?: string
         }
         Relationships: []
       }
@@ -973,6 +1027,14 @@ export type Database = {
         | "other"
       proof_review_status: "pending" | "approved" | "rejected"
       proof_type: "deposit" | "final" | "other"
+      social_share_platform:
+        | "facebook"
+        | "instagram"
+        | "twitter"
+        | "linkedin"
+        | "tiktok"
+        | "other"
+      social_share_status: "pending" | "verified" | "rejected"
       task_priority: "low" | "medium" | "high" | "urgent"
       task_status: "todo" | "in_progress" | "in_review" | "done" | "blocked"
       team_type:
@@ -1171,6 +1233,15 @@ export const Constants = {
       ],
       proof_review_status: ["pending", "approved", "rejected"],
       proof_type: ["deposit", "final", "other"],
+      social_share_platform: [
+        "facebook",
+        "instagram",
+        "twitter",
+        "linkedin",
+        "tiktok",
+        "other",
+      ],
+      social_share_status: ["pending", "verified", "rejected"],
       task_priority: ["low", "medium", "high", "urgent"],
       task_status: ["todo", "in_progress", "in_review", "done", "blocked"],
       team_type: [
