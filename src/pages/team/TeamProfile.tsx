@@ -83,6 +83,25 @@ export default function TeamProfile() {
       </header>
 
       <main className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
+        {isWelcome && (
+          <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-6 flex items-start gap-3">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
+              <PartyPopper className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="font-bold text-base mb-1">
+                {t("أهلاً بك في الفريق! 🎉", "Welcome to the team! 🎉")}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {t(
+                  "من فضلك أكمل بياناتك الشخصية وأرقام محافظك المالية في الأسفل. كل البيانات الحساسة مشفرة وآمنة.",
+                  "Please complete your contact information and payment wallets below. All sensitive data is encrypted and secure."
+                )}
+              </p>
+            </div>
+          </div>
+        )}
+
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold">{t("ملفي الشخصي", "My Profile")}</h1>
           <p className="text-sm text-muted-foreground mt-1">
