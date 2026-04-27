@@ -30,6 +30,7 @@ import TeamProjects from "./pages/team/TeamProjects.tsx";
 import TeamProfile from "./pages/team/TeamProfile.tsx";
 import ClientDashboard from "./pages/client/ClientDashboard.tsx";
 import { Navigate } from "react-router-dom";
+import { WhatsAppFloat } from "./components/WhatsAppFloat";
 
 const queryClient = new QueryClient();
 
@@ -69,6 +70,7 @@ const App = () => (
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
+            <WhatsAppFloat />
           </BrowserRouter>
         </TooltipProvider>
       </I18nProvider>
