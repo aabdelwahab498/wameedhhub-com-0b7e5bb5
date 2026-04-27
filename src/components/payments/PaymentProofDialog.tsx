@@ -1,0 +1,306 @@
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { toast } from "sonner";
+import { Upload, Loader2, ImagePlus } from "lucide-react";
+import { Database } from "@/integrations/supabase/types";
+
+type ProofType = Database["public"]["Enums"]["proof_type"];
+type PaymentMethod = Database["public"]["Enums"]["proof_payment_method"];
+
+const METHODS: { value: PaymentMethod; labelEn: string; labelAr: string }[] = [
+  { value: "instapay", labelEn: "InstaPay", labelAr: "إنستا باي" },
+  { value: "vodafone_cash", labelEn: "Vodafone Cash", labelAr: "فودافون كاش" },
+  { value: "fawry", labelEn: "Fawry", labelAr: "فوري" },
+  { value: "bank_transfer", labelEn: "Bank Transfer (International)", labelAr: "تحويل بنكي دولي" },
+  { value: "wise", labelEn: "Wise", labelAr: "Wise" },
+  { value: "paypal", labelEn: "PayPal", labelAr: "PayPal" },
+  { value: "payoneer", labelEn: "Payoneer", labelAr: "Payoneer" },
+  { value: "other", labelEn: "Other", labelAr: "أخرى" },
+];
+
+interface Props {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  projectId?: string | null;
+  proofType?: ProofType;
+  defaultAmountCents?: number;
+  defaultCurrency?: string;
+  clientEmail: string;
+  clientName?: string | null;
+  onSuccess?: () => void;
+}
+
+export function PaymentProofDialog({
+  open,
+  onOpenChange,
+  projectId,
+  proofType = "deposit",
+  defaultAmountCents = 0,
+  defaultCurrency = "EGP",
+  clientEmail,
+  clientName,
+  onSuccess,
+}: Props) {
+  const { t, lang } = useI18n();
+  const ar = lang === "ar";
+  const [submitting, setSubmitting] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [method, setMethod] = useState<PaymentMethod>("instapay");
+  const [otherMethod, setOtherMethod] = useState("");
+  const [amount, setAmount] = useState((defaultAmountCents / 100 || "").toString());
+  const [currency, setCurrency] = useState(defaultCurrency);
+  const [reference, setReference] = useState("");
+  const [paidAt, setPaidAt] = useState("");
+  const [notes, setNotes] = useState("");
+
+  const handleFile = (f: File | null) => {
+    if (!f) {
+      setFile(null);
+      setPreview(null);
+      return;
+    }
+    if (f.size > 5 * 1024 * 1024) {
+      toast.error(ar ? "الملف يجب أن يكون أقل من 5 ميجا" : "File must be under 5MB");
+      return;
+    }
+    if (!f.type.startsWith("image/")) {
+      toast.error(ar ? "الملف يجب أن يكون صورة" : "File must be an image");
+      return;
+    }
+    setFile(f);
+    const reader = new FileReader();
+    reader.onload = (e) => setPreview(e.target?.result as string);
+    reader.readAsDataURL(f);
+  };
+
+  const reset = () => {
+    setFile(null);
+    setPreview(null);
+    setMethod("instapay");
+    setOtherMethod("");
+    setAmount("");
+    setReference("");
+    setPaidAt("");
+    setNotes("");
+  };
+
+  const submit = async () => {
+    if (!file) {
+      toast.error(ar ? "ارفع سكرين شوت من إيصال الدفع" : "Please upload a screenshot of the payment receipt");
+      return;
+    }
+    const amountNum = parseFloat(amount);
+    if (!amountNum || amountNum <= 0) {
+      toast.error(ar ? "أدخل المبلغ" : "Enter the paid amount");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const { data: sess } = await supabase.auth.getSession();
+      const userId = sess.session?.user.id;
+      if (!userId) {
+        toast.error(ar ? "يجب تسجيل الدخول" : "You must be signed in");
+        setSubmitting(false);
+        return;
+      }
+
+      const ext = file.name.split(".").pop() || "png";
+      const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+      const { error: upErr } = await supabase.storage
+        .from("payment-proofs")
+        .upload(path, file, { contentType: file.type, upsert: false });
+      if (upErr) throw upErr;
+
+      const { error: insErr } = await supabase.from("payment_proofs").insert({
+        project_id: projectId ?? null,
+        client_user_id: userId,
+        client_email: clientEmail,
+        client_name: clientName ?? null,
+        proof_type: proofType,
+        payment_method: method,
+        payment_method_other: method === "other" ? otherMethod || null : null,
+        amount_cents: Math.round(amountNum * 100),
+        currency: currency.toUpperCase(),
+        reference_number: reference || null,
+        paid_at: paidAt ? new Date(paidAt).toISOString() : null,
+        screenshot_url: path,
+        notes: notes || null,
+      });
+      if (insErr) throw insErr;
+
+      toast.success(ar ? "تم إرسال الإثبات بنجاح، بانتظار المراجعة" : "Proof submitted successfully, awaiting review");
+      reset();
+      onOpenChange(false);
+      onSuccess?.();
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Unknown error";
+      toast.error(msg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => { if (!submitting) onOpenChange(v); }}>
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>
+            {ar
+              ? (proofType === "final" ? "إثبات الدفعة النهائية" : "إثبات الدفعة المقدمة")
+              : (proofType === "final" ? "Final payment proof" : "Deposit payment proof")}
+          </DialogTitle>
+          <DialogDescription>
+            {ar
+              ? "ارفع صورة من إيصال التحويل (إنستا باي / فودافون كاش / تحويل بنكي ...)"
+              : "Upload a screenshot of your transfer receipt (InstaPay / Vodafone Cash / Bank transfer ...)"}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-2">
+          {/* Screenshot uploader */}
+          <div className="space-y-2">
+            <Label>{ar ? "سكرين شوت الإيصال" : "Receipt screenshot"} *</Label>
+            <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-border rounded-xl p-6 cursor-pointer hover:bg-muted/40 transition-colors">
+              {preview ? (
+                <img src={preview} alt="preview" className="max-h-48 rounded-lg object-contain" />
+              ) : (
+                <>
+                  <ImagePlus className="h-8 w-8 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">
+                    {ar ? "اضغط لاختيار صورة (حد أقصى 5MB)" : "Click to choose an image (max 5MB)"}
+                  </span>
+                </>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
+              />
+            </label>
+            {file && (
+              <p className="text-xs text-muted-foreground truncate">
+                {file.name} • {(file.size / 1024).toFixed(0)} KB
+              </p>
+            )}
+          </div>
+
+          {/* Method */}
+          <div className="space-y-2">
+            <Label>{ar ? "طريقة الدفع" : "Payment method"} *</Label>
+            <Select value={method} onValueChange={(v) => setMethod(v as PaymentMethod)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {METHODS.map((m) => (
+                  <SelectItem key={m.value} value={m.value}>
+                    {ar ? m.labelAr : m.labelEn}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {method === "other" && (
+              <Input
+                placeholder={ar ? "حدد طريقة الدفع" : "Specify the payment method"}
+                value={otherMethod}
+                onChange={(e) => setOtherMethod(e.target.value)}
+              />
+            )}
+          </div>
+
+          {/* Amount + currency */}
+          <div className="grid grid-cols-3 gap-3">
+            <div className="space-y-2 col-span-2">
+              <Label>{ar ? "المبلغ المدفوع" : "Amount paid"} *</Label>
+              <Input
+                type="number"
+                step="0.01"
+                min="0"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>{ar ? "العملة" : "Currency"}</Label>
+              <Select value={currency} onValueChange={setCurrency}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="EGP">EGP</SelectItem>
+                  <SelectItem value="USD">USD</SelectItem>
+                  <SelectItem value="EUR">EUR</SelectItem>
+                  <SelectItem value="SAR">SAR</SelectItem>
+                  <SelectItem value="AED">AED</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Reference + date */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label>{ar ? "رقم العملية / المرجع" : "Reference / Tx number"}</Label>
+              <Input
+                placeholder={ar ? "اختياري" : "Optional"}
+                value={reference}
+                onChange={(e) => setReference(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>{ar ? "تاريخ التحويل" : "Date of transfer"}</Label>
+              <Input
+                type="date"
+                value={paidAt}
+                onChange={(e) => setPaidAt(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Notes */}
+          <div className="space-y-2">
+            <Label>{ar ? "ملاحظات" : "Notes"}</Label>
+            <Textarea
+              rows={2}
+              placeholder={ar ? "اختياري — أي تفاصيل إضافية" : "Optional — any extra details"}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
+            {t("common.cancel")}
+          </Button>
+          <Button onClick={submit} disabled={submitting}>
+            {submitting ? (
+              <><Loader2 className="h-4 w-4 animate-spin" /> {ar ? "جارٍ الإرسال..." : "Submitting..."}</>
+            ) : (
+              <><Upload className="h-4 w-4" /> {ar ? "إرسال الإثبات" : "Submit proof"}</>
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

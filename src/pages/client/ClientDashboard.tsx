@@ -5,10 +5,10 @@ import { useI18n } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Database } from "@/integrations/supabase/types";
+import { PaymentProofDialog } from "@/components/payments/PaymentProofDialog";
 import {
   CheckCircle2,
   Circle,
-  Megaphone,
   FileEdit,
   CreditCard,
   Hammer,
@@ -16,6 +16,10 @@ import {
   Wallet,
   PackageCheck,
   Briefcase,
+  Receipt,
+  Clock,
+  XCircle,
+  Upload,
 } from "lucide-react";
 
 type ProjectStatus = Database["public"]["Enums"]["project_status"];
@@ -51,22 +55,77 @@ const STATUS_VARIANTS: Record<ProjectStatus, string> = {
   cancelled: "bg-muted text-muted-foreground border-border",
 };
 
-export default function ClientDashboard() {
-  const { t } = useI18n();
-  const [projects, setProjects] = useState<ClientProject[]>([]);
-  const [loading, setLoading] = useState(true);
+type ProofRow = {
+  id: string;
+  project_id: string | null;
+  proof_type: Database["public"]["Enums"]["proof_type"];
+  payment_method: Database["public"]["Enums"]["proof_payment_method"];
+  amount_cents: number;
+  currency: string;
+  status: Database["public"]["Enums"]["proof_review_status"];
+  rejection_reason: string | null;
+  created_at: string;
+};
 
-  useEffect(() => {
-    const load = async () => {
-      const { data } = await supabase
+const PROOF_STATUS_STYLES: Record<string, string> = {
+  pending: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  approved: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  rejected: "bg-red-500/15 text-red-700 dark:text-red-300",
+};
+
+const PROOF_STATUS_ICONS: Record<string, typeof Clock> = {
+  pending: Clock,
+  approved: CheckCircle2,
+  rejected: XCircle,
+};
+
+export default function ClientDashboard() {
+  const { t, lang } = useI18n();
+  const ar = lang === "ar";
+  const [projects, setProjects] = useState<ClientProject[]>([]);
+  const [proofs, setProofs] = useState<ProofRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [proofDialog, setProofDialog] = useState<{
+    open: boolean;
+    projectId: string | null;
+    proofType: "deposit" | "final";
+    amountCents: number;
+  }>({ open: false, projectId: null, proofType: "deposit", amountCents: 0 });
+  const [me, setMe] = useState<{ email: string; name: string | null } | null>(null);
+
+  const load = async () => {
+    const { data: sess } = await supabase.auth.getSession();
+    if (sess.session) {
+      setMe({
+        email: sess.session.user.email ?? "",
+        name: (sess.session.user.user_metadata?.full_name as string) ?? null,
+      });
+    }
+    const [projRes, proofRes] = await Promise.all([
+      supabase
         .from("projects")
         .select("id, title, status, deadline, total_amount_cents, deposit_paid, final_paid, created_at, delivered_at")
-        .order("created_at", { ascending: false });
-      setProjects((data as ClientProject[]) ?? []);
-      setLoading(false);
-    };
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("payment_proofs")
+        .select("id, project_id, proof_type, payment_method, amount_cents, currency, status, rejection_reason, created_at")
+        .order("created_at", { ascending: false }),
+    ]);
+    setProjects((projRes.data as ClientProject[]) ?? []);
+    setProofs((proofRes.data as ProofRow[]) ?? []);
+    setLoading(false);
+  };
+
+  useEffect(() => {
     load();
   }, []);
+
+  const openProofDialog = (projectId: string, proofType: "deposit" | "final", amountCents: number) => {
+    setProofDialog({ open: true, projectId, proofType, amountCents });
+  };
+
+  const proofsForProject = (pid: string) =>
+    proofs.filter((p) => p.project_id === pid).slice(0, 3);
 
   return (
     <AppShell variant="client" title={t("client.dashboard.title")} description={t("client.dashboard.subtitle")}>
@@ -84,6 +143,7 @@ export default function ClientDashboard() {
         <div className="space-y-6">
           {projects.map((p) => {
             const currentIdx = JOURNEY.findIndex((j) => j.status === p.status);
+            const projectProofs = proofsForProject(p.id);
             return (
               <div key={p.id} className="rounded-2xl border border-border bg-card p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-3 flex-wrap mb-5">
@@ -155,17 +215,86 @@ export default function ClientDashboard() {
                   )}
                 </div>
 
-                {/* CTA */}
-                {p.status === "awaiting_deposit" && (
-                  <Button className="mt-4 w-full sm:w-auto">{t("client.payDeposit")}</Button>
+                {/* Proof history for this project */}
+                {projectProofs.length > 0 && (
+                  <div className="mt-5 pt-4 border-t border-border">
+                    <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-2">
+                      <Receipt className="h-3.5 w-3.5" />
+                      {ar ? "إثباتات الدفع المرسلة" : "Submitted payment proofs"}
+                    </div>
+                    <div className="space-y-2">
+                      {projectProofs.map((pr) => {
+                        const Icon = PROOF_STATUS_ICONS[pr.status];
+                        return (
+                          <div key={pr.id} className="flex items-start gap-2 text-xs rounded-lg bg-muted/30 p-2.5">
+                            <Icon className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-2 flex-wrap">
+                                <span className="font-semibold">
+                                  {pr.proof_type === "deposit" ? (ar ? "مقدم" : "Deposit") : (ar ? "نهائي" : "Final")}
+                                  {" • "}
+                                  {(pr.amount_cents / 100).toLocaleString()} {pr.currency}
+                                </span>
+                                <Badge className={`${PROOF_STATUS_STYLES[pr.status]} text-[10px]`}>
+                                  {pr.status === "pending" ? (ar ? "بانتظار المراجعة" : "Pending")
+                                    : pr.status === "approved" ? (ar ? "موافق عليه" : "Approved")
+                                      : (ar ? "مرفوض" : "Rejected")}
+                                </Badge>
+                              </div>
+                              <div className="text-muted-foreground mt-0.5">
+                                {new Date(pr.created_at).toLocaleString(ar ? "ar-EG" : undefined)}
+                              </div>
+                              {pr.status === "rejected" && pr.rejection_reason && (
+                                <div className="mt-1 text-red-600 dark:text-red-400">
+                                  {ar ? "سبب الرفض: " : "Reason: "}{pr.rejection_reason}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 )}
-                {p.status === "awaiting_final_payment" && (
-                  <Button className="mt-4 w-full sm:w-auto">{t("client.payFinal")}</Button>
-                )}
+
+                {/* CTAs */}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {!p.deposit_paid && (
+                    <Button
+                      onClick={() => openProofDialog(p.id, "deposit", Math.round(p.total_amount_cents * 0.5))}
+                      variant={p.status === "awaiting_deposit" ? "default" : "outline"}
+                    >
+                      <Upload className="h-4 w-4" />
+                      {ar ? "رفع إثبات الدفعة المقدمة" : "Upload deposit proof"}
+                    </Button>
+                  )}
+                  {p.deposit_paid && !p.final_paid && (
+                    <Button
+                      onClick={() => openProofDialog(p.id, "final", p.total_amount_cents - Math.round(p.total_amount_cents * 0.5))}
+                      variant={p.status === "awaiting_final_payment" ? "default" : "outline"}
+                    >
+                      <Upload className="h-4 w-4" />
+                      {ar ? "رفع إثبات الدفعة النهائية" : "Upload final payment proof"}
+                    </Button>
+                  )}
+                </div>
               </div>
             );
           })}
         </div>
+      )}
+
+      {me && (
+        <PaymentProofDialog
+          open={proofDialog.open}
+          onOpenChange={(v) => setProofDialog((s) => ({ ...s, open: v }))}
+          projectId={proofDialog.projectId}
+          proofType={proofDialog.proofType}
+          defaultAmountCents={proofDialog.amountCents}
+          clientEmail={me.email}
+          clientName={me.name}
+          onSuccess={load}
+        />
       )}
     </AppShell>
   );

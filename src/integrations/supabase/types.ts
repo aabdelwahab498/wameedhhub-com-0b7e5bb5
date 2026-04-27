@@ -274,6 +274,83 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_proofs: {
+        Row: {
+          amount_cents: number
+          client_email: string
+          client_name: string | null
+          client_user_id: string | null
+          created_at: string
+          currency: string
+          id: string
+          notes: string | null
+          paid_at: string | null
+          payment_method: Database["public"]["Enums"]["proof_payment_method"]
+          payment_method_other: string | null
+          project_id: string | null
+          proof_type: Database["public"]["Enums"]["proof_type"]
+          reference_number: string | null
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          screenshot_url: string
+          status: Database["public"]["Enums"]["proof_review_status"]
+          updated_at: string
+        }
+        Insert: {
+          amount_cents?: number
+          client_email: string
+          client_name?: string | null
+          client_user_id?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string | null
+          paid_at?: string | null
+          payment_method: Database["public"]["Enums"]["proof_payment_method"]
+          payment_method_other?: string | null
+          project_id?: string | null
+          proof_type?: Database["public"]["Enums"]["proof_type"]
+          reference_number?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          screenshot_url: string
+          status?: Database["public"]["Enums"]["proof_review_status"]
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          client_email?: string
+          client_name?: string | null
+          client_user_id?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string | null
+          paid_at?: string | null
+          payment_method?: Database["public"]["Enums"]["proof_payment_method"]
+          payment_method_other?: string | null
+          project_id?: string | null
+          proof_type?: Database["public"]["Enums"]["proof_type"]
+          reference_number?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          screenshot_url?: string
+          status?: Database["public"]["Enums"]["proof_review_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_proofs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount: number
@@ -769,6 +846,17 @@ export type Database = {
         | "awaiting_final_payment"
         | "delivered"
         | "cancelled"
+      proof_payment_method:
+        | "instapay"
+        | "vodafone_cash"
+        | "bank_transfer"
+        | "wise"
+        | "paypal"
+        | "payoneer"
+        | "fawry"
+        | "other"
+      proof_review_status: "pending" | "approved" | "rejected"
+      proof_type: "deposit" | "final" | "other"
       task_priority: "low" | "medium" | "high" | "urgent"
       task_status: "todo" | "in_progress" | "in_review" | "done" | "blocked"
       team_type:
@@ -942,6 +1030,18 @@ export const Constants = {
         "delivered",
         "cancelled",
       ],
+      proof_payment_method: [
+        "instapay",
+        "vodafone_cash",
+        "bank_transfer",
+        "wise",
+        "paypal",
+        "payoneer",
+        "fawry",
+        "other",
+      ],
+      proof_review_status: ["pending", "approved", "rejected"],
+      proof_type: ["deposit", "final", "other"],
       task_priority: ["low", "medium", "high", "urgent"],
       task_status: ["todo", "in_progress", "in_review", "done", "blocked"],
       team_type: [
