@@ -54,6 +54,7 @@ interface Props {
   deliveryConfirmedAt: string | null;
   deliveryNotes: string | null;
   clientEmail: string;
+  projectTitle?: string;
   finalAmountCents: number;
   hasPendingFinalProof: boolean;
   onChanged: () => void;
