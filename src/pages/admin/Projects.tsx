@@ -148,7 +148,7 @@ export default function AdminProjects() {
     <AdminLayout
       title={t("admin.projects.title")}
       description={t("admin.projects.subtitle")}
-      actions={
+      actions={isAdmin ? (
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
           <DialogTrigger asChild>
             <Button>
