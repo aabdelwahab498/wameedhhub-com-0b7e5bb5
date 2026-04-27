@@ -1,11 +1,44 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, RefreshCw, Star, ExternalLink, Lock, Upload, Wallet } from "lucide-react";
+import {
+  CheckCircle2,
+  RefreshCw,
+  Star,
+  ExternalLink,
+  Lock,
+  Upload,
+  Wallet,
+  Package,
+  Link as LinkIcon,
+  FileText,
+  Key,
+  BookOpen,
+  GraduationCap,
+  MoreHorizontal,
+} from "lucide-react";
 import { toast } from "sonner";
+
+type DeliverableKind = "link" | "file" | "credentials" | "documentation" | "training" | "other";
+interface Deliverable {
+  id: string;
+  kind: DeliverableKind;
+  title: string;
+  url: string | null;
+  notes: string | null;
+  created_at: string;
+}
+const KIND_ICON: Record<DeliverableKind, typeof LinkIcon> = {
+  link: LinkIcon,
+  file: FileText,
+  credentials: Key,
+  documentation: BookOpen,
+  training: GraduationCap,
+  other: MoreHorizontal,
+};
 
 interface Props {
   projectId: string;
