@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 import { TeamMemberWallets } from "@/components/team/TeamMemberWallets";
-import { ArrowLeft, Mail, Phone, MessageCircle, ShieldCheck, User as UserIcon, Globe } from "lucide-react";
+import { ArrowLeft, Mail, Phone, MessageCircle, ShieldCheck, User as UserIcon, Globe, PartyPopper } from "lucide-react";
 
 export default function TeamProfile() {
   const navigate = useNavigate();
