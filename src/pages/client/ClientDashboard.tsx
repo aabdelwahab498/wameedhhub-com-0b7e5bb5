@@ -286,21 +286,30 @@ export default function ClientDashboard() {
                   )}
                 </div>
 
-                {me && (
-                  <PreviewReviewCard
-                    projectId={p.id}
-                    projectStatus={p.status}
-                    previewUrl={p.preview_url}
-                    previewApprovedAt={p.preview_approved_at}
-                    finalPaid={p.final_paid}
-                    finalRating={p.final_rating}
-                    finalReviewText={p.final_review_text}
-                    productionReleasedAt={p.production_released_at}
-                    productionUrl={p.production_url}
-                    clientEmail={me.email}
-                    onChanged={load}
-                  />
-                )}
+                {me && (() => {
+                  const finalAmountCents = p.total_amount_cents - Math.round(p.total_amount_cents * 0.5);
+                  const hasPendingFinalProof = proofs.some(
+                    (pr) => pr.project_id === p.id && pr.proof_type === "final" && pr.status === "pending",
+                  );
+                  return (
+                    <PreviewReviewCard
+                      projectId={p.id}
+                      projectStatus={p.status}
+                      previewUrl={p.preview_url}
+                      previewApprovedAt={p.preview_approved_at}
+                      finalPaid={p.final_paid}
+                      finalRating={p.final_rating}
+                      finalReviewText={p.final_review_text}
+                      productionReleasedAt={p.production_released_at}
+                      productionUrl={p.production_url}
+                      clientEmail={me.email}
+                      finalAmountCents={finalAmountCents}
+                      hasPendingFinalProof={hasPendingFinalProof}
+                      onChanged={load}
+                      onUploadFinalProof={() => openProofDialog(p.id, "final", finalAmountCents)}
+                    />
+                  );
+                })()}
               </div>
             );
           })}

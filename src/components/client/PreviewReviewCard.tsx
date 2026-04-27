@@ -4,7 +4,7 @@ import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, RefreshCw, Star, ExternalLink, Lock } from "lucide-react";
+import { CheckCircle2, RefreshCw, Star, ExternalLink, Lock, Upload, Wallet } from "lucide-react";
 import { toast } from "sonner";
 
 interface Props {
@@ -18,7 +18,10 @@ interface Props {
   productionReleasedAt: string | null;
   productionUrl: string | null;
   clientEmail: string;
+  finalAmountCents: number;
+  hasPendingFinalProof: boolean;
   onChanged: () => void;
+  onUploadFinalProof: () => void;
 }
 
 export function PreviewReviewCard(p: Props) {
@@ -140,18 +143,51 @@ export function PreviewReviewCard(p: Props) {
       )}
 
       {p.previewApprovedAt && !p.finalPaid && !isReleased && (
-        <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 p-3 text-sm flex items-start gap-2">
-          <Lock className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
-          <div>
-            <div className="font-semibold">
-              {ar ? "بانتظار الدفعة النهائية" : "Awaiting final payment"}
+        <div className="rounded-xl bg-gradient-to-br from-amber-500/15 to-orange-500/10 border-2 border-amber-500/40 p-5 space-y-4">
+          <div className="flex items-start gap-3">
+            <div className="grid h-10 w-10 place-items-center rounded-full bg-amber-500/20 shrink-0">
+              <Wallet className="h-5 w-5 text-amber-600" />
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {ar
-                ? "للتسليم النهائي للإنتاج، الرجاء رفع إثبات الدفعة النهائية أعلاه."
-                : "Please upload your final payment proof above to release the production version."}
-            </p>
+            <div className="flex-1 min-w-0">
+              <div className="font-bold text-base">
+                {ar ? "🎉 شكراً لموافقتك!" : "🎉 Thanks for your approval!"}
+              </div>
+              <p className="text-sm text-muted-foreground mt-1">
+                {ar
+                  ? "الخطوة الأخيرة قبل تسليم النسخة النهائية: يرجى تسديد الدفعة النهائية ورفع إثبات الدفع."
+                  : "Last step before we release the production version: please complete the final payment and upload your proof."}
+              </p>
+              {p.finalAmountCents > 0 && (
+                <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-background/60 border border-border px-3 py-2">
+                  <span className="text-xs text-muted-foreground">
+                    {ar ? "المبلغ المطلوب" : "Amount due"}:
+                  </span>
+                  <span className="font-extrabold text-lg text-amber-700 dark:text-amber-400">
+                    ${(p.finalAmountCents / 100).toFixed(2)}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
+          {p.hasPendingFinalProof ? (
+            <div className="rounded-lg bg-background/60 border border-border p-3 text-xs flex items-center gap-2">
+              <Lock className="h-4 w-4 text-amber-600" />
+              <span className="font-semibold">
+                {ar
+                  ? "تم استلام إثبات الدفع — في انتظار مراجعة الفريق."
+                  : "Proof received — awaiting our team's review."}
+              </span>
+            </div>
+          ) : (
+            <Button
+              size="lg"
+              className="w-full bg-amber-600 hover:bg-amber-700 text-white"
+              onClick={p.onUploadFinalProof}
+            >
+              <Upload className="h-5 w-5" />
+              {ar ? "رفع إثبات الدفعة النهائية الآن" : "Upload final payment proof now"}
+            </Button>
+          )}
         </div>
       )}
 
