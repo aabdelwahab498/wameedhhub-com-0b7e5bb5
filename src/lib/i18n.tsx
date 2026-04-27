@@ -621,6 +621,7 @@ const en: Dict = {
 const ar: Dict = {
   "brand.name": "وميض",
   "nav.home": "الرئيسية",
+  "nav.services": "خدماتنا",
   "nav.about": "من نحن",
   "nav.contact": "تواصل معنا",
   "nav.signIn": "تسجيل الدخول",
