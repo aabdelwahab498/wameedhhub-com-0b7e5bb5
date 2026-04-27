@@ -9,6 +9,8 @@ import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { MessageCircle, Mail, Webhook, CreditCard } from "lucide-react";
 import { toast } from "sonner";
+import { AdminMfaCard } from "@/components/admin/AdminMfaCard";
+import { useUserRole } from "@/hooks/use-user-role";
 
 interface Settings {
   id?: string;
@@ -22,6 +24,7 @@ interface Settings {
 
 export default function AdminSettings() {
   const { t } = useI18n();
+  const { isAdmin } = useUserRole();
   const [s, setS] = useState<Settings>({
     whatsapp_number: "", contact_email: "", webhook_url: "", stripe_publishable_key: "",
     notify_on_new_lead: true, notify_on_new_payment: true,
@@ -86,6 +89,8 @@ export default function AdminSettings() {
             </div>
           </div>
         </Section>
+
+        {isAdmin && <AdminMfaCard />}
       </div>
     </AdminLayout>
   );
