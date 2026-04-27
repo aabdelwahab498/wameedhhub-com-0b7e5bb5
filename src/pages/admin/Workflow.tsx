@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { PaymentProofsReview } from "@/components/admin/PaymentProofsReview";
 import { AssignTaskCard } from "@/components/admin/AssignTaskCard";
 import { ProductionReleaseCard } from "@/components/admin/ProductionReleaseCard";
+import { DeliveryHandoverCard } from "@/components/admin/DeliveryHandoverCard";
 
 type ProjectStatus =
   | "awaiting_deposit" | "pending_assignment" | "in_progress"
@@ -38,6 +39,8 @@ interface ProjectRow {
   final_review_text: string | null;
   production_released_at: string | null;
   production_url: string | null;
+  delivery_confirmed_at: string | null;
+  delivery_notes: string | null;
 }
 
 interface LeadRow {
