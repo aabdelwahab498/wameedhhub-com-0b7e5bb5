@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
-import { Moon, Sun, Globe, Menu, LayoutDashboard, LogIn, UserPlus, LogOut } from "lucide-react";
+import { Moon, Sun, Globe, Menu, LayoutDashboard, LogIn, UserPlus, LogOut, Facebook, Instagram, Twitter } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
@@ -68,6 +68,7 @@ export const Header = () => {
           {navLinks}
         </nav>
 
+        <div className="flex flex-col items-end gap-1.5">
         <div className="flex items-center gap-1.5">
           <Button
             variant="ghost"
@@ -119,6 +120,12 @@ export const Header = () => {
           <Button variant="ghost" size="icon" className="md:hidden rounded-full" onClick={() => setOpen(!open)} aria-label="Menu">
             <Menu className="h-5 w-5" />
           </Button>
+        </div>
+        <div className="hidden md:flex items-center gap-3 text-foreground/60">
+          <a href="#" aria-label="Facebook" className="hover:text-foreground transition-colors"><Facebook className="h-4 w-4" /></a>
+          <a href="#" aria-label="Instagram" className="hover:text-foreground transition-colors"><Instagram className="h-4 w-4" /></a>
+          <a href="#" aria-label="Twitter" className="hover:text-foreground transition-colors"><Twitter className="h-4 w-4" /></a>
+        </div>
         </div>
       </div>
       {open && (
