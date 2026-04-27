@@ -4,10 +4,11 @@ import { AppShell } from "@/components/app/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
-import { CheckCircle2, Clock, ListTodo, AlertCircle } from "lucide-react";
+import { CheckCircle2, Clock, ListTodo, AlertCircle, UserCog, ArrowRight } from "lucide-react";
 
 type TaskStatus = Database["public"]["Enums"]["task_status"];
 type TaskPriority = Database["public"]["Enums"]["task_priority"];
