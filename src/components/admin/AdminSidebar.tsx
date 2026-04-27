@@ -104,8 +104,8 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
           {!collapsed && <span className="font-extrabold tracking-[0.2em] text-sm">{t("brand.name")}</span>}
         </div>
         {renderGroup(t("admin.sidebar.main"), mainItems)}
-        {renderGroup(t("admin.sidebar.insights"), insightsItems)}
-        {renderGroup(t("admin.sidebar.admin"), adminItems)}
+        {insightsItems.length > 0 && renderGroup(t("admin.sidebar.insights"), insightsItems)}
+        {renderGroup(isAdmin ? t("admin.sidebar.admin") : (lang === "ar" ? "حسابي" : "My account"), adminItems)}
       </SidebarContent>
       <SidebarFooter className="border-t border-sidebar-border p-2 gap-1">
         <SidebarMenu>
