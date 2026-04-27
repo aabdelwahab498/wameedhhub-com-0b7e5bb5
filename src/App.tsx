@@ -31,6 +31,7 @@ import TeamProfile from "./pages/team/TeamProfile.tsx";
 import ClientDashboard from "./pages/client/ClientDashboard.tsx";
 import { Navigate } from "react-router-dom";
 import { WhatsAppFloat } from "./components/WhatsAppFloat";
+import { WamdahAssistant } from "./components/WamdahAssistant";
 
 const queryClient = new QueryClient();
 
