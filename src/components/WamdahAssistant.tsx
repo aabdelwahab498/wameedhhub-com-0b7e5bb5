@@ -16,7 +16,7 @@ const QUICK_EN = ["Show services", "Any discounts?", "Request a service"];
 
 export const WamdahAssistant = () => {
   const location = useLocation();
-  const { dir, locale } = useI18n();
+  const { dir, lang } = useI18n();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
