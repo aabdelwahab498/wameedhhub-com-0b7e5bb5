@@ -257,40 +257,48 @@ export default function AdminProjectDetail() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3">
-              {t("admin.projects.assignTeam")}
-            </h3>
-            <Select value={project.team_id ?? ""} onValueChange={assignTeam}>
-              <SelectTrigger>
-                <SelectValue placeholder={t("admin.projects.selectTeam")} />
-              </SelectTrigger>
-              <SelectContent>
-                {teams.map((tm) => (
-                  <SelectItem key={tm.id} value={tm.id}>
-                    {tm.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          {isAdmin && (
+            <div className="rounded-2xl border border-border bg-card p-5">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3">
+                {t("admin.projects.assignTeam")}
+              </h3>
+              <Select value={project.team_id ?? ""} onValueChange={assignTeam}>
+                <SelectTrigger>
+                  <SelectValue placeholder={t("admin.projects.selectTeam")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {teams.map((tm) => (
+                    <SelectItem key={tm.id} value={tm.id}>
+                      {tm.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
           <div className="rounded-2xl border border-border bg-card p-5">
             <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3">
               {t("admin.projects.changeStatus")}
             </h3>
-            <Select value={project.status} onValueChange={(v) => updateProjectStatus(v as ProjectStatus)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PROJECT_STATUSES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {t(`admin.projects.status.${s}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {isAdmin ? (
+              <Select value={project.status} onValueChange={(v) => updateProjectStatus(v as ProjectStatus)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PROJECT_STATUSES.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {t(`admin.projects.status.${s}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <Badge variant="outline" className="text-sm">
+                {t(`admin.projects.status.${project.status}`)}
+              </Badge>
+            )}
           </div>
 
           {history.length > 0 && (
