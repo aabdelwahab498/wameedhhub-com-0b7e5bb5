@@ -34,29 +34,29 @@ export const CountdownBanner = () => {
 
   return (
     <div className="container">
-      <div className="relative overflow-hidden rounded-2xl border border-accent/30 bg-gradient-to-r from-accent/10 via-primary/10 to-secondary/10 px-6 py-5">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-lg bg-accent/20 text-accent">
+      <div className="relative overflow-hidden rounded-2xl border border-accent/30 bg-gradient-to-r from-accent/10 via-primary/10 to-secondary/10 px-4 sm:px-6 py-4 sm:py-5">
+        <div className="flex flex-col sm:flex-row items-center sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <div className="grid h-10 w-10 place-items-center rounded-lg bg-accent/20 text-accent shrink-0">
               <Flame className="h-5 w-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="text-xs font-semibold text-accent">{t("flash.badge")}</div>
-              <div className="font-bold">{t("flash.title")}</div>
+              <div className="font-bold text-sm sm:text-base truncate">{t("flash.title")}</div>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-center">
             <span className="text-sm text-muted-foreground hidden sm:inline">{t("flash.endsIn")}:</span>
-            <div className="flex gap-2">
+            <div className="flex gap-1.5 sm:gap-2">
               {[
                 { v: days, l: t("flash.days") },
                 { v: hours, l: t("flash.hours") },
                 { v: mins, l: t("flash.minutes") },
                 { v: secs, l: t("flash.seconds") },
               ].map((b, i) => (
-                <div key={i} className="grid place-items-center min-w-[3.5rem] rounded-lg bg-card border border-border px-3 py-1.5">
-                  <div className="font-bold tabular-nums text-lg leading-none">{String(b.v).padStart(2, "0")}</div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wide mt-0.5">{b.l}</div>
+                <div key={i} className="grid place-items-center min-w-[3rem] sm:min-w-[3.5rem] rounded-lg bg-card border border-border px-2 sm:px-3 py-1.5">
+                  <div className="font-bold tabular-nums text-base sm:text-lg leading-none">{String(b.v).padStart(2, "0")}</div>
+                  <div className="text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wide mt-0.5">{b.l}</div>
                 </div>
               ))}
             </div>
