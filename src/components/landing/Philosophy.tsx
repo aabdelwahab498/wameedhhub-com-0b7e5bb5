@@ -1,5 +1,5 @@
 import { useI18n } from "@/lib/i18n";
-import philosophyImg from "@/assets/philosophy-portrait.jpg";
+import philosophyImg from "@/assets/philosophy-portrait.webp";
 import { Compass, Star, Users } from "lucide-react";
 
 export const Philosophy = () => {
