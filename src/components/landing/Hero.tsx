@@ -12,19 +12,19 @@ export const Hero = () => {
   const isDark = theme === "dark";
   const isArabic = lang === "ar";
   return (
-    <section id="home" className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28">
+    <section id="home" className="relative overflow-hidden pt-8 pb-12 sm:pt-12 sm:pb-20 lg:pt-20 lg:pb-28">
       {/* Subtle pastel glow */}
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute top-1/4 right-0 h-[28rem] w-[28rem] rounded-full bg-secondary/40 blur-[120px]" />
-        <div className="absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-info/40 blur-[120px]" />
+        <div className="absolute top-1/4 right-0 h-[20rem] sm:h-[28rem] w-[20rem] sm:w-[28rem] rounded-full bg-secondary/40 blur-[120px]" />
+        <div className="absolute bottom-0 left-1/3 h-60 sm:h-80 w-60 sm:w-80 rounded-full bg-info/40 blur-[120px]" />
       </div>
 
-      <div className="container grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+      <div className="container grid lg:grid-cols-2 gap-6 sm:gap-10 lg:gap-16 items-center">
         <div className="relative animate-fade-in order-2 lg:order-1">
-          <div className="rounded-3xl overflow-hidden shadow-card bg-white h-[420px] sm:h-[500px] lg:h-[560px] flex items-center justify-center">
+          <div className="rounded-3xl overflow-hidden shadow-card bg-white h-[300px] sm:h-[420px] md:h-[500px] lg:h-[560px] flex items-center justify-center">
             {isArabic ? (
-              <div className="flex flex-col items-center justify-center h-full w-full p-4 text-center gap-4" dir="rtl">
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-relaxed text-[#0a1f5c]">
+              <div className="flex flex-col items-center justify-center h-full w-full p-3 sm:p-4 text-center gap-3 sm:gap-4" dir="rtl">
+                <h1 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold leading-relaxed text-[#0a1f5c]">
                   أطلق <span className="text-[#2a3eff]">إمكاناتك الكاملة</span>
                   <br />
                   نساعدك على بناء <span className="text-[#2a3eff]">الثقة</span>،
@@ -35,7 +35,7 @@ export const Hero = () => {
                 <img
                   src={wameedhLogoFull}
                   alt="WAMEEDH Agency"
-                  className="h-48 sm:h-56 lg:h-64 w-auto object-contain"
+                  className="h-32 sm:h-48 md:h-56 lg:h-64 w-auto object-contain"
                 />
               </div>
             ) : (
@@ -52,7 +52,7 @@ export const Hero = () => {
           {/* Soft glow halo behind images */}
           <div className="absolute -inset-6 bg-gradient-glow opacity-70 blur-3xl rounded-full -z-10" />
 
-          <div className="grid grid-cols-5 grid-rows-2 gap-3 sm:gap-4 h-[420px] sm:h-[500px] lg:h-[560px]">
+          <div className="grid grid-cols-5 grid-rows-2 gap-2 sm:gap-3 md:gap-4 h-[280px] sm:h-[420px] md:h-[500px] lg:h-[560px]">
             {/* Main woman image — left tall */}
             <div className="col-span-3 row-span-2 rounded-3xl overflow-hidden shadow-card">
               <img
