@@ -14,6 +14,7 @@ import { BarChart, Bar, XAxis, YAxis, Cell, Tooltip as RTooltip, ResponsiveConta
 import { toast } from "sonner";
 import { PaymentProofsReview } from "@/components/admin/PaymentProofsReview";
 import { AssignTaskCard } from "@/components/admin/AssignTaskCard";
+import { ProductionReleaseCard } from "@/components/admin/ProductionReleaseCard";
 
 type ProjectStatus =
   | "awaiting_deposit" | "pending_assignment" | "in_progress"
@@ -31,6 +32,12 @@ interface ProjectRow {
   final_paid: boolean;
   last_status_change_at: string;
   total_amount_cents: number;
+  preview_url: string | null;
+  preview_approved_at: string | null;
+  final_rating: number | null;
+  final_review_text: string | null;
+  production_released_at: string | null;
+  production_url: string | null;
 }
 
 interface LeadRow {
@@ -310,6 +317,27 @@ export default function AdminWorkflow() {
             <PaymentProofsReview
               proofType={active.key === "deposit" ? "deposit" : "final"}
               projectIds={stageProjects.map((p) => p.id)}
+            />
+          )}
+
+          {/* Preview review (review stage) + production release gate (delivery stage) */}
+          {active.key === "review" && (
+            <ProductionReleaseCard
+              mode="review"
+              projects={stageProjects}
+              onChanged={loadData}
+            />
+          )}
+          {active.key === "delivery" && (
+            <ProductionReleaseCard
+              mode="delivery"
+              projects={projects.filter(
+                (p) =>
+                  p.status === "awaiting_final_payment" ||
+                  p.status === "delivered" ||
+                  (p.preview_approved_at && !p.production_released_at)
+              )}
+              onChanged={loadData}
             />
           )}
 
