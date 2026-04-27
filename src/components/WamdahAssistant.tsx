@@ -87,11 +87,9 @@ export const WamdahAssistant = () => {
               alt="Wamdah"
               className="relative h-16 w-16 rounded-full object-cover shadow-elevate border-2 border-primary/30 group-hover:scale-110 transition-transform duration-300"
             />
-            {/* Soccer ball spinning next to her */}
-            <span className="absolute -top-2 -end-2 text-2xl inline-block animate-spin" style={{ animationDuration: "3s" }}>⚽</span>
           </div>
           <span className="absolute -top-8 start-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-bold bg-primary text-primary-foreground px-2 py-1 rounded-full shadow-card opacity-0 group-hover:opacity-100 transition-opacity">
-            {isAr ? "ومضة ⚽" : "Wamdah ⚽"}
+            {isAr ? "ومضة" : "Wamdah"}
           </span>
         </button>
       )}
