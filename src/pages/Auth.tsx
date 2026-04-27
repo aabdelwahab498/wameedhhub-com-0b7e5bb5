@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,43 +12,58 @@ import { ArrowLeft, LogOut } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { getDefaultAppRoute } from "@/lib/user-access";
 
-const schema = z.object({
+const credentialsSchema = z.object({
   email: z.string().trim().email().max(320),
   password: z.string().min(6).max(128),
 });
+
+type Mode = "signin" | "signup" | "forgot" | "reset";
 
 const Auth = () => {
   const { t, dir, lang } = useI18n();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialMode = searchParams.get("mode") === "signup" ? "signup" : "signin";
+  const initialMode: Mode = searchParams.get("mode") === "signup" ? "signup" : "signin";
   const switchAccount = searchParams.get("switch") === "1";
-  const [mode, setMode] = useState<"signin" | "signup">(initialMode);
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState<"google" | "apple" | null>(null);
   const [currentSession, setCurrentSession] = useState<Session | null>(null);
   const [dashboardRoute, setDashboardRoute] = useState<"/admin" | "/team" | "/client">("/client");
   const switchHandledRef = useRef(false);
 
+  // Detect password recovery link from email (Supabase puts type=recovery in URL hash)
   useEffect(() => {
-    setMode(searchParams.get("mode") === "signup" ? "signup" : "signin");
-
-    if (switchAccount) {
-      switchHandledRef.current = false;
+    const hash = window.location.hash || "";
+    if (hash.includes("type=recovery")) {
+      setMode("reset");
     }
-  }, [searchParams, switchAccount]);
+  }, []);
+
+  useEffect(() => {
+    if (mode === "reset") return;
+    setMode(searchParams.get("mode") === "signup" ? "signup" : "signin");
+    if (switchAccount) switchHandledRef.current = false;
+  }, [searchParams, switchAccount, mode]);
 
   useEffect(() => {
     const clearSwitchParam = () => {
       if (!switchAccount) return;
-
       const nextParams = new URLSearchParams(searchParams);
       nextParams.delete("switch");
       setSearchParams(nextParams, { replace: true });
     };
 
     const syncSession = async (session: Session | null) => {
+      // If the session comes from a recovery link, stay on reset screen
+      if (session && mode === "reset") {
+        setCurrentSession(session);
+        return;
+      }
+
       if (session && switchAccount && !switchHandledRef.current) {
         switchHandledRef.current = true;
         await supabase.auth.signOut();
@@ -61,38 +77,28 @@ const Auth = () => {
 
       if (!session) {
         setDashboardRoute("/client");
-        if (switchAccount) {
-          clearSwitchParam();
-        }
+        if (switchAccount) clearSwitchParam();
         return;
       }
 
       try {
         const nextRoute = await getDefaultAppRoute(session.user.id);
         setDashboardRoute(nextRoute);
-
-        if (!switchAccount && !searchParams.get("mode")) {
+        if (!switchAccount && !searchParams.get("mode") && mode !== "reset") {
           navigate(nextRoute, { replace: true });
         }
       } catch {
         setDashboardRoute("/client");
-
-        if (!switchAccount && !searchParams.get("mode")) {
+        if (!switchAccount && !searchParams.get("mode") && mode !== "reset") {
           navigate("/client", { replace: true });
         }
       }
     };
 
-    supabase.auth.getSession().then(({ data }) => {
-      void syncSession(data.session);
-    });
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
-      void syncSession(s);
-    });
-
+    supabase.auth.getSession().then(({ data }) => void syncSession(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => void syncSession(s));
     return () => sub.subscription.unsubscribe();
-  }, [navigate, searchParams, setSearchParams, switchAccount]);
+  }, [navigate, searchParams, setSearchParams, switchAccount, mode]);
 
   const handleSignOutCurrent = async () => {
     await supabase.auth.signOut();
@@ -100,14 +106,104 @@ const Auth = () => {
     toast.success(lang === "ar" ? "تم تسجيل الخروج من الحساب الحالي" : "Signed out from current account");
   };
 
+  const handleOAuth = async (provider: "google" | "apple") => {
+    setOauthLoading(provider);
+    try {
+      const result = await lovable.auth.signInWithOAuth(provider, {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) {
+        toast.error(result.error.message || (lang === "ar" ? "تعذّر تسجيل الدخول" : "Sign-in failed"));
+        return;
+      }
+      if (result.redirected) return;
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        const nextRoute = await getDefaultAppRoute(data.session.user.id);
+        navigate(nextRoute, { replace: true });
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "OAuth error";
+      toast.error(msg);
+    } finally {
+      setOauthLoading(null);
+    }
+  };
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = schema.safeParse({ email, password });
-    if (!parsed.success) {
-      toast.error("Please enter a valid email and a password (6+ chars).");
+
+    // Forgot password flow
+    if (mode === "forgot") {
+      const emailParse = z.string().trim().email().max(320).safeParse(email);
+      if (!emailParse.success) {
+        toast.error(lang === "ar" ? "أدخل بريدًا إلكترونيًا صالحًا" : "Enter a valid email");
+        return;
+      }
+      setLoading(true);
+      try {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth`,
+        });
+        if (error) throw error;
+        toast.success(
+          lang === "ar"
+            ? "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك"
+            : "Password reset link sent to your email"
+        );
+        setMode("signin");
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Reset error");
+      } finally {
+        setLoading(false);
+      }
       return;
     }
+
+    // Reset password flow (user came from recovery email)
+    if (mode === "reset") {
+      if (password.length < 6) {
+        toast.error(lang === "ar" ? "كلمة المرور يجب أن تكون 6 أحرف على الأقل" : "Password must be at least 6 characters");
+        return;
+      }
+      if (password !== confirmPassword) {
+        toast.error(lang === "ar" ? "كلمتا المرور غير متطابقتين" : "Passwords do not match");
+        return;
+      }
+      setLoading(true);
+      try {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        toast.success(lang === "ar" ? "تم تحديث كلمة المرور بنجاح" : "Password updated successfully");
+        // Clear hash and redirect
+        window.history.replaceState(null, "", window.location.pathname);
+        const { data } = await supabase.auth.getSession();
+        if (data.session) {
+          const nextRoute = await getDefaultAppRoute(data.session.user.id);
+          navigate(nextRoute, { replace: true });
+        } else {
+          setMode("signin");
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Update error");
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
+    // Sign in / Sign up
+    const parsed = credentialsSchema.safeParse({ email, password });
+    if (!parsed.success) {
+      toast.error(lang === "ar" ? "أدخل بريدًا صالحًا وكلمة مرور (6 أحرف+)" : "Enter a valid email and password (6+ chars).");
+      return;
+    }
+
+    if (mode === "signup" && password !== confirmPassword) {
+      toast.error(lang === "ar" ? "كلمتا المرور غير متطابقتين" : "Passwords do not match");
+      return;
+    }
+
     setLoading(true);
     try {
       if (mode === "signup") {
@@ -117,7 +213,11 @@ const Auth = () => {
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        toast.success(lang === "ar" ? "تم إنشاء الحساب، افحص بريدك لتأكيده ثم سجّل الدخول." : "Account created. Check your email to confirm it, then sign in.");
+        toast.success(
+          lang === "ar"
+            ? "تم إنشاء الحساب، افحص بريدك لتأكيده ثم سجّل الدخول."
+            : "Account created. Check your email to confirm it, then sign in."
+        );
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -133,6 +233,24 @@ const Auth = () => {
     }
   };
 
+  const titleText =
+    mode === "signin"
+      ? t("auth.signIn")
+      : mode === "signup"
+      ? t("auth.signUp")
+      : mode === "forgot"
+      ? lang === "ar" ? "نسيت كلمة المرور" : "Forgot password"
+      : lang === "ar" ? "تعيين كلمة مرور جديدة" : "Set a new password";
+
+  const subtitleText =
+    mode === "signin"
+      ? lang === "ar" ? "مرحبًا بعودتك." : "Welcome back."
+      : mode === "signup"
+      ? lang === "ar" ? "أنشئ حسابك في دقائق." : "Create your account in minutes."
+      : mode === "forgot"
+      ? lang === "ar" ? "سنرسل رابط استعادة إلى بريدك." : "We'll email you a recovery link."
+      : lang === "ar" ? "أدخل كلمة المرور الجديدة." : "Enter your new password.";
+
   return (
     <div className="min-h-screen grid place-items-center px-4 relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 -z-10">
@@ -142,46 +260,28 @@ const Auth = () => {
       <div className="w-full max-w-md">
         <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
           <ArrowLeft className={`h-4 w-4 ${dir === "rtl" ? "rotate-180" : ""}`} />
-          Back
+          {lang === "ar" ? "رجوع" : "Back"}
         </Link>
         <div className="rounded-3xl bg-card border border-border shadow-card p-8">
           <div className="mb-6">
             <span className="font-extrabold tracking-[0.2em] text-foreground/80">{t("brand.name")}</span>
           </div>
-          <h1 className="text-2xl font-bold mb-1">
-            {mode === "signin" ? t("auth.signIn") : t("auth.signUp")}
-          </h1>
-          <p className="text-sm text-muted-foreground mb-6">
-            {mode === "signin" ? "Welcome back." : "Start building funnels in minutes."}
-          </p>
+          <h1 className="text-2xl font-bold mb-1">{titleText}</h1>
+          <p className="text-sm text-muted-foreground mb-6">{subtitleText}</p>
 
-          {currentSession && (
+          {currentSession && mode !== "reset" && (
             <div className="mb-5 rounded-xl border border-border bg-muted/40 p-4 text-sm space-y-3">
               <div>
                 <p className="font-semibold text-foreground">
                   {lang === "ar" ? "أنت مسجّل دخول بالفعل" : "You're already signed in"}
                 </p>
-                <p className="text-xs text-muted-foreground mt-1 break-all">
-                  {currentSession.user.email}
-                </p>
+                <p className="text-xs text-muted-foreground mt-1 break-all">{currentSession.user.email}</p>
               </div>
               <div className="flex flex-col sm:flex-row gap-2">
-                <Button
-                  type="button"
-                  variant="hero"
-                  size="sm"
-                  className="flex-1"
-                  onClick={() => navigate(dashboardRoute)}
-                >
+                <Button type="button" variant="hero" size="sm" className="flex-1" onClick={() => navigate(dashboardRoute)}>
                   {lang === "ar" ? "الذهاب للداشبورد" : "Go to Dashboard"}
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="flex-1"
-                  onClick={handleSignOutCurrent}
-                >
+                <Button type="button" variant="outline" size="sm" className="flex-1" onClick={handleSignOutCurrent}>
                   <LogOut className="h-4 w-4" />
                   {lang === "ar" ? "تسجيل دخول بحساب آخر" : "Sign in with another account"}
                 </Button>
@@ -189,27 +289,137 @@ const Auth = () => {
             </div>
           )}
 
+          {/* Social sign-in: only on signin / signup */}
+          {(mode === "signin" || mode === "signup") && (
+            <>
+              <div className="grid grid-cols-1 gap-2 mb-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => handleOAuth("google")}
+                  disabled={!!oauthLoading || loading}
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.4-1.7 4.1-5.5 4.1-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.2.8 3.9 1.5l2.7-2.6C17 3.3 14.7 2.3 12 2.3 6.9 2.3 2.8 6.4 2.8 11.5S6.9 20.7 12 20.7c6.9 0 9.4-4.8 9.4-7.4 0-.5 0-.9-.1-1.3H12z" />
+                  </svg>
+                  {oauthLoading === "google"
+                    ? "…"
+                    : lang === "ar" ? "المتابعة باستخدام Google" : "Continue with Google"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => handleOAuth("apple")}
+                  disabled={!!oauthLoading || loading}
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M16.365 1.43c0 1.14-.42 2.22-1.18 3.02-.82.86-2.13 1.52-3.22 1.43-.13-1.13.42-2.3 1.16-3.05.83-.85 2.24-1.48 3.24-1.4zM20.5 17.27c-.55 1.27-.81 1.83-1.52 2.95-.99 1.56-2.39 3.5-4.13 3.51-1.55.02-1.95-1-4.05-.99-2.1.01-2.55 1.01-4.1.99-1.74-.01-3.07-1.77-4.06-3.33C-.05 16.85-.36 11.7 2.13 8.96c1.05-1.16 2.66-1.89 4.18-1.89 1.55 0 2.52.83 3.8.83 1.24 0 2-.83 3.79-.83 1.36 0 2.8.74 3.83 2.02-3.36 1.84-2.81 6.65.77 8.18z" />
+                  </svg>
+                  {oauthLoading === "apple"
+                    ? "…"
+                    : lang === "ar" ? "المتابعة باستخدام Apple" : "Continue with Apple"}
+                </Button>
+              </div>
+              <div className="relative mb-4">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-border" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card px-2 text-muted-foreground">
+                    {lang === "ar" ? "أو" : "or"}
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
+
           <form onSubmit={onSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">{t("auth.email")}</Label>
-              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">{t("auth.password")}</Label>
-              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
-            </div>
-            <Button type="submit" variant="hero" size="lg" className="w-full" disabled={loading}>
-              {loading ? "…" : mode === "signin" ? t("auth.signInBtn") : t("auth.signUpBtn")}
+            {mode !== "reset" && (
+              <div className="space-y-2">
+                <Label htmlFor="email">{t("auth.email")}</Label>
+                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              </div>
+            )}
+
+            {mode !== "forgot" && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password">
+                    {mode === "reset"
+                      ? lang === "ar" ? "كلمة المرور الجديدة" : "New password"
+                      : t("auth.password")}
+                  </Label>
+                  {mode === "signin" && (
+                    <button
+                      type="button"
+                      onClick={() => setMode("forgot")}
+                      className="text-xs text-muted-foreground hover:text-primary"
+                    >
+                      {lang === "ar" ? "نسيت كلمة المرور؟" : "Forgot password?"}
+                    </button>
+                  )}
+                </div>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={6}
+                />
+              </div>
+            )}
+
+            {(mode === "signup" || mode === "reset") && (
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword">
+                  {lang === "ar" ? "تأكيد كلمة المرور" : "Confirm password"}
+                </Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  minLength={6}
+                />
+              </div>
+            )}
+
+            <Button type="submit" variant="hero" size="lg" className="w-full" disabled={loading || !!oauthLoading}>
+              {loading
+                ? "…"
+                : mode === "signin"
+                ? t("auth.signInBtn")
+                : mode === "signup"
+                ? t("auth.signUpBtn")
+                : mode === "forgot"
+                ? lang === "ar" ? "إرسال رابط الاستعادة" : "Send recovery link"
+                : lang === "ar" ? "تحديث كلمة المرور" : "Update password"}
             </Button>
           </form>
 
-          <button
-            type="button"
-            onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-            className="mt-5 w-full text-sm text-muted-foreground hover:text-primary transition-colors"
-          >
-            {mode === "signin" ? t("auth.toggle.toSignUp") : t("auth.toggle.toSignIn")}
-          </button>
+          {mode === "forgot" && (
+            <button
+              type="button"
+              onClick={() => setMode("signin")}
+              className="mt-5 w-full text-sm text-muted-foreground hover:text-primary transition-colors"
+            >
+              {lang === "ar" ? "العودة لتسجيل الدخول" : "Back to sign in"}
+            </button>
+          )}
+
+          {(mode === "signin" || mode === "signup") && (
+            <button
+              type="button"
+              onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+              className="mt-5 w-full text-sm text-muted-foreground hover:text-primary transition-colors"
+            >
+              {mode === "signin" ? t("auth.toggle.toSignUp") : t("auth.toggle.toSignIn")}
+            </button>
+          )}
         </div>
       </div>
     </div>
