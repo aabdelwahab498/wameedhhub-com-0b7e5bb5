@@ -416,7 +416,8 @@ export default function AdminWorkflow() {
                           )}
                           <button
                             onClick={() => resolveAlert(a.id)}
-                            className="text-[11px] text-muted-foreground hover:text-foreground"
+                            disabled={!isAdmin}
+                            className="text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:hover:text-muted-foreground disabled:cursor-not-allowed"
                           >
                             {t("admin.workflow.resolve")}
                           </button>
