@@ -67,7 +67,7 @@ export const WamdahAssistant = () => {
   };
 
   const quick = isAr ? QUICK_AR : QUICK_EN;
-  const sideClass = dir === "rtl" ? "left-6" : "right-6";
+  const sideClass = "right-6";
   // Position above WhatsApp button
   const bottomClass = "bottom-24";
 
