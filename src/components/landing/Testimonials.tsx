@@ -126,11 +126,11 @@ export const Testimonials = () => {
   if (!current) return null;
 
   return (
-    <section id="testimonials" className="py-20 lg:py-28">
+    <section id="testimonials" className="py-12 sm:py-20 lg:py-28">
       <div className="container">
-        <div className="text-center mb-10 lg:mb-14">
-          <h2 className="text-4xl lg:text-5xl mb-4">{t("testimonials.title")}</h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
+        <div className="text-center mb-8 sm:mb-10 lg:mb-14">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl mb-3 sm:mb-4">{t("testimonials.title")}</h2>
+          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
             {ar
               ? "آراء عملائنا بعد تجربتهم معنا — تقييمات حقيقية ومنشورات على السوشيال ميديا."
               : "Real words from our clients — verified reviews and social media posts."}
@@ -141,7 +141,7 @@ export const Testimonials = () => {
         <div className="max-w-2xl mx-auto relative" style={{ perspective: "1200px" }}>
           <div
             key={current.id + "-" + index}
-            className={`${tone} rounded-3xl p-8 lg:p-10 shadow-card relative animate-flip-in min-h-[260px] flex flex-col`}
+            className={`${tone} rounded-3xl p-6 sm:p-8 lg:p-10 shadow-card relative animate-flip-in min-h-[240px] sm:min-h-[260px] flex flex-col`}
           >
             {current.verified && (
               <Badge className="absolute top-4 end-4 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] gap-1 border-0">
