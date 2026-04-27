@@ -952,6 +952,7 @@ const ar: Dict = {
 
   // Admin nav
   "admin.nav.projects": "المشاريع",
+  "admin.nav.learning": "تعلّم وتطوّر",
 
   // Admin Projects list
   "admin.projects.title": "المشاريع",
