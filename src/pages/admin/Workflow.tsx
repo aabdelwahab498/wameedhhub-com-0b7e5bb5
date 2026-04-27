@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { BarChart, Bar, XAxis, YAxis, Cell, Tooltip as RTooltip, ResponsiveContainer, LabelList } from "recharts";
 import { toast } from "sonner";
 import { PaymentProofsReview } from "@/components/admin/PaymentProofsReview";
+import { AssignTaskCard } from "@/components/admin/AssignTaskCard";
 
 type ProjectStatus =
   | "awaiting_deposit" | "pending_assignment" | "in_progress"
@@ -241,6 +242,8 @@ export default function AdminWorkflow() {
 
             {active.showLeads ? (
               <LeadsList leads={active.key === "form" ? leads.filter((l) => l.status === "new") : leads.slice(0, 10)} t={t} />
+            ) : active.key === "assign" ? (
+              <AssignTaskCard projects={stageProjects} onChanged={loadData} />
             ) : stageProjects.length === 0 ? (
               <p className="text-sm text-muted-foreground py-8 text-center">{t("admin.workflow.noProjects")}</p>
             ) : (
