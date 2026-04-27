@@ -128,13 +128,14 @@ const campaignSchema = z.object({
   conversions: z.coerce.number().int().min(0).default(0),
   creative_url: z.string().trim().url().max(2000).optional().or(z.literal("")),
   notes: z.string().trim().max(2000).optional().or(z.literal("")),
+  manager_id: z.string().uuid().optional().or(z.literal("")),
 });
 
 const blankForm = {
   name: "", platform_url: "", status: "draft" as Status,
   utm_campaign: "", start_date: "", end_date: "",
   budget: "0", spend: "0", impressions: "0", clicks: "0", conversions: "0",
-  creative_url: "", notes: "",
+  creative_url: "", notes: "", manager_id: "",
 };
 
 export default function AdminCampaigns() {
