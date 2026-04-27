@@ -332,16 +332,24 @@ export default function AdminWorkflow() {
             />
           )}
           {active.key === "delivery" && (
-            <ProductionReleaseCard
-              mode="delivery"
-              projects={projects.filter(
-                (p) =>
-                  p.status === "awaiting_final_payment" ||
-                  p.status === "delivered" ||
-                  (p.preview_approved_at && !p.production_released_at)
-              )}
-              onChanged={loadData}
-            />
+            <>
+              <DeliveryHandoverCard
+                projects={projects.filter(
+                  (p) => p.preview_approved_at && p.final_paid,
+                )}
+                onChanged={loadData}
+              />
+              <ProductionReleaseCard
+                mode="delivery"
+                projects={projects.filter(
+                  (p) =>
+                    p.status === "awaiting_final_payment" ||
+                    p.status === "delivered" ||
+                    (p.preview_approved_at && !p.production_released_at)
+                )}
+                onChanged={loadData}
+              />
+            </>
           )}
 
           {/* Live alerts */}
