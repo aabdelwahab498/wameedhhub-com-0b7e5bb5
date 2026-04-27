@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
-import { MessageCircle, Mail, Webhook, CreditCard } from "lucide-react";
+import { MessageCircle, Mail, Webhook, CreditCard, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminMfaCard } from "@/components/admin/AdminMfaCard";
 import { useUserRole } from "@/hooks/use-user-role";
@@ -20,6 +20,9 @@ interface Settings {
   stripe_publishable_key: string | null;
   notify_on_new_lead: boolean;
   notify_on_new_payment: boolean;
+  facebook_page_url: string | null;
+  instagram_page_url: string | null;
+  linkedin_page_url: string | null;
 }
 
 export default function AdminSettings() {
@@ -28,6 +31,7 @@ export default function AdminSettings() {
   const [s, setS] = useState<Settings>({
     whatsapp_number: "", contact_email: "", webhook_url: "", stripe_publishable_key: "",
     notify_on_new_lead: true, notify_on_new_payment: true,
+    facebook_page_url: "", instagram_page_url: "", linkedin_page_url: "",
   });
   const [saving, setSaving] = useState(false);
 
@@ -74,6 +78,23 @@ export default function AdminSettings() {
           <Label>{t("admin.settings.stripeLabel")}</Label>
           <Input value={s.stripe_publishable_key ?? ""} onChange={(e) => setS({ ...s, stripe_publishable_key: e.target.value })} placeholder="pk_live_…" />
           <p className="text-xs text-muted-foreground mt-2">{t("admin.settings.stripeNote")}</p>
+        </Section>
+
+        <Section icon={Share2} title="Social Media Links" description="Links used in the 'Follow our journey' section on the landing page.">
+          <div className="space-y-3">
+            <div>
+              <Label>Facebook Page URL</Label>
+              <Input value={s.facebook_page_url ?? ""} onChange={(e) => setS({ ...s, facebook_page_url: e.target.value })} placeholder="https://facebook.com/yourpage" />
+            </div>
+            <div>
+              <Label>Instagram Page URL</Label>
+              <Input value={s.instagram_page_url ?? ""} onChange={(e) => setS({ ...s, instagram_page_url: e.target.value })} placeholder="https://instagram.com/yourpage" />
+            </div>
+            <div>
+              <Label>LinkedIn Page URL</Label>
+              <Input value={s.linkedin_page_url ?? ""} onChange={(e) => setS({ ...s, linkedin_page_url: e.target.value })} placeholder="https://linkedin.com/company/yourpage" />
+            </div>
+          </div>
         </Section>
 
         <Section icon={Mail} title={t("admin.settings.notifs")} description={t("admin.settings.notifsDesc")}>
