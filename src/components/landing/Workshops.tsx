@@ -35,14 +35,14 @@ export const Workshops = () => {
   ];
 
   return (
-    <section className="py-20 lg:py-28">
+    <section className="py-12 sm:py-20 lg:py-28">
       <div className="container">
-        <h2 className="text-center text-4xl lg:text-5xl mb-12">{t("workshops.title")}</h2>
-        <div className="grid md:grid-cols-3 gap-5">
+        <h2 className="text-center text-3xl sm:text-4xl lg:text-5xl mb-8 sm:mb-12">{t("workshops.title")}</h2>
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
           {items.map((w, i) => (
             <article key={i} className="rounded-2xl bg-card border border-border overflow-hidden shadow-card hover:shadow-elevate transition-shadow">
               {/* Cover */}
-              <div className={`${w.tone} relative h-44 grid place-items-center overflow-hidden`}>
+              <div className={`${w.tone} relative h-36 sm:h-44 grid place-items-center overflow-hidden`}>
                 <div
                   className="absolute inset-0 opacity-40"
                   style={{
@@ -51,12 +51,12 @@ export const Workshops = () => {
                     color: "rgba(0,0,0,0.15)",
                   }}
                 />
-                <div className="relative grid h-20 w-32 place-items-center rounded-xl bg-card shadow-card">
-                  <w.Icon className={`h-9 w-9 ${w.iconColor}`} />
+                <div className="relative grid h-16 w-24 sm:h-20 sm:w-32 place-items-center rounded-xl bg-card shadow-card">
+                  <w.Icon className={`h-7 w-7 sm:h-9 sm:w-9 ${w.iconColor}`} />
                 </div>
               </div>
-              <div className="p-6">
-                <h3 className="text-lg mb-2">{w.title}</h3>
+              <div className="p-5 sm:p-6">
+                <h3 className="text-base sm:text-lg mb-2">{w.title}</h3>
                 <p className="text-sm text-foreground/70 leading-relaxed mb-4">{w.body}</p>
                 <div className="text-sm font-medium text-foreground/80">{w.date}</div>
               </div>
