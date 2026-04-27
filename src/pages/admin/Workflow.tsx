@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { useUserRole } from "@/hooks/use-user-role";
 import {
   Megaphone, FileEdit, CreditCard, ListChecks, Hammer, Eye, Wallet, PackageCheck, Star,
   AlertTriangle, AlertCircle, Info, RefreshCw, ExternalLink, CheckCircle2, Clock,
@@ -73,6 +74,7 @@ interface StageDef {
 
 export default function AdminWorkflow() {
   const { t, lang } = useI18n();
+  const { isAdmin, userId, loading: roleLoading } = useUserRole();
   const isAr = lang === "ar";
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [leads, setLeads] = useState<LeadRow[]>([]);
@@ -85,16 +87,33 @@ export default function AdminWorkflow() {
   const loadData = useCallback(async () => {
     const [projRes, leadsRes, alertsRes] = await Promise.all([
       supabase.from("projects").select("*").order("last_status_change_at", { ascending: false }),
-      supabase.from("leads").select("id,name,email,status,source,created_at").order("created_at", { ascending: false }),
+      isAdmin
+        ? supabase.from("leads").select("id,name,email,status,source,created_at").order("created_at", { ascending: false })
+        : Promise.resolve({ data: [] as LeadRow[] }),
       supabase.from("workflow_alerts").select("*").eq("resolved", false).order("severity", { ascending: false }).order("created_at", { ascending: false }),
     ]);
-    setProjects((projRes.data ?? []) as ProjectRow[]);
-    setLeads((leadsRes.data ?? []) as LeadRow[]);
+    let projectRows = (projRes.data ?? []) as ProjectRow[];
+
+    // Non-admin: restrict to projects where the user has an assigned task
+    if (!isAdmin && userId) {
+      const { data: myTasks } = await supabase
+        .from("tasks")
+        .select("project_id")
+        .eq("assigned_to", userId);
+      const allowed = new Set((myTasks ?? []).map((t) => t.project_id));
+      projectRows = projectRows.filter((p) => allowed.has(p.id));
+    }
+
+    setProjects(projectRows);
+    setLeads(((leadsRes.data ?? []) as LeadRow[]));
     setAlerts((alertsRes.data ?? []) as AlertRow[]);
     setLoading(false);
-  }, []);
+  }, [isAdmin, userId]);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  useEffect(() => {
+    if (roleLoading) return;
+    loadData();
+  }, [roleLoading, loadData]);
 
   const runScan = async () => {
     setScanning(true);
