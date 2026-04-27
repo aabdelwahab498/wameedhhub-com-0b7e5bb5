@@ -200,46 +200,48 @@ export default function AdminOverview() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 rounded-2xl bg-card border border-border p-6 shadow-card">
-          <h3 className="font-bold mb-4">{t("admin.overview.revenueChart")}</h3>
-          <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chart}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "12px" }} />
-                <Line type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 3 }} />
-              </LineChart>
-            </ResponsiveContainer>
+      {isAdmin && (
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2 rounded-2xl bg-card border border-border p-6 shadow-card">
+            <h3 className="font-bold mb-4">{t("admin.overview.revenueChart")}</h3>
+            <div className="h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chart}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                  <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "12px" }} />
+                  <Line type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 3 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-card border border-border p-6 shadow-card">
+            <h3 className="font-bold mb-4">{t("admin.overview.recent")}</h3>
+            {loading ? (
+              <p className="text-sm text-muted-foreground">{t("admin.loading")}</p>
+            ) : activities.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("admin.overview.noActivity")}</p>
+            ) : (
+              <ul className="space-y-3">
+                {activities.map((a) => (
+                  <li key={a.id} className="flex gap-3 items-start">
+                    <div className={`mt-1 h-2 w-2 rounded-full ${a.type === "new_payment" ? "bg-primary" : "bg-secondary"}`} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium truncate">{a.title}</p>
+                      {a.body && <p className="text-xs text-muted-foreground truncate">{a.body}</p>}
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {new Date(a.created_at).toLocaleString(locale)}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
-
-        <div className="rounded-2xl bg-card border border-border p-6 shadow-card">
-          <h3 className="font-bold mb-4">{t("admin.overview.recent")}</h3>
-          {loading ? (
-            <p className="text-sm text-muted-foreground">{t("admin.loading")}</p>
-          ) : activities.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("admin.overview.noActivity")}</p>
-          ) : (
-            <ul className="space-y-3">
-              {activities.map((a) => (
-                <li key={a.id} className="flex gap-3 items-start">
-                  <div className={`mt-1 h-2 w-2 rounded-full ${a.type === "new_payment" ? "bg-primary" : "bg-secondary"}`} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium truncate">{a.title}</p>
-                    {a.body && <p className="text-xs text-muted-foreground truncate">{a.body}</p>}
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {new Date(a.created_at).toLocaleString(locale)}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
+      )}
     </AdminLayout>
   );
 }
