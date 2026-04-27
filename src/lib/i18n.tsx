@@ -355,6 +355,7 @@ const en: Dict = {
 
   // Admin nav
   "admin.nav.projects": "Projects",
+  "admin.nav.learning": "Learning",
 
   // Admin Projects list
   "admin.projects.title": "Projects",
