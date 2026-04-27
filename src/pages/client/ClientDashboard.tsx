@@ -5,10 +5,10 @@ import { useI18n } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Database } from "@/integrations/supabase/types";
+import { PaymentProofDialog } from "@/components/payments/PaymentProofDialog";
 import {
   CheckCircle2,
   Circle,
-  Megaphone,
   FileEdit,
   CreditCard,
   Hammer,
@@ -16,6 +16,10 @@ import {
   Wallet,
   PackageCheck,
   Briefcase,
+  Receipt,
+  Clock,
+  XCircle,
+  Upload,
 } from "lucide-react";
 
 type ProjectStatus = Database["public"]["Enums"]["project_status"];
