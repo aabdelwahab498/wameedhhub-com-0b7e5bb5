@@ -40,10 +40,11 @@ const STATUS_ICON: Record<TaskStatus, typeof CheckCircle2> = {
 };
 
 export default function TeamDashboard() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [tasks, setTasks] = useState<MyTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
+  const [profileIncomplete, setProfileIncomplete] = useState(false);
 
   const load = async () => {
     setLoading(true);
