@@ -66,6 +66,13 @@ const SERVICES: ServiceDef[] = [
     basePrice: 800,
   },
   {
+    key: "webapp",
+    title: { en: "Web App / Mobile App", ar: "تطبيق ويب / موبايل" },
+    desc: { en: "Cross-platform web & mobile apps built to scale.", ar: "تطبيقات ويب وموبايل احترافية بتكبر مع نشاطك." },
+    icon: Smartphone,
+    basePrice: 1500,
+  },
+  {
     key: "custom",
     title: { en: "Custom Systems", ar: "أنظمة مخصصة" },
     desc: { en: "Tailored internal tools, dashboards & automations.", ar: "أدوات داخلية ولوحات تحكم وأتمتة على مقاسك." },
