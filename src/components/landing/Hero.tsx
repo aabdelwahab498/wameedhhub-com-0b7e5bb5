@@ -2,7 +2,7 @@ import { useI18n } from "@/lib/i18n";
 import heroMain from "@/assets/hero-main.jpg";
 import heroLearning from "@/assets/hero-learning.jpg";
 import heroWorkspace from "@/assets/hero-workspace.jpg";
-import wameedhFlame from "@/assets/wameedh-flame.png";
+import wameedhLogoFull from "@/assets/wameedh-logo-full.png";
 
 export const Hero = () => {
   const { t } = useI18n();
@@ -16,18 +16,18 @@ export const Hero = () => {
 
       <div className="container grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
         <div className="animate-fade-in order-2 lg:order-1">
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl xl:text-[5.5rem] font-bold leading-[1.02] mb-6 text-foreground">
+          <h1 className="text-5xl sm:text-6xl lg:text-7xl xl:text-[5.5rem] font-extrabold leading-[1.02] mb-6 text-foreground">
             {t("hero.title")}
           </h1>
-          <p className="text-lg lg:text-xl text-foreground/70 mb-8 max-w-xl leading-relaxed">
+          <p className="text-lg lg:text-xl font-semibold text-foreground mb-8 max-w-xl leading-relaxed">
             {t("hero.subtitle")}
           </p>
           <img
-            src={wameedhFlame}
-            alt="WAMEEDH flame logo"
-            width={160}
-            height={160}
-            className="h-32 w-32 lg:h-40 lg:w-40 object-contain"
+            src={wameedhLogoFull}
+            alt="WAMEEDH Agency logo"
+            width={240}
+            height={240}
+            className="h-40 w-40 lg:h-52 lg:w-52 object-contain"
           />
         </div>
 
