@@ -1241,8 +1241,17 @@ export const I18nProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
-export const useI18n = () => {
+// HMR-safe fallback: if the context is missing (typically due to a stale
+// hot-reload after editing this file), return a minimal English dictionary
+// instead of crashing the whole app.
+const fallbackI18n: I18nContextValue = {
+  lang: "en",
+  setLang: () => {},
+  t: (key: string) => en[key] ?? key,
+  dir: "ltr",
+};
+
+export const useI18n = (): I18nContextValue => {
   const ctx = useContext(I18nContext);
-  if (!ctx) throw new Error("useI18n must be used within I18nProvider");
-  return ctx;
+  return ctx ?? fallbackI18n;
 };
