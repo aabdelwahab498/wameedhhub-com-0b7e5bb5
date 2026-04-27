@@ -17,7 +17,11 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
-export function AdminSidebar() {
+interface AdminSidebarProps {
+  isAdmin?: boolean;
+}
+
+export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
   const { state } = useSidebar();
   const { t, lang } = useI18n();
   const navigate = useNavigate();
@@ -30,26 +34,41 @@ export function AdminSidebar() {
     navigate("/");
   };
 
-  const mainItems = [
+  // Items every team member + admin can see
+  const memberItems = [
     { key: "overview", url: "/admin", icon: LayoutDashboard, end: true },
-    { key: "campaigns", url: "/admin/campaigns", icon: Megaphone },
     { key: "workflow", url: "/admin/workflow", icon: Workflow },
     { key: "projects", url: "/admin/projects", icon: Briefcase },
+  ];
+
+  // Admin-only items
+  const adminMainExtra = [
+    { key: "campaigns", url: "/admin/campaigns", icon: Megaphone },
     { key: "leads", url: "/admin/leads", icon: Users },
     { key: "funnels", url: "/admin/funnels", icon: GitBranch },
     { key: "services", url: "/admin/services", icon: Package },
     { key: "payments", url: "/admin/payments", icon: CreditCard },
   ];
 
-  const insightsItems = [
-    { key: "analytics", url: "/admin/analytics", icon: BarChart3 },
-    { key: "notifications", url: "/admin/notifications", icon: Bell },
-  ];
+  const mainItems = isAdmin
+    ? [memberItems[0], adminMainExtra[0], memberItems[1], memberItems[2], ...adminMainExtra.slice(1)]
+    : memberItems;
 
-  const adminItems = [
-    { key: "users", url: "/admin/users", icon: Shield },
-    { key: "settings", url: "/admin/settings", icon: Settings },
-  ];
+  const insightsItems = isAdmin
+    ? [
+        { key: "analytics", url: "/admin/analytics", icon: BarChart3 },
+        { key: "notifications", url: "/admin/notifications", icon: Bell },
+      ]
+    : [];
+
+  const adminItems = isAdmin
+    ? [
+        { key: "users", url: "/admin/users", icon: Shield },
+        { key: "settings", url: "/admin/settings", icon: Settings },
+      ]
+    : [
+        { key: "profile", url: "/team/profile", icon: Shield },
+      ];
 
   const linkClass =
     "flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground";
