@@ -52,6 +52,16 @@ export default function TeamDashboard() {
     const uid = sess.session?.user.id ?? null;
     setUserId(uid);
 
+    // Check profile completeness for team members
+    if (uid) {
+      const { data: profile } = await supabase
+        .from("team_member_profiles")
+        .select("full_name, phone, whatsapp")
+        .eq("user_id", uid)
+        .maybeSingle();
+      setProfileIncomplete(!profile?.full_name || !profile?.phone || !profile?.whatsapp);
+    }
+
     // Get tasks: assigned to me OR in my teams
     const { data, error } = await supabase
       .from("tasks")
