@@ -272,8 +272,12 @@ export default function AdminWorkflow() {
             </div>
 
             {active.showLeads ? (
-              <LeadsList leads={active.key === "form" ? leads.filter((l) => l.status === "new") : leads.slice(0, 10)} t={t} />
-            ) : active.key === "assign" ? (
+              isAdmin ? (
+                <LeadsList leads={active.key === "form" ? leads.filter((l) => l.status === "new") : leads.slice(0, 10)} t={t} />
+              ) : (
+                <p className="text-sm text-muted-foreground py-8 text-center">{t("admin.workflow.noProjects")}</p>
+              )
+            ) : active.key === "assign" && isAdmin ? (
               <AssignTaskCard projects={stageProjects} onChanged={loadData} />
             ) : stageProjects.length === 0 ? (
               <p className="text-sm text-muted-foreground py-8 text-center">{t("admin.workflow.noProjects")}</p>
@@ -336,23 +340,23 @@ export default function AdminWorkflow() {
             )}
           </div>
 
-          {/* Payment proofs review — shown for deposit & final stages */}
-          {(active.key === "deposit" || active.key === "final") && (
+          {/* Payment proofs review — admin only */}
+          {isAdmin && (active.key === "deposit" || active.key === "final") && (
             <PaymentProofsReview
               proofType={active.key === "deposit" ? "deposit" : "final"}
               projectIds={stageProjects.map((p) => p.id)}
             />
           )}
 
-          {/* Preview review (review stage) + production release gate (delivery stage) */}
-          {active.key === "review" && (
+          {/* Preview review + production release — admin only */}
+          {isAdmin && active.key === "review" && (
             <ProductionReleaseCard
               mode="review"
               projects={stageProjects}
               onChanged={loadData}
             />
           )}
-          {active.key === "delivery" && (
+          {isAdmin && active.key === "delivery" && (
             <>
               <DeliveryHandoverCard
                 projects={projects.filter(
