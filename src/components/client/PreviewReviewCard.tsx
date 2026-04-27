@@ -371,6 +371,15 @@ export function PreviewReviewCard(p: Props) {
           </div>
         </div>
       )}
+
+      {/* Social media share request — after delivery is confirmed */}
+      {p.deliveryConfirmedAt && (
+        <SocialShareCard
+          projectId={p.projectId}
+          clientEmail={p.clientEmail}
+          projectTitle={p.projectTitle ?? ""}
+        />
+      )}
     </div>
   );
 }
