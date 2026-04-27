@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BarChart, Bar, XAxis, YAxis, Cell, Tooltip as RTooltip, ResponsiveContainer, LabelList } from "recharts";
 import { toast } from "sonner";
+import { PaymentProofsReview } from "@/components/admin/PaymentProofsReview";
 
 type ProjectStatus =
   | "awaiting_deposit" | "pending_assignment" | "in_progress"
@@ -300,6 +301,14 @@ export default function AdminWorkflow() {
               </ul>
             )}
           </div>
+
+          {/* Payment proofs review — shown for deposit & final stages */}
+          {(active.key === "deposit" || active.key === "final") && (
+            <PaymentProofsReview
+              proofType={active.key === "deposit" ? "deposit" : "final"}
+              projectIds={stageProjects.map((p) => p.id)}
+            />
+          )}
 
           {/* Live alerts */}
           <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">

@@ -24,7 +24,6 @@ import AdminNotifications from "./pages/admin/Notifications.tsx";
 import AdminSettings from "./pages/admin/Settings.tsx";
 import AdminProjects from "./pages/admin/Projects.tsx";
 import AdminProjectDetail from "./pages/admin/ProjectDetail.tsx";
-import AdminPaymentProofs from "./pages/admin/PaymentProofs.tsx";
 import AdminCampaigns from "./pages/admin/Campaigns.tsx";
 import TeamDashboard from "./pages/team/TeamDashboard.tsx";
 import TeamProjects from "./pages/team/TeamProjects.tsx";
@@ -56,7 +55,6 @@ const App = () => (
               <Route path="/admin/funnels" element={<AdminFunnels />} />
               <Route path="/admin/services" element={<AdminServices />} />
               <Route path="/admin/payments" element={<AdminPayments />} />
-              <Route path="/admin/payment-proofs" element={<AdminPaymentProofs />} />
               <Route path="/admin/users" element={<AdminUsers />} />
               <Route path="/admin/analytics" element={<AdminAnalytics />} />
               <Route path="/admin/notifications" element={<AdminNotifications />} />
