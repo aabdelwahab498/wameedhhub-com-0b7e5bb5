@@ -152,15 +152,17 @@ export function AssignTaskCard({ projects, onChanged }: Props) {
       return;
     }
 
-    // 3) Notify (in-app)
-    await supabase.from("notifications").insert({
-      type: "system",
-      title: isAr ? "تم إسناد مهمة جديدة" : "New task assigned",
-      body: isAr
-        ? `${member?.display_name ?? "عضو"} مسؤول عن "${project.title}" — ديدلاين ${f.deadline}`
-        : `${member?.display_name ?? "Member"} is responsible for "${project.title}" — due ${f.deadline}`,
-      link: `/admin/projects/${project.id}`,
-    } as never).catch(() => {});
+    // 3) Notify (in-app) — best effort
+    try {
+      await supabase.from("notifications").insert({
+        type: "system",
+        title: isAr ? "تم إسناد مهمة جديدة" : "New task assigned",
+        body: isAr
+          ? `${member?.display_name ?? "عضو"} مسؤول عن "${project.title}" — ديدلاين ${f.deadline}`
+          : `${member?.display_name ?? "Member"} is responsible for "${project.title}" — due ${f.deadline}`,
+        link: `/admin/projects/${project.id}`,
+      } as never);
+    } catch { /* ignore */ }
 
     toast.success(isAr ? "تم الإسناد وإنشاء المهمة بنجاح" : "Assigned and task created");
     updateForm(project.id, { saving: false });
