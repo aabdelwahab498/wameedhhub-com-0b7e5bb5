@@ -3,9 +3,13 @@ import heroMain from "@/assets/hero-main.jpg";
 import heroLearning from "@/assets/hero-learning.jpg";
 import heroWorkspace from "@/assets/hero-workspace.jpg";
 import wameedhLogoFull from "@/assets/wameedh-logo-full.png";
+import wameedhLogoDark from "@/assets/wameedh-logo-dark.png";
+import { useTheme } from "@/lib/theme";
 
 export const Hero = () => {
   const { t } = useI18n();
+  const { theme } = useTheme();
+  const logoSrc = theme === "dark" ? wameedhLogoDark : wameedhLogoFull;
   return (
     <section id="home" className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28">
       {/* Subtle pastel glow */}
@@ -18,7 +22,7 @@ export const Hero = () => {
         <div className="relative animate-fade-in order-2 lg:order-1">
           {/* Logo as background watermark behind the text — natural size, right side */}
           <img
-            src={wameedhLogoFull}
+            src={logoSrc}
             aria-hidden="true"
             alt=""
             className="pointer-events-none select-none absolute top-1/2 -translate-y-1/2 end-0 w-[55%] max-w-[420px] object-contain opacity-90 -z-10"
