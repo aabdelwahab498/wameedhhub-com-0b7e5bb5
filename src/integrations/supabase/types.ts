@@ -122,6 +122,56 @@ export type Database = {
         }
         Relationships: []
       }
+      campaign_expenses: {
+        Row: {
+          amount_cents: number
+          campaign_id: string | null
+          category: string
+          created_at: string
+          currency: string
+          description: string | null
+          expense_date: string
+          id: string
+          receipt_url: string | null
+          recorded_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount_cents: number
+          campaign_id?: string | null
+          category?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          expense_date?: string
+          id?: string
+          receipt_url?: string | null
+          recorded_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          campaign_id?: string | null
+          category?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          expense_date?: string
+          id?: string
+          receipt_url?: string | null
+          recorded_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_expenses_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_reviews: {
         Row: {
           client_email: string
@@ -331,6 +381,129 @@ export type Database = {
           source?: string | null
           status?: Database["public"]["Enums"]["lead_status"]
           updated_at?: string
+        }
+        Relationships: []
+      }
+      member_contributions: {
+        Row: {
+          amount_cents: number
+          contribution_type: Database["public"]["Enums"]["contribution_type"]
+          created_at: string
+          currency: string
+          id: string
+          notes: string | null
+          paid_at: string | null
+          period_month: string
+          recorded_by: string | null
+          status: Database["public"]["Enums"]["contribution_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          contribution_type?: Database["public"]["Enums"]["contribution_type"]
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string | null
+          paid_at?: string | null
+          period_month: string
+          recorded_by?: string | null
+          status?: Database["public"]["Enums"]["contribution_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          contribution_type?: Database["public"]["Enums"]["contribution_type"]
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string | null
+          paid_at?: string | null
+          period_month?: string
+          recorded_by?: string | null
+          status?: Database["public"]["Enums"]["contribution_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      member_monthly_subscriptions: {
+        Row: {
+          active: boolean
+          created_at: string
+          currency: string
+          id: string
+          monthly_amount_cents: number
+          notes: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          currency?: string
+          id?: string
+          monthly_amount_cents?: number
+          notes?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          currency?: string
+          id?: string
+          monthly_amount_cents?: number
+          notes?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      monthly_profit_distributions: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          id: string
+          notes: string | null
+          paid_at: string | null
+          period_month: string
+          share_percentage: number
+          status: Database["public"]["Enums"]["payout_status"]
+          tasks_completed: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string | null
+          paid_at?: string | null
+          period_month: string
+          share_percentage?: number
+          status?: Database["public"]["Enums"]["payout_status"]
+          tasks_completed?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string | null
+          paid_at?: string | null
+          period_month?: string
+          share_percentage?: number
+          status?: Database["public"]["Enums"]["payout_status"]
+          tasks_completed?: number
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -1047,6 +1220,10 @@ export type Database = {
     }
     Functions: {
       _get_wallet_encryption_key: { Args: never; Returns: string }
+      admin_generate_monthly_payouts: {
+        Args: { _period_month: string }
+        Returns: Json
+      }
       admin_list_team_members: {
         Args: never
         Returns: {
@@ -1061,6 +1238,10 @@ export type Database = {
           wallet_count: number
           whatsapp: string
         }[]
+      }
+      admin_monthly_finance_summary: {
+        Args: { _period_month: string }
+        Returns: Json
       }
       admin_set_user_role: {
         Args: {
@@ -1125,6 +1306,8 @@ export type Database = {
         | "preview_approval"
         | "preview_revision_request"
         | "final_review"
+      contribution_status: "pending" | "paid" | "waived"
+      contribution_type: "subscription" | "voluntary"
       deliverable_kind:
         | "link"
         | "file"
@@ -1137,6 +1320,7 @@ export type Database = {
       lead_status: "new" | "contacted" | "converted" | "lost"
       notification_type: "new_lead" | "new_payment" | "system"
       payment_status: "pending" | "succeeded" | "failed" | "refunded"
+      payout_status: "pending" | "paid"
       project_status:
         | "awaiting_deposit"
         | "pending_assignment"
@@ -1337,6 +1521,8 @@ export const Constants = {
         "preview_revision_request",
         "final_review",
       ],
+      contribution_status: ["pending", "paid", "waived"],
+      contribution_type: ["subscription", "voluntary"],
       deliverable_kind: [
         "link",
         "file",
@@ -1350,6 +1536,7 @@ export const Constants = {
       lead_status: ["new", "contacted", "converted", "lost"],
       notification_type: ["new_lead", "new_payment", "system"],
       payment_status: ["pending", "succeeded", "failed", "refunded"],
+      payout_status: ["pending", "paid"],
       project_status: [
         "awaiting_deposit",
         "pending_assignment",

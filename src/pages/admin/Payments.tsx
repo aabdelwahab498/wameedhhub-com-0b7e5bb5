@@ -9,7 +9,11 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { CreditCard, DollarSign, CheckCircle2, Clock } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CreditCard, DollarSign, CheckCircle2, Clock, Receipt, Wallet, TrendingUp } from "lucide-react";
+import { CampaignExpensesTab } from "@/components/admin/finance/CampaignExpensesTab";
+import { ContributionsTab } from "@/components/admin/finance/ContributionsTab";
+import { ProfitsTab } from "@/components/admin/finance/ProfitsTab";
 
 interface Payment {
   id: string; customer_email: string; customer_name: string | null;
@@ -26,7 +30,8 @@ const statusColors: Record<string, string> = {
 
 export default function AdminPayments() {
   const { t, lang } = useI18n();
-  const locale = lang === "ar" ? "ar-EG" : undefined;
+  const ar = lang === "ar";
+  const locale = ar ? "ar-EG" : undefined;
   const [payments, setPayments] = useState<Payment[]>([]);
   const [filter, setFilter] = useState<"all" | Payment["status"]>("all");
 
@@ -51,58 +56,81 @@ export default function AdminPayments() {
 
   return (
     <AdminLayout title={t("admin.payments.title")} description={t("admin.payments.desc")}>
-      <div className="grid gap-4 sm:grid-cols-3 mb-6">
-        <Stat icon={DollarSign} label={t("admin.payments.totalRevenue")} value={`$${(stats.total / 100).toFixed(2)}`} />
-        <Stat icon={CheckCircle2} label={t("admin.payments.successful")} value={stats.count} />
-        <Stat icon={Clock} label={t("admin.payments.pending")} value={stats.pending} />
-      </div>
+      <Tabs defaultValue="transactions" className="space-y-6">
+        <TabsList className="grid grid-cols-2 sm:grid-cols-4 w-full sm:w-auto">
+          <TabsTrigger value="transactions" className="gap-2">
+            <CreditCard className="h-4 w-4" />{ar ? "المعاملات" : "Transactions"}
+          </TabsTrigger>
+          <TabsTrigger value="expenses" className="gap-2">
+            <Receipt className="h-4 w-4" />{ar ? "المصروفات" : "Expenses"}
+          </TabsTrigger>
+          <TabsTrigger value="contributions" className="gap-2">
+            <Wallet className="h-4 w-4" />{ar ? "المساهمات" : "Contributions"}
+          </TabsTrigger>
+          <TabsTrigger value="profits" className="gap-2">
+            <TrendingUp className="h-4 w-4" />{ar ? "الأرباح" : "Profits"}
+          </TabsTrigger>
+        </TabsList>
 
-      <div className="rounded-2xl bg-card border border-border shadow-card overflow-hidden">
-        <div className="p-4 border-b border-border flex justify-between items-center">
-          <h3 className="font-bold">{t("admin.payments.transactions")}</h3>
-          <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
-            <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t("admin.payments.all")}</SelectItem>
-              <SelectItem value="pending">{t("payment.status.pending")}</SelectItem>
-              <SelectItem value="succeeded">{t("payment.status.succeeded")}</SelectItem>
-              <SelectItem value="failed">{t("payment.status.failed")}</SelectItem>
-              <SelectItem value="refunded">{t("payment.status.refunded")}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("admin.payments.col.customer")}</TableHead>
-                <TableHead>{t("admin.payments.col.plan")}</TableHead>
-                <TableHead>{t("admin.payments.col.amount")}</TableHead>
-                <TableHead>{t("admin.payments.col.status")}</TableHead>
-                <TableHead>{t("admin.payments.col.date")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.length === 0 ? (
-                <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                  <CreditCard className="h-10 w-10 mx-auto mb-2 opacity-60" />{t("admin.payments.empty")}
-                </TableCell></TableRow>
-              ) : filtered.map((p) => (
-                <TableRow key={p.id}>
-                  <TableCell>
-                    <div className="font-medium">{p.customer_name || p.customer_email}</div>
-                    {p.customer_name && <div className="text-xs text-muted-foreground">{p.customer_email}</div>}
-                  </TableCell>
-                  <TableCell>{p.plan_name}</TableCell>
-                  <TableCell className="font-mono">${(p.amount / 100).toFixed(2)} {p.currency.toUpperCase()}</TableCell>
-                  <TableCell><Badge className={statusColors[p.status]}>{t(`payment.status.${p.status}`)}</Badge></TableCell>
-                  <TableCell className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleString(locale)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </div>
+        <TabsContent value="transactions" className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Stat icon={DollarSign} label={t("admin.payments.totalRevenue")} value={`$${(stats.total / 100).toFixed(2)}`} />
+            <Stat icon={CheckCircle2} label={t("admin.payments.successful")} value={stats.count} />
+            <Stat icon={Clock} label={t("admin.payments.pending")} value={stats.pending} />
+          </div>
+
+          <div className="rounded-2xl bg-card border border-border shadow-card overflow-hidden">
+            <div className="p-4 border-b border-border flex justify-between items-center">
+              <h3 className="font-bold">{t("admin.payments.transactions")}</h3>
+              <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
+                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{t("admin.payments.all")}</SelectItem>
+                  <SelectItem value="pending">{t("payment.status.pending")}</SelectItem>
+                  <SelectItem value="succeeded">{t("payment.status.succeeded")}</SelectItem>
+                  <SelectItem value="failed">{t("payment.status.failed")}</SelectItem>
+                  <SelectItem value="refunded">{t("payment.status.refunded")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("admin.payments.col.customer")}</TableHead>
+                    <TableHead>{t("admin.payments.col.plan")}</TableHead>
+                    <TableHead>{t("admin.payments.col.amount")}</TableHead>
+                    <TableHead>{t("admin.payments.col.status")}</TableHead>
+                    <TableHead>{t("admin.payments.col.date")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filtered.length === 0 ? (
+                    <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                      <CreditCard className="h-10 w-10 mx-auto mb-2 opacity-60" />{t("admin.payments.empty")}
+                    </TableCell></TableRow>
+                  ) : filtered.map((p) => (
+                    <TableRow key={p.id}>
+                      <TableCell>
+                        <div className="font-medium">{p.customer_name || p.customer_email}</div>
+                        {p.customer_name && <div className="text-xs text-muted-foreground">{p.customer_email}</div>}
+                      </TableCell>
+                      <TableCell>{p.plan_name}</TableCell>
+                      <TableCell className="font-mono">${(p.amount / 100).toFixed(2)} {p.currency.toUpperCase()}</TableCell>
+                      <TableCell><Badge className={statusColors[p.status]}>{t(`payment.status.${p.status}`)}</Badge></TableCell>
+                      <TableCell className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleString(locale)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="expenses"><CampaignExpensesTab /></TabsContent>
+        <TabsContent value="contributions"><ContributionsTab /></TabsContent>
+        <TabsContent value="profits"><ProfitsTab /></TabsContent>
+      </Tabs>
     </AdminLayout>
   );
 }
