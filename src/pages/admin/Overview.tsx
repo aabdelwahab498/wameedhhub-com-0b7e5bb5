@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { useUserRole } from "@/hooks/use-user-role";
 import {
   Users, TrendingUp, DollarSign, Target,
   Megaphone, FileEdit, CreditCard, ListChecks, Hammer, Eye, Wallet, PackageCheck, Star,
@@ -50,6 +51,7 @@ const initialPipeline: PipelineCounts = {
 
 export default function AdminOverview() {
   const { t, lang } = useI18n();
+  const { isAdmin, userId, loading: roleLoading } = useUserRole();
   const locale = lang === "ar" ? "ar-EG" : undefined;
   const [stats, setStats] = useState<Stats>({
     totalLeads: 0, newLeads: 0, converted: 0, revenueCents: 0, todayRevenueCents: 0, conversionRate: 0,
