@@ -571,6 +571,62 @@ export const ServiceRequestWizard = () => {
             ],
           },
         ];
+      case "webapp":
+        return [
+          {
+            title: { en: "App basics", ar: "أساسيات التطبيق" },
+            icon: Target,
+            fields: [
+              { id: "appType", label: { en: "App type", ar: "نوع التطبيق" }, type: "select", options: [
+                { en: "Web app only", ar: "تطبيق ويب فقط" },
+                { en: "Mobile app only (iOS + Android)", ar: "موبايل فقط (iOS + Android)" },
+                { en: "Both web + mobile", ar: "ويب + موبايل" },
+                { en: "Not sure yet", ar: "لسة مش متأكد" },
+              ], required: true },
+              { id: "platforms", label: { en: "Target platforms", ar: "المنصات المستهدفة" }, type: "multiselect", options: [
+                { en: "iOS", ar: "iOS" },
+                { en: "Android", ar: "Android" },
+                { en: "Web (desktop)", ar: "ويب (ديسكتوب)" },
+                { en: "Web (mobile responsive)", ar: "ويب (موبايل ريسبونسف)" },
+              ], required: true },
+              { id: "appIdea", label: { en: "Describe your app idea", ar: "اشرح فكرة التطبيق" }, type: "textarea", required: true, placeholder: { en: "What does the app do? Who is it for?", ar: "التطبيق بيعمل إيه؟ مين جمهوره؟" } },
+            ],
+          },
+          {
+            title: { en: "Features needed", ar: "المميزات المطلوبة" },
+            icon: Settings2,
+            fields: [
+              { id: "features", label: { en: "Core features", ar: "المميزات الأساسية" }, type: "multiselect", options: [
+                { en: "User authentication / accounts", ar: "تسجيل دخول وحسابات" },
+                { en: "Payments / subscriptions", ar: "مدفوعات / اشتراكات" },
+                { en: "Push notifications", ar: "إشعارات Push" },
+                { en: "Chat / messaging", ar: "شات / مراسلات" },
+                { en: "Maps / geolocation", ar: "خرائط / تحديد موقع" },
+                { en: "Admin dashboard", ar: "لوحة تحكم أدمن" },
+                { en: "AI / automation", ar: "ذكاء اصطناعي / أتمتة" },
+                { en: "Offline mode", ar: "العمل أوفلاين" },
+              ] },
+              { id: "userCount", label: { en: "Expected users in first 6 months", ar: "عدد المستخدمين المتوقع في 6 شهور" }, type: "select", options: [
+                { en: "Under 1,000", ar: "أقل من 1,000" },
+                { en: "1,000 - 10,000", ar: "1,000 - 10,000" },
+                { en: "10,000 - 100,000", ar: "10,000 - 100,000" },
+                { en: "100,000+", ar: "أكتر من 100,000" },
+              ] },
+            ],
+          },
+          {
+            title: { en: "Timeline", ar: "الموعد" },
+            icon: Clock,
+            fields: [
+              { id: "deadline", label: { en: "When do you want it launched?", ar: "متى تريد الإطلاق؟" }, type: "select", options: [
+                { en: "ASAP (within 1 month)", ar: "في أسرع وقت (خلال شهر)" },
+                { en: "2-3 months", ar: "2-3 شهور" },
+                { en: "3-6 months", ar: "3-6 شهور" },
+                { en: "Flexible", ar: "مرن" },
+              ], required: true },
+            ],
+          },
+        ];
       case "ads":
         return [
           {
