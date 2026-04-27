@@ -26,10 +26,9 @@ export const WamdahAssistant = () => {
   const hidden = /^\/(admin|team|client|auth)/.test(location.pathname);
 
   useEffect(() => {
-    if (open && messages.length === 0) {
-      setMessages([{ from: "wamdah", text: isAr ? INTRO_AR : INTRO_EN }]);
-    }
-  }, [open]);
+    // Reset intro whenever the assistant opens or the language changes
+    setMessages([{ from: "wamdah", text: isAr ? INTRO_AR : INTRO_EN }]);
+  }, [open, isAr]);
 
   useEffect(() => {
     scrollerRef.current?.scrollTo({ top: scrollerRef.current.scrollHeight, behavior: "smooth" });
