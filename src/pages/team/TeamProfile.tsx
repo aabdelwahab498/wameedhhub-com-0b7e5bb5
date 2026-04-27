@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,11 +8,13 @@ import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 import { TeamMemberWallets } from "@/components/team/TeamMemberWallets";
-import { ArrowLeft, Mail, Phone, MessageCircle, ShieldCheck, User as UserIcon, Globe } from "lucide-react";
+import { ArrowLeft, Mail, Phone, MessageCircle, ShieldCheck, User as UserIcon, Globe, PartyPopper } from "lucide-react";
 
 export default function TeamProfile() {
   const navigate = useNavigate();
   const { lang, setLang } = useI18n();
+  const [searchParams] = useSearchParams();
+  const isWelcome = searchParams.get("welcome") === "1";
   const t = (ar: string, en: string) => (lang === "ar" ? ar : en);
 
   const [userId, setUserId] = useState<string | null>(null);
@@ -81,6 +83,25 @@ export default function TeamProfile() {
       </header>
 
       <main className="max-w-3xl mx-auto p-4 sm:p-6 space-y-6">
+        {isWelcome && (
+          <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-6 flex items-start gap-3">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
+              <PartyPopper className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="font-bold text-base mb-1">
+                {t("أهلاً بك في الفريق! 🎉", "Welcome to the team! 🎉")}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {t(
+                  "من فضلك أكمل بياناتك الشخصية وأرقام محافظك المالية في الأسفل. كل البيانات الحساسة مشفرة وآمنة.",
+                  "Please complete your contact information and payment wallets below. All sensitive data is encrypted and secure."
+                )}
+              </p>
+            </div>
+          </div>
+        )}
+
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold">{t("ملفي الشخصي", "My Profile")}</h1>
           <p className="text-sm text-muted-foreground mt-1">

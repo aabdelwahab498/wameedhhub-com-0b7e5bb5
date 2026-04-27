@@ -4,10 +4,11 @@ import { AppShell } from "@/components/app/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
-import { CheckCircle2, Clock, ListTodo, AlertCircle } from "lucide-react";
+import { CheckCircle2, Clock, ListTodo, AlertCircle, UserCog, ArrowRight } from "lucide-react";
 
 type TaskStatus = Database["public"]["Enums"]["task_status"];
 type TaskPriority = Database["public"]["Enums"]["task_priority"];
@@ -39,16 +40,27 @@ const STATUS_ICON: Record<TaskStatus, typeof CheckCircle2> = {
 };
 
 export default function TeamDashboard() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [tasks, setTasks] = useState<MyTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
+  const [profileIncomplete, setProfileIncomplete] = useState(false);
 
   const load = async () => {
     setLoading(true);
     const { data: sess } = await supabase.auth.getSession();
     const uid = sess.session?.user.id ?? null;
     setUserId(uid);
+
+    // Check profile completeness for team members
+    if (uid) {
+      const { data: profile } = await supabase
+        .from("team_member_profiles")
+        .select("full_name, phone, whatsapp")
+        .eq("user_id", uid)
+        .maybeSingle();
+      setProfileIncomplete(!profile?.full_name || !profile?.phone || !profile?.whatsapp);
+    }
 
     // Get tasks: assigned to me OR in my teams
     const { data, error } = await supabase
@@ -88,6 +100,31 @@ export default function TeamDashboard() {
 
   return (
     <AppShell variant="team" title={t("team.dashboard.title")} description={t("team.dashboard.subtitle")}>
+      {/* Profile completion banner */}
+      {profileIncomplete && (
+        <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 sm:p-5 flex items-start sm:items-center gap-3 flex-col sm:flex-row">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-600">
+            <UserCog className="h-5 w-5" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-bold text-sm">
+              {lang === "ar" ? "أكمل بياناتك الشخصية" : "Complete your profile"}
+            </h3>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {lang === "ar"
+                ? "بياناتك ومحافظ الدفع ناقصة — أكملها ليتمكن الأدمن من إسناد المشاريع وإرسال المستحقات."
+                : "Your contact info and payment wallets are incomplete — complete them so the admin can assign projects and send payouts."}
+            </p>
+          </div>
+          <Button asChild size="sm" variant="default" className="w-full sm:w-auto shrink-0">
+            <Link to="/team/profile">
+              {lang === "ar" ? "إكمال البيانات" : "Complete profile"}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
+        </div>
+      )}
+
       {/* KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         <div className="rounded-2xl border border-border bg-card p-4">
