@@ -512,6 +512,18 @@ export default function AdminCampaigns() {
                     <span className="truncate">{c.platform_url}</span>
                   </a>
 
+                  {c.manager_id && managerLabel(c.manager_id) && (
+                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-primary text-[10px] font-bold">
+                        {(managerLabel(c.manager_id) || "?").charAt(0).toUpperCase()}
+                      </span>
+                      <span className="truncate">
+                        {isAr ? "المسؤول: " : "Manager: "}
+                        <span className="font-semibold text-foreground">{managerLabel(c.manager_id)}</span>
+                      </span>
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-3 gap-2 text-center text-xs pt-2 border-t border-border">
                     <Stat label={t("admin.campaigns.kpi.spend")} value={`$${(c.spend_cents / 100).toFixed(0)}`} />
                     <Stat label="CTR" value={ctr === "—" ? "—" : `${ctr}%`} />
