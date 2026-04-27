@@ -216,7 +216,7 @@ export default function AdminProjects() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      }
+      ) : null}
     >
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3 mb-5">
