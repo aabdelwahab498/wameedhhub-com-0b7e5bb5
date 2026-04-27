@@ -113,7 +113,7 @@ export default function ClientDashboard() {
     const [projRes, proofRes] = await Promise.all([
       supabase
         .from("projects")
-        .select("id, title, status, deadline, total_amount_cents, deposit_paid, final_paid, created_at, delivered_at, preview_url, preview_approved_at, final_rating, final_review_text, production_released_at, production_url")
+        .select("id, title, status, deadline, total_amount_cents, deposit_paid, final_paid, created_at, delivered_at, preview_url, preview_approved_at, final_rating, final_review_text, production_released_at, production_url, delivery_confirmed_at, delivery_notes")
         .order("created_at", { ascending: false }),
       supabase
         .from("payment_proofs")
