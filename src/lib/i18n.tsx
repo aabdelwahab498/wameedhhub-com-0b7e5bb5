@@ -832,6 +832,7 @@ const ar: Dict = {
   "admin.nav.settings": "الإعدادات",
   "admin.nav.workflow": "سير العمل",
   "admin.nav.campaigns": "الحملات الإعلانية",
+  "admin.nav.profile": "ملفي الشخصي",
 
   // Admin — workflow
   "admin.workflow.title": "سير عمل الفريق",
