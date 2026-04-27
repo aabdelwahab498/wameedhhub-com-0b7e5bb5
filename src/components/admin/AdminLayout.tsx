@@ -108,16 +108,18 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
               <Globe className="h-4 w-4" />
               <span className="ms-1 text-xs font-semibold">{lang === "en" ? "AR" : "EN"}</span>
             </Button>
-            <Link to="/admin/notifications" className="relative">
-              <Button variant="ghost" size="icon" aria-label={t("admin.notifications")}>
-                <Bell className="h-4 w-4" />
-                {unread > 0 && (
-                  <Badge className="absolute -top-1 -right-1 h-5 min-w-5 px-1 text-[10px]" variant="destructive">
-                    {unread}
-                  </Badge>
-                )}
-              </Button>
-            </Link>
+            {isAdmin && (
+              <Link to="/admin/notifications" className="relative">
+                <Button variant="ghost" size="icon" aria-label={t("admin.notifications")}>
+                  <Bell className="h-4 w-4" />
+                  {unread > 0 && (
+                    <Badge className="absolute -top-1 -right-1 h-5 min-w-5 px-1 text-[10px]" variant="destructive">
+                      {unread}
+                    </Badge>
+                  )}
+                </Button>
+              </Link>
+            )}
             <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme">
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
