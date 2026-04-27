@@ -473,6 +473,8 @@ const Auth = () => {
                       value={email}
                       onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(null); }}
                       required
+                      autoComplete="email"
+                      placeholder={ar ? "name@example.com" : "name@example.com"}
                       aria-invalid={!!emailError}
                       className={emailError ? "border-destructive focus-visible:ring-destructive" : ""}
                     />
