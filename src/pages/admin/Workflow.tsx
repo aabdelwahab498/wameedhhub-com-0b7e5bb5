@@ -32,6 +32,12 @@ interface ProjectRow {
   final_paid: boolean;
   last_status_change_at: string;
   total_amount_cents: number;
+  preview_url: string | null;
+  preview_approved_at: string | null;
+  final_rating: number | null;
+  final_review_text: string | null;
+  production_released_at: string | null;
+  production_url: string | null;
 }
 
 interface LeadRow {
