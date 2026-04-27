@@ -54,9 +54,11 @@ Deno.serve(async (req) => {
     if (existing) {
       userId = existing.id;
     } else {
-      const redirectTo = `${req.headers.get("origin") ?? ""}/auth`;
+      // Send invite email — after activation, redirect straight to the profile form
+      const redirectTo = `${req.headers.get("origin") ?? ""}/team/profile?welcome=1`;
       const { data: invited, error: inviteErr } = await admin.auth.admin.inviteUserByEmail(email, {
         redirectTo,
+        data: { full_name: fullName, invited_as: "team_member" },
       });
       if (inviteErr || !invited?.user) {
         return new Response(JSON.stringify({ error: inviteErr?.message ?? "Failed to invite" }), {
