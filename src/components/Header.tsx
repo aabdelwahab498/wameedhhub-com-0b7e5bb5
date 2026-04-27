@@ -121,7 +121,7 @@ export const Header = () => {
             <Menu className="h-5 w-5" />
           </Button>
         </div>
-        <div className="hidden md:flex items-center gap-3 text-foreground/60">
+        <div className="hidden md:flex items-center justify-center gap-3 text-foreground/60 self-center pe-2">
           <a href="#" aria-label="Facebook" className="hover:text-foreground transition-colors"><Facebook className="h-4 w-4" /></a>
           <a href="#" aria-label="Instagram" className="hover:text-foreground transition-colors"><Instagram className="h-4 w-4" /></a>
           <a href="#" aria-label="Twitter" className="hover:text-foreground transition-colors"><Twitter className="h-4 w-4" /></a>
