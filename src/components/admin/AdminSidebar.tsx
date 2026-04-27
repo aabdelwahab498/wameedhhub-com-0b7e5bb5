@@ -40,6 +40,7 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
     { key: "overview", url: "/admin", icon: LayoutDashboard, end: true },
     { key: "workflow", url: "/admin/workflow", icon: Workflow },
     { key: "projects", url: "/admin/projects", icon: Briefcase },
+    { key: "learning", url: "/admin/learning", icon: GraduationCap },
   ];
 
   // Admin-only items
