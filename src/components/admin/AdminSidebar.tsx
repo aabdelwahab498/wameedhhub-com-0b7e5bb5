@@ -1,4 +1,5 @@
-import { LayoutDashboard, Users, GitBranch, Package, CreditCard, Shield, BarChart3, Bell, Settings, Sparkles, Workflow, Briefcase, Megaphone, Home, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, GitBranch, Package, CreditCard, Shield, BarChart3, Bell, Settings, Sparkles, Workflow, Briefcase, Megaphone, Home, LogOut, GraduationCap } from "lucide-react";
+import wameedhFlame from "@/assets/wameedh-flame.png";
 import { NavLink } from "@/components/NavLink";
 import { Link, useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
@@ -39,6 +40,7 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
     { key: "overview", url: "/admin", icon: LayoutDashboard, end: true },
     { key: "workflow", url: "/admin/workflow", icon: Workflow },
     { key: "projects", url: "/admin/projects", icon: Briefcase },
+    { key: "learning", url: "/admin/learning", icon: GraduationCap },
   ];
 
   // Admin-only items
@@ -51,7 +53,7 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
   ];
 
   const mainItems = isAdmin
-    ? [memberItems[0], adminMainExtra[0], memberItems[1], memberItems[2], ...adminMainExtra.slice(1)]
+    ? [memberItems[0], adminMainExtra[0], memberItems[1], memberItems[2], ...adminMainExtra.slice(1), memberItems[3]]
     : memberItems;
 
   const insightsItems = isAdmin
@@ -98,9 +100,13 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
     <Sidebar collapsible="icon" side={side}>
       <SidebarContent>
         <div className="flex items-center gap-2 px-4 py-5 border-b border-sidebar-border">
-          <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <Sparkles className="h-4 w-4" />
-          </div>
+          <img
+            src={wameedhFlame}
+            alt="WAMEEDH logo"
+            width={40}
+            height={40}
+            className="h-10 w-10 object-contain shrink-0"
+          />
           {!collapsed && <span className="font-extrabold tracking-[0.2em] text-sm">{t("brand.name")}</span>}
         </div>
         {renderGroup(t("admin.sidebar.main"), mainItems)}
