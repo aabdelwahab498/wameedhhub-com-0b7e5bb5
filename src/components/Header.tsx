@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
-import { Moon, Sun, Globe, Menu, LayoutDashboard, LogIn, UserPlus, LogOut } from "lucide-react";
+import { Moon, Sun, Globe, Menu, LayoutDashboard, LogIn, UserPlus, LogOut, Facebook, Instagram, Twitter } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
