@@ -21,11 +21,13 @@ export const Hero = () => {
       <div className="container grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
         <div className="relative animate-fade-in order-2 lg:order-1">
           {isDark ? (
-            <img
-              src={heroTextDark}
-              alt={t("hero.title")}
-              className="w-full h-auto object-contain"
-            />
+            <div className="rounded-3xl overflow-hidden shadow-card bg-white h-[420px] sm:h-[500px] lg:h-[560px] flex items-center justify-center">
+              <img
+                src={heroTextDark}
+                alt={t("hero.title")}
+                className="w-full h-full object-contain p-4"
+              />
+            </div>
           ) : (
             <>
               {/* Logo as background watermark behind the text — natural size, right side */}
