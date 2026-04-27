@@ -320,6 +320,27 @@ export default function AdminWorkflow() {
             />
           )}
 
+          {/* Preview review (review stage) + production release gate (delivery stage) */}
+          {active.key === "review" && (
+            <ProductionReleaseCard
+              mode="review"
+              projects={stageProjects}
+              onChanged={loadData}
+            />
+          )}
+          {active.key === "delivery" && (
+            <ProductionReleaseCard
+              mode="delivery"
+              projects={projects.filter(
+                (p) =>
+                  p.status === "awaiting_final_payment" ||
+                  p.status === "delivered" ||
+                  (p.preview_approved_at && !p.production_released_at)
+              )}
+              onChanged={loadData}
+            />
+          )}
+
           {/* Live alerts */}
           <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
             <h3 className="font-bold mb-1 flex items-center gap-2">
