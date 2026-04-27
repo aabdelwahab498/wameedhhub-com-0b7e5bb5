@@ -817,6 +817,90 @@ export type Database = {
           },
         ]
       }
+      team_member_profiles: {
+        Row: {
+          active: boolean
+          created_at: string
+          full_name: string | null
+          gmail: string
+          id: string
+          notes: string | null
+          phone: string | null
+          updated_at: string
+          user_id: string
+          whatsapp: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          full_name?: string | null
+          gmail: string
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+          whatsapp?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          full_name?: string | null
+          gmail?: string
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      team_member_wallets: {
+        Row: {
+          account_number_encrypted: string
+          bank_name: string | null
+          created_at: string
+          holder_name: string | null
+          id: string
+          is_primary: boolean
+          label: string | null
+          last_four: string | null
+          swift_code: string | null
+          updated_at: string
+          user_id: string
+          wallet_type: Database["public"]["Enums"]["wallet_type"]
+        }
+        Insert: {
+          account_number_encrypted: string
+          bank_name?: string | null
+          created_at?: string
+          holder_name?: string | null
+          id?: string
+          is_primary?: boolean
+          label?: string | null
+          last_four?: string | null
+          swift_code?: string | null
+          updated_at?: string
+          user_id: string
+          wallet_type: Database["public"]["Enums"]["wallet_type"]
+        }
+        Update: {
+          account_number_encrypted?: string
+          bank_name?: string | null
+          created_at?: string
+          holder_name?: string | null
+          id?: string
+          is_primary?: boolean
+          label?: string | null
+          last_four?: string | null
+          swift_code?: string | null
+          updated_at?: string
+          user_id?: string
+          wallet_type?: Database["public"]["Enums"]["wallet_type"]
+        }
+        Relationships: []
+      }
       team_members: {
         Row: {
           created_at: string
@@ -959,6 +1043,34 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _get_wallet_encryption_key: { Args: never; Returns: string }
+      admin_list_team_members: {
+        Args: never
+        Returns: {
+          active: boolean
+          created_at: string
+          email: string
+          full_name: string
+          gmail: string
+          phone: string
+          roles: Database["public"]["Enums"]["app_role"][]
+          user_id: string
+          wallet_count: number
+          whatsapp: string
+        }[]
+      }
+      admin_set_user_role: {
+        Args: {
+          _grant: boolean
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: undefined
+      }
+      get_wallet_account_number: {
+        Args: { _wallet_id: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -971,6 +1083,20 @@ export type Database = {
         Returns: boolean
       }
       scan_workflow_issues: { Args: never; Returns: Json }
+      upsert_team_wallet: {
+        Args: {
+          _account_number: string
+          _bank_name?: string
+          _holder_name?: string
+          _is_primary?: boolean
+          _label?: string
+          _swift_code?: string
+          _user_id: string
+          _wallet_id: string
+          _wallet_type: Database["public"]["Enums"]["wallet_type"]
+        }
+        Returns: string
+      }
       user_team_ids: {
         Args: { _user_id: string }
         Returns: {
@@ -1044,6 +1170,15 @@ export type Database = {
         | "content"
         | "web"
         | "systems"
+      wallet_type:
+        | "instapay"
+        | "vodafone_cash"
+        | "etisalat_cash"
+        | "orange_cash"
+        | "we_cash"
+        | "bank_account"
+        | "wire_transfer"
+        | "card"
       workflow_alert_severity: "info" | "warning" | "critical"
       workflow_alert_type:
         | "stuck_in_stage"
@@ -1251,6 +1386,16 @@ export const Constants = {
         "content",
         "web",
         "systems",
+      ],
+      wallet_type: [
+        "instapay",
+        "vodafone_cash",
+        "etisalat_cash",
+        "orange_cash",
+        "we_cash",
+        "bank_account",
+        "wire_transfer",
+        "card",
       ],
       workflow_alert_severity: ["info", "warning", "critical"],
       workflow_alert_type: [
