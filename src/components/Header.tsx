@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
 import { getDefaultAppRoute } from "@/lib/user-access";
+import wameedhFlame from "@/assets/wameedh-flame.png";
 
 export const Header = () => {
   const { t, lang, setLang } = useI18n();
@@ -60,8 +61,17 @@ export const Header = () => {
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl">
       <div className="container flex h-20 items-center justify-between gap-4">
-        <Link to="/" className="font-extrabold text-base tracking-[0.2em] text-foreground/80">
-          {t("brand.name")}
+        <Link to="/" className="flex items-center gap-2.5">
+          <img
+            src={wameedhFlame}
+            alt="WAMEEDH logo"
+            width={40}
+            height={40}
+            className="h-9 w-9 object-contain"
+          />
+          <span className="font-extrabold text-base tracking-[0.2em] text-foreground/80">
+            {t("brand.name")}
+          </span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-10 text-sm font-medium text-muted-foreground">

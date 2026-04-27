@@ -2,6 +2,7 @@ import { useI18n } from "@/lib/i18n";
 import heroMain from "@/assets/hero-main.jpg";
 import heroLearning from "@/assets/hero-learning.jpg";
 import heroWorkspace from "@/assets/hero-workspace.jpg";
+import wameedhFlame from "@/assets/wameedh-flame.png";
 
 export const Hero = () => {
   const { t } = useI18n();
@@ -18,9 +19,16 @@ export const Hero = () => {
           <h1 className="text-5xl sm:text-6xl lg:text-7xl xl:text-[5.5rem] font-bold leading-[1.02] mb-6 text-foreground">
             {t("hero.title")}
           </h1>
-          <p className="text-lg lg:text-xl text-foreground/70 mb-2 max-w-xl leading-relaxed">
+          <p className="text-lg lg:text-xl text-foreground/70 mb-8 max-w-xl leading-relaxed">
             {t("hero.subtitle")}
           </p>
+          <img
+            src={wameedhFlame}
+            alt="WAMEEDH flame logo"
+            width={160}
+            height={160}
+            className="h-32 w-32 lg:h-40 lg:w-40 object-contain"
+          />
         </div>
 
         <div className="relative order-1 lg:order-2 animate-scale-in">
