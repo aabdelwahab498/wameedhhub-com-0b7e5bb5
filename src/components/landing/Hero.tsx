@@ -21,7 +21,7 @@ export const Hero = () => {
             src={wameedhLogoFull}
             aria-hidden="true"
             alt=""
-            className="pointer-events-none select-none absolute inset-0 w-full h-full object-contain opacity-20 -z-10"
+            className="pointer-events-none select-none absolute inset-0 w-full h-full object-contain -z-10"
           />
           <h1 className="text-5xl sm:text-6xl lg:text-7xl xl:text-[5.5rem] font-extrabold leading-[1.02] mb-6 text-foreground">
             {t("hero.title")}
