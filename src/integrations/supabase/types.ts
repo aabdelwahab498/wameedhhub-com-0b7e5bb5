@@ -387,6 +387,48 @@ export type Database = {
         }
         Relationships: []
       }
+      learning_recommendations: {
+        Row: {
+          author_name: string | null
+          category: Database["public"]["Enums"]["learning_category"]
+          cover_image_url: string | null
+          created_at: string
+          description: string | null
+          id: string
+          resource_type: Database["public"]["Enums"]["learning_resource_type"]
+          title: string
+          updated_at: string
+          url: string | null
+          user_id: string
+        }
+        Insert: {
+          author_name?: string | null
+          category?: Database["public"]["Enums"]["learning_category"]
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          resource_type?: Database["public"]["Enums"]["learning_resource_type"]
+          title: string
+          updated_at?: string
+          url?: string | null
+          user_id: string
+        }
+        Update: {
+          author_name?: string | null
+          category?: Database["public"]["Enums"]["learning_category"]
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          resource_type?: Database["public"]["Enums"]["learning_resource_type"]
+          title?: string
+          updated_at?: string
+          url?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       member_contributions: {
         Row: {
           amount_cents: number
@@ -1265,6 +1307,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_any_team_member: { Args: { _user_id: string }; Returns: boolean }
       is_team_member: {
         Args: { _team_id: string; _user_id: string }
         Returns: boolean
@@ -1321,6 +1364,20 @@ export type Database = {
       funnel_status: "draft" | "active" | "archived"
       funnel_step_type: "landing" | "offer" | "checkout" | "thank_you"
       lead_status: "new" | "contacted" | "converted" | "lost"
+      learning_category:
+        | "design"
+        | "development"
+        | "marketing"
+        | "business"
+        | "soft_skills"
+        | "other"
+      learning_resource_type:
+        | "course"
+        | "video"
+        | "article"
+        | "book"
+        | "podcast"
+        | "other"
       notification_type: "new_lead" | "new_payment" | "system"
       payment_status: "pending" | "succeeded" | "failed" | "refunded"
       payout_status: "pending" | "paid"
@@ -1537,6 +1594,22 @@ export const Constants = {
       funnel_status: ["draft", "active", "archived"],
       funnel_step_type: ["landing", "offer", "checkout", "thank_you"],
       lead_status: ["new", "contacted", "converted", "lost"],
+      learning_category: [
+        "design",
+        "development",
+        "marketing",
+        "business",
+        "soft_skills",
+        "other",
+      ],
+      learning_resource_type: [
+        "course",
+        "video",
+        "article",
+        "book",
+        "podcast",
+        "other",
+      ],
       notification_type: ["new_lead", "new_payment", "system"],
       payment_status: ["pending", "succeeded", "failed", "refunded"],
       payout_status: ["pending", "paid"],
