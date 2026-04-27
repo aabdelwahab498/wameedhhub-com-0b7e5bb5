@@ -105,7 +105,6 @@ export const WamdahAssistant = () => {
             <div className="flex items-center gap-3 p-3 border-b border-border/60 bg-gradient-to-r from-primary/10 to-accent/20">
               <div className="relative">
                 <img src={wamdahImg} alt="Wamdah" className="h-10 w-10 rounded-full object-cover border-2 border-primary/40" />
-                <span className="absolute -bottom-1 -end-1 text-sm">⚽</span>
               </div>
               <div className="flex-1">
                 <div className="font-bold text-sm">{isAr ? "ومضة" : "Wamdah"}</div>
