@@ -1,6 +1,6 @@
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import aboutTeam from "@/assets/about-team.jpg";
+import aboutTeam from "@/assets/about-team.avif";
 
 export const AboutSection = () => {
   const { t } = useI18n();
