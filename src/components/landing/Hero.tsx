@@ -20,31 +20,13 @@ export const Hero = () => {
 
       <div className="container grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
         <div className="relative animate-fade-in order-2 lg:order-1">
-          {isDark ? (
-            <div className="rounded-3xl overflow-hidden shadow-card bg-white h-[420px] sm:h-[500px] lg:h-[560px] flex items-center justify-center">
-              <img
-                src={heroTextDark}
-                alt={t("hero.title")}
-                className="w-full h-full object-contain p-4"
-              />
-            </div>
-          ) : (
-            <>
-              {/* Logo as background watermark behind the text — natural size, right side */}
-              <img
-                src={wameedhLogoFull}
-                aria-hidden="true"
-                alt=""
-                className="pointer-events-none select-none absolute top-1/2 -translate-y-1/2 end-0 w-[55%] max-w-[420px] object-contain opacity-90 -z-10"
-              />
-              <h1 className="relative text-5xl sm:text-6xl lg:text-7xl xl:text-[5.5rem] font-extrabold leading-[1.02] mb-6 text-foreground">
-                {t("hero.title")}
-              </h1>
-              <p className="relative text-lg lg:text-xl font-semibold text-foreground max-w-xl leading-relaxed">
-                {t("hero.subtitle")}
-              </p>
-            </>
-          )}
+          <div className="rounded-3xl overflow-hidden shadow-card bg-white h-[420px] sm:h-[500px] lg:h-[560px] flex items-center justify-center">
+            <img
+              src={heroTextDark}
+              alt={t("hero.title")}
+              className="w-full h-full object-contain p-4"
+            />
+          </div>
         </div>
 
         <div className="relative order-1 lg:order-2 animate-scale-in">
