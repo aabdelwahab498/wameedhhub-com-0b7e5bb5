@@ -13,6 +13,7 @@ import {
   Megaphone,
   Bot,
   Globe,
+  Smartphone,
   Cog,
   GraduationCap,
   Check,
@@ -31,7 +32,7 @@ import {
   Briefcase,
 } from "lucide-react";
 
-type ServiceKey = "ads" | "chatbot" | "website" | "custom" | "courses";
+type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "custom" | "courses";
 type Lang = "en" | "ar";
 
 interface ServiceDef {
@@ -63,6 +64,13 @@ const SERVICES: ServiceDef[] = [
     desc: { en: "Modern, fast, conversion-focused websites.", ar: "مواقع حديثة وسريعة ومُعدّة للتحويل." },
     icon: Globe,
     basePrice: 800,
+  },
+  {
+    key: "webapp",
+    title: { en: "Web App / Mobile App", ar: "تطبيق ويب / موبايل" },
+    desc: { en: "Cross-platform web & mobile apps built to scale.", ar: "تطبيقات ويب وموبايل احترافية بتكبر مع نشاطك." },
+    icon: Smartphone,
+    basePrice: 1500,
   },
   {
     key: "custom",
@@ -558,6 +566,64 @@ export const ServiceRequestWizard = () => {
                 { en: "ASAP (within 2 weeks)", ar: "في أسرع وقت (خلال أسبوعين)" },
                 { en: "1 month", ar: "شهر" },
                 { en: "2-3 months", ar: "2-3 شهور" },
+                { en: "Flexible", ar: "مرن" },
+              ], required: true },
+            ],
+          },
+        ];
+      case "webapp":
+        return [
+          {
+            title: { en: "App basics", ar: "أساسيات التطبيق" },
+            icon: Target,
+            fields: [
+              { id: "appType", label: { en: "App type", ar: "نوع التطبيق" }, type: "select", options: [
+                { en: "Web app only", ar: "تطبيق ويب فقط" },
+                { en: "Mobile app only (iOS + Android)", ar: "موبايل فقط (iOS + Android)" },
+                { en: "Both web + mobile", ar: "ويب + موبايل" },
+                { en: "Not sure yet", ar: "لسة مش متأكد" },
+              ], required: true },
+              { id: "platforms", label: { en: "Primary target platform", ar: "المنصة الأساسية المستهدفة" }, type: "select", options: [
+                { en: "iOS first", ar: "iOS أولاً" },
+                { en: "Android first", ar: "Android أولاً" },
+                { en: "iOS + Android together", ar: "iOS و Android معاً" },
+                { en: "Web (desktop + mobile responsive)", ar: "ويب (ديسكتوب + موبايل)" },
+                { en: "All platforms", ar: "كل المنصات" },
+              ], required: true },
+              { id: "appIdea", label: { en: "Describe your app idea", ar: "اشرح فكرة التطبيق" }, type: "textarea", required: true, placeholder: { en: "What does the app do? Who is it for?", ar: "التطبيق بيعمل إيه؟ مين جمهوره؟" } },
+            ],
+          },
+          {
+            title: { en: "Features needed", ar: "المميزات المطلوبة" },
+            icon: Settings2,
+            fields: [
+              { id: "features", label: { en: "Most important feature", ar: "أهم ميزة في التطبيق" }, type: "select", options: [
+                { en: "User authentication / accounts", ar: "تسجيل دخول وحسابات" },
+                { en: "Payments / subscriptions", ar: "مدفوعات / اشتراكات" },
+                { en: "Push notifications", ar: "إشعارات Push" },
+                { en: "Chat / messaging", ar: "شات / مراسلات" },
+                { en: "Maps / geolocation", ar: "خرائط / تحديد موقع" },
+                { en: "Admin dashboard", ar: "لوحة تحكم أدمن" },
+                { en: "AI / automation", ar: "ذكاء اصطناعي / أتمتة" },
+                { en: "Offline mode", ar: "العمل أوفلاين" },
+              ], required: true },
+              { id: "extraFeatures", label: { en: "Other features you need", ar: "ميزات إضافية تحتاجها" }, type: "textarea", placeholder: { en: "List any additional features...", ar: "اكتب أي ميزات إضافية..." } },
+              { id: "userCount", label: { en: "Expected users in first 6 months", ar: "عدد المستخدمين المتوقع في 6 شهور" }, type: "select", options: [
+                { en: "Under 1,000", ar: "أقل من 1,000" },
+                { en: "1,000 - 10,000", ar: "1,000 - 10,000" },
+                { en: "10,000 - 100,000", ar: "10,000 - 100,000" },
+                { en: "100,000+", ar: "أكتر من 100,000" },
+              ] },
+            ],
+          },
+          {
+            title: { en: "Timeline", ar: "الموعد" },
+            icon: Clock,
+            fields: [
+              { id: "deadline", label: { en: "When do you want it launched?", ar: "متى تريد الإطلاق؟" }, type: "select", options: [
+                { en: "ASAP (within 1 month)", ar: "في أسرع وقت (خلال شهر)" },
+                { en: "2-3 months", ar: "2-3 شهور" },
+                { en: "3-6 months", ar: "3-6 شهور" },
                 { en: "Flexible", ar: "مرن" },
               ], required: true },
             ],
