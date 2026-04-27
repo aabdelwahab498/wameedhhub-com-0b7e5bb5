@@ -55,14 +55,14 @@ export const FollowJourney = () => {
   ];
 
   return (
-    <section className="py-20 lg:py-24">
+    <section className="py-12 sm:py-20 lg:py-24">
       <div className="container">
-        <div className="text-center mb-12 max-w-2xl mx-auto">
-          <h2 className="text-4xl lg:text-5xl mb-4">{t("follow.title")}</h2>
-          <p className="text-lg text-foreground/70">{t("follow.subtitle")}</p>
+        <div className="text-center mb-8 sm:mb-12 max-w-2xl mx-auto">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl mb-3 sm:mb-4">{t("follow.title")}</h2>
+          <p className="text-base sm:text-lg text-foreground/70">{t("follow.subtitle")}</p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-5 lg:gap-6">
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
           {channels.map((c, i) => {
             const isValid = c.href && c.href !== "#";
             return (
@@ -73,12 +73,12 @@ export const FollowJourney = () => {
                 rel={isValid ? "noopener noreferrer" : undefined}
                 aria-disabled={!isValid}
                 onClick={(e) => { if (!isValid) e.preventDefault(); }}
-                className={`${c.bg} group rounded-3xl p-8 lg:p-10 text-center text-white shadow-card hover:shadow-elevate hover:-translate-y-1 transition-all duration-300 block ${!isValid ? "opacity-90 cursor-not-allowed" : ""}`}
+                className={`${c.bg} group rounded-3xl p-6 sm:p-8 lg:p-10 text-center text-white shadow-card hover:shadow-elevate hover:-translate-y-1 transition-all duration-300 block ${!isValid ? "opacity-90 cursor-not-allowed" : ""}`}
               >
-                <div className="mx-auto mb-5 grid h-12 w-12 place-items-center rounded-xl bg-white shadow-card">
+                <div className="mx-auto mb-4 sm:mb-5 grid h-12 w-12 place-items-center rounded-xl bg-white shadow-card">
                   <c.Icon className={`h-6 w-6 ${c.iconColor}`} fill="currentColor" />
                 </div>
-                <h3 className="text-xl text-white mb-3">{c.title}</h3>
+                <h3 className="text-lg sm:text-xl text-white mb-2 sm:mb-3">{c.title}</h3>
                 <p className="text-sm text-white/85 leading-relaxed max-w-xs mx-auto">{c.body}</p>
               </a>
             );
