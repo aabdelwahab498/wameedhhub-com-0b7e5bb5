@@ -4,7 +4,7 @@ import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, RefreshCw, Star, ExternalLink, Lock } from "lucide-react";
+import { CheckCircle2, RefreshCw, Star, ExternalLink, Lock, Upload, Wallet } from "lucide-react";
 import { toast } from "sonner";
 
 interface Props {
@@ -18,7 +18,10 @@ interface Props {
   productionReleasedAt: string | null;
   productionUrl: string | null;
   clientEmail: string;
+  finalAmountCents: number;
+  hasPendingFinalProof: boolean;
   onChanged: () => void;
+  onUploadFinalProof: () => void;
 }
 
 export function PreviewReviewCard(p: Props) {
