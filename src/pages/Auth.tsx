@@ -473,6 +473,8 @@ const Auth = () => {
                       value={email}
                       onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(null); }}
                       required
+                      autoComplete="email"
+                      placeholder={ar ? "name@example.com" : "name@example.com"}
                       aria-invalid={!!emailError}
                       className={emailError ? "border-destructive focus-visible:ring-destructive" : ""}
                     />
@@ -503,6 +505,14 @@ const Auth = () => {
                       onChange={(e) => { setPassword(e.target.value); if (passwordError) setPasswordError(null); }}
                       required
                       minLength={6}
+                      autoComplete={mode === "signup" || mode === "reset" ? "new-password" : "current-password"}
+                      placeholder={
+                        mode === "signup"
+                          ? ar ? "أنشئ كلمة مرور (6 أحرف على الأقل)" : "Create a password (min 6 chars)"
+                          : mode === "reset"
+                          ? ar ? "كلمة المرور الجديدة" : "New password"
+                          : ar ? "كلمة المرور" : "Your password"
+                      }
                       aria-invalid={!!passwordError}
                       className={passwordError ? "border-destructive focus-visible:ring-destructive" : ""}
                     />
@@ -520,6 +530,8 @@ const Auth = () => {
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       required
                       minLength={6}
+                      autoComplete="new-password"
+                      placeholder={ar ? "أعد إدخال كلمة المرور" : "Re-enter your password"}
                     />
                   </div>
                 )}
