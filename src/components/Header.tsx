@@ -65,9 +65,9 @@ export const Header = () => {
           <img
             src={wameedhFlame}
             alt="WAMEEDH logo"
-            width={40}
-            height={40}
-            className="h-9 w-9 object-contain"
+            width={56}
+            height={56}
+            className="h-14 w-14 object-contain"
           />
           <span className="font-extrabold text-base tracking-[0.2em] text-foreground/80">
             {t("brand.name")}
