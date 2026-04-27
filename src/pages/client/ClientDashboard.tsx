@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Database } from "@/integrations/supabase/types";
 import { PaymentProofDialog } from "@/components/payments/PaymentProofDialog";
+import { PreviewReviewCard } from "@/components/client/PreviewReviewCard";
 import {
   CheckCircle2,
   Circle,
@@ -34,6 +35,12 @@ interface ClientProject {
   final_paid: boolean;
   created_at: string;
   delivered_at: string | null;
+  preview_url: string | null;
+  preview_approved_at: string | null;
+  final_rating: number | null;
+  final_review_text: string | null;
+  production_released_at: string | null;
+  production_url: string | null;
 }
 
 const JOURNEY: { status: ProjectStatus; icon: typeof Circle }[] = [
@@ -104,7 +111,7 @@ export default function ClientDashboard() {
     const [projRes, proofRes] = await Promise.all([
       supabase
         .from("projects")
-        .select("id, title, status, deadline, total_amount_cents, deposit_paid, final_paid, created_at, delivered_at")
+        .select("id, title, status, deadline, total_amount_cents, deposit_paid, final_paid, created_at, delivered_at, preview_url, preview_approved_at, final_rating, final_review_text, production_released_at, production_url")
         .order("created_at", { ascending: false }),
       supabase
         .from("payment_proofs")
