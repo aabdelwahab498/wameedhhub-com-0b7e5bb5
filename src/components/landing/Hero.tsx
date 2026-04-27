@@ -7,9 +7,10 @@ import heroTextDark from "@/assets/hero-text-dark.png";
 import { useTheme } from "@/lib/theme";
 
 export const Hero = () => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { theme } = useTheme();
   const isDark = theme === "dark";
+  const isArabic = lang === "ar";
   return (
     <section id="home" className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28">
       {/* Subtle pastel glow */}
@@ -21,11 +22,31 @@ export const Hero = () => {
       <div className="container grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
         <div className="relative animate-fade-in order-2 lg:order-1">
           <div className="rounded-3xl overflow-hidden shadow-card bg-white h-[420px] sm:h-[500px] lg:h-[560px] flex items-center justify-center">
-            <img
-              src={heroTextDark}
-              alt={t("hero.title")}
-              className="w-full h-full object-contain p-4"
-            />
+            {isArabic ? (
+              <div className="flex flex-col items-center justify-between h-full w-full p-6 sm:p-8 text-center" dir="rtl">
+                <div className="flex-1 flex items-center justify-center">
+                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-relaxed text-[#0a1f5c]">
+                    أطلق <span className="text-[#2a3eff]">إمكاناتك الكاملة</span>
+                    <br />
+                    نساعدك على بناء <span className="text-[#2a3eff]">الثقة</span>،
+                    <br />
+                    وصقل <span className="text-[#2a3eff]">مهاراتك</span>،
+                    و<span className="text-[#2a3eff]">الازدهار</span>.
+                  </h1>
+                </div>
+                <img
+                  src={wameedhLogoFull}
+                  alt="WAMEEDH Agency"
+                  className="h-32 sm:h-40 lg:h-48 w-auto object-contain"
+                />
+              </div>
+            ) : (
+              <img
+                src={heroTextDark}
+                alt={t("hero.title")}
+                className="w-full h-full object-contain p-4"
+              />
+            )}
           </div>
         </div>
 
