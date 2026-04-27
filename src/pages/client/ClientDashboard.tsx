@@ -141,9 +141,19 @@ export default function ClientDashboard() {
       {loading ? (
         <div className="text-center py-12 text-muted-foreground">{t("common.loading")}</div>
       ) : projects.length === 0 ? (
-        <div className="text-center py-16 rounded-2xl border border-dashed border-border">
+        <div className="text-center py-16 rounded-2xl border border-dashed border-border max-w-xl mx-auto px-6">
           <Briefcase className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-          <p className="text-muted-foreground mb-4">{t("client.empty")}</p>
+          <h2 className="font-bold text-lg mb-2">
+            {ar ? "لا توجد مشاريع مرتبطة بحسابك" : "No projects linked to your account"}
+          </h2>
+          <p className="text-sm text-muted-foreground mb-2">
+            {ar
+              ? "الوصول لمنصة العملاء بالدعوة فقط. سيقوم الفريق بربط بريدك الإلكتروني بمشروعك بعد بدء التعاون."
+              : "Access to the client area is invite-only. Our team will link your email to your project once we start working together."}
+          </p>
+          <p className="text-xs text-muted-foreground mb-5 break-all">
+            {ar ? "بريدك الحالي: " : "Your current email: "}<span className="font-mono">{me?.email}</span>
+          </p>
           <a href="/#contact">
             <Button>{t("client.startProject")}</Button>
           </a>

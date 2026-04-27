@@ -30,7 +30,8 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
     const init = async () => {
       const { data: sess } = await supabase.auth.getSession();
       if (!sess.session) {
-        navigate("/auth", { replace: true });
+        const here = window.location.pathname + window.location.search;
+        navigate(`/auth?returnTo=${encodeURIComponent(here)}`, { replace: true });
         return;
       }
       const uid = sess.session.user.id;

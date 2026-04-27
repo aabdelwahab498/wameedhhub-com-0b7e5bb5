@@ -28,7 +28,8 @@ export function AppShell({ children, variant, title, description, actions }: App
     const init = async () => {
       const { data: sess } = await supabase.auth.getSession();
       if (!sess.session) {
-        navigate("/auth", { replace: true });
+        const here = window.location.pathname + window.location.search;
+        navigate(`/auth?returnTo=${encodeURIComponent(here)}`, { replace: true });
         return;
       }
       const { data: roles } = await supabase
