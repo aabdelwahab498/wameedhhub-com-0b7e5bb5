@@ -154,12 +154,14 @@ export default function AdminOverview() {
 
   return (
     <AdminLayout title={t("admin.overview.title")} description={t("admin.overview.desc")}>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        <StatCard icon={Users} label={t("admin.overview.totalLeads")} value={stats.totalLeads} hint={t("admin.overview.newCount").replace("{n}", String(stats.newLeads))} />
-        <StatCard icon={Target} label={t("admin.overview.conversion")} value={`${stats.conversionRate.toFixed(1)}%`} hint={t("admin.overview.convertedCount").replace("{n}", String(stats.converted))} />
-        <StatCard icon={DollarSign} label={t("admin.overview.revenueToday")} value={`$${(stats.todayRevenueCents / 100).toFixed(2)}`} />
-        <StatCard icon={TrendingUp} label={t("admin.overview.totalRevenue")} value={`$${(stats.revenueCents / 100).toFixed(2)}`} />
-      </div>
+      {isAdmin && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+          <StatCard icon={Users} label={t("admin.overview.totalLeads")} value={stats.totalLeads} hint={t("admin.overview.newCount").replace("{n}", String(stats.newLeads))} />
+          <StatCard icon={Target} label={t("admin.overview.conversion")} value={`${stats.conversionRate.toFixed(1)}%`} hint={t("admin.overview.convertedCount").replace("{n}", String(stats.converted))} />
+          <StatCard icon={DollarSign} label={t("admin.overview.revenueToday")} value={`$${(stats.todayRevenueCents / 100).toFixed(2)}`} />
+          <StatCard icon={TrendingUp} label={t("admin.overview.totalRevenue")} value={`$${(stats.revenueCents / 100).toFixed(2)}`} />
+        </div>
+      )}
 
       {/* Team workflow pipeline */}
       <div className="rounded-2xl border border-border bg-card p-6 shadow-card mb-6">
