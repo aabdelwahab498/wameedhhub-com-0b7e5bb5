@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import { CheckCircle2, Clock, ListTodo, AlertCircle, UserCog, ArrowRight } from "lucide-react";
+import { MyEarningsCard } from "@/components/team/MyEarningsCard";
 
 type TaskStatus = Database["public"]["Enums"]["task_status"];
 type TaskPriority = Database["public"]["Enums"]["task_priority"];
@@ -144,6 +145,8 @@ export default function TeamDashboard() {
           <div className="text-2xl font-extrabold text-green-500">{completedCount}</div>
         </div>
       </div>
+
+      <MyEarningsCard />
 
       <h2 className="text-lg font-bold mb-3">{t("team.myTasks")}</h2>
 
