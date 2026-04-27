@@ -23,21 +23,19 @@ export const Hero = () => {
         <div className="relative animate-fade-in order-2 lg:order-1">
           <div className="rounded-3xl overflow-hidden shadow-card bg-white h-[420px] sm:h-[500px] lg:h-[560px] flex items-center justify-center">
             {isArabic ? (
-              <div className="flex flex-col items-center justify-between h-full w-full p-6 sm:p-8 text-center" dir="rtl">
-                <div className="flex-1 flex items-center justify-center">
-                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-relaxed text-[#0a1f5c]">
-                    أطلق <span className="text-[#2a3eff]">إمكاناتك الكاملة</span>
-                    <br />
-                    نساعدك على بناء <span className="text-[#2a3eff]">الثقة</span>،
-                    <br />
-                    وصقل <span className="text-[#2a3eff]">مهاراتك</span>،
-                    و<span className="text-[#2a3eff]">الازدهار</span>.
-                  </h1>
-                </div>
+              <div className="flex flex-col items-center justify-center h-full w-full p-4 text-center gap-4" dir="rtl">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-relaxed text-[#0a1f5c]">
+                  أطلق <span className="text-[#2a3eff]">إمكاناتك الكاملة</span>
+                  <br />
+                  نساعدك على بناء <span className="text-[#2a3eff]">الثقة</span>،
+                  <br />
+                  وصقل <span className="text-[#2a3eff]">مهاراتك</span>،
+                  و<span className="text-[#2a3eff]">الازدهار</span>.
+                </h1>
                 <img
                   src={wameedhLogoFull}
                   alt="WAMEEDH Agency"
-                  className="h-32 sm:h-40 lg:h-48 w-auto object-contain"
+                  className="h-48 sm:h-56 lg:h-64 w-auto object-contain"
                 />
               </div>
             ) : (
