@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { X, Send } from "lucide-react";
-import wamdahImg from "@/assets/wamdah.png";
+import wamdahImg from "@/assets/wamdah.svg";
 
 type Msg = { from: "wamdah" | "user"; text: string };
 
