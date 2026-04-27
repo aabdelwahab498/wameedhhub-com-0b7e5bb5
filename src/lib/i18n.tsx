@@ -236,6 +236,7 @@ const en: Dict = {
   "admin.nav.settings": "Settings",
   "admin.nav.workflow": "Workflow",
   "admin.nav.campaigns": "Ad Campaigns",
+  "admin.nav.profile": "My Profile",
 
   // Admin — workflow
   "admin.workflow.title": "Team Workflow",
