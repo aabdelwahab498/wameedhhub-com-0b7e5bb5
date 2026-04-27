@@ -1,11 +1,44 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, RefreshCw, Star, ExternalLink, Lock, Upload, Wallet } from "lucide-react";
+import {
+  CheckCircle2,
+  RefreshCw,
+  Star,
+  ExternalLink,
+  Lock,
+  Upload,
+  Wallet,
+  Package,
+  Link as LinkIcon,
+  FileText,
+  Key,
+  BookOpen,
+  GraduationCap,
+  MoreHorizontal,
+} from "lucide-react";
 import { toast } from "sonner";
+
+type DeliverableKind = "link" | "file" | "credentials" | "documentation" | "training" | "other";
+interface Deliverable {
+  id: string;
+  kind: DeliverableKind;
+  title: string;
+  url: string | null;
+  notes: string | null;
+  created_at: string;
+}
+const KIND_ICON: Record<DeliverableKind, typeof LinkIcon> = {
+  link: LinkIcon,
+  file: FileText,
+  credentials: Key,
+  documentation: BookOpen,
+  training: GraduationCap,
+  other: MoreHorizontal,
+};
 
 interface Props {
   projectId: string;
@@ -17,6 +50,8 @@ interface Props {
   finalReviewText: string | null;
   productionReleasedAt: string | null;
   productionUrl: string | null;
+  deliveryConfirmedAt: string | null;
+  deliveryNotes: string | null;
   clientEmail: string;
   finalAmountCents: number;
   hasPendingFinalProof: boolean;
@@ -33,6 +68,17 @@ export function PreviewReviewCard(p: Props) {
   const [rating, setRating] = useState<number>(p.finalRating ?? 0);
   const [hoverRating, setHoverRating] = useState(0);
   const [reviewText, setReviewText] = useState(p.finalReviewText ?? "");
+  const [deliverables, setDeliverables] = useState<Deliverable[]>([]);
+
+  useEffect(() => {
+    if (!p.finalPaid) return;
+    supabase
+      .from("project_deliverables")
+      .select("id, kind, title, url, notes, created_at")
+      .eq("project_id", p.projectId)
+      .order("created_at", { ascending: false })
+      .then(({ data }) => setDeliverables((data as Deliverable[]) ?? []));
+  }, [p.projectId, p.finalPaid, p.deliveryConfirmedAt]);
 
   const canApprovePreview = p.projectStatus === "in_review" && !p.previewApprovedAt;
   const canSubmitFinalReview = p.previewApprovedAt && p.finalPaid && !p.finalRating;
@@ -261,6 +307,66 @@ export function PreviewReviewCard(p: Props) {
               </Button>
             </a>
           )}
+        </div>
+      )}
+
+      {/* Deliverables (received files/links/credentials from team) */}
+      {p.finalPaid && deliverables.length > 0 && (
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-3">
+          <div className="flex items-center gap-2">
+            <Package className="h-4 w-4 text-emerald-600" />
+            <span className="text-sm font-bold">
+              {p.deliveryConfirmedAt
+                ? ar ? "🎉 تم تسليم مشروعك بنجاح" : "🎉 Your project has been delivered"
+                : ar ? "ملفات وروابط مشروعك" : "Your project assets"}
+            </span>
+          </div>
+          {p.deliveryConfirmedAt && (
+            <p className="text-xs text-muted-foreground">
+              {ar ? "تاريخ التسليم: " : "Delivered on: "}
+              {new Date(p.deliveryConfirmedAt).toLocaleString(ar ? "ar-EG" : undefined)}
+            </p>
+          )}
+          {p.deliveryNotes && (
+            <p className="text-sm italic text-muted-foreground border-s-2 border-emerald-500/40 ps-3">
+              "{p.deliveryNotes}"
+            </p>
+          )}
+          <div className="space-y-2">
+            {deliverables.map((d) => {
+              const Icon = KIND_ICON[d.kind];
+              const kindLabel = ar
+                ? { link: "رابط", file: "ملف", credentials: "بيانات دخول", documentation: "توثيق", training: "تدريب", other: "آخر" }[d.kind]
+                : d.kind;
+              return (
+                <div key={d.id} className="rounded-lg bg-background/60 p-3 flex items-start gap-3">
+                  <div className="grid h-9 w-9 place-items-center rounded-md bg-emerald-500/10 shrink-0">
+                    <Icon className="h-4 w-4 text-emerald-600" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-semibold">{d.title}</span>
+                      <Badge variant="outline" className="text-[10px]">{kindLabel}</Badge>
+                    </div>
+                    {d.url && (
+                      <a
+                        href={d.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-1 break-all"
+                      >
+                        <ExternalLink className="h-3 w-3 shrink-0" />
+                        <span className="truncate max-w-[260px]">{d.url}</span>
+                      </a>
+                    )}
+                    {d.notes && (
+                      <p className="text-xs text-muted-foreground mt-1">{d.notes}</p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

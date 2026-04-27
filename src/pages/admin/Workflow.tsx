@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { PaymentProofsReview } from "@/components/admin/PaymentProofsReview";
 import { AssignTaskCard } from "@/components/admin/AssignTaskCard";
 import { ProductionReleaseCard } from "@/components/admin/ProductionReleaseCard";
+import { DeliveryHandoverCard } from "@/components/admin/DeliveryHandoverCard";
 
 type ProjectStatus =
   | "awaiting_deposit" | "pending_assignment" | "in_progress"
@@ -38,6 +39,8 @@ interface ProjectRow {
   final_review_text: string | null;
   production_released_at: string | null;
   production_url: string | null;
+  delivery_confirmed_at: string | null;
+  delivery_notes: string | null;
 }
 
 interface LeadRow {
@@ -329,16 +332,24 @@ export default function AdminWorkflow() {
             />
           )}
           {active.key === "delivery" && (
-            <ProductionReleaseCard
-              mode="delivery"
-              projects={projects.filter(
-                (p) =>
-                  p.status === "awaiting_final_payment" ||
-                  p.status === "delivered" ||
-                  (p.preview_approved_at && !p.production_released_at)
-              )}
-              onChanged={loadData}
-            />
+            <>
+              <DeliveryHandoverCard
+                projects={projects.filter(
+                  (p) => p.preview_approved_at && p.final_paid,
+                )}
+                onChanged={loadData}
+              />
+              <ProductionReleaseCard
+                mode="delivery"
+                projects={projects.filter(
+                  (p) =>
+                    p.status === "awaiting_final_payment" ||
+                    p.status === "delivered" ||
+                    (p.preview_approved_at && !p.production_released_at)
+                )}
+                onChanged={loadData}
+              />
+            </>
           )}
 
           {/* Live alerts */}

@@ -41,6 +41,8 @@ interface ClientProject {
   final_review_text: string | null;
   production_released_at: string | null;
   production_url: string | null;
+  delivery_confirmed_at: string | null;
+  delivery_notes: string | null;
 }
 
 const JOURNEY: { status: ProjectStatus; icon: typeof Circle }[] = [
@@ -111,7 +113,7 @@ export default function ClientDashboard() {
     const [projRes, proofRes] = await Promise.all([
       supabase
         .from("projects")
-        .select("id, title, status, deadline, total_amount_cents, deposit_paid, final_paid, created_at, delivered_at, preview_url, preview_approved_at, final_rating, final_review_text, production_released_at, production_url")
+        .select("id, title, status, deadline, total_amount_cents, deposit_paid, final_paid, created_at, delivered_at, preview_url, preview_approved_at, final_rating, final_review_text, production_released_at, production_url, delivery_confirmed_at, delivery_notes")
         .order("created_at", { ascending: false }),
       supabase
         .from("payment_proofs")
@@ -302,6 +304,8 @@ export default function ClientDashboard() {
                       finalReviewText={p.final_review_text}
                       productionReleasedAt={p.production_released_at}
                       productionUrl={p.production_url}
+                      deliveryConfirmedAt={p.delivery_confirmed_at}
+                      deliveryNotes={p.delivery_notes}
                       clientEmail={me.email}
                       finalAmountCents={finalAmountCents}
                       hasPendingFinalProof={hasPendingFinalProof}

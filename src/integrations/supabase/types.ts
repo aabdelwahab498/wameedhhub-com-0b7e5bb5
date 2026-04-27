@@ -434,6 +434,42 @@ export type Database = {
           },
         ]
       }
+      project_deliverables: {
+        Row: {
+          added_by: string | null
+          added_by_name: string | null
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["deliverable_kind"]
+          notes: string | null
+          project_id: string
+          title: string
+          url: string | null
+        }
+        Insert: {
+          added_by?: string | null
+          added_by_name?: string | null
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["deliverable_kind"]
+          notes?: string | null
+          project_id: string
+          title: string
+          url?: string | null
+        }
+        Update: {
+          added_by?: string | null
+          added_by_name?: string | null
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["deliverable_kind"]
+          notes?: string | null
+          project_id?: string
+          title?: string
+          url?: string | null
+        }
+        Relationships: []
+      }
       project_status_log: {
         Row: {
           changed_by: string | null
@@ -480,6 +516,9 @@ export type Database = {
           created_at: string
           deadline: string | null
           delivered_at: string | null
+          delivery_confirmed_at: string | null
+          delivery_confirmed_by: string | null
+          delivery_notes: string | null
           deposit_amount_cents: number
           deposit_paid: boolean
           description: string | null
@@ -510,6 +549,9 @@ export type Database = {
           created_at?: string
           deadline?: string | null
           delivered_at?: string | null
+          delivery_confirmed_at?: string | null
+          delivery_confirmed_by?: string | null
+          delivery_notes?: string | null
           deposit_amount_cents?: number
           deposit_paid?: boolean
           description?: string | null
@@ -540,6 +582,9 @@ export type Database = {
           created_at?: string
           deadline?: string | null
           delivered_at?: string | null
+          delivery_confirmed_at?: string | null
+          delivery_confirmed_by?: string | null
+          delivery_notes?: string | null
           deposit_amount_cents?: number
           deposit_paid?: boolean
           description?: string | null
@@ -897,6 +942,13 @@ export type Database = {
         | "preview_approval"
         | "preview_revision_request"
         | "final_review"
+      deliverable_kind:
+        | "link"
+        | "file"
+        | "credentials"
+        | "documentation"
+        | "training"
+        | "other"
       funnel_status: "draft" | "active" | "archived"
       funnel_step_type: "landing" | "offer" | "checkout" | "thank_you"
       lead_status: "new" | "contacted" | "converted" | "lost"
@@ -1084,6 +1136,14 @@ export const Constants = {
         "preview_approval",
         "preview_revision_request",
         "final_review",
+      ],
+      deliverable_kind: [
+        "link",
+        "file",
+        "credentials",
+        "documentation",
+        "training",
+        "other",
       ],
       funnel_status: ["draft", "active", "archived"],
       funnel_step_type: ["landing", "offer", "checkout", "thank_you"],
