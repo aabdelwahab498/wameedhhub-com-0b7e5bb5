@@ -583,11 +583,12 @@ export const ServiceRequestWizard = () => {
                 { en: "Both web + mobile", ar: "ويب + موبايل" },
                 { en: "Not sure yet", ar: "لسة مش متأكد" },
               ], required: true },
-              { id: "platforms", label: { en: "Target platforms", ar: "المنصات المستهدفة" }, type: "multiselect", options: [
-                { en: "iOS", ar: "iOS" },
-                { en: "Android", ar: "Android" },
-                { en: "Web (desktop)", ar: "ويب (ديسكتوب)" },
-                { en: "Web (mobile responsive)", ar: "ويب (موبايل ريسبونسف)" },
+              { id: "platforms", label: { en: "Primary target platform", ar: "المنصة الأساسية المستهدفة" }, type: "select", options: [
+                { en: "iOS first", ar: "iOS أولاً" },
+                { en: "Android first", ar: "Android أولاً" },
+                { en: "iOS + Android together", ar: "iOS و Android معاً" },
+                { en: "Web (desktop + mobile responsive)", ar: "ويب (ديسكتوب + موبايل)" },
+                { en: "All platforms", ar: "كل المنصات" },
               ], required: true },
               { id: "appIdea", label: { en: "Describe your app idea", ar: "اشرح فكرة التطبيق" }, type: "textarea", required: true, placeholder: { en: "What does the app do? Who is it for?", ar: "التطبيق بيعمل إيه؟ مين جمهوره؟" } },
             ],
