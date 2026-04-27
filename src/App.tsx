@@ -27,6 +27,7 @@ import AdminProjectDetail from "./pages/admin/ProjectDetail.tsx";
 import AdminCampaigns from "./pages/admin/Campaigns.tsx";
 import TeamDashboard from "./pages/team/TeamDashboard.tsx";
 import TeamProjects from "./pages/team/TeamProjects.tsx";
+import TeamProfile from "./pages/team/TeamProfile.tsx";
 import ClientDashboard from "./pages/client/ClientDashboard.tsx";
 import { Navigate } from "react-router-dom";
 
@@ -63,6 +64,7 @@ const App = () => (
               <Route path="/admin/projects/:id" element={<AdminProjectDetail />} />
               <Route path="/team" element={<TeamDashboard />} />
               <Route path="/team/projects" element={<TeamProjects />} />
+              <Route path="/team/profile" element={<TeamProfile />} />
               <Route path="/client" element={<ClientDashboard />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
