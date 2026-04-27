@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { useUserRole } from "@/hooks/use-user-role";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -55,6 +56,7 @@ const STATUS_VARIANTS: Record<ProjectStatus, string> = {
 
 export default function AdminProjects() {
   const { t } = useI18n();
+  const { isAdmin, userId, loading: roleLoading } = useUserRole();
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
@@ -80,14 +82,28 @@ export default function AdminProjects() {
         .order("created_at", { ascending: false }),
       supabase.from("teams").select("id, name, color").order("name"),
     ]);
-    setProjects((projRes.data as ProjectRow[]) ?? []);
+    let projectRows = (projRes.data as ProjectRow[]) ?? [];
+
+    // For non-admin team members: only show projects where the user is assigned to a task
+    if (!isAdmin && userId) {
+      const { data: myTasks } = await supabase
+        .from("tasks")
+        .select("project_id")
+        .eq("assigned_to", userId);
+      const assignedIds = new Set((myTasks ?? []).map((t) => t.project_id));
+      projectRows = projectRows.filter((p) => assignedIds.has(p.id));
+    }
+
+    setProjects(projectRows);
     setTeams(teamRes.data ?? []);
     setLoading(false);
   };
 
   useEffect(() => {
+    if (roleLoading) return;
     load();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roleLoading, isAdmin, userId]);
 
   const filtered = projects.filter((p) => {
     if (statusFilter !== "all" && p.status !== statusFilter) return false;
