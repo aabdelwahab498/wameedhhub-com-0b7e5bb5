@@ -110,6 +110,39 @@ export type Database = {
         }
         Relationships: []
       }
+      client_reviews: {
+        Row: {
+          client_email: string
+          client_user_id: string | null
+          comment: string | null
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["client_review_kind"]
+          project_id: string
+          rating: number | null
+        }
+        Insert: {
+          client_email: string
+          client_user_id?: string | null
+          comment?: string | null
+          created_at?: string
+          id?: string
+          kind: Database["public"]["Enums"]["client_review_kind"]
+          project_id: string
+          rating?: number | null
+        }
+        Update: {
+          client_email?: string
+          client_user_id?: string | null
+          comment?: string | null
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["client_review_kind"]
+          project_id?: string
+          rating?: number | null
+        }
+        Relationships: []
+      }
       funnel_services: {
         Row: {
           funnel_id: string
@@ -451,9 +484,18 @@ export type Database = {
           deposit_paid: boolean
           description: string | null
           final_paid: boolean
+          final_rating: number | null
+          final_review_at: string | null
+          final_review_text: string | null
           id: string
           last_status_change_at: string
           lead_id: string | null
+          preview_approved_at: string | null
+          preview_approved_by: string | null
+          preview_url: string | null
+          production_released_at: string | null
+          production_released_by: string | null
+          production_url: string | null
           service_id: string | null
           status: Database["public"]["Enums"]["project_status"]
           team_id: string | null
@@ -472,9 +514,18 @@ export type Database = {
           deposit_paid?: boolean
           description?: string | null
           final_paid?: boolean
+          final_rating?: number | null
+          final_review_at?: string | null
+          final_review_text?: string | null
           id?: string
           last_status_change_at?: string
           lead_id?: string | null
+          preview_approved_at?: string | null
+          preview_approved_by?: string | null
+          preview_url?: string | null
+          production_released_at?: string | null
+          production_released_by?: string | null
+          production_url?: string | null
           service_id?: string | null
           status?: Database["public"]["Enums"]["project_status"]
           team_id?: string | null
@@ -493,9 +544,18 @@ export type Database = {
           deposit_paid?: boolean
           description?: string | null
           final_paid?: boolean
+          final_rating?: number | null
+          final_review_at?: string | null
+          final_review_text?: string | null
           id?: string
           last_status_change_at?: string
           lead_id?: string | null
+          preview_approved_at?: string | null
+          preview_approved_by?: string | null
+          preview_url?: string | null
+          production_released_at?: string | null
+          production_released_by?: string | null
+          production_url?: string | null
           service_id?: string | null
           status?: Database["public"]["Enums"]["project_status"]
           team_id?: string | null
@@ -833,6 +893,10 @@ export type Database = {
         | "linkedin"
         | "other"
       app_role: "admin" | "client" | "team_member"
+      client_review_kind:
+        | "preview_approval"
+        | "preview_revision_request"
+        | "final_review"
       funnel_status: "draft" | "active" | "archived"
       funnel_step_type: "landing" | "offer" | "checkout" | "thank_you"
       lead_status: "new" | "contacted" | "converted" | "lost"
@@ -1016,6 +1080,11 @@ export const Constants = {
         "other",
       ],
       app_role: ["admin", "client", "team_member"],
+      client_review_kind: [
+        "preview_approval",
+        "preview_revision_request",
+        "final_review",
+      ],
       funnel_status: ["draft", "active", "archived"],
       funnel_step_type: ["landing", "offer", "checkout", "thank_you"],
       lead_status: ["new", "contacted", "converted", "lost"],
