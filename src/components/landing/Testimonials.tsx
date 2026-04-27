@@ -33,14 +33,7 @@ interface Testimonial {
   rating?: number | null;
 }
 
-const TONES = [
-  "bg-pastel-blue",
-  "bg-pastel-violet",
-  "bg-pastel-yellow",
-  "bg-pastel-pink",
-  "bg-pastel-green",
-  "bg-pastel-peach",
-];
+const TONES = ["bg-pastel-blue", "bg-pastel-violet", "bg-pastel-yellow"];
 
 const PLATFORM_ICON: Record<Platform, typeof Facebook> = {
   facebook: Facebook,
