@@ -72,6 +72,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
             <WhatsAppFloat />
+            <WamdahAssistant />
           </BrowserRouter>
         </TooltipProvider>
       </I18nProvider>
