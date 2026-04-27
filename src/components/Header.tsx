@@ -60,7 +60,7 @@ export const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl">
-      <div className="container flex h-20 items-center justify-between gap-4">
+      <div className="container flex min-h-24 items-center justify-between gap-4 py-3">
         <div className="flex flex-col items-start gap-2">
           <Link to="/" className="flex items-center gap-1">
             <img
