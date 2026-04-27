@@ -12,13 +12,13 @@ export const Philosophy = () => {
   ];
 
   return (
-    <section className="py-20 lg:py-28">
+    <section className="py-12 sm:py-20 lg:py-28">
       <div className="container">
         {/* Top split: text + portrait */}
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center mb-20">
+        <div className="grid lg:grid-cols-2 gap-8 sm:gap-10 lg:gap-16 items-center mb-12 sm:mb-20">
           <div>
-            <h2 className="text-4xl lg:text-5xl mb-6">{t("philosophy.title")}</h2>
-            <p className="text-lg text-foreground/70 leading-relaxed">{t("philosophy.body")}</p>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl mb-4 sm:mb-6">{t("philosophy.title")}</h2>
+            <p className="text-base sm:text-lg text-foreground/70 leading-relaxed">{t("philosophy.body")}</p>
           </div>
           <div className="relative">
             <div className="rounded-3xl overflow-hidden bg-pastel-yellow">
@@ -39,12 +39,12 @@ export const Philosophy = () => {
         </div>
 
         {/* Difference grid */}
-        <h2 className="text-center text-4xl lg:text-5xl mb-12">{t("diff.title")}</h2>
-        <div className="grid md:grid-cols-3 gap-5">
+        <h2 className="text-center text-3xl sm:text-4xl lg:text-5xl mb-8 sm:mb-12">{t("diff.title")}</h2>
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
           {diff.map((d, i) => (
-            <div key={i} className="rounded-2xl bg-card border border-border p-6 shadow-card">
-              <d.icon className="h-6 w-6 text-foreground/70 mb-4" />
-              <h3 className="text-lg mb-2">{d.title}</h3>
+            <div key={i} className="rounded-2xl bg-card border border-border p-5 sm:p-6 shadow-card">
+              <d.icon className="h-6 w-6 text-foreground/70 mb-3 sm:mb-4" />
+              <h3 className="text-base sm:text-lg mb-2">{d.title}</h3>
               <p className="text-sm text-foreground/70 leading-relaxed">{d.body}</p>
             </div>
           ))}

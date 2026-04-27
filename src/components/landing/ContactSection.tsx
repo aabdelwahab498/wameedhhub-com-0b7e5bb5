@@ -46,16 +46,16 @@ export const ContactSection = () => {
   };
 
   return (
-    <section id="contact" className="py-20 lg:py-28">
+    <section id="contact" className="py-12 sm:py-20 lg:py-28">
       <div className="container max-w-2xl">
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center rounded-full bg-secondary px-5 py-1.5 text-sm font-semibold text-primary mb-6">
+        <div className="text-center mb-8 sm:mb-10">
+          <div className="inline-flex items-center rounded-full bg-secondary px-4 sm:px-5 py-1.5 text-xs sm:text-sm font-semibold text-primary mb-4 sm:mb-6">
             {t("contact.eyebrow")}
           </div>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl mb-5 leading-[1.05]">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl mb-4 sm:mb-5 leading-[1.05]">
             {t("contact.title")}
           </h2>
-          <p className="text-lg text-foreground/70 max-w-xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg text-foreground/70 max-w-xl mx-auto leading-relaxed">
             {t("contact.subtitle")}
           </p>
         </div>
