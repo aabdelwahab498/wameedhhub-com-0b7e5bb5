@@ -21,6 +21,7 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
   const { theme, toggle } = useTheme();
   const { t, lang, setLang } = useI18n();
   const [checking, setChecking] = useState(true);
+  const [allowed, setAllowed] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [unread, setUnread] = useState(0);
 
@@ -32,13 +33,23 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
         navigate("/auth", { replace: true });
         return;
       }
+      const uid = sess.session.user.id;
       const { data: roles } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", sess.session.user.id);
+        .eq("user_id", uid);
       const admin = roles?.some((r) => r.role === "admin") ?? false;
+      let teamMember = roles?.some((r) => r.role === "team_member") ?? false;
+      if (!admin && !teamMember) {
+        const { count } = await supabase
+          .from("team_members")
+          .select("*", { count: "exact", head: true })
+          .eq("user_id", uid);
+        teamMember = (count ?? 0) > 0;
+      }
       if (!mounted) return;
       setIsAdmin(admin);
+      setAllowed(admin || teamMember);
       setChecking(false);
 
       if (admin) {
@@ -64,7 +75,7 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
     return <div className="min-h-screen grid place-items-center text-muted-foreground">{t("admin.loading")}</div>;
   }
 
-  if (!isAdmin) {
+  if (!allowed) {
     return (
       <div className="min-h-screen grid place-items-center px-4">
         <div className="rounded-2xl bg-card border border-border p-8 text-center max-w-md">
@@ -82,7 +93,7 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
-        <AdminSidebar />
+        <AdminSidebar isAdmin={isAdmin} />
         <div className="flex-1 flex flex-col min-w-0">
           <header className="h-14 border-b border-border bg-card/50 backdrop-blur-md flex items-center px-3 sm:px-4 gap-1 sm:gap-2 sticky top-0 z-10">
             <SidebarTrigger />
