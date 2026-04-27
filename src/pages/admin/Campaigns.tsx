@@ -40,7 +40,14 @@ interface Campaign {
   conversions: number;
   creative_url: string | null;
   notes: string | null;
+  manager_id: string | null;
   created_at: string;
+}
+
+interface ManagerOption {
+  user_id: string;
+  email: string;
+  full_name: string | null;
 }
 
 function detectPlatform(url: string): Platform {
