@@ -26,11 +26,11 @@ export const Hero = () => {
               : "bg-white shadow-card"
           }`}>
             <div
-              className="flex flex-col items-center justify-center h-full w-full p-3 sm:p-4 text-center gap-3 sm:gap-4"
+              className="flex flex-col items-center justify-center h-full w-full p-4 sm:p-6 text-center gap-3 sm:gap-5"
               dir={isArabic ? "rtl" : "ltr"}
             >
               <h1
-                className={`text-xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold ${
+                className={`text-lg sm:text-2xl md:text-3xl lg:text-4xl font-extrabold ${
                   isArabic ? "leading-relaxed" : "leading-tight"
                 } ${isDark ? "text-white" : "text-[#0a1f5c]"}`}
               >
@@ -54,22 +54,22 @@ export const Hero = () => {
                   </>
                 )}
               </h1>
-              <div className="flex flex-col items-center gap-2">
+              <div className="flex flex-col items-center gap-2 min-h-0">
                 <img
                   src={wameedhFlameIcon}
                   alt="WAMEEDH Agency"
-                  className="h-36 sm:h-48 md:h-56 lg:h-64 w-auto object-contain"
+                  className="h-24 sm:h-32 md:h-40 lg:h-44 w-auto object-contain"
                 />
                 <div className="flex flex-col items-center leading-none" dir="ltr">
                   <span
-                    className={`font-extrabold tracking-[0.15em] text-lg sm:text-2xl md:text-3xl lg:text-4xl ${
+                    className={`font-extrabold tracking-[0.15em] text-base sm:text-xl md:text-2xl lg:text-3xl ${
                       isDark ? "text-white" : "text-[#0a1f5c]"
                     }`}
                   >
                     WAMEEDH
                   </span>
                   <span
-                    className={`font-medium tracking-[0.4em] text-[10px] sm:text-xs md:text-sm mt-1 ${
+                    className={`font-medium tracking-[0.4em] text-[9px] sm:text-[11px] md:text-xs mt-1 ${
                       isDark ? "text-white" : "text-[#0a1f5c]"
                     }`}
                   >
