@@ -55,20 +55,14 @@ export const Hero = () => {
                 )}
               </h1>
               <div className="flex flex-col items-center gap-0 min-h-0">
-                <div
-                  role="img"
-                  aria-label="WAMEEDH Agency"
-                  className="h-72 sm:h-96 md:h-[30rem] lg:h-[34rem] w-full -mt-8 sm:-mt-12 -mb-4 sm:-mb-6"
+                <img
+                  src={wameedhFlameIcon}
+                  alt="WAMEEDH Agency"
+                  className="h-72 sm:h-96 md:h-[30rem] lg:h-[34rem] w-auto object-contain -mt-8 sm:-mt-12 -mb-4 sm:-mb-6"
                   style={{
-                    backgroundColor: isDark ? "#ffffff" : "#0a1f5c",
-                    WebkitMaskImage: `url(${wameedhFlameMask})`,
-                    maskImage: `url(${wameedhFlameMask})`,
-                    WebkitMaskRepeat: "no-repeat",
-                    maskRepeat: "no-repeat",
-                    WebkitMaskPosition: "center",
-                    maskPosition: "center",
-                    WebkitMaskSize: "contain",
-                    maskSize: "contain",
+                    filter: isDark
+                      ? "none"
+                      : "brightness(0) saturate(100%) invert(10%) sepia(73%) saturate(2476%) hue-rotate(220deg) brightness(35%) contrast(110%)",
                   }}
                 />
                 <div className="flex flex-col items-center leading-none mt-2" dir="ltr">
