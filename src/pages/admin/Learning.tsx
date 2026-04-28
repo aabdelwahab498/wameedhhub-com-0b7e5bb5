@@ -66,7 +66,7 @@ export default function Learning() {
   // form state
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [url, setUrl] = useState("");
+  const [linkEntries, setLinkEntries] = useState<LinkEntry[]>([{ label: "", url: "" }]);
   const [category, setCategory] = useState("other");
   const [resourceType, setResourceType] = useState("other");
   const [coverFile, setCoverFile] = useState<File | null>(null);
