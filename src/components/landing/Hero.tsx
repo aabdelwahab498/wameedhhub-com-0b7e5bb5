@@ -64,7 +64,7 @@ export const Hero = () => {
                     <span className="text-white font-extrabold tracking-[0.15em] text-lg sm:text-2xl md:text-3xl lg:text-4xl">
                       WAMEEDH
                     </span>
-                    <span className="text-white/70 font-medium tracking-[0.4em] text-[10px] sm:text-xs md:text-sm mt-1">
+                    <span className="text-white font-medium tracking-[0.4em] text-[10px] sm:text-xs md:text-sm mt-1">
                       AGENCY
                     </span>
                   </div>
