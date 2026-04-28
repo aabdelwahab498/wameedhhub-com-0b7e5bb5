@@ -54,22 +54,22 @@ export const Hero = () => {
                   </>
                 )}
               </h1>
-              <div className="flex flex-col items-center gap-0 min-h-0">
+              <div className="flex flex-col items-center gap-0 min-h-0 flex-1 w-full justify-center overflow-hidden">
                 <img
                   src={wameedhFlameIcon}
                   alt="WAMEEDH Agency"
-                  className="h-72 sm:h-96 md:h-[30rem] lg:h-[34rem] w-auto object-contain -mt-8 sm:-mt-12 -mb-4 sm:-mb-6"
+                  className="h-44 sm:h-64 md:h-80 lg:h-[22rem] w-auto object-contain -mb-2 sm:-mb-3"
                 />
-                <div className="flex flex-col items-center leading-none mt-2" dir="ltr">
+                <div className="flex flex-col items-center leading-none" dir="ltr">
                   <span
-                    className={`font-extrabold tracking-[0.15em] text-base sm:text-xl md:text-2xl lg:text-3xl ${
+                    className={`font-extrabold tracking-[0.18em] text-2xl sm:text-3xl md:text-4xl lg:text-5xl ${
                       isDark ? "text-white" : "text-[#0a1f5c]"
                     }`}
                   >
                     WAMEEDH
                   </span>
                   <span
-                    className={`font-medium tracking-[0.4em] text-[9px] sm:text-[11px] md:text-xs mt-1 ${
+                    className={`font-medium tracking-[0.45em] text-[11px] sm:text-sm md:text-base lg:text-lg mt-1.5 ${
                       isDark ? "text-white" : "text-[#0a1f5c]"
                     }`}
                   >
