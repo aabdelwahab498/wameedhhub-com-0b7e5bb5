@@ -22,7 +22,7 @@ export const Hero = () => {
         <div className="relative animate-fade-in order-2 lg:order-1">
           <div className={`rounded-3xl overflow-hidden h-[300px] sm:h-[420px] md:h-[500px] lg:h-[560px] flex items-center justify-center transition-all ${
             isDark
-              ? "bg-white/5 backdrop-blur-xl border border-white/10 shadow-elevate"
+              ? "bg-[#201928] border border-white/5 shadow-elevate"
               : "bg-white shadow-card"
           }`}>
             <div
