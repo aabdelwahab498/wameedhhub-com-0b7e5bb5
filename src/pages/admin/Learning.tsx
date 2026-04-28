@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
-import { GraduationCap, Plus, ExternalLink, Trash2, BookOpen, Video, FileText, Mic, Briefcase, Palette, Code, TrendingUp, Sparkles, X } from "lucide-react";
+import { GraduationCap, Plus, ExternalLink, Trash2, BookOpen, Video, FileText, Mic, Briefcase, Palette, Code, TrendingUp, Sparkles, X, Pencil } from "lucide-react";
 
 type LinkEntry = { label: string; url: string };
 
