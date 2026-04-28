@@ -64,12 +64,14 @@ export default function Learning() {
   const [userId, setUserId] = useState<string | null>(null);
 
   // form state
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [linkEntries, setLinkEntries] = useState<LinkEntry[]>([{ label: "", url: "" }]);
   const [category, setCategory] = useState("other");
   const [resourceType, setResourceType] = useState("other");
   const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [existingCoverUrl, setExistingCoverUrl] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const t = (ar: string, en: string) => (isAr ? ar : en);
