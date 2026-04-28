@@ -81,7 +81,7 @@ export default function Learning() {
       .select("*")
       .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
-    else setItems((data ?? []) as Recommendation[]);
+    else setItems((data ?? []) as unknown as Recommendation[]);
     setLoading(false);
   };
 
