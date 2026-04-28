@@ -2,8 +2,7 @@ import { useI18n } from "@/lib/i18n";
 import heroMain from "@/assets/hero-main.jpg";
 import heroLearning from "@/assets/hero-learning.jpg";
 import heroWorkspace from "@/assets/hero-workspace.jpg";
-import wameedhLogoFull from "@/assets/wameedh-logo-full.png";
-import heroTextDark from "@/assets/hero-text-dark.png";
+import wameedhFlameIcon from "@/assets/wameedh-flame-icon.png";
 import { useTheme } from "@/lib/theme";
 
 export const Hero = () => {
@@ -56,13 +55,11 @@ export const Hero = () => {
                 )}
               </h1>
               <div className="flex flex-col items-center gap-2">
-                <div className="h-16 sm:h-24 md:h-28 lg:h-32 overflow-hidden flex items-start justify-center">
-                  <img
-                    src={wameedhLogoFull}
-                    alt="WAMEEDH Agency"
-                    className="h-32 sm:h-48 md:h-56 lg:h-64 w-auto object-contain -mt-2"
-                  />
-                </div>
+                <img
+                  src={wameedhFlameIcon}
+                  alt="WAMEEDH Agency"
+                  className="h-20 sm:h-28 md:h-32 lg:h-36 w-auto object-contain"
+                />
                 <div className="flex flex-col items-center leading-none" dir="ltr">
                   <span
                     className={`font-extrabold tracking-[0.15em] text-lg sm:text-2xl md:text-3xl lg:text-4xl ${
