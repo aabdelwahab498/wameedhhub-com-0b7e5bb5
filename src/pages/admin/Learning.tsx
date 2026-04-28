@@ -117,12 +117,17 @@ export default function Learning() {
       profile.user?.email ||
       null;
 
+    const cleanUrls = linkEntries
+      .map((l) => ({ label: (l.label || "").trim(), url: (l.url || "").trim() }))
+      .filter((l) => l.url);
+
     const { error } = await supabase.from("learning_recommendations").insert({
       user_id: userId,
       author_name,
       title: title.trim(),
       description: description.trim() || null,
-      url: url.trim() || null,
+      url: cleanUrls[0]?.url || null,
+      urls: cleanUrls as never,
       cover_image_url,
       category: category as Recommendation["category"],
       resource_type: resourceType as Recommendation["resource_type"],
@@ -131,7 +136,7 @@ export default function Learning() {
     setSubmitting(false);
     if (error) return toast.error(error.message);
     toast.success(t("تمت الإضافة", "Added!"));
-    setTitle(""); setDescription(""); setUrl(""); setCoverFile(null);
+    setTitle(""); setDescription(""); setLinkEntries([{ label: "", url: "" }]); setCoverFile(null);
     setCategory("other"); setResourceType("other");
     setOpen(false);
     load();
