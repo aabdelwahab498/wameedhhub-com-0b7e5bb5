@@ -58,7 +58,7 @@ export const Hero = () => {
                 <img
                   src={wameedhFlameIcon}
                   alt="WAMEEDH Agency"
-                  className="h-32 sm:h-44 md:h-52 lg:h-60 w-auto object-contain"
+                  className="h-24 sm:h-32 md:h-40 lg:h-44 w-auto object-contain"
                 />
                 <div className="flex flex-col items-center leading-none" dir="ltr">
                   <span
