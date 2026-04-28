@@ -399,6 +399,7 @@ export type Database = {
           title: string
           updated_at: string
           url: string | null
+          urls: Json
           user_id: string
         }
         Insert: {
@@ -412,6 +413,7 @@ export type Database = {
           title: string
           updated_at?: string
           url?: string | null
+          urls?: Json
           user_id: string
         }
         Update: {
@@ -425,6 +427,7 @@ export type Database = {
           title?: string
           updated_at?: string
           url?: string | null
+          urls?: Json
           user_id?: string
         }
         Relationships: []

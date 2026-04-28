@@ -11,7 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
-import { GraduationCap, Plus, ExternalLink, Trash2, BookOpen, Video, FileText, Mic, Briefcase, Palette, Code, TrendingUp, Sparkles } from "lucide-react";
+import { GraduationCap, Plus, ExternalLink, Trash2, BookOpen, Video, FileText, Mic, Briefcase, Palette, Code, TrendingUp, Sparkles, X } from "lucide-react";
+
+type LinkEntry = { label: string; url: string };
 
 type Recommendation = {
   id: string;
@@ -20,6 +22,7 @@ type Recommendation = {
   title: string;
   description: string | null;
   url: string | null;
+  urls: LinkEntry[] | null;
   cover_image_url: string | null;
   category: string;
   resource_type: string;
@@ -63,7 +66,7 @@ export default function Learning() {
   // form state
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [url, setUrl] = useState("");
+  const [linkEntries, setLinkEntries] = useState<LinkEntry[]>([{ label: "", url: "" }]);
   const [category, setCategory] = useState("other");
   const [resourceType, setResourceType] = useState("other");
   const [coverFile, setCoverFile] = useState<File | null>(null);
@@ -78,7 +81,7 @@ export default function Learning() {
       .select("*")
       .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
-    else setItems((data ?? []) as Recommendation[]);
+    else setItems((data ?? []) as unknown as Recommendation[]);
     setLoading(false);
   };
 
@@ -114,12 +117,17 @@ export default function Learning() {
       profile.user?.email ||
       null;
 
+    const cleanUrls = linkEntries
+      .map((l) => ({ label: (l.label || "").trim(), url: (l.url || "").trim() }))
+      .filter((l) => l.url);
+
     const { error } = await supabase.from("learning_recommendations").insert({
       user_id: userId,
       author_name,
       title: title.trim(),
       description: description.trim() || null,
-      url: url.trim() || null,
+      url: cleanUrls[0]?.url || null,
+      urls: cleanUrls as never,
       cover_image_url,
       category: category as Recommendation["category"],
       resource_type: resourceType as Recommendation["resource_type"],
@@ -128,7 +136,7 @@ export default function Learning() {
     setSubmitting(false);
     if (error) return toast.error(error.message);
     toast.success(t("تمت الإضافة", "Added!"));
-    setTitle(""); setDescription(""); setUrl(""); setCoverFile(null);
+    setTitle(""); setDescription(""); setLinkEntries([{ label: "", url: "" }]); setCoverFile(null);
     setCategory("other"); setResourceType("other");
     setOpen(false);
     load();
@@ -197,9 +205,51 @@ export default function Learning() {
                 <Label>{t("الوصف", "Description")}</Label>
                 <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
               </div>
-              <div>
-                <Label>{t("الرابط", "Link / URL")}</Label>
-                <Input type="url" placeholder="https://..." value={url} onChange={(e) => setUrl(e.target.value)} />
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label>{t("الروابط", "Links")}</Label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setLinkEntries((prev) => [...prev, { label: "", url: "" }])}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    {t("إضافة رابط", "Add link")}
+                  </Button>
+                </div>
+                {linkEntries.map((entry, idx) => (
+                  <div key={idx} className="flex gap-2 items-center">
+                    <Input
+                      placeholder={t("اسم الرابط (اختياري)", "Label (optional)")}
+                      value={entry.label}
+                      onChange={(e) =>
+                        setLinkEntries((prev) => prev.map((l, i) => (i === idx ? { ...l, label: e.target.value } : l)))
+                      }
+                      className="w-1/3"
+                    />
+                    <Input
+                      type="url"
+                      placeholder="https://..."
+                      value={entry.url}
+                      onChange={(e) =>
+                        setLinkEntries((prev) => prev.map((l, i) => (i === idx ? { ...l, url: e.target.value } : l)))
+                      }
+                      className="flex-1"
+                    />
+                    {linkEntries.length > 1 && (
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => setLinkEntries((prev) => prev.filter((_, i) => i !== idx))}
+                        aria-label="Remove"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -287,14 +337,33 @@ export default function Learning() {
                   {item.description && (
                     <p className="text-sm text-muted-foreground line-clamp-3">{item.description}</p>
                   )}
+                  {(() => {
+                    const allLinks: LinkEntry[] =
+                      Array.isArray(item.urls) && item.urls.length > 0
+                        ? (item.urls as LinkEntry[])
+                        : item.url
+                        ? [{ label: "", url: item.url }]
+                        : [];
+                    if (allLinks.length === 0) return null;
+                    return (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {allLinks.map((l, i) => (
+                          <a
+                            key={i}
+                            href={l.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-primary hover:underline inline-flex items-center gap-1 bg-primary/5 px-2 py-1 rounded-md"
+                          >
+                            {l.label?.trim() || t("افتح", "Open")} <ExternalLink className="h-3 w-3" />
+                          </a>
+                        ))}
+                      </div>
+                    );
+                  })()}
                   <div className="text-xs text-muted-foreground mt-auto pt-2 border-t border-border flex items-center justify-between">
                     <span>{item.author_name || t("عضو الفريق", "Team member")}</span>
                     <div className="flex items-center gap-2">
-                      {item.url && (
-                        <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">
-                          {t("افتح", "Open")} <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
                       {isOwner && (
                         <button onClick={() => handleDelete(item.id)} className="text-destructive hover:opacity-70" aria-label="Delete">
                           <Trash2 className="h-3.5 w-3.5" />
