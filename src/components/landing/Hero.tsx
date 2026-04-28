@@ -21,21 +21,41 @@ export const Hero = () => {
 
       <div className="container grid lg:grid-cols-2 gap-6 sm:gap-10 lg:gap-16 items-center">
         <div className="relative animate-fade-in order-2 lg:order-1">
-          <div className="rounded-3xl overflow-hidden shadow-card bg-white h-[300px] sm:h-[420px] md:h-[500px] lg:h-[560px] flex items-center justify-center">
+          <div className={`rounded-3xl overflow-hidden h-[300px] sm:h-[420px] md:h-[500px] lg:h-[560px] flex items-center justify-center transition-all ${
+            isDark
+              ? "bg-white/5 backdrop-blur-xl border border-white/10 shadow-elevate"
+              : "bg-white shadow-card"
+          }`}>
             {isArabic ? (
               <div className="flex flex-col items-center justify-center h-full w-full p-3 sm:p-4 text-center gap-3 sm:gap-4" dir="rtl">
-                <h1 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold leading-relaxed text-[#0a1f5c]">
-                  أطلق <span className="text-[#2a3eff]">إمكاناتك الكاملة</span>
+                <h1 className={`text-xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold leading-relaxed ${isDark ? "text-white" : "text-[#0a1f5c]"}`}>
+                  أطلق <span className={isDark ? "text-white/90" : "text-[#2a3eff]"}>إمكاناتك الكاملة</span>
                   <br />
-                  نساعدك على بناء <span className="text-[#2a3eff]">الثقة</span>،
+                  نساعدك على بناء <span className={isDark ? "text-white/90" : "text-[#2a3eff]"}>الثقة</span>،
                   <br />
-                  وصقل <span className="text-[#2a3eff]">مهاراتك</span>،
-                  و<span className="text-[#2a3eff]">الازدهار</span>.
+                  وصقل <span className={isDark ? "text-white/90" : "text-[#2a3eff]"}>مهاراتك</span>،
+                  و<span className={isDark ? "text-white/90" : "text-[#2a3eff]"}>الازدهار</span>.
                 </h1>
                 <img
                   src={wameedhLogoFull}
                   alt="WAMEEDH Agency"
                   className="h-32 sm:h-48 md:h-56 lg:h-64 w-auto object-contain"
+                />
+              </div>
+            ) : isDark ? (
+              <div className="flex flex-col items-center justify-center h-full w-full p-3 sm:p-4 text-center gap-3 sm:gap-4">
+                <h1 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold leading-tight text-white">
+                  Unlock your <span className="text-white/80">full potential</span>
+                  <br />
+                  Helping you build <span className="text-white/80">confidence</span>,
+                  <br />
+                  sharpen your <span className="text-white/80">skills</span>,
+                  and <span className="text-white/80">thrive</span>.
+                </h1>
+                <img
+                  src={wameedhLogoFull}
+                  alt="WAMEEDH Agency"
+                  className="h-32 sm:h-48 md:h-56 lg:h-64 w-auto object-contain brightness-0 invert"
                 />
               </div>
             ) : (
