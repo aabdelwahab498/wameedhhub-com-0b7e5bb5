@@ -224,16 +224,18 @@ export default function Learning() {
         "Curated recommendations from the team to grow our skills — courses, books, articles & videos"
       )}
       actions={
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) resetForm(); }}>
           <DialogTrigger asChild>
-            <Button>
+            <Button onClick={() => resetForm()}>
               <Plus className="h-4 w-4" />
               {t("أضف توصية", "Add recommendation")}
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-lg">
+          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>{t("توصية جديدة", "New recommendation")}</DialogTitle>
+              <DialogTitle>
+                {editingId ? t("تعديل التوصية", "Edit recommendation") : t("توصية جديدة", "New recommendation")}
+              </DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
