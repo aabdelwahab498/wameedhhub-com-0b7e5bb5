@@ -205,9 +205,51 @@ export default function Learning() {
                 <Label>{t("الوصف", "Description")}</Label>
                 <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
               </div>
-              <div>
-                <Label>{t("الرابط", "Link / URL")}</Label>
-                <Input type="url" placeholder="https://..." value={url} onChange={(e) => setUrl(e.target.value)} />
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label>{t("الروابط", "Links")}</Label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setLinkEntries((prev) => [...prev, { label: "", url: "" }])}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    {t("إضافة رابط", "Add link")}
+                  </Button>
+                </div>
+                {linkEntries.map((entry, idx) => (
+                  <div key={idx} className="flex gap-2 items-center">
+                    <Input
+                      placeholder={t("اسم الرابط (اختياري)", "Label (optional)")}
+                      value={entry.label}
+                      onChange={(e) =>
+                        setLinkEntries((prev) => prev.map((l, i) => (i === idx ? { ...l, label: e.target.value } : l)))
+                      }
+                      className="w-1/3"
+                    />
+                    <Input
+                      type="url"
+                      placeholder="https://..."
+                      value={entry.url}
+                      onChange={(e) =>
+                        setLinkEntries((prev) => prev.map((l, i) => (i === idx ? { ...l, url: e.target.value } : l)))
+                      }
+                      className="flex-1"
+                    />
+                    {linkEntries.length > 1 && (
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => setLinkEntries((prev) => prev.filter((_, i) => i !== idx))}
+                        aria-label="Remove"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
