@@ -58,9 +58,9 @@ export const Hero = () => {
                 <img
                   src={wameedhFlameIcon}
                   alt="WAMEEDH Agency"
-                  className="h-72 sm:h-96 md:h-[30rem] lg:h-[34rem] w-auto object-contain -my-8 sm:-my-12"
+                  className="h-72 sm:h-96 md:h-[30rem] lg:h-[34rem] w-auto object-contain -mt-8 sm:-mt-12 -mb-4 sm:-mb-6"
                 />
-                <div className="flex flex-col items-center leading-none" dir="ltr">
+                <div className="flex flex-col items-center leading-none mt-2" dir="ltr">
                   <span
                     className={`font-extrabold tracking-[0.15em] text-base sm:text-xl md:text-2xl lg:text-3xl ${
                       isDark ? "text-white" : "text-[#0a1f5c]"
