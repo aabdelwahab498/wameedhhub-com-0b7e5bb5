@@ -11,7 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
-import { GraduationCap, Plus, ExternalLink, Trash2, BookOpen, Video, FileText, Mic, Briefcase, Palette, Code, TrendingUp, Sparkles } from "lucide-react";
+import { GraduationCap, Plus, ExternalLink, Trash2, BookOpen, Video, FileText, Mic, Briefcase, Palette, Code, TrendingUp, Sparkles, X } from "lucide-react";
+
+type LinkEntry = { label: string; url: string };
 
 type Recommendation = {
   id: string;
@@ -20,6 +22,7 @@ type Recommendation = {
   title: string;
   description: string | null;
   url: string | null;
+  urls: LinkEntry[] | null;
   cover_image_url: string | null;
   category: string;
   resource_type: string;
