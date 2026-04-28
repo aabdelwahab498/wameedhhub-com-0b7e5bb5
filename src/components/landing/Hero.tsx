@@ -2,7 +2,7 @@ import { useI18n } from "@/lib/i18n";
 import heroMain from "@/assets/hero-main.jpg";
 import heroLearning from "@/assets/hero-learning.jpg";
 import heroWorkspace from "@/assets/hero-workspace.jpg";
-import wameedhFlameIcon from "@/assets/wameedh-flame-icon.svg";
+import wameedhFlameIcon from "@/assets/wameedh-flame-icon.png";
 import { useTheme } from "@/lib/theme";
 
 export const Hero = () => {
@@ -59,6 +59,11 @@ export const Hero = () => {
                   src={wameedhFlameIcon}
                   alt="WAMEEDH Agency"
                   className="h-72 sm:h-96 md:h-[30rem] lg:h-[34rem] w-auto object-contain -mt-8 sm:-mt-12 -mb-4 sm:-mb-6"
+                  style={{
+                    filter: isDark
+                      ? "none"
+                      : "brightness(0) saturate(100%) invert(11%) sepia(91%) saturate(2156%) hue-rotate(225deg) brightness(95%) contrast(107%)",
+                  }}
                 />
                 <div className="flex flex-col items-center leading-none mt-2" dir="ltr">
                   <span
