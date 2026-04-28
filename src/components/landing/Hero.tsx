@@ -52,13 +52,14 @@ export const Hero = () => {
                   sharpen your <span className="text-white/80">skills</span>,
                   and <span className="text-white/80">thrive</span>.
                 </h1>
-                <div className="flex flex-col items-center gap-1">
-                  <img
-                    src={wameedhLogoFull}
-                    alt="WAMEEDH Agency"
-                    className="h-20 sm:h-28 md:h-32 lg:h-40 w-auto object-contain object-top"
-                    style={{ clipPath: "inset(0 0 38% 0)" }}
-                  />
+                <div className="flex flex-col items-center gap-2">
+                  <div className="h-16 sm:h-24 md:h-28 lg:h-32 overflow-hidden flex items-start justify-center">
+                    <img
+                      src={wameedhLogoFull}
+                      alt="WAMEEDH Agency"
+                      className="h-32 sm:h-48 md:h-56 lg:h-64 w-auto object-contain -mt-2"
+                    />
+                  </div>
                   <div className="flex flex-col items-center leading-none">
                     <span className="text-white font-extrabold tracking-[0.15em] text-lg sm:text-2xl md:text-3xl lg:text-4xl">
                       WAMEEDH
