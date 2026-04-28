@@ -2,7 +2,7 @@ import { useI18n } from "@/lib/i18n";
 import heroMain from "@/assets/hero-main.jpg";
 import heroLearning from "@/assets/hero-learning.jpg";
 import heroWorkspace from "@/assets/hero-workspace.jpg";
-import wameedhFlameMask from "@/assets/wameedh-flame-mask.png";
+import wameedhFlameIcon from "@/assets/wameedh-flame-icon.png";
 import { useTheme } from "@/lib/theme";
 
 export const Hero = () => {
