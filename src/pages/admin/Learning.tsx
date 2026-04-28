@@ -415,7 +415,12 @@ export default function Learning() {
                   <div className="text-xs text-muted-foreground mt-auto pt-2 border-t border-border flex items-center justify-between">
                     <span>{item.author_name || t("عضو الفريق", "Team member")}</span>
                     <div className="flex items-center gap-2">
-                      {isOwner && (
+                      {(isOwner || isAdmin) && (
+                        <button onClick={() => startEdit(item)} className="text-muted-foreground hover:text-primary transition" aria-label="Edit">
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                      {(isOwner || isAdmin) && (
                         <button onClick={() => handleDelete(item.id)} className="text-destructive hover:opacity-70" aria-label="Delete">
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
