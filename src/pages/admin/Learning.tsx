@@ -10,8 +10,9 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useI18n } from "@/lib/i18n";
+import { useUserRole } from "@/hooks/use-user-role";
 import { toast } from "sonner";
-import { GraduationCap, Plus, ExternalLink, Trash2, BookOpen, Video, FileText, Mic, Briefcase, Palette, Code, TrendingUp, Sparkles, X } from "lucide-react";
+import { GraduationCap, Plus, ExternalLink, Trash2, BookOpen, Video, FileText, Mic, Briefcase, Palette, Code, TrendingUp, Sparkles, X, Pencil } from "lucide-react";
 
 type LinkEntry = { label: string; url: string };
 
@@ -56,6 +57,7 @@ const typeIcon = (t: string) => {
 
 export default function Learning() {
   const { lang } = useI18n();
+  const { isAdmin } = useUserRole();
   const isAr = lang === "ar";
   const [items, setItems] = useState<Recommendation[]>([]);
   const [filter, setFilter] = useState<string>("all");
@@ -64,12 +66,14 @@ export default function Learning() {
   const [userId, setUserId] = useState<string | null>(null);
 
   // form state
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [linkEntries, setLinkEntries] = useState<LinkEntry[]>([{ label: "", url: "" }]);
   const [category, setCategory] = useState("other");
   const [resourceType, setResourceType] = useState("other");
   const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [existingCoverUrl, setExistingCoverUrl] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const t = (ar: string, en: string) => (isAr ? ar : en);
@@ -90,13 +94,37 @@ export default function Learning() {
     load();
   }, []);
 
+  const resetForm = () => {
+    setEditingId(null);
+    setTitle(""); setDescription(""); setLinkEntries([{ label: "", url: "" }]); setCoverFile(null);
+    setCategory("other"); setResourceType("other"); setExistingCoverUrl(null);
+  };
+
+  const startEdit = (item: Recommendation) => {
+    setEditingId(item.id);
+    setTitle(item.title);
+    setDescription(item.description ?? "");
+    const links: LinkEntry[] =
+      Array.isArray(item.urls) && item.urls.length > 0
+        ? (item.urls as LinkEntry[])
+        : item.url
+        ? [{ label: "", url: item.url }]
+        : [{ label: "", url: "" }];
+    setLinkEntries(links.length ? links : [{ label: "", url: "" }]);
+    setCategory(item.category);
+    setResourceType(item.resource_type);
+    setCoverFile(null);
+    setExistingCoverUrl(item.cover_image_url);
+    setOpen(true);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userId) return toast.error(t("سجّل الدخول أولاً", "Sign in first"));
     if (!title.trim()) return toast.error(t("العنوان مطلوب", "Title is required"));
     setSubmitting(true);
 
-    let cover_image_url: string | null = null;
+    let cover_image_url: string | null = existingCoverUrl;
     if (coverFile) {
       const ext = coverFile.name.split(".").pop();
       const path = `${userId}/${Date.now()}.${ext}`;
@@ -110,34 +138,47 @@ export default function Learning() {
       cover_image_url = pub.publicUrl;
     }
 
-    const { data: profile } = await supabase.auth.getUser();
-    const author_name =
-      profile.user?.user_metadata?.full_name ||
-      profile.user?.user_metadata?.name ||
-      profile.user?.email ||
-      null;
-
     const cleanUrls = linkEntries
       .map((l) => ({ label: (l.label || "").trim(), url: (l.url || "").trim() }))
       .filter((l) => l.url);
 
-    const { error } = await supabase.from("learning_recommendations").insert({
-      user_id: userId,
-      author_name,
-      title: title.trim(),
-      description: description.trim() || null,
-      url: cleanUrls[0]?.url || null,
-      urls: cleanUrls as never,
-      cover_image_url,
-      category: category as Recommendation["category"],
-      resource_type: resourceType as Recommendation["resource_type"],
-    } as never);
+    let error;
+    if (editingId) {
+      const res = await supabase.from("learning_recommendations").update({
+        title: title.trim(),
+        description: description.trim() || null,
+        url: cleanUrls[0]?.url || null,
+        urls: cleanUrls as never,
+        cover_image_url,
+        category: category as Recommendation["category"],
+        resource_type: resourceType as Recommendation["resource_type"],
+      } as never).eq("id", editingId);
+      error = res.error;
+    } else {
+      const { data: profile } = await supabase.auth.getUser();
+      const author_name =
+        profile.user?.user_metadata?.full_name ||
+        profile.user?.user_metadata?.name ||
+        profile.user?.email ||
+        null;
+      const res = await supabase.from("learning_recommendations").insert({
+        user_id: userId,
+        author_name,
+        title: title.trim(),
+        description: description.trim() || null,
+        url: cleanUrls[0]?.url || null,
+        urls: cleanUrls as never,
+        cover_image_url,
+        category: category as Recommendation["category"],
+        resource_type: resourceType as Recommendation["resource_type"],
+      } as never);
+      error = res.error;
+    }
 
     setSubmitting(false);
     if (error) return toast.error(error.message);
-    toast.success(t("تمت الإضافة", "Added!"));
-    setTitle(""); setDescription(""); setLinkEntries([{ label: "", url: "" }]); setCoverFile(null);
-    setCategory("other"); setResourceType("other");
+    toast.success(editingId ? t("تم التحديث", "Updated!") : t("تمت الإضافة", "Added!"));
+    resetForm();
     setOpen(false);
     load();
   };
@@ -185,16 +226,18 @@ export default function Learning() {
         "Curated recommendations from the team to grow our skills — courses, books, articles & videos"
       )}
       actions={
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) resetForm(); }}>
           <DialogTrigger asChild>
-            <Button>
+            <Button onClick={() => resetForm()}>
               <Plus className="h-4 w-4" />
               {t("أضف توصية", "Add recommendation")}
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-lg">
+          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>{t("توصية جديدة", "New recommendation")}</DialogTitle>
+              <DialogTitle>
+                {editingId ? t("تعديل التوصية", "Edit recommendation") : t("توصية جديدة", "New recommendation")}
+              </DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
@@ -277,10 +320,18 @@ export default function Learning() {
               </div>
               <div>
                 <Label>{t("صورة غلاف (اختياري)", "Cover image (optional)")}</Label>
+                {existingCoverUrl && !coverFile && (
+                  <div className="mb-2 flex items-center gap-2">
+                    <img src={existingCoverUrl} alt="cover" className="h-14 w-20 rounded object-cover border" />
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setExistingCoverUrl(null)}>
+                      {t("إزالة", "Remove")}
+                    </Button>
+                  </div>
+                )}
                 <Input type="file" accept="image/*" onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)} />
               </div>
               <Button type="submit" disabled={submitting} className="w-full">
-                {submitting ? t("جارٍ الحفظ...", "Saving...") : t("حفظ", "Save")}
+                {submitting ? t("جارٍ الحفظ...", "Saving...") : editingId ? t("تحديث", "Update") : t("حفظ", "Save")}
               </Button>
             </form>
           </DialogContent>
@@ -364,7 +415,12 @@ export default function Learning() {
                   <div className="text-xs text-muted-foreground mt-auto pt-2 border-t border-border flex items-center justify-between">
                     <span>{item.author_name || t("عضو الفريق", "Team member")}</span>
                     <div className="flex items-center gap-2">
-                      {isOwner && (
+                      {(isOwner || isAdmin) && (
+                        <button onClick={() => startEdit(item)} className="text-muted-foreground hover:text-primary transition" aria-label="Edit">
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                      {(isOwner || isAdmin) && (
                         <button onClick={() => handleDelete(item.id)} className="text-destructive hover:opacity-70" aria-label="Delete">
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
