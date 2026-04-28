@@ -60,7 +60,7 @@ export const Hero = () => {
                   alt="WAMEEDH Agency"
                   className="h-44 sm:h-64 md:h-80 lg:h-[22rem] w-auto object-contain -mb-2 sm:-mb-3"
                 />
-                <div className="flex flex-col items-center leading-none" dir="ltr">
+                <div className="flex flex-col items-center leading-none translate-x-2 sm:translate-x-3 md:translate-x-4" dir="ltr">
                   <span
                     className={`font-extrabold tracking-[0.18em] text-2xl sm:text-3xl md:text-4xl lg:text-5xl ${
                       isDark ? "text-white" : "text-[#0a1f5c]"
