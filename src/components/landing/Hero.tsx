@@ -62,7 +62,7 @@ export const Hero = () => {
                   style={{
                     filter: isDark
                       ? "none"
-                      : "brightness(0) saturate(100%) invert(10%) sepia(73%) saturate(2476%) hue-rotate(220deg) brightness(35%) contrast(110%)",
+                      : "brightness(0) saturate(100%) invert(11%) sepia(91%) saturate(2156%) hue-rotate(225deg) brightness(95%) contrast(107%)",
                   }}
                 />
                 <div className="flex flex-col items-center leading-none mt-2" dir="ltr">
