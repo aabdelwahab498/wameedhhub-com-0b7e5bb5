@@ -92,13 +92,37 @@ export default function Learning() {
     load();
   }, []);
 
+  const resetForm = () => {
+    setEditingId(null);
+    setTitle(""); setDescription(""); setLinkEntries([{ label: "", url: "" }]); setCoverFile(null);
+    setCategory("other"); setResourceType("other"); setExistingCoverUrl(null);
+  };
+
+  const startEdit = (item: Recommendation) => {
+    setEditingId(item.id);
+    setTitle(item.title);
+    setDescription(item.description ?? "");
+    const links: LinkEntry[] =
+      Array.isArray(item.urls) && item.urls.length > 0
+        ? (item.urls as LinkEntry[])
+        : item.url
+        ? [{ label: "", url: item.url }]
+        : [{ label: "", url: "" }];
+    setLinkEntries(links.length ? links : [{ label: "", url: "" }]);
+    setCategory(item.category);
+    setResourceType(item.resource_type);
+    setCoverFile(null);
+    setExistingCoverUrl(item.cover_image_url);
+    setOpen(true);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userId) return toast.error(t("سجّل الدخول أولاً", "Sign in first"));
     if (!title.trim()) return toast.error(t("العنوان مطلوب", "Title is required"));
     setSubmitting(true);
 
-    let cover_image_url: string | null = null;
+    let cover_image_url: string | null = existingCoverUrl;
     if (coverFile) {
       const ext = coverFile.name.split(".").pop();
       const path = `${userId}/${Date.now()}.${ext}`;
@@ -112,34 +136,47 @@ export default function Learning() {
       cover_image_url = pub.publicUrl;
     }
 
-    const { data: profile } = await supabase.auth.getUser();
-    const author_name =
-      profile.user?.user_metadata?.full_name ||
-      profile.user?.user_metadata?.name ||
-      profile.user?.email ||
-      null;
-
     const cleanUrls = linkEntries
       .map((l) => ({ label: (l.label || "").trim(), url: (l.url || "").trim() }))
       .filter((l) => l.url);
 
-    const { error } = await supabase.from("learning_recommendations").insert({
-      user_id: userId,
-      author_name,
-      title: title.trim(),
-      description: description.trim() || null,
-      url: cleanUrls[0]?.url || null,
-      urls: cleanUrls as never,
-      cover_image_url,
-      category: category as Recommendation["category"],
-      resource_type: resourceType as Recommendation["resource_type"],
-    } as never);
+    let error;
+    if (editingId) {
+      const res = await supabase.from("learning_recommendations").update({
+        title: title.trim(),
+        description: description.trim() || null,
+        url: cleanUrls[0]?.url || null,
+        urls: cleanUrls as never,
+        cover_image_url,
+        category: category as Recommendation["category"],
+        resource_type: resourceType as Recommendation["resource_type"],
+      } as never).eq("id", editingId);
+      error = res.error;
+    } else {
+      const { data: profile } = await supabase.auth.getUser();
+      const author_name =
+        profile.user?.user_metadata?.full_name ||
+        profile.user?.user_metadata?.name ||
+        profile.user?.email ||
+        null;
+      const res = await supabase.from("learning_recommendations").insert({
+        user_id: userId,
+        author_name,
+        title: title.trim(),
+        description: description.trim() || null,
+        url: cleanUrls[0]?.url || null,
+        urls: cleanUrls as never,
+        cover_image_url,
+        category: category as Recommendation["category"],
+        resource_type: resourceType as Recommendation["resource_type"],
+      } as never);
+      error = res.error;
+    }
 
     setSubmitting(false);
     if (error) return toast.error(error.message);
-    toast.success(t("تمت الإضافة", "Added!"));
-    setTitle(""); setDescription(""); setLinkEntries([{ label: "", url: "" }]); setCoverFile(null);
-    setCategory("other"); setResourceType("other");
+    toast.success(editingId ? t("تم التحديث", "Updated!") : t("تمت الإضافة", "Added!"));
+    resetForm();
     setOpen(false);
     load();
   };
