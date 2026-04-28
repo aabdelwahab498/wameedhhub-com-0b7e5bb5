@@ -54,11 +54,11 @@ export const Hero = () => {
                   </>
                 )}
               </h1>
-              <div className="flex flex-col items-center gap-2 min-h-0">
+              <div className="flex flex-col items-center gap-0 min-h-0">
                 <img
                   src={wameedhFlameIcon}
                   alt="WAMEEDH Agency"
-                  className="h-24 sm:h-32 md:h-40 lg:h-44 w-auto object-contain"
+                  className="h-72 sm:h-96 md:h-[30rem] lg:h-[34rem] w-auto object-contain -my-8 sm:-my-12"
                 />
                 <div className="flex flex-col items-center leading-none" dir="ltr">
                   <span
