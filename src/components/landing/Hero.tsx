@@ -54,7 +54,7 @@ export const Hero = () => {
                   </>
                 )}
               </h1>
-              <div className="flex flex-col items-center gap-0 min-h-0 flex-1 w-full justify-center overflow-hidden">
+              <div className="flex flex-col items-center gap-0 min-h-0 flex-1 w-full justify-center overflow-hidden -translate-x-2 sm:-translate-x-3 md:-translate-x-4">
                 <img
                   src={wameedhFlameIcon}
                   alt="WAMEEDH Agency"
