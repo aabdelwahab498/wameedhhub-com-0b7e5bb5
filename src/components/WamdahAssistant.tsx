@@ -151,6 +151,27 @@ export const WamdahAssistant = () => {
               ))}
             </div>
 
+            {/* YouTube Shorts CTA */}
+            <div className="px-3 pb-2">
+              <button
+                onClick={() =>
+                  window.open(
+                    "https://www.youtube.com/shorts",
+                    "_blank",
+                    "noopener,noreferrer"
+                  )
+                }
+                className="w-full flex items-center justify-center gap-2 text-xs font-bold px-3 py-2 rounded-full text-white shadow-card hover:scale-[1.02] active:scale-[0.98] transition"
+                style={{ backgroundColor: "#FF0000" }}
+              >
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+                  <path d="M17.77 9.5a3.86 3.86 0 0 0-1.86-3.31l-2.1-1.21 1.34-.77a3.86 3.86 0 1 0-3.86-6.69l-7.2 4.16A3.86 3.86 0 0 0 2.23 4.5a3.86 3.86 0 0 0 1.86 3.31l2.1 1.21-1.34.77a3.86 3.86 0 1 0 3.86 6.69l7.2-4.16A3.86 3.86 0 0 0 17.77 9.5z" opacity=".001"/>
+                  <path d="M10 15.5l6-3.5-6-3.5v7zM21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2 26.2 26.2 0 0 0 2 12a26.2 26.2 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26.2 26.2 0 0 0 22 12a26.2 26.2 0 0 0-.4-4.8z"/>
+                </svg>
+                {isAr ? "اعرف حكاياتي على يوتيوب" : "Know my stories on YouTube"}
+              </button>
+            </div>
+
             {/* Input */}
             <form
               onSubmit={(e) => {
