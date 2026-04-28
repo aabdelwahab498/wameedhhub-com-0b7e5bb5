@@ -318,10 +318,18 @@ export default function Learning() {
               </div>
               <div>
                 <Label>{t("صورة غلاف (اختياري)", "Cover image (optional)")}</Label>
+                {existingCoverUrl && !coverFile && (
+                  <div className="mb-2 flex items-center gap-2">
+                    <img src={existingCoverUrl} alt="cover" className="h-14 w-20 rounded object-cover border" />
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setExistingCoverUrl(null)}>
+                      {t("إزالة", "Remove")}
+                    </Button>
+                  </div>
+                )}
                 <Input type="file" accept="image/*" onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)} />
               </div>
               <Button type="submit" disabled={submitting} className="w-full">
-                {submitting ? t("جارٍ الحفظ...", "Saving...") : t("حفظ", "Save")}
+                {submitting ? t("جارٍ الحفظ...", "Saving...") : editingId ? t("تحديث", "Update") : t("حفظ", "Save")}
               </Button>
             </form>
           </DialogContent>
