@@ -404,6 +404,11 @@ export default function Learning() {
                             href={l.url}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={(e) => {
+                              // Force open in top-level window to avoid iframe X-Frame-Options blocks (YouTube, Google, etc.)
+                              e.preventDefault();
+                              window.open(l.url, "_blank", "noopener,noreferrer");
+                            }}
                             className="text-xs text-primary hover:underline inline-flex items-center gap-1 bg-primary/5 px-2 py-1 rounded-md"
                           >
                             {l.label?.trim() || t("افتح", "Open")} <ExternalLink className="h-3 w-3" />
