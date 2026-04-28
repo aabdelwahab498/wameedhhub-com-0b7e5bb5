@@ -337,14 +337,33 @@ export default function Learning() {
                   {item.description && (
                     <p className="text-sm text-muted-foreground line-clamp-3">{item.description}</p>
                   )}
+                  {(() => {
+                    const allLinks: LinkEntry[] =
+                      Array.isArray(item.urls) && item.urls.length > 0
+                        ? (item.urls as LinkEntry[])
+                        : item.url
+                        ? [{ label: "", url: item.url }]
+                        : [];
+                    if (allLinks.length === 0) return null;
+                    return (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {allLinks.map((l, i) => (
+                          <a
+                            key={i}
+                            href={l.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-primary hover:underline inline-flex items-center gap-1 bg-primary/5 px-2 py-1 rounded-md"
+                          >
+                            {l.label?.trim() || t("افتح", "Open")} <ExternalLink className="h-3 w-3" />
+                          </a>
+                        ))}
+                      </div>
+                    );
+                  })()}
                   <div className="text-xs text-muted-foreground mt-auto pt-2 border-t border-border flex items-center justify-between">
                     <span>{item.author_name || t("عضو الفريق", "Team member")}</span>
                     <div className="flex items-center gap-2">
-                      {item.url && (
-                        <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">
-                          {t("افتح", "Open")} <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
                       {isOwner && (
                         <button onClick={() => handleDelete(item.id)} className="text-destructive hover:opacity-70" aria-label="Delete">
                           <Trash2 className="h-3.5 w-3.5" />
