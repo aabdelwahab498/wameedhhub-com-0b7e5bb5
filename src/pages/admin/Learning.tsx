@@ -57,6 +57,7 @@ const typeIcon = (t: string) => {
 
 export default function Learning() {
   const { lang } = useI18n();
+  const { isAdmin } = useUserRole();
   const isAr = lang === "ar";
   const [items, setItems] = useState<Recommendation[]>([]);
   const [filter, setFilter] = useState<string>("all");
