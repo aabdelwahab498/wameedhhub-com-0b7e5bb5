@@ -26,77 +26,62 @@ export const Hero = () => {
               ? "bg-white/5 backdrop-blur-xl border border-white/10 shadow-elevate"
               : "bg-white shadow-card"
           }`}>
-            {isArabic ? (
-              <div className="flex flex-col items-center justify-center h-full w-full p-3 sm:p-4 text-center gap-3 sm:gap-4" dir="rtl">
-                <h1 className={`text-xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold leading-relaxed ${isDark ? "text-white" : "text-[#0a1f5c]"}`}>
-                  أطلق <span className={isDark ? "text-white/90" : "text-[#2a3eff]"}>إمكاناتك الكاملة</span>
-                  <br />
-                  نساعدك على بناء <span className={isDark ? "text-white/90" : "text-[#2a3eff]"}>الثقة</span>،
-                  <br />
-                  وصقل <span className={isDark ? "text-white/90" : "text-[#2a3eff]"}>مهاراتك</span>،
-                  و<span className={isDark ? "text-white/90" : "text-[#2a3eff]"}>الازدهار</span>.
-                </h1>
-                {isDark ? (
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="h-16 sm:h-24 md:h-28 lg:h-32 overflow-hidden flex items-start justify-center">
-                      <img
-                        src={wameedhLogoFull}
-                        alt="WAMEEDH Agency"
-                        className="h-32 sm:h-48 md:h-56 lg:h-64 w-auto object-contain -mt-2"
-                      />
-                    </div>
-                    <div className="flex flex-col items-center leading-none" dir="ltr">
-                      <span className="text-white font-extrabold tracking-[0.15em] text-lg sm:text-2xl md:text-3xl lg:text-4xl">
-                        WAMEEDH
-                      </span>
-                      <span className="text-white font-medium tracking-[0.4em] text-[10px] sm:text-xs md:text-sm mt-1">
-                        AGENCY
-                      </span>
-                    </div>
-                  </div>
+            <div
+              className="flex flex-col items-center justify-center h-full w-full p-3 sm:p-4 text-center gap-3 sm:gap-4"
+              dir={isArabic ? "rtl" : "ltr"}
+            >
+              <h1
+                className={`text-xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold ${
+                  isArabic ? "leading-relaxed" : "leading-tight"
+                } ${isDark ? "text-white" : "text-[#0a1f5c]"}`}
+              >
+                {isArabic ? (
+                  <>
+                    أطلق <span className={isDark ? "text-white/80" : "text-[#2a3eff]"}>إمكاناتك الكاملة</span>
+                    <br />
+                    نساعدك على بناء <span className={isDark ? "text-white/80" : "text-[#2a3eff]"}>الثقة</span>،
+                    <br />
+                    وصقل <span className={isDark ? "text-white/80" : "text-[#2a3eff]"}>مهاراتك</span>،
+                    و<span className={isDark ? "text-white/80" : "text-[#2a3eff]"}>الازدهار</span>.
+                  </>
                 ) : (
+                  <>
+                    Unlock your <span className={isDark ? "text-white/80" : "text-[#2a3eff]"}>full potential</span>
+                    <br />
+                    Helping you build <span className={isDark ? "text-white/80" : "text-[#2a3eff]"}>confidence</span>,
+                    <br />
+                    sharpen your <span className={isDark ? "text-white/80" : "text-[#2a3eff]"}>skills</span>,
+                    and <span className={isDark ? "text-white/80" : "text-[#2a3eff]"}>thrive</span>.
+                  </>
+                )}
+              </h1>
+              <div className="flex flex-col items-center gap-2">
+                <div className="h-16 sm:h-24 md:h-28 lg:h-32 overflow-hidden flex items-start justify-center">
                   <img
                     src={wameedhLogoFull}
                     alt="WAMEEDH Agency"
-                    className="h-32 sm:h-48 md:h-56 lg:h-64 w-auto object-contain"
+                    className="h-32 sm:h-48 md:h-56 lg:h-64 w-auto object-contain -mt-2"
                   />
-                )}
-              </div>
-            ) : isDark ? (
-              <div className="flex flex-col items-center justify-center h-full w-full p-3 sm:p-4 text-center gap-3 sm:gap-4">
-                <h1 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold leading-tight text-white">
-                  Unlock your <span className="text-white/80">full potential</span>
-                  <br />
-                  Helping you build <span className="text-white/80">confidence</span>,
-                  <br />
-                  sharpen your <span className="text-white/80">skills</span>,
-                  and <span className="text-white/80">thrive</span>.
-                </h1>
-                <div className="flex flex-col items-center gap-2">
-                  <div className="h-16 sm:h-24 md:h-28 lg:h-32 overflow-hidden flex items-start justify-center">
-                    <img
-                      src={wameedhLogoFull}
-                      alt="WAMEEDH Agency"
-                      className="h-32 sm:h-48 md:h-56 lg:h-64 w-auto object-contain -mt-2"
-                    />
-                  </div>
-                  <div className="flex flex-col items-center leading-none">
-                    <span className="text-white font-extrabold tracking-[0.15em] text-lg sm:text-2xl md:text-3xl lg:text-4xl">
-                      WAMEEDH
-                    </span>
-                    <span className="text-white font-medium tracking-[0.4em] text-[10px] sm:text-xs md:text-sm mt-1">
-                      AGENCY
-                    </span>
-                  </div>
+                </div>
+                <div className="flex flex-col items-center leading-none" dir="ltr">
+                  <span
+                    className={`font-extrabold tracking-[0.15em] text-lg sm:text-2xl md:text-3xl lg:text-4xl ${
+                      isDark ? "text-white" : "text-[#0a1f5c]"
+                    }`}
+                  >
+                    WAMEEDH
+                  </span>
+                  <span
+                    className={`font-medium tracking-[0.4em] text-[10px] sm:text-xs md:text-sm mt-1 ${
+                      isDark ? "text-white" : "text-[#0a1f5c]"
+                    }`}
+                  >
+                    AGENCY
+                  </span>
                 </div>
               </div>
-            ) : (
-              <img
-                src={heroTextDark}
-                alt={t("hero.title")}
-                className="w-full h-full object-contain p-4"
-              />
-            )}
+            </div>
+
           </div>
         </div>
 
