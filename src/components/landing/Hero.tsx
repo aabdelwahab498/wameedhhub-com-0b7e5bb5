@@ -36,11 +36,31 @@ export const Hero = () => {
                   وصقل <span className={isDark ? "text-white/90" : "text-[#2a3eff]"}>مهاراتك</span>،
                   و<span className={isDark ? "text-white/90" : "text-[#2a3eff]"}>الازدهار</span>.
                 </h1>
-                <img
-                  src={wameedhLogoFull}
-                  alt="WAMEEDH Agency"
-                  className="h-32 sm:h-48 md:h-56 lg:h-64 w-auto object-contain"
-                />
+                {isDark ? (
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="h-16 sm:h-24 md:h-28 lg:h-32 overflow-hidden flex items-start justify-center">
+                      <img
+                        src={wameedhLogoFull}
+                        alt="WAMEEDH Agency"
+                        className="h-32 sm:h-48 md:h-56 lg:h-64 w-auto object-contain -mt-2"
+                      />
+                    </div>
+                    <div className="flex flex-col items-center leading-none" dir="ltr">
+                      <span className="text-white font-extrabold tracking-[0.15em] text-lg sm:text-2xl md:text-3xl lg:text-4xl">
+                        WAMEEDH
+                      </span>
+                      <span className="text-white font-medium tracking-[0.4em] text-[10px] sm:text-xs md:text-sm mt-1">
+                        AGENCY
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <img
+                    src={wameedhLogoFull}
+                    alt="WAMEEDH Agency"
+                    className="h-32 sm:h-48 md:h-56 lg:h-64 w-auto object-contain"
+                  />
+                )}
               </div>
             ) : isDark ? (
               <div className="flex flex-col items-center justify-center h-full w-full p-3 sm:p-4 text-center gap-3 sm:gap-4">
