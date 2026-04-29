@@ -1751,7 +1751,7 @@ export const ServiceRequestWizard = () => {
                                 </span>
                               )}
                               <div className="text-xs font-semibold">{tr(p.name)}</div>
-                              <div className="text-base font-bold mt-0.5">${tierPrice}</div>
+                              <div className="text-base font-bold mt-0.5">{fmt(tierPrice)}</div>
                               <ul className="mt-1.5 space-y-0.5">
                                 {p.features.slice(0, 2).map((f) => (
                                   <li key={f.en} className="text-[10px] text-foreground/60 flex items-start gap-1">
