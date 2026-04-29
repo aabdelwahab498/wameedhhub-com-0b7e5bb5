@@ -1454,15 +1454,42 @@ export const ServiceRequestWizard = () => {
             </div>
           )}
 
-          {/* Step 2: Dynamic Questions (grouped by section) */}
-          {step === 1 && selectedService && (
+          {/* Step 2: Dynamic Questions (grouped by service, then by section) */}
+          {step === 1 && selectedServices.length > 0 && (
             <div className="space-y-7">
               <div>
-                <h3 className="text-2xl font-semibold mb-1">{ui.detailsTitleA} {tr(selectedService.title)}</h3>
+                <h3 className="text-2xl font-semibold mb-1">
+                  {selectedServices.length > 1
+                    ? (isAr ? "تفاصيل خدماتك" : "Details for your services")
+                    : `${ui.detailsTitleA} ${selectedService ? tr(selectedService.title) : ""}`}
+                </h3>
                 <p className="text-sm text-foreground/60">{ui.detailsDesc}</p>
               </div>
 
-              {fieldSections.map((section) => {
+              {fieldSectionsByService.map((group) => {
+                const svc = SERVICES.find((s) => s.key === group.svcKey)!;
+                const SvcIcon = svc.icon;
+                if (group.sections.length === 0) return null;
+                return (
+                  <div key={group.svcKey} className="space-y-4">
+                    {selectedServices.length > 1 && (
+                      <div className="flex items-center gap-2 px-1">
+                        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                          <SvcIcon className="h-3.5 w-3.5" />
+                        </div>
+                        <h4 className="font-bold text-lg">{tr(svc.title)}</h4>
+                      </div>
+                    )}
+                    {group.sections.map((section) => {
+                const SecIcon = section.icon;
+                return (
+                  <div key={section.title.en} className="rounded-2xl border border-border bg-background/50 p-5">
+                    <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <SecIcon className="h-4 w-4" />
+                      </div>
+                      <h4 className="font-semibold text-base">{tr(section.title)}</h4>
+                    </div>
                 const SecIcon = section.icon;
                 return (
                   <div key={section.title.en} className="rounded-2xl border border-border bg-background/50 p-5">
