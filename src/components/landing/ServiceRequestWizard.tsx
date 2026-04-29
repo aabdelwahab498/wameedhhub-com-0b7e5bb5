@@ -1710,7 +1710,7 @@ export const ServiceRequestWizard = () => {
                             <div className="text-sm text-foreground/60 mt-0.5">{tr(s.desc)}</div>
                             {!active && (
                               <div className="text-xs text-primary mt-2 font-medium">
-                                {ui.from} {fmt(s.basePrice)}
+                                {ui.from} {fmtLocal(localBasePrice(s))}
                               </div>
                             )}
                           </div>
