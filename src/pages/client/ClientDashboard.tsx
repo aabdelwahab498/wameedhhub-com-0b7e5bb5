@@ -91,11 +91,32 @@ const PROOF_STATUS_ICONS: Record<string, typeof Clock> = {
   rejected: XCircle,
 };
 
+interface SubOrderRow {
+  id: string;
+  status: Database["public"]["Enums"]["subscription_order_status"];
+  billing: string;
+  total_amount_cents: number;
+  currency: string;
+  created_at: string;
+  activated_at: string | null;
+  plan: { name_en: string; name_ar: string } | null;
+  market: { name_en: string; name_ar: string } | null;
+}
+
+const SUB_STATUS_STYLES: Record<string, string> = {
+  pending_payment: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  awaiting_review: "bg-blue-500/15 text-blue-700 dark:text-blue-300",
+  active: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  cancelled: "bg-red-500/15 text-red-700 dark:text-red-300",
+  expired: "bg-muted text-muted-foreground",
+};
+
 export default function ClientDashboard() {
   const { t, lang } = useI18n();
   const ar = lang === "ar";
   const [projects, setProjects] = useState<ClientProject[]>([]);
   const [proofs, setProofs] = useState<ProofRow[]>([]);
+  const [subOrders, setSubOrders] = useState<SubOrderRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [proofDialog, setProofDialog] = useState<{
     open: boolean;
@@ -113,7 +134,7 @@ export default function ClientDashboard() {
         name: (sess.session.user.user_metadata?.full_name as string) ?? null,
       });
     }
-    const [projRes, proofRes] = await Promise.all([
+    const [projRes, proofRes, subRes] = await Promise.all([
       supabase
         .from("projects")
         .select("id, title, status, deadline, total_amount_cents, deposit_paid, final_paid, created_at, delivered_at, preview_url, preview_approved_at, final_rating, final_review_text, production_released_at, production_url, delivery_confirmed_at, delivery_notes")
@@ -122,9 +143,14 @@ export default function ClientDashboard() {
         .from("payment_proofs")
         .select("id, project_id, proof_type, payment_method, amount_cents, currency, status, rejection_reason, created_at")
         .order("created_at", { ascending: false }),
+      supabase
+        .from("subscription_orders")
+        .select("id, status, billing, total_amount_cents, currency, created_at, activated_at, plan:pricing_plans(name_en, name_ar), market:pricing_markets(name_en, name_ar)")
+        .order("created_at", { ascending: false }),
     ]);
     setProjects((projRes.data as ClientProject[]) ?? []);
     setProofs((proofRes.data as ProofRow[]) ?? []);
+    setSubOrders((subRes.data as unknown as SubOrderRow[]) ?? []);
     setLoading(false);
   };
 
