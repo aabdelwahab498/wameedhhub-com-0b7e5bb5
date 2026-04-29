@@ -117,20 +117,32 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
     return Array.from(map.entries());
   }, [isAr]);
 
+  const selectedFeatures = useMemo(
+    () => FEATURES.filter((f) => selected[f.id]),
+    [selected],
+  );
+
   const calc = useMemo(() => {
-    const featuresSum = FEATURES.filter((f) => selected[f.id]).reduce(
-      (sum, f) => sum + f.price,
-      0,
-    );
+    const featuresSum = selectedFeatures.reduce((sum, f) => sum + f.price, 0);
     const subtotal = featuresSum;
-    const setup = subtotal * COMPLEXITY[complexity].mult * MARKET[market].mult;
+    const complexityMult = COMPLEXITY[complexity].mult;
+    const marketMult = MARKET[market].mult;
+    const setup = subtotal * complexityMult * marketMult;
     const setupLow = Math.round(setup);
     const setupHigh = Math.round(setup * 1.4);
-    // Monthly = ~10–20% of setup
     const monthlyLow = Math.round(setup * 0.1);
     const monthlyHigh = Math.round(setup * 0.2);
-    return { setupLow, setupHigh, monthlyLow, monthlyHigh, featuresSum };
-  }, [selected, complexity, market]);
+    return {
+      setupLow,
+      setupHigh,
+      monthlyLow,
+      monthlyHigh,
+      featuresSum,
+      subtotal,
+      complexityMult,
+      marketMult,
+    };
+  }, [selectedFeatures, complexity, market]);
 
   const currentMarket = MARKET[market];
 
