@@ -144,7 +144,7 @@ export const Pricing = () => {
               {markets.map((m) => (
                 <button
                   key={m.id}
-                  onClick={() => setMarketId(m.id)}
+                  onClick={() => handleMarketSelect(m.id)}
                   className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                     activeMarketId === m.id
                       ? "bg-primary text-primary-foreground shadow-glow"
