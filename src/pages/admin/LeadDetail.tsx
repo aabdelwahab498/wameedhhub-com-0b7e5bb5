@@ -10,8 +10,16 @@ import { Badge } from "@/components/ui/badge";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Mail, Phone, Calendar, Trash2, Package, CreditCard, ListChecks, Sparkles, MessageCircle } from "lucide-react";
+import { ArrowLeft, Mail, Phone, Calendar, Trash2, Package, CreditCard, ListChecks, Sparkles, MessageCircle, Rocket, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
+
+// Extract a USD/EGP/$ amount from a price string like "$1,200" or "60,000 ج.م"
+function extractAmount(price?: string): { cents: number; currency: string } {
+  if (!price) return { cents: 0, currency: "USD" };
+  const isEgp = /ج\.?م|EGP/i.test(price);
+  const num = parseInt(price.replace(/[^\d]/g, ""), 10) || 0;
+  return { cents: num * 100, currency: isEgp ? "EGP" : "USD" };
+}
 
 type LeadStatus = "new" | "contacted" | "converted" | "lost";
 
