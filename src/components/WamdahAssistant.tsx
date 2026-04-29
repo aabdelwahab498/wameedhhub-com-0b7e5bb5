@@ -159,6 +159,7 @@ export const WamdahAssistant = () => {
   const [input, setInput] = useState("");
   const [businessType, setBusinessType] = useState<string>("");
   const [whatsappNumber, setWhatsappNumber] = useState<string>("");
+  const [messengerUrl, setMessengerUrl] = useState<string>("");
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const isAr = lang === "ar";
@@ -167,11 +168,12 @@ export const WamdahAssistant = () => {
   useEffect(() => {
     supabase
       .from("app_settings")
-      .select("whatsapp_number")
+      .select("whatsapp_number, messenger_url")
       .limit(1)
       .maybeSingle()
       .then(({ data }) => {
         if (data?.whatsapp_number) setWhatsappNumber(data.whatsapp_number);
+        if (data?.messenger_url) setMessengerUrl(data.messenger_url);
       });
   }, []);
 
@@ -371,11 +373,21 @@ export const WamdahAssistant = () => {
                           <MessageCircle className="h-4 w-4" />
                           {isAr ? "كمّل على واتساب" : "Continue on WhatsApp"}
                         </a>
+                      ) : messengerUrl ? (
+                        <a
+                          href={messengerUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 bg-[#0084FF] text-white text-sm font-bold px-4 py-2.5 rounded-full shadow-card hover:scale-105 transition-transform"
+                        >
+                          <MessageCircle className="h-4 w-4" />
+                          {isAr ? "كمّل على ماسنجر" : "Continue on Messenger"}
+                        </a>
                       ) : (
                         <div className="text-[11px] text-muted-foreground bg-muted/60 rounded-lg px-3 py-2 border border-border/60">
                           {isAr
-                            ? "📲 رقم الواتساب هيتفعّل قريباً. انزل لقسم Contact في الصفحة وابعتلنا فورم وهنرد عليك فوراً."
-                            : "📲 WhatsApp will be activated soon. Scroll to the Contact section and send us a message — we'll reply ASAP."}
+                            ? "📲 قنوات التواصل المباشر هتتفعّل قريباً. انزل لقسم Contact في الصفحة وابعتلنا فورم وهنرد عليك فوراً."
+                            : "📲 Direct chat will be activated soon. Scroll to the Contact section and send us a message — we'll reply ASAP."}
                         </div>
                       )}
                     </div>
