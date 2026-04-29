@@ -210,7 +210,10 @@ const detectIntent = (raw: string): { intent: Intent; service?: ServiceKey } => 
 // ============ Main Component ============
 export const WamdahAssistant = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { dir, lang } = useI18n();
+  const geo = useGeoMarket();
+  const [market, setMarket] = useState<MarketCode>(getStoredMarket() || geo.market);
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -221,6 +224,17 @@ export const WamdahAssistant = () => {
 
   const isAr = lang === "ar";
   const hidden = /^\/(admin|team|client|auth)/.test(location.pathname);
+
+  // Sync with geo + manual overrides from elsewhere
+  useEffect(() => { setMarket(geo.market); }, [geo.market]);
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const next = (e as CustomEvent<{ market: MarketCode }>).detail?.market;
+      if (next) setMarket(next);
+    };
+    window.addEventListener("wamdah:market-change", handler as EventListener);
+    return () => window.removeEventListener("wamdah:market-change", handler as EventListener);
+  }, []);
 
   useEffect(() => {
     supabase
@@ -262,7 +276,7 @@ export const WamdahAssistant = () => {
   };
 
   const reply = (userText: string) => {
-    const intent = detectIntent(userText);
+    const { intent, service } = detectIntent(userText);
 
     // Capture business type from free text
     if (intent === "business_type" && !businessType) {
@@ -271,13 +285,34 @@ export const WamdahAssistant = () => {
 
     let answer = "";
     let cta: Msg["cta"] = null;
+    let ctaWizard = false;
 
     switch (intent) {
+      case "start_request":
+        answer = isAr
+          ? "تمام! 🚀 هفتحلك معالج طلب الخدمة. تقدر تختار أكتر من خدمة وكل واحدة ليها 3 باقات (Basic / Pro / Premium) والأسعار بتظهر بعملة سوقك تلقائياً."
+          : "Awesome! 🚀 I'll open the service request wizard. You can pick multiple services, each with 3 tiers (Basic / Pro / Premium), priced automatically in your market currency.";
+        ctaWizard = true;
+        break;
+      case "all_services":
+        answer = buildAllServicesAnswer(market, isAr);
+        ctaWizard = true;
+        break;
+      case "specific_service":
+        if (service) {
+          answer = buildServiceAnswer(service, market, isAr);
+          ctaWizard = true;
+        } else {
+          answer = isAr ? PLANS_AR : PLANS_EN;
+        }
+        break;
       case "plans":
         answer = isAr ? PLANS_AR : PLANS_EN;
+        ctaWizard = true;
         break;
       case "pricing":
-        answer = isAr ? PRICING_AR : PRICING_EN;
+        answer = buildAllServicesAnswer(market, isAr);
+        ctaWizard = true;
         break;
       case "value":
         answer = isAr ? VALUE_AR : VALUE_EN;
@@ -301,14 +336,14 @@ export const WamdahAssistant = () => {
       case "goal_leads":
       case "goal_sales":
         answer = isAr
-          ? `ممتاز! ده بالظبط اللي بتعمله **Growth** ⭐\n\nبتجمع: موقع احترافي + شات بوت AI بيرد على العملاء 24/7 + إعلانات مدارة + أتمتة كاملة لرحلة العميل من أول إعلان لحد ما يدفع.\n\nتحب نكمل التفاصيل على واتساب؟`
-          : `Excellent! That's exactly what **Growth** ⭐ does.\n\nIt combines: pro website + AI chatbot replying 24/7 + managed ads + full automation from first ad to payment.\n\nShall we continue on WhatsApp?`;
+          ? `ممتاز! ده بالظبط اللي بتعمله **Growth** ⭐\n\nبتجمع: موقع احترافي + شات بوت AI بيرد على العملاء 24/7 + إعلانات مدارة + أتمتة كاملة لرحلة العميل.\n\nتحب نكمل التفاصيل على واتساب؟`
+          : `Excellent! That's exactly what **Growth** ⭐ does.\n\nIt combines: pro website + AI chatbot replying 24/7 + managed ads + full automation.\n\nShall we continue on WhatsApp?`;
         cta = { plan: "growth", businessType };
         break;
       case "goal_automation":
         answer = isAr
-          ? `لو الأتمتة هي الأولوية، **Enterprise** هتوفّرلك نظام مخصص بالكامل + AI متقدم بيدير كل حاجة لوحده.\n\nلو الميزانية أصغر، **Growth** برضه فيها أتمتة قوية. تحب نتكلم في التفاصيل؟`
-          : `If automation is your top priority, **Enterprise** gives you a fully custom system + advanced AI managing everything.\n\nOn a tighter budget, **Growth** also includes strong automation. Want to discuss details?`;
+          ? `لو الأتمتة هي الأولوية، **Enterprise** هتوفّرلك نظام مخصص + AI متقدم.\n\nلو الميزانية أصغر، **Growth** برضه فيها أتمتة قوية. تحب نتكلم في التفاصيل؟`
+          : `If automation is your top priority, **Enterprise** gives you a fully custom system + advanced AI.\n\nOn a tighter budget, **Growth** also includes strong automation. Want to discuss details?`;
         cta = { plan: "enterprise", businessType };
         break;
       case "business_type":
@@ -327,14 +362,25 @@ export const WamdahAssistant = () => {
           : "You're welcome, boss! 🤝 It's my duty… not by choice, just no way out 😂 Anytime you want to continue, I'm chained here 24/7.";
         break;
       default:
-        // Fallback → route to WhatsApp/Messenger for human support
         answer = isAr
-          ? `سؤالك ده فوق طاقتي يا فندم 🤯 الأشرار اللي برمجوني محطّوش الإجابة دي في دماغي 😅\n\nبس متقلقش، فريق خدمة العملاء البشري هيرد عليك على واتساب في دقايق 👇`
-          : `This question is beyond my powers 🤯 The evil devs didn't program this answer into me 😅\n\nBut don't worry — our human support team will reply on WhatsApp in minutes 👇`;
+          ? `سؤالك ده فوق طاقتي يا فندم 🤯 بس أقدر أساعدك في:\n\n• عرض الخدمات والأسعار\n• فتح معالج طلب الخدمة\n• تواصلك مع فريق المبيعات\n\nاكتبلي اللي محتاجه 👇`
+          : `That's beyond me 🤯 But I can help with:\n\n• Showing services & prices\n• Opening the request wizard\n• Connecting you to sales\n\nTell me what you need 👇`;
         cta = { plan: "growth", businessType };
+        ctaWizard = true;
     }
 
-    setMessages((m) => [...m, { from: "wamdah", text: answer, cta }]);
+    setMessages((m) => [...m, { from: "wamdah", text: answer, cta, ctaWizard }]);
+  };
+
+  const goWizard = () => {
+    setOpen(false);
+    if (location.pathname === "/") {
+      const el = document.getElementById("request");
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+      else navigate("/#request");
+    } else {
+      navigate("/#request");
+    }
   };
 
   const send = (text: string) => {
@@ -394,6 +440,21 @@ export const WamdahAssistant = () => {
                   {isAr ? "مستشار المبيعات • متصل" : "Sales advisor • Online"}
                 </div>
               </div>
+              <select
+                value={market}
+                onChange={(e) => {
+                  const next = e.target.value as MarketCode;
+                  setMarket(next);
+                  try { localStorage.setItem("wamdah_market", next); } catch {}
+                  window.dispatchEvent(new CustomEvent("wamdah:market-change", { detail: { market: next } }));
+                }}
+                className="text-[11px] bg-background/70 border border-border/60 rounded-full px-2 py-1 outline-none"
+                aria-label="Market"
+              >
+                <option value="egypt">{isAr ? "🇪🇬 مصر" : "🇪🇬 Egypt"}</option>
+                <option value="gcc">{isAr ? "🌍 الخليج" : "🌍 GCC"}</option>
+                <option value="international">{isAr ? "🌐 دولي" : "🌐 Intl"}</option>
+              </select>
               <button
                 onClick={() => setOpen(false)}
                 className="p-1.5 rounded-full hover:bg-muted transition"
@@ -449,6 +510,18 @@ export const WamdahAssistant = () => {
                             : "📲 Direct chat will be activated soon. Scroll to the Contact section and send us a message — we'll reply ASAP."}
                         </div>
                       )}
+                    </div>
+                  )}
+                  {/* Wizard CTA */}
+                  {m.from === "wamdah" && m.ctaWizard && (
+                    <div className="animate-fade-in max-w-[85%]">
+                      <button
+                        onClick={goWizard}
+                        className="inline-flex items-center gap-2 bg-gradient-to-r from-primary to-accent text-primary-foreground text-sm font-bold px-4 py-2.5 rounded-full shadow-card hover:scale-105 transition-transform"
+                      >
+                        <Sparkles className="h-4 w-4" />
+                        {isAr ? "ابدأ طلب الخدمة" : "Start Service Request"}
+                      </button>
                     </div>
                   )}
                 </div>
