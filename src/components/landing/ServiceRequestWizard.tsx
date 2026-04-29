@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -9,6 +9,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { useI18n } from "@/lib/i18n";
+import {
+  useGeoMarket,
+  setStoredMarket,
+  getStoredMarket,
+  type MarketCode,
+} from "@/hooks/use-geo-market";
 import {
   Megaphone,
   Bot,
@@ -130,6 +136,21 @@ const PACKAGES: PackageDef[] = [
       { en: "Performance reporting", ar: "تقارير أداء" },
     ],
   },
+];
+
+// Market-based pricing: base prices are in USD, then converted per market.
+interface MarketDef {
+  code: MarketCode;
+  name: { en: string; ar: string };
+  flag: string;
+  currency: string;
+  symbol: string;
+  rate: number; // multiplier applied to base USD price
+}
+const MARKETS: MarketDef[] = [
+  { code: "egypt",         name: { en: "Egypt",         ar: "مصر" },     flag: "🇪🇬", currency: "EGP", symbol: "ج.م", rate: 50 },
+  { code: "gcc",           name: { en: "GCC",           ar: "الخليج" },  flag: "🌙", currency: "USD", symbol: "$",   rate: 1 },
+  { code: "international", name: { en: "International", ar: "دولي" },    flag: "🌍", currency: "USD", symbol: "$",   rate: 1.3 },
 ];
 
 const userInfoSchema = z.object({
@@ -257,7 +278,7 @@ export const ServiceRequestWizard = () => {
         popular: "الأكثر طلبًا",
         estimatedTotal: "الإجمالي التقديري",
         depositToStart: "العربون للبدء (30%)",
-        payDeposit: (amt: number) => `ادفع العربون (${amt}$) للبدء`,
+        payDeposit: (amt: string) => `ادفع العربون (${amt}) للبدء`,
         submitting: "جاري الإرسال…",
         requestReceived: "استلمنا طلبك!",
         thankYou: (name: string, service: string, email: string) =>
@@ -290,7 +311,7 @@ export const ServiceRequestWizard = () => {
         popular: "POPULAR",
         estimatedTotal: "Estimated total",
         depositToStart: "Deposit to start (30%)",
-        payDeposit: (amt: number) => `Pay Deposit ($${amt}) to Start`,
+        payDeposit: (amt: string) => `Pay Deposit (${amt}) to Start`,
         submitting: "Submitting…",
         requestReceived: "Request received!",
         thankYou: (name: string, service: string, email: string) =>
@@ -312,6 +333,42 @@ export const ServiceRequestWizard = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  // Market (currency / region). Defaults to stored choice → geo detection → international.
+  const geo = useGeoMarket();
+  const [marketCode, setMarketCode] = useState<MarketCode>(() => getStoredMarket() ?? "international");
+  useEffect(() => {
+    const stored = getStoredMarket();
+    if (stored) return;
+    if (!geo.loading) setMarketCode(geo.market);
+  }, [geo.loading, geo.market]);
+  useEffect(() => {
+    const handler = () => {
+      const s = getStoredMarket();
+      if (s) setMarketCode(s);
+    };
+    window.addEventListener("wamdah:market-change", handler);
+    window.addEventListener("storage", handler);
+    return () => {
+      window.removeEventListener("wamdah:market-change", handler);
+      window.removeEventListener("storage", handler);
+    };
+  }, []);
+  const market = useMemo(
+    () => MARKETS.find((m) => m.code === marketCode) ?? MARKETS[2],
+    [marketCode],
+  );
+  const handleMarketChange = (code: MarketCode) => {
+    setMarketCode(code);
+    setStoredMarket(code);
+    window.dispatchEvent(new Event("wamdah:market-change"));
+  };
+  const fmt = (usd: number) => {
+    const v = Math.round(usd * market.rate);
+    return market.currency === "USD"
+      ? `${market.symbol}${v.toLocaleString()}`
+      : `${v.toLocaleString()} ${market.symbol}`;
+  };
+
   // Primary service drives the dynamic-questions section logic (first selected)
   const service: ServiceKey | null = selectedServices[0] ?? null;
   const selectedService = useMemo(() => SERVICES.find((s) => s.key === service) || null, [service]);
@@ -320,6 +377,7 @@ export const ServiceRequestWizard = () => {
     [selectedServices],
   );
   const tierOf = (key: ServiceKey): PackageDef["key"] => serviceTiers[key] ?? "pro";
+  // Returns the price in BASE USD (used for sums + formatted via fmt())
   const priceOf = (key: ServiceKey): number => {
     const svc = SERVICES.find((s) => s.key === key);
     const p = PACKAGES.find((x) => x.key === tierOf(key));
@@ -1247,14 +1305,15 @@ export const ServiceRequestWizard = () => {
       });
       const lines = selectedServiceDefs.map((svc) => {
         const tier = PACKAGES.find((p) => p.key === tierOf(svc.key))!;
-        return `- ${svc.title.en} → ${tier.name.en} ($${priceOf(svc.key)})`;
+        return `- ${svc.title.en} → ${tier.name.en} (${fmt(priceOf(svc.key))})`;
       });
       const message = [
+        `Market: ${market.name.en} (${market.currency})`,
         `Services (${selectedServiceDefs.length}):`,
         ...lines,
         ``,
-        `Estimated total: $${estimatedPrice}`,
-        `Deposit: $${depositAmount}`,
+        `Estimated total: ${fmt(estimatedPrice)}`,
+        `Deposit: ${fmt(depositAmount)}`,
         `WhatsApp: ${user.whatsapp}`,
         "",
         "Details:",
@@ -1278,14 +1337,19 @@ export const ServiceRequestWizard = () => {
             email: user.email,
             phone: user.phone,
             whatsapp: user.whatsapp,
+            market: market.code,
+            currency: market.currency,
             services: selectedServiceDefs.map((svc) => ({
               key: svc.key,
               name: svc.title.en,
               tier: PACKAGES.find((p) => p.key === tierOf(svc.key))!.name.en,
-              price: priceOf(svc.key),
+              priceUsd: priceOf(svc.key),
+              priceLocal: Math.round(priceOf(svc.key) * market.rate),
             })),
-            estimatedPrice,
-            depositAmount,
+            estimatedPriceUsd: estimatedPrice,
+            estimatedPriceLocal: Math.round(estimatedPrice * market.rate),
+            depositUsd: depositAmount,
+            depositLocal: Math.round(depositAmount * market.rate),
             answers,
             language: lang,
           },
@@ -1346,6 +1410,35 @@ export const ServiceRequestWizard = () => {
           <Progress value={progress} className="h-2" />
         </div>
 
+        {/* Market / region switcher */}
+        <div className="mb-5 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-border bg-card/60 px-4 py-3">
+          <div className="text-xs text-foreground/70 flex items-center gap-2">
+            <span>🌍</span>
+            <span>{isAr ? "اختر سوقك لعرض الأسعار بعملتك:" : "Pick your market to see prices in your currency:"}</span>
+          </div>
+          <div className="inline-flex items-center gap-1 rounded-full border border-border bg-background p-1">
+            {MARKETS.map((m) => {
+              const active = market.code === m.code;
+              return (
+                <button
+                  key={m.code}
+                  type="button"
+                  onClick={() => handleMarketChange(m.code)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-glow"
+                      : "text-foreground/70 hover:text-foreground"
+                  }`}
+                >
+                  <span>{m.flag}</span>
+                  <span>{tr(m.name)}</span>
+                  <span className={`text-[10px] ${active ? "opacity-90" : "opacity-60"}`}>{m.currency}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="rounded-3xl bg-card border border-border shadow-card p-6 sm:p-8">
           {/* Step 1: Service (multi-select with inline tier picker) */}
           {step === 0 && (
@@ -1362,7 +1455,7 @@ export const ServiceRequestWizard = () => {
                 {selectedServices.length > 0 && (
                   <div className="rounded-xl border border-primary/30 bg-primary/5 px-4 py-2 text-sm">
                     <div className="text-[11px] text-foreground/60">{ui.estimatedTotal}</div>
-                    <div className="text-xl font-bold text-primary">${estimatedPrice}</div>
+                    <div className="text-xl font-bold text-primary">{fmt(estimatedPrice)}</div>
                   </div>
                 )}
               </div>
@@ -1399,7 +1492,7 @@ export const ServiceRequestWizard = () => {
                             <div className="text-sm text-foreground/60 mt-0.5">{tr(s.desc)}</div>
                             {!active && (
                               <div className="text-xs text-primary mt-2 font-medium">
-                                {ui.from} ${s.basePrice}
+                                {ui.from} {fmt(s.basePrice)}
                               </div>
                             )}
                           </div>
@@ -1419,7 +1512,7 @@ export const ServiceRequestWizard = () => {
                             <span className="text-[11px] font-semibold uppercase tracking-wide text-foreground/60">
                               {ui.choosePackage}
                             </span>
-                            <span className="text-sm font-bold text-primary">${linePrice}</span>
+                            <span className="text-sm font-bold text-primary">{fmt(linePrice)}</span>
                           </div>
                           <div className="grid grid-cols-3 gap-1.5">
                             {PACKAGES.map((p) => {
@@ -1439,7 +1532,7 @@ export const ServiceRequestWizard = () => {
                                 >
                                   <div className="font-semibold">{tr(p.name)}</div>
                                   <div className={`text-[10px] mt-0.5 ${tierActive ? "opacity-90" : "opacity-60"}`}>
-                                    ${tierPrice}
+                                    {fmt(tierPrice)}
                                   </div>
                                 </button>
                               );
@@ -1666,11 +1759,11 @@ export const ServiceRequestWizard = () => {
                           <div className="min-w-0">
                             <div className="font-semibold truncate">{tr(svc.title)}</div>
                             <div className="text-[11px] text-foreground/60">
-                              {ui.from} ${svc.basePrice}
+                              {ui.from} {fmt(svc.basePrice)}
                             </div>
                           </div>
                         </div>
-                        <div className="text-lg font-bold text-primary shrink-0">${priceOf(svc.key)}</div>
+                        <div className="text-lg font-bold text-primary shrink-0">{fmt(priceOf(svc.key))}</div>
                       </div>
                       <div className="grid grid-cols-3 gap-2">
                         {PACKAGES.map((p) => {
@@ -1693,7 +1786,7 @@ export const ServiceRequestWizard = () => {
                                 </span>
                               )}
                               <div className="text-xs font-semibold">{tr(p.name)}</div>
-                              <div className="text-base font-bold mt-0.5">${tierPrice}</div>
+                              <div className="text-base font-bold mt-0.5">{fmt(tierPrice)}</div>
                               <ul className="mt-1.5 space-y-0.5">
                                 {p.features.slice(0, 2).map((f) => (
                                   <li key={f.en} className="text-[10px] text-foreground/60 flex items-start gap-1">
@@ -1714,11 +1807,11 @@ export const ServiceRequestWizard = () => {
               <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm text-foreground/70">{ui.estimatedTotal}</span>
-                  <span className="text-2xl font-bold">${estimatedPrice}</span>
+                  <span className="text-2xl font-bold">{fmt(estimatedPrice)}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-foreground/70">{ui.depositToStart}</span>
-                  <span className="font-semibold text-primary">${depositAmount}</span>
+                  <span className="font-semibold text-primary">{fmt(depositAmount)}</span>
                 </div>
               </div>
 
@@ -1731,7 +1824,7 @@ export const ServiceRequestWizard = () => {
                 disabled={submitting}
               >
                 <CreditCard />
-                {submitting ? ui.submitting : ui.payDeposit(depositAmount)}
+                {submitting ? ui.submitting : ui.payDeposit(fmt(depositAmount))}
               </Button>
             </div>
           )}
