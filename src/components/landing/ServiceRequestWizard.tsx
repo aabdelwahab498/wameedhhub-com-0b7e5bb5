@@ -407,8 +407,8 @@ export const ServiceRequestWizard = () => {
     if (ml && mh) ctx.monthlyRange = { low: ml, high: mh };
     setPlanContext(ctx);
 
-    // Skip the service-selection step — they already chose a plan.
-    setStep(1);
+    // Stay on step 0 so the client can review/customize the suggested services from the package.
+    // The services are pre-selected; they can deselect what they don't need or add more.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
