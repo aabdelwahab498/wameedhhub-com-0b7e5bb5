@@ -21,9 +21,17 @@ interface Lead {
   source: string | null; created_at: string;
 }
 
+interface ServiceLine {
+  name: string;
+  tier: string;
+  price: string;
+}
+
 interface ParsedRequest {
-  service?: string;
-  packageName?: string;
+  market?: string;
+  services: ServiceLine[];           // multi-service (new format)
+  service?: string;                  // single service (legacy)
+  packageName?: string;              // single package (legacy)
   estimatedPrice?: string;
   deposit?: string;
   whatsapp?: string;
@@ -31,16 +39,26 @@ interface ParsedRequest {
   raw: string;
 }
 
-// Parses the structured `message` written by ServiceRequestWizard into clean fields.
+// Parses both legacy (single-service) and new (multi-service) wizard messages.
 function parseServiceRequest(message: string | null): ParsedRequest | null {
   if (!message) return null;
   const lines = message.split("\n");
   const get = (prefix: string) =>
     lines.find((l) => l.startsWith(prefix))?.slice(prefix.length).trim();
 
+  // Legacy single-service fields
   const service = get("Service:");
   const packageName = get("Package:");
-  const estimatedPrice = get("Estimated price:");
+
+  // New multi-service: lines like "- ServiceName → Tier (price)"
+  const services: ServiceLine[] = [];
+  for (const l of lines) {
+    const m = l.match(/^-\s*(.+?)\s*[→\->]+\s*(.+?)\s*\(([^)]+)\)\s*$/);
+    if (m) services.push({ name: m[1].trim(), tier: m[2].trim(), price: m[3].trim() });
+  }
+
+  const market = get("Market:");
+  const estimatedPrice = get("Estimated price:") || get("Estimated total:");
   const deposit = get("Deposit:");
   const whatsapp = get("WhatsApp:");
 
@@ -53,9 +71,9 @@ function parseServiceRequest(message: string | null): ParsedRequest | null {
     }
   }
 
-  // Only treat as service request if at least the service line is present.
-  if (!service && !packageName && details.length === 0) return null;
-  return { service, packageName, estimatedPrice, deposit, whatsapp, details, raw: message };
+  // Only treat as service request if we recognized any structured field.
+  if (!service && !packageName && services.length === 0 && details.length === 0) return null;
+  return { market, services, service, packageName, estimatedPrice, deposit, whatsapp, details, raw: message };
 }
 
 export default function AdminLeadDetail() {
