@@ -471,19 +471,22 @@ export const ServiceRequestWizard = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Use localized currency symbol: EGP in English, ج.م in Arabic
+  const displaySymbol = market.code === "egypt" && !isAr ? "EGP" : market.symbol;
+
   const fmt = (usd: number) => {
     const v = Math.round(usd * effectiveRate);
     return market.currency === "USD"
-      ? `${market.symbol}${v.toLocaleString()}`
-      : `${v.toLocaleString()} ${market.symbol}`;
+      ? `${displaySymbol}${v.toLocaleString()}`
+      : `${v.toLocaleString()} ${displaySymbol}`;
   };
 
   // Format a value that is ALREADY in the active market's local currency.
   const fmtLocal = (localAmount: number) => {
     const v = Math.round(localAmount);
     return market.currency === "USD"
-      ? `${market.symbol}${v.toLocaleString()}`
-      : `${v.toLocaleString()} ${market.symbol}`;
+      ? `${displaySymbol}${v.toLocaleString()}`
+      : `${v.toLocaleString()} ${displaySymbol}`;
   };
 
   // Returns the LOCAL-currency price for a given service + tier in the active market.
