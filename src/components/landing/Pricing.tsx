@@ -153,7 +153,7 @@ export const Pricing = () => {
     }
   };
 
-  const FeatureRow = ({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: string | false }) => (
+  const FeatureRow = ({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: string | boolean }) => (
     <li className="flex items-start gap-3 text-sm">
       <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
         <Icon className="h-3.5 w-3.5" />
