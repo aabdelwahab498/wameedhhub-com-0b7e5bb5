@@ -78,7 +78,7 @@ export default function AdminSubscriptions() {
     const { data, error } = await supabase
       .from("subscription_orders")
       .select(
-        "id, client_email, client_name, client_phone, billing, setup_amount_cents, monthly_amount_cents, total_amount_cents, currency, status, stripe_session_id, created_at, activated_at, plan:pricing_plans(name_en, name_ar, code), market:pricing_markets(name_en, name_ar, code)",
+        "id, client_email, client_name, client_phone, billing, setup_amount_cents, monthly_amount_cents, total_amount_cents, discount_amount_cents, coupon_code, currency, status, stripe_session_id, created_at, activated_at, current_period_end, next_renewal_at, auto_renew, plan:pricing_plans(name_en, name_ar, code), market:pricing_markets(name_en, name_ar, code)",
       )
       .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
