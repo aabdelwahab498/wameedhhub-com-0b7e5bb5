@@ -1305,14 +1305,15 @@ export const ServiceRequestWizard = () => {
       });
       const lines = selectedServiceDefs.map((svc) => {
         const tier = PACKAGES.find((p) => p.key === tierOf(svc.key))!;
-        return `- ${svc.title.en} → ${tier.name.en} ($${priceOf(svc.key)})`;
+        return `- ${svc.title.en} → ${tier.name.en} (${fmt(priceOf(svc.key))})`;
       });
       const message = [
+        `Market: ${market.name.en} (${market.currency})`,
         `Services (${selectedServiceDefs.length}):`,
         ...lines,
         ``,
-        `Estimated total: $${estimatedPrice}`,
-        `Deposit: $${depositAmount}`,
+        `Estimated total: ${fmt(estimatedPrice)}`,
+        `Deposit: ${fmt(depositAmount)}`,
         `WhatsApp: ${user.whatsapp}`,
         "",
         "Details:",
@@ -1336,14 +1337,19 @@ export const ServiceRequestWizard = () => {
             email: user.email,
             phone: user.phone,
             whatsapp: user.whatsapp,
+            market: market.code,
+            currency: market.currency,
             services: selectedServiceDefs.map((svc) => ({
               key: svc.key,
               name: svc.title.en,
               tier: PACKAGES.find((p) => p.key === tierOf(svc.key))!.name.en,
-              price: priceOf(svc.key),
+              priceUsd: priceOf(svc.key),
+              priceLocal: Math.round(priceOf(svc.key) * market.rate),
             })),
-            estimatedPrice,
-            depositAmount,
+            estimatedPriceUsd: estimatedPrice,
+            estimatedPriceLocal: Math.round(estimatedPrice * market.rate),
+            depositUsd: depositAmount,
+            depositLocal: Math.round(depositAmount * market.rate),
             answers,
             language: lang,
           },
