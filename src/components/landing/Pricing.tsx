@@ -263,6 +263,8 @@ export const Pricing = () => {
           </ul>
         </div>
       </div>
+
+      <EnterpriseCalculator open={calcOpen} onOpenChange={setCalcOpen} />
     </section>
   );
 };
