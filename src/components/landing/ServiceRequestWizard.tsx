@@ -489,7 +489,38 @@ export const ServiceRequestWizard = () => {
     });
     setServiceTiers((prev) => (prev[key] ? prev : { ...prev, [key]: "pro" }));
   };
+  // Map plan code → minimum allowed tier (rank). Higher rank = bigger tier.
+  const TIER_RANK: Record<TierKey, number> = { basic: 1, pro: 2, premium: 3 };
+  const planMinTier = (): TierKey | null => {
+    if (!planContext) return null;
+    if (planContext.code === "enterprise") return "premium";
+    if (planContext.code === "growth") return "pro";
+    return null; // starter — no restriction
+  };
+  const planLabel = (code: "starter" | "growth" | "enterprise") =>
+    code === "starter"
+      ? isAr ? "الباقة المبدئية" : "Starter plan"
+      : code === "growth"
+        ? isAr ? "باقة النمو" : "Growth plan"
+        : isAr ? "باقة المؤسسات" : "Enterprise plan";
+
   const setTierFor = (key: ServiceKey, tier: PackageDef["key"]) => {
+    const min = planMinTier();
+    if (min && TIER_RANK[tier] < TIER_RANK[min] && planContext) {
+      toast.error(
+        isAr
+          ? `عفواً، أنت في ${planLabel(planContext.code)}. لو محتاج باقة أقل، ارجع للصفحة الرئيسية واختر الباقة المناسبة.`
+          : `Sorry, you're on the ${planLabel(planContext.code)}. If you need a smaller package, please go back to the home page and choose a different plan.`,
+        {
+          duration: 6000,
+          action: {
+            label: isAr ? "الرئيسية" : "Home",
+            onClick: () => navigate("/#pricing"),
+          },
+        },
+      );
+      return;
+    }
     setServiceTiers((prev) => ({ ...prev, [key]: tier }));
   };
 
