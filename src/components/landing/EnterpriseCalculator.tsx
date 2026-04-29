@@ -114,7 +114,13 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
     return { setupLow, setupHigh, monthlyLow, monthlyHigh, featuresSum };
   }, [selected, complexity, market]);
 
-  const fmt = (n: number) => `$${n.toLocaleString()}`;
+  const currentMarket = MARKET[market];
+  const fmt = (n: number) => {
+    const converted = Math.round(n * currentMarket.rate);
+    return currentMarket.currency === "EGP"
+      ? `${converted.toLocaleString()} ${currentMarket.symbol}`
+      : `$${converted.toLocaleString()}`;
+  };
 
   const selectedFeatureLabels = FEATURES.filter((f) => selected[f.id]).map((f) =>
     isAr ? f.label_ar : f.label_en,
