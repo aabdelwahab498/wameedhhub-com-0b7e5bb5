@@ -1316,8 +1316,13 @@ export const ServiceRequestWizard = () => {
     [fieldSections]
   );
 
-  const validateDynamic = (): boolean => {
-    for (const f of dynamicFields) {
+  const validateDynamic = (svcKey?: ServiceKey): boolean => {
+    // If svcKey provided, validate only that service's fields. Otherwise validate all.
+    const sectionsToCheck = svcKey
+      ? sectionsForService(svcKey)
+      : fieldSections;
+    const fields = sectionsToCheck.flatMap((s) => s.fields);
+    for (const f of fields) {
       if (f.showIf && answers[f.showIf.field] !== f.showIf.equals) continue;
       if (f.type === "notice") continue;
       if (f.required && !answers[f.id]?.trim()) {
@@ -1333,7 +1338,18 @@ export const ServiceRequestWizard = () => {
       toast.error(ui.pleaseSelect);
       return;
     }
-    if (step === 1 && !validateDynamic()) return;
+    // Step 1: walk through each selected service one at a time.
+    if (step === 1) {
+      const currentSvc = selectedServices[detailsSubIndex];
+      if (!validateDynamic(currentSvc)) return;
+      // If there's another service, advance the sub-step instead of the main step.
+      if (detailsSubIndex < selectedServices.length - 1) {
+        setDetailsSubIndex((i) => i + 1);
+        // Scroll to top of form for clarity.
+        if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+    }
     if (step === 2) {
       const parsed = userInfoSchema.safeParse(user);
       if (!parsed.success) {
@@ -1344,7 +1360,22 @@ export const ServiceRequestWizard = () => {
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
   };
 
-  const goBack = () => setStep((s) => Math.max(s - 1, 0));
+  const goBack = () => {
+    // Step 1: step back through services first.
+    if (step === 1 && detailsSubIndex > 0) {
+      setDetailsSubIndex((i) => i - 1);
+      if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    setStep((s) => Math.max(s - 1, 0));
+  };
+
+  // Reset / clamp sub-index when selected services change.
+  useEffect(() => {
+    if (detailsSubIndex >= selectedServices.length) {
+      setDetailsSubIndex(Math.max(0, selectedServices.length - 1));
+    }
+  }, [selectedServices, detailsSubIndex]);
 
   const handleSubmit = async () => {
     if (selectedServices.length === 0) return;
