@@ -33,6 +33,7 @@ export default function AdminSettings() {
     whatsapp_number: "", contact_email: "", webhook_url: "", stripe_publishable_key: "",
     notify_on_new_lead: true, notify_on_new_payment: true,
     facebook_page_url: "", instagram_page_url: "", linkedin_page_url: "",
+    messenger_url: "",
   });
   const [saving, setSaving] = useState(false);
 
