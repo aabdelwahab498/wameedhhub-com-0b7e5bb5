@@ -106,6 +106,26 @@ export default function AdminSubscriptions() {
     }
   };
 
+  const generateInvoice = async (orderId: string) => {
+    setUpdatingId(orderId);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-invoice", {
+        body: { subscription_order_id: orderId },
+      });
+      if (error) throw error;
+      const inv = (data as { invoice?: { invoice_number?: string } })?.invoice;
+      toast.success(
+        ar
+          ? `تم إنشاء الفاتورة ${inv?.invoice_number ?? ""}`
+          : `Invoice ${inv?.invoice_number ?? ""} created`,
+      );
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   const filtered = filter === "all" ? orders : orders.filter((o) => o.status === filter);
 
   const fmt = (cents: number, currency: string) =>
