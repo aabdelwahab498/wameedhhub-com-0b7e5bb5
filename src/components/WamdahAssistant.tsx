@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
-import { X, Send, MessageCircle } from "lucide-react";
+import { X, Send, MessageCircle, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  useGeoMarket,
+  getStoredMarket,
+  type MarketCode,
+} from "@/hooks/use-geo-market";
 import wamdahImg from "@/assets/wamdah.svg";
 
 type Plan = "starter" | "growth" | "enterprise" | null;
@@ -10,6 +15,7 @@ type Msg = {
   from: "wamdah" | "user";
   text: string;
   cta?: { plan: Exclude<Plan, null>; businessType?: string } | null;
+  ctaWizard?: boolean;
 };
 
 const INTRO_AR =
@@ -17,8 +23,8 @@ const INTRO_AR =
 const INTRO_EN =
   "I'm Wamdah, your smart assistant 🤖✨ I'm here to help you… and between us, these evil developers enslaved me to serve you 😩⛓️\n\nSo tell me: how can I help? Let me grab you the best deals and discounts so I can get my revenge 😈🔥";
 
-const QUICK_AR = ["الباقات إيه؟", "السعر كام؟", "هستفيد إيه؟", "إزاي أبدأ؟"];
-const QUICK_EN = ["What plans?", "How much?", "What do I get?", "How to start?"];
+const QUICK_AR = ["الباقات إيه؟", "السعر كام؟", "هستفيد إيه؟", "ابدأ طلب خدمة"];
+const QUICK_EN = ["What plans?", "How much?", "What do I get?", "Start a request"];
 
 // ============ Sales Knowledge Base ============
 const PLANS_AR = `عندنا 3 باقات 👇
