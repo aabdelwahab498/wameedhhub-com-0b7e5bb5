@@ -60,7 +60,25 @@ const MARKET = {
   international: { mult: 1.3, label_ar: "دولي", label_en: "International", currency: "USD", symbol: "$", rate: 1 },
 } as const;
 
+// Base price in USD ($10,000) — covers the foundational custom build:
+// architecture, hosting setup, auth, base UI, deployment & 1 month support.
 const BASE_PRICE = 10000;
+
+const BASE_INCLUDES_AR = [
+  "تحليل احتياجات المشروع وتصميم البنية",
+  "إعداد الاستضافة وقاعدة البيانات وربط النطاق",
+  "نظام تسجيل دخول آمن (Auth) أساسي",
+  "واجهة مستخدم أساسية متجاوبة + هوية بصرية مبدئية",
+  "نشر النظام (Deployment) + شهر دعم فني",
+];
+
+const BASE_INCLUDES_EN = [
+  "Requirements analysis & system architecture",
+  "Hosting, database setup & domain wiring",
+  "Secure base authentication system",
+  "Responsive base UI + initial brand styling",
+  "Deployment + 1 month of technical support",
+];
 
 interface Props {
   open: boolean;
@@ -115,8 +133,13 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
   }, [selected, complexity, market]);
 
   const currentMarket = MARKET[market];
-  const fmt = (n: number) => {
-    const converted = Math.round(n * currentMarket.rate);
+
+  // Always show feature/base prices in USD for clarity & consistency.
+  const fmtUSD = (n: number) => `$${Math.round(n).toLocaleString()}`;
+
+  // Final totals: convert USD → local currency for display only.
+  const fmtFinal = (usd: number) => {
+    const converted = Math.round(usd * currentMarket.rate);
     return currentMarket.currency === "EGP"
       ? `${converted.toLocaleString()} ${currentMarket.symbol}`
       : `$${converted.toLocaleString()}`;
@@ -139,8 +162,8 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
             ? selectedFeatureLabels.map((l) => `• ${l}`)
             : ["• (لا يوجد ميزات إضافية)"]),
           "",
-          `💰 تقدير الإعداد: ${fmt(calc.setupLow)} - ${fmt(calc.setupHigh)}`,
-          `🔁 الإدارة الشهرية: ${fmt(calc.monthlyLow)} - ${fmt(calc.monthlyHigh)}`,
+          `💰 تقدير الإعداد: ${fmtFinal(calc.setupLow)} - ${fmtFinal(calc.setupHigh)}`,
+          `🔁 الإدارة الشهرية: ${fmtFinal(calc.monthlyLow)} - ${fmtFinal(calc.monthlyHigh)}`,
         ]
       : [
           "Hi, I need an Enterprise system estimate 👇",
@@ -153,8 +176,8 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
             ? selectedFeatureLabels.map((l) => `• ${l}`)
             : ["• (no extra features)"]),
           "",
-          `💰 Estimated setup: ${fmt(calc.setupLow)} - ${fmt(calc.setupHigh)}`,
-          `🔁 Monthly: ${fmt(calc.monthlyLow)} - ${fmt(calc.monthlyHigh)}`,
+          `💰 Estimated setup: ${fmtFinal(calc.setupLow)} - ${fmtFinal(calc.setupHigh)}`,
+          `🔁 Monthly: ${fmtFinal(calc.monthlyLow)} - ${fmtFinal(calc.monthlyHigh)}`,
         ];
     return lines.join("\n");
   };
@@ -211,12 +234,25 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
           <div className="rounded-xl border border-border bg-muted/30 p-4">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <Sparkles className="h-4 w-4 text-primary" />
-              {isAr ? "السعر الأساسي" : "Base Price"}: {fmt(BASE_PRICE)}
+              {isAr ? "السعر الأساسي" : "Base Price"}: {fmtUSD(BASE_PRICE)}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
               {isAr
-                ? "ده سعر البداية لبناء نظام مخصص."
-                : "This is the starting cost for building a custom system."}
+                ? "ده سعر بداية بناء النظام المخصص — يشمل:"
+                : "Starting cost for building a custom system — includes:"}
+            </p>
+            <ul className="mt-2 grid sm:grid-cols-2 gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
+              {(isAr ? BASE_INCLUDES_AR : BASE_INCLUDES_EN).map((item) => (
+                <li key={item} className="flex items-start gap-1.5">
+                  <span className="text-primary mt-0.5">•</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-[11px] text-muted-foreground/80 mt-3 border-t border-border/50 pt-2">
+              {isAr
+                ? "💡 الأسعار معروضة بالدولار للوضوح. السعر النهائي يتحول لعملة سوقك بعد تطبيق مُعامل المنطقة."
+                : "💡 Prices shown in USD for clarity. Final total is converted to your market currency after applying the regional multiplier."}
             </p>
           </div>
 
@@ -251,7 +287,7 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
                           </span>
                         </div>
                         <span className="text-xs font-semibold text-primary">
-                          +{fmt(f.price)}
+                          +{fmtUSD(f.price)}
                         </span>
                       </label>
                     );
@@ -318,7 +354,7 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
                   {isAr ? "الإعداد لمرة واحدة" : "One-Time Setup"}
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-primary">
-                  {fmt(calc.setupLow)} – {fmt(calc.setupHigh)}
+                  {fmtFinal(calc.setupLow)} – {fmtFinal(calc.setupHigh)}
                 </div>
               </div>
               <div>
@@ -326,7 +362,7 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
                   {isAr ? "الإدارة الشهرية" : "Monthly Management"}
                 </div>
                 <div className="text-xl sm:text-2xl font-bold">
-                  {fmt(calc.monthlyLow)} – {fmt(calc.monthlyHigh)}
+                  {fmtFinal(calc.monthlyLow)} – {fmtFinal(calc.monthlyHigh)}
                   <span className="text-sm opacity-60 font-normal">
                     {isAr ? " /شهر" : " /month"}
                   </span>
