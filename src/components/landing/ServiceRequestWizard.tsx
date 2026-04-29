@@ -304,20 +304,45 @@ export const ServiceRequestWizard = () => {
         somethingWrong: "Something went wrong",
       };
   const [step, setStep] = useState(0);
-  const [service, setService] = useState<ServiceKey | null>(null);
+  // Multi-service selection: each selected service has its own tier
+  const [selectedServices, setSelectedServices] = useState<ServiceKey[]>([]);
+  const [serviceTiers, setServiceTiers] = useState<Record<ServiceKey, PackageDef["key"]>>({} as Record<ServiceKey, PackageDef["key"]>);
   const [answers, setAnswers] = useState<DynamicAnswers>({});
   const [user, setUser] = useState({ name: "", email: "", phone: "", whatsapp: "" });
-  const [pkg, setPkg] = useState<PackageDef["key"]>("pro");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  // Primary service drives the dynamic-questions section logic (first selected)
+  const service: ServiceKey | null = selectedServices[0] ?? null;
   const selectedService = useMemo(() => SERVICES.find((s) => s.key === service) || null, [service]);
-  const selectedPackage = useMemo(() => PACKAGES.find((p) => p.key === pkg)!, [pkg]);
-  const estimatedPrice = useMemo(() => {
-    if (!selectedService) return 0;
-    return Math.round(selectedService.basePrice * selectedPackage.multiplier);
-  }, [selectedService, selectedPackage]);
+  const selectedServiceDefs = useMemo(
+    () => selectedServices.map((k) => SERVICES.find((s) => s.key === k)!).filter(Boolean),
+    [selectedServices],
+  );
+  const tierOf = (key: ServiceKey): PackageDef["key"] => serviceTiers[key] ?? "pro";
+  const priceOf = (key: ServiceKey): number => {
+    const svc = SERVICES.find((s) => s.key === key);
+    const p = PACKAGES.find((x) => x.key === tierOf(key));
+    if (!svc || !p) return 0;
+    return Math.round(svc.basePrice * p.multiplier);
+  };
+  const estimatedPrice = useMemo(
+    () => selectedServices.reduce((sum, k) => sum + priceOf(k), 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedServices, serviceTiers],
+  );
   const depositAmount = useMemo(() => Math.round(estimatedPrice * 0.3), [estimatedPrice]);
+
+  const toggleService = (key: ServiceKey) => {
+    setSelectedServices((prev) => {
+      if (prev.includes(key)) return prev.filter((k) => k !== key);
+      return [...prev, key];
+    });
+    setServiceTiers((prev) => (prev[key] ? prev : { ...prev, [key]: "pro" }));
+  };
+  const setTierFor = (key: ServiceKey, tier: PackageDef["key"]) => {
+    setServiceTiers((prev) => ({ ...prev, [key]: tier }));
+  };
 
   const progress = ((step + 1) / STEPS.length) * 100;
 
