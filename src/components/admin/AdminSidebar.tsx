@@ -50,6 +50,7 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
     { key: "funnels", url: "/admin/funnels", icon: GitBranch },
     { key: "services", url: "/admin/services", icon: Package },
     { key: "pricing", url: "/admin/pricing", icon: DollarSign },
+    { key: "subscriptions", url: "/admin/subscriptions", icon: ShoppingCart },
     { key: "payments", url: "/admin/payments", icon: CreditCard },
   ];
 
