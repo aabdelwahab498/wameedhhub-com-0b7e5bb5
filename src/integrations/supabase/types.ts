@@ -1830,6 +1830,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      alert_overdue_tasks: { Args: never; Returns: undefined }
       generate_invoice_number: { Args: never; Returns: string }
       get_wallet_account_number: {
         Args: { _wallet_id: string }
