@@ -132,6 +132,7 @@ export default function ClientDashboard() {
   const [projects, setProjects] = useState<ClientProject[]>([]);
   const [proofs, setProofs] = useState<ProofRow[]>([]);
   const [subOrders, setSubOrders] = useState<SubOrderRow[]>([]);
+  const [invoices, setInvoices] = useState<ClientInvoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [proofDialog, setProofDialog] = useState<{
     open: boolean;
