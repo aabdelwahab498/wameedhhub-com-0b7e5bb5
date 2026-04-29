@@ -333,6 +333,42 @@ export const ServiceRequestWizard = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  // Market (currency / region). Defaults to stored choice → geo detection → international.
+  const geo = useGeoMarket();
+  const [marketCode, setMarketCode] = useState<MarketCode>(() => getStoredMarket() ?? "international");
+  useEffect(() => {
+    const stored = getStoredMarket();
+    if (stored) return;
+    if (!geo.loading) setMarketCode(geo.market);
+  }, [geo.loading, geo.market]);
+  useEffect(() => {
+    const handler = () => {
+      const s = getStoredMarket();
+      if (s) setMarketCode(s);
+    };
+    window.addEventListener("wamdah:market-change", handler);
+    window.addEventListener("storage", handler);
+    return () => {
+      window.removeEventListener("wamdah:market-change", handler);
+      window.removeEventListener("storage", handler);
+    };
+  }, []);
+  const market = useMemo(
+    () => MARKETS.find((m) => m.code === marketCode) ?? MARKETS[2],
+    [marketCode],
+  );
+  const handleMarketChange = (code: MarketCode) => {
+    setMarketCode(code);
+    setStoredMarket(code);
+    window.dispatchEvent(new Event("wamdah:market-change"));
+  };
+  const fmt = (usd: number) => {
+    const v = Math.round(usd * market.rate);
+    return market.currency === "USD"
+      ? `${market.symbol}${v.toLocaleString()}`
+      : `${v.toLocaleString()} ${market.symbol}`;
+  };
+
   // Primary service drives the dynamic-questions section logic (first selected)
   const service: ServiceKey | null = selectedServices[0] ?? null;
   const selectedService = useMemo(() => SERVICES.find((s) => s.key === service) || null, [service]);
@@ -341,6 +377,7 @@ export const ServiceRequestWizard = () => {
     [selectedServices],
   );
   const tierOf = (key: ServiceKey): PackageDef["key"] => serviceTiers[key] ?? "pro";
+  // Returns the price in BASE USD (used for sums + formatted via fmt())
   const priceOf = (key: ServiceKey): number => {
     const svc = SERVICES.find((s) => s.key === key);
     const p = PACKAGES.find((x) => x.key === tierOf(key));
