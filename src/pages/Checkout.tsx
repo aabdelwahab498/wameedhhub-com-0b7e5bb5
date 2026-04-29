@@ -83,7 +83,18 @@ export default function Checkout() {
     billing === "yearly"
       ? Math.round(monthlyCents * 12 * (1 - yearlyDiscount / 100))
       : monthlyCents;
-  const totalCents = setupCents + recurringCents;
+  const subtotalCents = setupCents + recurringCents;
+  // Apply coupon discounts (monthly_discount applies once to recurring portion)
+  const couponSetupOff = appliedCoupon?.setup_discount_cents ?? 0;
+  const couponMonthlyOff = appliedCoupon?.monthly_discount_cents ?? 0;
+  // Scale monthly discount by 12 for yearly billing
+  const recurringDiscount =
+    billing === "yearly" && couponMonthlyOff > 0
+      ? Math.min(recurringCents, couponMonthlyOff * 12)
+      : Math.min(recurringCents, couponMonthlyOff);
+  const setupDiscount = Math.min(setupCents, couponSetupOff);
+  const totalDiscount = setupDiscount + recurringDiscount;
+  const totalCents = Math.max(0, subtotalCents - totalDiscount);
   const isCustom = plan?.is_custom_pricing ?? false;
 
   const fmt = (cents: number) => {
