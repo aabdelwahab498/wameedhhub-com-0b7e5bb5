@@ -44,17 +44,26 @@ type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "custom" | "courses
 type Lang = "en" | "ar";
 type TierKey = "basic" | "pro" | "premium";
 
-// Optional per-market, per-tier price overrides (in the market's local currency).
-// When provided, these take precedence over the basePrice × multiplier × marketRate formula.
-type PriceOverrides = Partial<Record<MarketCode, Partial<Record<TierKey, number>>>>;
+// Plan codes used as a single source of truth (matches `pricing_plans.code` in DB).
+type PlanCode = "starter" | "growth" | "enterprise";
+
+// Maps the wizard's tier keys to the DB plan codes so we can pull live prices
+// from `pricing_market_prices` instead of hard-coding them.
+const TIER_TO_PLAN_CODE: Record<TierKey, PlanCode> = {
+  basic: "starter",
+  pro: "growth",
+  premium: "enterprise",
+};
 
 interface ServiceDef {
   key: ServiceKey;
   title: { en: string; ar: string };
   desc: { en: string; ar: string };
   icon: React.ComponentType<{ className?: string }>;
-  basePrice: number; // USD (fallback when no override)
-  priceOverrides?: PriceOverrides;
+  basePrice: number; // USD — fallback for ad-hoc services that don't map to a plan
+  // When true, this service uses the live plan pricing from the DB
+  // (Starter / Growth / Enterprise) instead of the basePrice × multiplier formula.
+  usesPlanPricing?: boolean;
 }
 
 const SERVICES: ServiceDef[] = [
@@ -78,12 +87,7 @@ const SERVICES: ServiceDef[] = [
     desc: { en: "Modern, fast, conversion-focused websites.", ar: "مواقع حديثة وسريعة ومُعدّة للتحويل." },
     icon: Globe,
     basePrice: 800,
-    // Aligned with the Starter / Growth / Enterprise package reference (April 2026).
-    priceOverrides: {
-      egypt:         { basic: 5000,  pro: 15000, premium: 50000 },
-      gcc:           { basic: 545,   pro: 1362,  premium: 8174  },
-      international: { basic: 300,   pro: 1000,  premium: 8000  },
-    },
+    usesPlanPricing: true,
   },
   {
     key: "webapp",
