@@ -320,6 +320,7 @@ export default function ClientDashboard() {
       ) : (
         <div className="space-y-6">
           {renderSubscriptions()}
+          {renderInvoices()}
           {projects.map((p) => {
             const currentIdx = JOURNEY.findIndex((j) => j.status === p.status);
             const projectProofs = proofsForProject(p.id);
