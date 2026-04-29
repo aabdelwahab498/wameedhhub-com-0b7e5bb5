@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Check, Sparkles, Globe, X, Star } from "lucide-react";
 import { usePricingData, findPrice, planFeatures } from "@/hooks/use-pricing-data";
+import { EnterpriseCalculator } from "./EnterpriseCalculator";
 
 type Billing = "monthly" | "yearly";
 
@@ -14,6 +15,7 @@ export const Pricing = () => {
   const { loading: pricingLoading, markets, plans, prices, features } = usePricingData();
   const [marketId, setMarketId] = useState<string>("");
   const [billing, setBilling] = useState<Billing>("monthly");
+  const [calcOpen, setCalcOpen] = useState(false);
 
   // Default-select the first enabled market once data loads
   const activeMarketId = marketId || markets[0]?.id || "";
