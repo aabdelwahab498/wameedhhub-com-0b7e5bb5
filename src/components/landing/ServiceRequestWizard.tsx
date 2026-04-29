@@ -241,7 +241,7 @@ export const ServiceRequestWizard = () => {
         badge: "طلب خدمة",
         heroTitle: "قلنا محتاج إيه",
         heroDesc: "جاوب على شوية أسئلة سريعة واحصل على عرض سعر مبدئي.",
-        pickService: "اختر الخدمة",
+        pickService: "اختر خدمة أو أكثر",
         from: "ابتداءً من",
         detailsTitleA: "شوية تفاصيل عن",
         detailsDesc: "ساعدنا نفصّل لك أنسب حل.",
@@ -274,7 +274,7 @@ export const ServiceRequestWizard = () => {
         badge: "Service Request",
         heroTitle: "Tell us what you need",
         heroDesc: "Answer a few quick questions and get an instant estimate.",
-        pickService: "Pick a service",
+        pickService: "Pick one or more services",
         from: "From",
         detailsTitleA: "A few details about your",
         detailsDesc: "Help us tailor the perfect solution for you.",
@@ -304,25 +304,50 @@ export const ServiceRequestWizard = () => {
         somethingWrong: "Something went wrong",
       };
   const [step, setStep] = useState(0);
-  const [service, setService] = useState<ServiceKey | null>(null);
+  // Multi-service selection: each selected service has its own tier
+  const [selectedServices, setSelectedServices] = useState<ServiceKey[]>([]);
+  const [serviceTiers, setServiceTiers] = useState<Record<ServiceKey, PackageDef["key"]>>({} as Record<ServiceKey, PackageDef["key"]>);
   const [answers, setAnswers] = useState<DynamicAnswers>({});
   const [user, setUser] = useState({ name: "", email: "", phone: "", whatsapp: "" });
-  const [pkg, setPkg] = useState<PackageDef["key"]>("pro");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  // Primary service drives the dynamic-questions section logic (first selected)
+  const service: ServiceKey | null = selectedServices[0] ?? null;
   const selectedService = useMemo(() => SERVICES.find((s) => s.key === service) || null, [service]);
-  const selectedPackage = useMemo(() => PACKAGES.find((p) => p.key === pkg)!, [pkg]);
-  const estimatedPrice = useMemo(() => {
-    if (!selectedService) return 0;
-    return Math.round(selectedService.basePrice * selectedPackage.multiplier);
-  }, [selectedService, selectedPackage]);
+  const selectedServiceDefs = useMemo(
+    () => selectedServices.map((k) => SERVICES.find((s) => s.key === k)!).filter(Boolean),
+    [selectedServices],
+  );
+  const tierOf = (key: ServiceKey): PackageDef["key"] => serviceTiers[key] ?? "pro";
+  const priceOf = (key: ServiceKey): number => {
+    const svc = SERVICES.find((s) => s.key === key);
+    const p = PACKAGES.find((x) => x.key === tierOf(key));
+    if (!svc || !p) return 0;
+    return Math.round(svc.basePrice * p.multiplier);
+  };
+  const estimatedPrice = useMemo(
+    () => selectedServices.reduce((sum, k) => sum + priceOf(k), 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedServices, serviceTiers],
+  );
   const depositAmount = useMemo(() => Math.round(estimatedPrice * 0.3), [estimatedPrice]);
+
+  const toggleService = (key: ServiceKey) => {
+    setSelectedServices((prev) => {
+      if (prev.includes(key)) return prev.filter((k) => k !== key);
+      return [...prev, key];
+    });
+    setServiceTiers((prev) => (prev[key] ? prev : { ...prev, [key]: "pro" }));
+  };
+  const setTierFor = (key: ServiceKey, tier: PackageDef["key"]) => {
+    setServiceTiers((prev) => ({ ...prev, [key]: tier }));
+  };
 
   const progress = ((step + 1) / STEPS.length) * 100;
 
-  const fieldSections = useMemo<FieldSection[]>(() => {
-    switch (service) {
+  const sectionsForService = (svcKey: ServiceKey | null): FieldSection[] => {
+    switch (svcKey) {
       case "website":
         return [
           {
@@ -1164,7 +1189,17 @@ export const ServiceRequestWizard = () => {
       default:
         return [];
     }
-  }, [service]);
+  };
+
+  // Sections for each selected service (with svcKey attached for grouping)
+  const fieldSectionsByService = useMemo(
+    () => selectedServices.map((k) => ({ svcKey: k, sections: sectionsForService(k) })),
+    [selectedServices],
+  );
+  const fieldSections = useMemo<FieldSection[]>(
+    () => fieldSectionsByService.flatMap((g) => g.sections),
+    [fieldSectionsByService],
+  );
 
   const dynamicFields = useMemo(
     () => fieldSections.flatMap((s) => s.fields),
@@ -1184,7 +1219,7 @@ export const ServiceRequestWizard = () => {
   };
 
   const goNext = () => {
-    if (step === 0 && !service) {
+    if (step === 0 && selectedServices.length === 0) {
       toast.error(ui.pleaseSelect);
       return;
     }
@@ -1202,7 +1237,7 @@ export const ServiceRequestWizard = () => {
   const goBack = () => setStep((s) => Math.max(s - 1, 0));
 
   const handleSubmit = async () => {
-    if (!selectedService) return;
+    if (selectedServices.length === 0) return;
     setSubmitting(true);
     try {
       const visibleFields = dynamicFields.filter((f) => {
@@ -1210,10 +1245,15 @@ export const ServiceRequestWizard = () => {
         if (f.showIf && answers[f.showIf.field] !== f.showIf.equals) return false;
         return true;
       });
+      const lines = selectedServiceDefs.map((svc) => {
+        const tier = PACKAGES.find((p) => p.key === tierOf(svc.key))!;
+        return `- ${svc.title.en} → ${tier.name.en} ($${priceOf(svc.key)})`;
+      });
       const message = [
-        `Service: ${selectedService.title.en}`,
-        `Package: ${selectedPackage.name.en}`,
-        `Estimated price: $${estimatedPrice}`,
+        `Services (${selectedServiceDefs.length}):`,
+        ...lines,
+        ``,
+        `Estimated total: $${estimatedPrice}`,
         `Deposit: $${depositAmount}`,
         `WhatsApp: ${user.whatsapp}`,
         "",
@@ -1226,7 +1266,7 @@ export const ServiceRequestWizard = () => {
         email: user.email,
         phone: user.phone,
         message,
-        source: `service-request:${service}`,
+        source: `service-request:${selectedServices.join("+")}`,
       });
       if (error) throw error;
 
@@ -1238,9 +1278,12 @@ export const ServiceRequestWizard = () => {
             email: user.email,
             phone: user.phone,
             whatsapp: user.whatsapp,
-            service: selectedService.title.en,
-            serviceKey: service,
-            package: selectedPackage.name.en,
+            services: selectedServiceDefs.map((svc) => ({
+              key: svc.key,
+              name: svc.title.en,
+              tier: PACKAGES.find((p) => p.key === tierOf(svc.key))!.name.en,
+              price: priceOf(svc.key),
+            })),
             estimatedPrice,
             depositAmount,
             answers,
@@ -1304,54 +1347,140 @@ export const ServiceRequestWizard = () => {
         </div>
 
         <div className="rounded-3xl bg-card border border-border shadow-card p-6 sm:p-8">
-          {/* Step 1: Service */}
+          {/* Step 1: Service (multi-select with inline tier picker) */}
           {step === 0 && (
             <div className="space-y-4">
-              <h3 className="text-2xl font-semibold mb-2">{ui.pickService}</h3>
+              <div className="flex items-start justify-between gap-4 flex-wrap">
+                <div>
+                  <h3 className="text-2xl font-semibold mb-1">{ui.pickService}</h3>
+                  <p className="text-xs text-foreground/60">
+                    {isAr
+                      ? "اختر خدمة أو أكثر، وحدّد الباقة المناسبة لكل خدمة. السعر الإجمالي يُحسب تلقائيًا."
+                      : "Pick one or more services, choose a tier for each. The total updates automatically."}
+                  </p>
+                </div>
+                {selectedServices.length > 0 && (
+                  <div className="rounded-xl border border-primary/30 bg-primary/5 px-4 py-2 text-sm">
+                    <div className="text-[11px] text-foreground/60">{ui.estimatedTotal}</div>
+                    <div className="text-xl font-bold text-primary">${estimatedPrice}</div>
+                  </div>
+                )}
+              </div>
               <div className="grid sm:grid-cols-2 gap-3">
                 {SERVICES.map((s) => {
                   const Icon = s.icon;
-                  const active = service === s.key;
+                  const active = selectedServices.includes(s.key);
+                  const currentTier = tierOf(s.key);
+                  const linePrice = active ? priceOf(s.key) : Math.round(s.basePrice * 1);
                   return (
-                    <button
+                    <div
                       key={s.key}
-                      type="button"
-                      onClick={() => setService(s.key)}
-                      className={`text-left rounded-2xl border p-4 transition-all hover:border-primary/50 hover:shadow-card ${
-                        active ? "border-primary bg-primary/5 shadow-card" : "border-border bg-background"
+                      className={`text-left rounded-2xl border p-4 transition-all ${
+                        active
+                          ? "border-primary bg-primary/5 shadow-card"
+                          : "border-border bg-background hover:border-primary/50"
                       }`}
                     >
-                      <div className="flex items-start gap-3">
-                        <div
-                          className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                            active ? "bg-primary text-primary-foreground" : "bg-secondary text-primary"
-                          }`}
-                        >
-                          <Icon className="h-5 w-5" />
+                      <button
+                        type="button"
+                        onClick={() => toggleService(s.key)}
+                        className="w-full text-left"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div
+                            className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                              active ? "bg-primary text-primary-foreground" : "bg-secondary text-primary"
+                            }`}
+                          >
+                            <Icon className="h-5 w-5" />
+                          </div>
+                          <div className="flex-1">
+                            <div className="font-semibold">{tr(s.title)}</div>
+                            <div className="text-sm text-foreground/60 mt-0.5">{tr(s.desc)}</div>
+                            {!active && (
+                              <div className="text-xs text-primary mt-2 font-medium">
+                                {ui.from} ${s.basePrice}
+                              </div>
+                            )}
+                          </div>
+                          <div
+                            className={`h-5 w-5 shrink-0 rounded border-2 flex items-center justify-center ${
+                              active ? "bg-primary border-primary" : "border-border"
+                            }`}
+                          >
+                            {active && <Check className="h-3.5 w-3.5 text-primary-foreground" />}
+                          </div>
                         </div>
-                        <div className="flex-1">
-                          <div className="font-semibold">{tr(s.title)}</div>
-                          <div className="text-sm text-foreground/60 mt-0.5">{tr(s.desc)}</div>
-                          <div className="text-xs text-primary mt-2 font-medium">{ui.from} ${s.basePrice}</div>
+                      </button>
+
+                      {active && (
+                        <div className="mt-4 pt-3 border-t border-border space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-semibold uppercase tracking-wide text-foreground/60">
+                              {ui.choosePackage}
+                            </span>
+                            <span className="text-sm font-bold text-primary">${linePrice}</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {PACKAGES.map((p) => {
+                              const tierActive = currentTier === p.key;
+                              const tierPrice = Math.round(s.basePrice * p.multiplier);
+                              return (
+                                <button
+                                  key={p.key}
+                                  type="button"
+                                  onClick={(e) => { e.stopPropagation(); setTierFor(s.key, p.key); }}
+                                  className={`rounded-lg border px-2 py-1.5 text-[11px] transition-all ${
+                                    tierActive
+                                      ? "border-primary bg-primary text-primary-foreground"
+                                      : "border-border bg-background hover:border-primary/40"
+                                  }`}
+                                  title={p.features.map((f) => tr(f)).join(" · ")}
+                                >
+                                  <div className="font-semibold">{tr(p.name)}</div>
+                                  <div className={`text-[10px] mt-0.5 ${tierActive ? "opacity-90" : "opacity-60"}`}>
+                                    ${tierPrice}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
-                        {active && <Check className="h-5 w-5 text-primary shrink-0" />}
-                      </div>
-                    </button>
+                      )}
+                    </div>
                   );
                 })}
               </div>
             </div>
           )}
 
-          {/* Step 2: Dynamic Questions (grouped by section) */}
-          {step === 1 && selectedService && (
+          {/* Step 2: Dynamic Questions (grouped by service, then by section) */}
+          {step === 1 && selectedServices.length > 0 && (
             <div className="space-y-7">
               <div>
-                <h3 className="text-2xl font-semibold mb-1">{ui.detailsTitleA} {tr(selectedService.title)}</h3>
+                <h3 className="text-2xl font-semibold mb-1">
+                  {selectedServices.length > 1
+                    ? (isAr ? "تفاصيل خدماتك" : "Details for your services")
+                    : `${ui.detailsTitleA} ${selectedService ? tr(selectedService.title) : ""}`}
+                </h3>
                 <p className="text-sm text-foreground/60">{ui.detailsDesc}</p>
               </div>
 
-              {fieldSections.map((section) => {
+              {fieldSectionsByService.map((group) => {
+                const svc = SERVICES.find((s) => s.key === group.svcKey)!;
+                const SvcIcon = svc.icon;
+                if (group.sections.length === 0) return null;
+                return (
+                  <div key={group.svcKey} className="space-y-4">
+                    {selectedServices.length > 1 && (
+                      <div className="flex items-center gap-2 px-1">
+                        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                          <SvcIcon className="h-3.5 w-3.5" />
+                        </div>
+                        <h4 className="font-bold text-lg">{tr(svc.title)}</h4>
+                      </div>
+                    )}
+                    {group.sections.map((section) => {
                 const SecIcon = section.icon;
                 return (
                   <div key={section.title.en} className="rounded-2xl border border-border bg-background/50 p-5">
@@ -1473,6 +1602,9 @@ export const ServiceRequestWizard = () => {
                   </div>
                 );
               })}
+                  </div>
+                );
+              })}
             </div>
           )}
 
@@ -1506,43 +1638,75 @@ export const ServiceRequestWizard = () => {
           )}
 
 
-          {/* Step 4: Pricing */}
-          {step === 3 && selectedService && (
+          {/* Step 4: Pricing — per-service tier review + grand total */}
+          {step === 3 && selectedServices.length > 0 && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-2xl font-semibold mb-1">{ui.choosePackage}</h3>
-                <p className="text-sm text-foreground/60">{ui.estimatedFor} {tr(selectedService.title)}</p>
+                <h3 className="text-2xl font-semibold mb-1">
+                  {isAr ? "ملخص الأسعار" : "Pricing summary"}
+                </h3>
+                <p className="text-sm text-foreground/60">
+                  {isAr
+                    ? "راجع الباقة المختارة لكل خدمة، يمكنك تعديلها قبل الإرسال."
+                    : "Review the tier picked for each service. You can change it before submitting."}
+                </p>
               </div>
 
-              <div className="grid sm:grid-cols-3 gap-3">
-                {PACKAGES.map((p) => {
-                  const active = pkg === p.key;
-                  const price = Math.round(selectedService.basePrice * p.multiplier);
+              <div className="space-y-3">
+                {selectedServiceDefs.map((svc) => {
+                  const Icon = svc.icon;
+                  const currentTier = tierOf(svc.key);
                   return (
-                    <button
-                      key={p.key}
-                      type="button"
-                      onClick={() => setPkg(p.key)}
-                      className={`relative text-left rounded-2xl border p-4 transition-all hover:border-primary/50 ${
-                        active ? "border-primary bg-primary/5 shadow-card" : "border-border bg-background"
-                      }`}
-                    >
-                      {p.highlight && (
-                        <span className={`absolute -top-2 ${isAr ? "left-3" : "right-3"} text-[10px] font-semibold bg-primary text-primary-foreground px-2 py-0.5 rounded-full`}>
-                          {ui.popular}
-                        </span>
-                      )}
-                      <div className="font-semibold">{tr(p.name)}</div>
-                      <div className="text-2xl font-bold mt-1">${price}</div>
-                      <ul className="mt-3 space-y-1.5">
-                        {p.features.map((f) => (
-                          <li key={f.en} className="text-xs text-foreground/70 flex items-start gap-1.5">
-                            <Check className="h-3 w-3 text-primary mt-0.5 shrink-0" />
-                            {tr(f)}
-                          </li>
-                        ))}
-                      </ul>
-                    </button>
+                    <div key={svc.key} className="rounded-2xl border border-border bg-background/60 p-4">
+                      <div className="flex items-center justify-between gap-3 mb-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+                            <Icon className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-semibold truncate">{tr(svc.title)}</div>
+                            <div className="text-[11px] text-foreground/60">
+                              {ui.from} ${svc.basePrice}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-lg font-bold text-primary shrink-0">${priceOf(svc.key)}</div>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {PACKAGES.map((p) => {
+                          const tierActive = currentTier === p.key;
+                          const tierPrice = Math.round(svc.basePrice * p.multiplier);
+                          return (
+                            <button
+                              key={p.key}
+                              type="button"
+                              onClick={() => setTierFor(svc.key, p.key)}
+                              className={`relative rounded-xl border p-2.5 text-left transition-all ${
+                                tierActive
+                                  ? "border-primary bg-primary/5 shadow-card"
+                                  : "border-border bg-background hover:border-primary/40"
+                              }`}
+                            >
+                              {p.highlight && (
+                                <span className={`absolute -top-2 ${isAr ? "left-2" : "right-2"} text-[9px] font-semibold bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full`}>
+                                  {ui.popular}
+                                </span>
+                              )}
+                              <div className="text-xs font-semibold">{tr(p.name)}</div>
+                              <div className="text-base font-bold mt-0.5">${tierPrice}</div>
+                              <ul className="mt-1.5 space-y-0.5">
+                                {p.features.slice(0, 2).map((f) => (
+                                  <li key={f.en} className="text-[10px] text-foreground/60 flex items-start gap-1">
+                                    <Check className="h-2.5 w-2.5 text-primary mt-0.5 shrink-0" />
+                                    <span className="truncate">{tr(f)}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   );
                 })}
               </div>
@@ -1580,7 +1744,11 @@ export const ServiceRequestWizard = () => {
               </div>
               <h3 className="text-2xl font-semibold">{ui.requestReceived}</h3>
               <p className="text-foreground/70 max-w-md mx-auto">
-                {ui.thankYou(user.name.split(" ")[0], tr(selectedService!.title), user.email)}
+                {ui.thankYou(
+                  user.name.split(" ")[0],
+                  selectedServiceDefs.map((s) => tr(s.title)).join(isAr ? "، " : ", "),
+                  user.email,
+                )}
               </p>
             </div>
           )}
