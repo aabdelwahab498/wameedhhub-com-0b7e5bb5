@@ -1895,11 +1895,9 @@ export const ServiceRequestWizard = () => {
                   </div>
                 );
               })}
-                  </div>
-                );
-              })}
-            </div>
-          )}
+              </div>
+            );
+          })()}
 
           {/* Step 3: User Info */}
           {step === 2 && (
