@@ -350,6 +350,7 @@ export const ServiceRequestWizard = () => {
 
   // Pre-fill from URL params (e.g. arriving from Pricing or EnterpriseCalculator)
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [planContext, setPlanContext] = useState<{
     code: "starter" | "growth" | "enterprise";
     enterpriseFeatureIds?: string[];
