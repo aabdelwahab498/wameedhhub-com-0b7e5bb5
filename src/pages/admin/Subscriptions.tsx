@@ -23,6 +23,7 @@ import {
 import { toast } from "sonner";
 import { CheckCircle2, XCircle, Clock, Loader2, RefreshCw, Receipt, FileText } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
+import { SubscriptionActionsDialog } from "@/components/admin/SubscriptionActionsDialog";
 
 type OrderStatus = Database["public"]["Enums"]["subscription_order_status"];
 
