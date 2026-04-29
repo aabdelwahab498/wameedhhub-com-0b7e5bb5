@@ -77,6 +77,12 @@ const SERVICES: ServiceDef[] = [
     desc: { en: "Modern, fast, conversion-focused websites.", ar: "مواقع حديثة وسريعة ومُعدّة للتحويل." },
     icon: Globe,
     basePrice: 800,
+    // Aligned with the Starter / Growth / Enterprise package reference (April 2026).
+    priceOverrides: {
+      egypt:         { basic: 5000,  pro: 15000, premium: 50000 },
+      gcc:           { basic: 545,   pro: 1362,  premium: 8174  },
+      international: { basic: 300,   pro: 1000,  premium: 8000  },
+    },
   },
   {
     key: "webapp",
