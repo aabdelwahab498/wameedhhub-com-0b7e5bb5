@@ -333,6 +333,8 @@ export const ServiceRequestWizard = () => {
   const [user, setUser] = useState({ name: "", email: "", phone: "", whatsapp: "" });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  // Sub-step within the "details" step: which selected service we're filling now (0-based)
+  const [detailsSubIndex, setDetailsSubIndex] = useState(0);
 
   // Pre-fill from URL params (e.g. arriving from Pricing or EnterpriseCalculator)
   const [searchParams] = useSearchParams();
@@ -407,8 +409,8 @@ export const ServiceRequestWizard = () => {
     if (ml && mh) ctx.monthlyRange = { low: ml, high: mh };
     setPlanContext(ctx);
 
-    // Skip the service-selection step — they already chose a plan.
-    setStep(1);
+    // Stay on step 0 so the client can review/customize the suggested services from the package.
+    // The services are pre-selected; they can deselect what they don't need or add more.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -1314,8 +1316,13 @@ export const ServiceRequestWizard = () => {
     [fieldSections]
   );
 
-  const validateDynamic = (): boolean => {
-    for (const f of dynamicFields) {
+  const validateDynamic = (svcKey?: ServiceKey): boolean => {
+    // If svcKey provided, validate only that service's fields. Otherwise validate all.
+    const sectionsToCheck = svcKey
+      ? sectionsForService(svcKey)
+      : fieldSections;
+    const fields = sectionsToCheck.flatMap((s) => s.fields);
+    for (const f of fields) {
       if (f.showIf && answers[f.showIf.field] !== f.showIf.equals) continue;
       if (f.type === "notice") continue;
       if (f.required && !answers[f.id]?.trim()) {
@@ -1331,7 +1338,18 @@ export const ServiceRequestWizard = () => {
       toast.error(ui.pleaseSelect);
       return;
     }
-    if (step === 1 && !validateDynamic()) return;
+    // Step 1: walk through each selected service one at a time.
+    if (step === 1) {
+      const currentSvc = selectedServices[detailsSubIndex];
+      if (!validateDynamic(currentSvc)) return;
+      // If there's another service, advance the sub-step instead of the main step.
+      if (detailsSubIndex < selectedServices.length - 1) {
+        setDetailsSubIndex((i) => i + 1);
+        // Scroll to top of form for clarity.
+        if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+    }
     if (step === 2) {
       const parsed = userInfoSchema.safeParse(user);
       if (!parsed.success) {
@@ -1342,7 +1360,22 @@ export const ServiceRequestWizard = () => {
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
   };
 
-  const goBack = () => setStep((s) => Math.max(s - 1, 0));
+  const goBack = () => {
+    // Step 1: step back through services first.
+    if (step === 1 && detailsSubIndex > 0) {
+      setDetailsSubIndex((i) => i - 1);
+      if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    setStep((s) => Math.max(s - 1, 0));
+  };
+
+  // Reset / clamp sub-index when selected services change.
+  useEffect(() => {
+    if (detailsSubIndex >= selectedServices.length) {
+      setDetailsSubIndex(Math.max(0, selectedServices.length - 1));
+    }
+  }, [selectedServices, detailsSubIndex]);
 
   const handleSubmit = async () => {
     if (selectedServices.length === 0) return;
@@ -1580,8 +1613,8 @@ export const ServiceRequestWizard = () => {
             )}
             <p className="mt-2 text-xs text-foreground/60">
               {isAr
-                ? "كمّل البيانات اللي تحت عشان فريقنا يجهّزلك العرض النهائي."
-                : "Complete the details below so our team can prepare your final proposal."}
+                ? "اخترنالك الخدمات المقترحة في الباقة. تقدر تشيل أو تضيف اللي تحبه قبل ما تكمل، ثم بعدها هنملا نموذج لكل خدمة على حدة بتفاصيلها."
+                : "We've pre-selected the services included in your plan. Feel free to add or remove any before continuing — you'll then fill a dedicated form for each service."}
             </p>
           </div>
         )}
@@ -1694,33 +1727,53 @@ export const ServiceRequestWizard = () => {
             </div>
           )}
 
-          {/* Step 2: Dynamic Questions (grouped by service, then by section) */}
-          {step === 1 && selectedServices.length > 0 && (
-            <div className="space-y-7">
-              <div>
-                <h3 className="text-2xl font-semibold mb-1">
-                  {selectedServices.length > 1
-                    ? (isAr ? "تفاصيل خدماتك" : "Details for your services")
-                    : `${ui.detailsTitleA} ${selectedService ? tr(selectedService.title) : ""}`}
-                </h3>
-                <p className="text-sm text-foreground/60">{ui.detailsDesc}</p>
-              </div>
-
-              {fieldSectionsByService.map((group) => {
-                const svc = SERVICES.find((s) => s.key === group.svcKey)!;
-                const SvcIcon = svc.icon;
-                if (group.sections.length === 0) return null;
-                return (
-                  <div key={group.svcKey} className="space-y-4">
-                    {selectedServices.length > 1 && (
-                      <div className="flex items-center gap-2 px-1">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                          <SvcIcon className="h-3.5 w-3.5" />
-                        </div>
-                        <h4 className="font-bold text-lg">{tr(svc.title)}</h4>
+          {/* Step 2: Dynamic Questions — one service at a time (wizard style) */}
+          {step === 1 && selectedServices.length > 0 && (() => {
+            const currentSvcKey = selectedServices[detailsSubIndex] ?? selectedServices[0];
+            const currentGroup = fieldSectionsByService.find((g) => g.svcKey === currentSvcKey);
+            const currentSvc = SERVICES.find((s) => s.key === currentSvcKey)!;
+            const SvcIcon = currentSvc.icon;
+            const hasMultiple = selectedServices.length > 1;
+            return (
+              <div className="space-y-7">
+                <div>
+                  {hasMultiple && (
+                    <div className="mb-3 flex items-center justify-between gap-3 flex-wrap">
+                      <div className="text-xs font-semibold text-foreground/60">
+                        {isAr
+                          ? `الخدمة ${detailsSubIndex + 1} من ${selectedServices.length}`
+                          : `Service ${detailsSubIndex + 1} of ${selectedServices.length}`}
+                      </div>
+                      <div className="flex gap-1">
+                        {selectedServices.map((k, i) => (
+                          <span
+                            key={k}
+                            className={`h-1.5 w-6 rounded-full transition-all ${
+                              i === detailsSubIndex
+                                ? "bg-primary"
+                                : i < detailsSubIndex
+                                  ? "bg-primary/50"
+                                  : "bg-border"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-3 mb-1">
+                    {hasMultiple && (
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                        <SvcIcon className="h-4 w-4" />
                       </div>
                     )}
-                    {group.sections.map((section) => {
+                    <h3 className="text-2xl font-semibold">
+                      {`${ui.detailsTitleA} ${tr(currentSvc.title)}`}
+                    </h3>
+                  </div>
+                  <p className="text-sm text-foreground/60">{ui.detailsDesc}</p>
+                </div>
+
+                {currentGroup && currentGroup.sections.map((section) => {
                 const SecIcon = section.icon;
                 return (
                   <div key={section.title.en} className="rounded-2xl border border-border bg-background/50 p-5">
@@ -1842,11 +1895,9 @@ export const ServiceRequestWizard = () => {
                   </div>
                 );
               })}
-                  </div>
-                );
-              })}
-            </div>
-          )}
+              </div>
+            );
+          })()}
 
           {/* Step 3: User Info */}
           {step === 2 && (
@@ -1994,16 +2045,26 @@ export const ServiceRequestWizard = () => {
           )}
 
           {/* Nav buttons */}
-          {step < 3 && (
-            <div className="flex items-center justify-between mt-8 pt-6 border-t border-border">
-              <Button variant="ghost" onClick={goBack} disabled={step === 0}>
-                {isAr ? <ChevronRight /> : <ChevronLeft />} {ui.back}
-              </Button>
-              <Button variant="hero" onClick={goNext}>
-                {ui.continue} {isAr ? <ChevronLeft /> : <ChevronRight />}
-              </Button>
-            </div>
-          )}
+          {step < 3 && (() => {
+            const inDetails = step === 1;
+            const hasNextSvc = inDetails && detailsSubIndex < selectedServices.length - 1;
+            const nextSvcKey = hasNextSvc ? selectedServices[detailsSubIndex + 1] : null;
+            const nextSvc = nextSvcKey ? SERVICES.find((s) => s.key === nextSvcKey) : null;
+            const canGoBack = step > 0 || (inDetails && detailsSubIndex > 0);
+            const nextLabel = hasNextSvc && nextSvc
+              ? (isAr ? `التالي: ${tr(nextSvc.title)}` : `Next: ${tr(nextSvc.title)}`)
+              : ui.continue;
+            return (
+              <div className="flex items-center justify-between mt-8 pt-6 border-t border-border gap-3 flex-wrap">
+                <Button variant="ghost" onClick={goBack} disabled={!canGoBack}>
+                  {isAr ? <ChevronRight /> : <ChevronLeft />} {ui.back}
+                </Button>
+                <Button variant="hero" onClick={goNext}>
+                  {nextLabel} {isAr ? <ChevronLeft /> : <ChevronRight />}
+                </Button>
+              </div>
+            );
+          })()}
           {step === 3 && (
             <div className="flex items-center justify-start mt-6">
               <Button variant="ghost" onClick={goBack}>

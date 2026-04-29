@@ -285,7 +285,7 @@ export const Pricing = () => {
                           params.set("plan", p.code);
                           if (currentMarket?.code) params.set("market", currentMarket.code);
                           params.set("billing", billing);
-                          navigate(`/request-service?${params.toString()}`);
+                          navigate(`/request?${params.toString()}`);
                         }}
                       >
                         {isAr ? "اطلب الباقة وحدّد تفاصيلك" : "Request & customize"}

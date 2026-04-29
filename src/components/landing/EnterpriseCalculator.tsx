@@ -626,7 +626,7 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
               params.set("monthlyLow", String(calc.monthlyLow));
               params.set("monthlyHigh", String(calc.monthlyHigh));
               onOpenChange(false);
-              navigate(`/request-service?${params.toString()}`);
+              navigate(`/request?${params.toString()}`);
             }}
           >
             <Sparkles className="h-4 w-4 me-2" />
