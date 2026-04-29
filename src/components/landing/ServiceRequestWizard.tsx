@@ -1607,43 +1607,75 @@ export const ServiceRequestWizard = () => {
           )}
 
 
-          {/* Step 4: Pricing */}
-          {step === 3 && selectedService && (
+          {/* Step 4: Pricing — per-service tier review + grand total */}
+          {step === 3 && selectedServices.length > 0 && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-2xl font-semibold mb-1">{ui.choosePackage}</h3>
-                <p className="text-sm text-foreground/60">{ui.estimatedFor} {tr(selectedService.title)}</p>
+                <h3 className="text-2xl font-semibold mb-1">
+                  {isAr ? "ملخص الأسعار" : "Pricing summary"}
+                </h3>
+                <p className="text-sm text-foreground/60">
+                  {isAr
+                    ? "راجع الباقة المختارة لكل خدمة، يمكنك تعديلها قبل الإرسال."
+                    : "Review the tier picked for each service. You can change it before submitting."}
+                </p>
               </div>
 
-              <div className="grid sm:grid-cols-3 gap-3">
-                {PACKAGES.map((p) => {
-                  const active = pkg === p.key;
-                  const price = Math.round(selectedService.basePrice * p.multiplier);
+              <div className="space-y-3">
+                {selectedServiceDefs.map((svc) => {
+                  const Icon = svc.icon;
+                  const currentTier = tierOf(svc.key);
                   return (
-                    <button
-                      key={p.key}
-                      type="button"
-                      onClick={() => setPkg(p.key)}
-                      className={`relative text-left rounded-2xl border p-4 transition-all hover:border-primary/50 ${
-                        active ? "border-primary bg-primary/5 shadow-card" : "border-border bg-background"
-                      }`}
-                    >
-                      {p.highlight && (
-                        <span className={`absolute -top-2 ${isAr ? "left-3" : "right-3"} text-[10px] font-semibold bg-primary text-primary-foreground px-2 py-0.5 rounded-full`}>
-                          {ui.popular}
-                        </span>
-                      )}
-                      <div className="font-semibold">{tr(p.name)}</div>
-                      <div className="text-2xl font-bold mt-1">${price}</div>
-                      <ul className="mt-3 space-y-1.5">
-                        {p.features.map((f) => (
-                          <li key={f.en} className="text-xs text-foreground/70 flex items-start gap-1.5">
-                            <Check className="h-3 w-3 text-primary mt-0.5 shrink-0" />
-                            {tr(f)}
-                          </li>
-                        ))}
-                      </ul>
-                    </button>
+                    <div key={svc.key} className="rounded-2xl border border-border bg-background/60 p-4">
+                      <div className="flex items-center justify-between gap-3 mb-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+                            <Icon className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-semibold truncate">{tr(svc.title)}</div>
+                            <div className="text-[11px] text-foreground/60">
+                              {ui.from} ${svc.basePrice}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-lg font-bold text-primary shrink-0">${priceOf(svc.key)}</div>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {PACKAGES.map((p) => {
+                          const tierActive = currentTier === p.key;
+                          const tierPrice = Math.round(svc.basePrice * p.multiplier);
+                          return (
+                            <button
+                              key={p.key}
+                              type="button"
+                              onClick={() => setTierFor(svc.key, p.key)}
+                              className={`relative rounded-xl border p-2.5 text-left transition-all ${
+                                tierActive
+                                  ? "border-primary bg-primary/5 shadow-card"
+                                  : "border-border bg-background hover:border-primary/40"
+                              }`}
+                            >
+                              {p.highlight && (
+                                <span className={`absolute -top-2 ${isAr ? "left-2" : "right-2"} text-[9px] font-semibold bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full`}>
+                                  {ui.popular}
+                                </span>
+                              )}
+                              <div className="text-xs font-semibold">{tr(p.name)}</div>
+                              <div className="text-base font-bold mt-0.5">${tierPrice}</div>
+                              <ul className="mt-1.5 space-y-0.5">
+                                {p.features.slice(0, 2).map((f) => (
+                                  <li key={f.en} className="text-[10px] text-foreground/60 flex items-start gap-1">
+                                    <Check className="h-2.5 w-2.5 text-primary mt-0.5 shrink-0" />
+                                    <span className="truncate">{tr(f)}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   );
                 })}
               </div>
