@@ -64,6 +64,17 @@ export default function AdminSettings() {
         <Section icon={MessageCircle} title={t("admin.settings.whatsapp")} description={t("admin.settings.whatsappDesc")}>
           <Label>{t("admin.settings.whatsappLabel")}</Label>
           <Input value={s.whatsapp_number ?? ""} onChange={(e) => setS({ ...s, whatsapp_number: e.target.value })} placeholder="+20…" />
+          <div className="pt-3">
+            <Label>Facebook Messenger Link (fallback)</Label>
+            <Input
+              value={s.messenger_url ?? ""}
+              onChange={(e) => setS({ ...s, messenger_url: e.target.value })}
+              placeholder="https://m.me/yourpage"
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              Used by the Wamdah assistant when WhatsApp is not configured.
+            </p>
+          </div>
         </Section>
 
         <Section icon={Mail} title={t("admin.settings.email")} description={t("admin.settings.emailDesc")}>
