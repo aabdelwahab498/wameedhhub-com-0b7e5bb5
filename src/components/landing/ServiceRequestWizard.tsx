@@ -41,13 +41,19 @@ import {
 
 type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "custom" | "courses";
 type Lang = "en" | "ar";
+type TierKey = "basic" | "pro" | "premium";
+
+// Optional per-market, per-tier price overrides (in the market's local currency).
+// When provided, these take precedence over the basePrice × multiplier × marketRate formula.
+type PriceOverrides = Partial<Record<MarketCode, Partial<Record<TierKey, number>>>>;
 
 interface ServiceDef {
   key: ServiceKey;
   title: { en: string; ar: string };
   desc: { en: string; ar: string };
   icon: React.ComponentType<{ className?: string }>;
-  basePrice: number; // USD
+  basePrice: number; // USD (fallback when no override)
+  priceOverrides?: PriceOverrides;
 }
 
 const SERVICES: ServiceDef[] = [
@@ -71,6 +77,12 @@ const SERVICES: ServiceDef[] = [
     desc: { en: "Modern, fast, conversion-focused websites.", ar: "مواقع حديثة وسريعة ومُعدّة للتحويل." },
     icon: Globe,
     basePrice: 800,
+    // Aligned with the Starter / Growth / Enterprise package reference (April 2026).
+    priceOverrides: {
+      egypt:         { basic: 5000,  pro: 15000, premium: 50000 },
+      gcc:           { basic: 545,   pro: 1362,  premium: 8174  },
+      international: { basic: 300,   pro: 1000,  premium: 8000  },
+    },
   },
   {
     key: "webapp",
@@ -421,6 +433,27 @@ export const ServiceRequestWizard = () => {
       : `${v.toLocaleString()} ${market.symbol}`;
   };
 
+  // Format a value that is ALREADY in the active market's local currency.
+  const fmtLocal = (localAmount: number) => {
+    const v = Math.round(localAmount);
+    return market.currency === "USD"
+      ? `${market.symbol}${v.toLocaleString()}`
+      : `${v.toLocaleString()} ${market.symbol}`;
+  };
+
+  // Returns the LOCAL-currency price for a given service + tier in the active market.
+  // Uses priceOverrides when defined, otherwise falls back to basePrice × multiplier × marketRate.
+  const localTierPrice = (svc: ServiceDef, tier: TierKey): number => {
+    const override = svc.priceOverrides?.[market.code]?.[tier];
+    if (typeof override === "number") return override;
+    const p = PACKAGES.find((x) => x.key === tier);
+    if (!p) return 0;
+    return Math.round(svc.basePrice * p.multiplier * market.rate);
+  };
+
+  // Local-currency price for a service's "starting from" (basic tier).
+  const localBasePrice = (svc: ServiceDef): number => localTierPrice(svc, "basic");
+
   // Primary service drives the dynamic-questions section logic (first selected)
   const service: ServiceKey | null = selectedServices[0] ?? null;
   const selectedService = useMemo(() => SERVICES.find((s) => s.key === service) || null, [service]);
@@ -429,17 +462,22 @@ export const ServiceRequestWizard = () => {
     [selectedServices],
   );
   const tierOf = (key: ServiceKey): PackageDef["key"] => serviceTiers[key] ?? "pro";
-  // Returns the price in BASE USD (used for sums + formatted via fmt())
+  // Returns the price in BASE USD (used for sums + order/automation payloads).
   const priceOf = (key: ServiceKey): number => {
     const svc = SERVICES.find((s) => s.key === key);
     const p = PACKAGES.find((x) => x.key === tierOf(key));
     if (!svc || !p) return 0;
+    // If we have a local override, convert it back to USD-equivalent for the sum.
+    const override = svc.priceOverrides?.[market.code]?.[tierOf(key)];
+    if (typeof override === "number") {
+      return market.rate > 0 ? Math.round(override / market.rate) : override;
+    }
     return Math.round(svc.basePrice * p.multiplier);
   };
   const estimatedPrice = useMemo(
     () => selectedServices.reduce((sum, k) => sum + priceOf(k), 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectedServices, serviceTiers],
+    [selectedServices, serviceTiers, marketCode],
   );
   const depositAmount = useMemo(() => Math.round(estimatedPrice * 0.3), [estimatedPrice]);
 
@@ -1644,7 +1682,7 @@ export const ServiceRequestWizard = () => {
                   const Icon = s.icon;
                   const active = selectedServices.includes(s.key);
                   const currentTier = tierOf(s.key);
-                  const linePrice = active ? priceOf(s.key) : Math.round(s.basePrice * 1);
+                  const linePrice = localTierPrice(s, currentTier);
                   return (
                     <div
                       key={s.key}
@@ -1672,7 +1710,7 @@ export const ServiceRequestWizard = () => {
                             <div className="text-sm text-foreground/60 mt-0.5">{tr(s.desc)}</div>
                             {!active && (
                               <div className="text-xs text-primary mt-2 font-medium">
-                                {ui.from} {fmt(s.basePrice)}
+                                {ui.from} {fmtLocal(localBasePrice(s))}
                               </div>
                             )}
                           </div>
@@ -1692,12 +1730,12 @@ export const ServiceRequestWizard = () => {
                             <span className="text-[11px] font-semibold uppercase tracking-wide text-foreground/60">
                               {ui.choosePackage}
                             </span>
-                            <span className="text-sm font-bold text-primary">{fmt(linePrice)}</span>
+                            <span className="text-sm font-bold text-primary">{fmtLocal(linePrice)}</span>
                           </div>
                           <div className="grid grid-cols-3 gap-1.5">
                             {PACKAGES.map((p) => {
                               const tierActive = currentTier === p.key;
-                              const tierPrice = Math.round(s.basePrice * p.multiplier);
+                              const tierPrice = localTierPrice(s, p.key);
                               return (
                                 <button
                                   key={p.key}
@@ -1712,7 +1750,7 @@ export const ServiceRequestWizard = () => {
                                 >
                                   <div className="font-semibold">{tr(p.name)}</div>
                                   <div className={`text-[10px] mt-0.5 ${tierActive ? "opacity-90" : "opacity-60"}`}>
-                                    {fmt(tierPrice)}
+                                    {fmtLocal(tierPrice)}
                                   </div>
                                 </button>
                               );
@@ -1957,16 +1995,16 @@ export const ServiceRequestWizard = () => {
                           <div className="min-w-0">
                             <div className="font-semibold truncate">{tr(svc.title)}</div>
                             <div className="text-[11px] text-foreground/60">
-                              {ui.from} {fmt(svc.basePrice)}
+                              {ui.from} {fmtLocal(localBasePrice(svc))}
                             </div>
                           </div>
                         </div>
-                        <div className="text-lg font-bold text-primary shrink-0">{fmt(priceOf(svc.key))}</div>
+                        <div className="text-lg font-bold text-primary shrink-0">{fmtLocal(localTierPrice(svc, currentTier))}</div>
                       </div>
                       <div className="grid grid-cols-3 gap-2">
                         {PACKAGES.map((p) => {
                           const tierActive = currentTier === p.key;
-                          const tierPrice = Math.round(svc.basePrice * p.multiplier);
+                          const tierPrice = localTierPrice(svc, p.key);
                           return (
                             <button
                               key={p.key}
@@ -1984,7 +2022,7 @@ export const ServiceRequestWizard = () => {
                                 </span>
                               )}
                               <div className="text-xs font-semibold">{tr(p.name)}</div>
-                              <div className="text-base font-bold mt-0.5">{fmt(tierPrice)}</div>
+                              <div className="text-base font-bold mt-0.5">{fmtLocal(tierPrice)}</div>
                               <ul className="mt-1.5 space-y-0.5">
                                 {p.features.slice(0, 2).map((f) => (
                                   <li key={f.en} className="text-[10px] text-foreground/60 flex items-start gap-1">
