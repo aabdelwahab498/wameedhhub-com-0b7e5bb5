@@ -10,8 +10,16 @@ import { Badge } from "@/components/ui/badge";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Mail, Phone, Calendar, Trash2, Package, CreditCard, ListChecks, Sparkles, MessageCircle } from "lucide-react";
+import { ArrowLeft, Mail, Phone, Calendar, Trash2, Package, CreditCard, ListChecks, Sparkles, MessageCircle, Rocket, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
+
+// Extract a USD/EGP/$ amount from a price string like "$1,200" or "60,000 ج.م"
+function extractAmount(price?: string): { cents: number; currency: string } {
+  if (!price) return { cents: 0, currency: "USD" };
+  const isEgp = /ج\.?م|EGP/i.test(price);
+  const num = parseInt(price.replace(/[^\d]/g, ""), 10) || 0;
+  return { cents: num * 100, currency: isEgp ? "EGP" : "USD" };
+}
 
 type LeadStatus = "new" | "contacted" | "converted" | "lost";
 
@@ -84,6 +92,8 @@ export default function AdminLeadDetail() {
   const [lead, setLead] = useState<Lead | null>(null);
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [linkedProjectId, setLinkedProjectId] = useState<string | null>(null);
+  const [converting, setConverting] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -93,6 +103,8 @@ export default function AdminLeadDetail() {
         setLead(data as Lead);
         setNotes(data.notes ?? "");
       });
+    supabase.from("projects").select("id").eq("lead_id", id).maybeSingle()
+      .then(({ data }) => setLinkedProjectId(data?.id ?? null));
   }, [id, navigate, t]);
 
   const update = async (patch: Partial<Lead>) => {
@@ -103,6 +115,40 @@ export default function AdminLeadDetail() {
     if (error) return toast.error(error.message);
     setLead({ ...lead, ...patch });
     toast.success(t("admin.lead.saved"));
+  };
+
+  const convertToProject = async () => {
+    if (!lead || linkedProjectId || converting) return;
+    const parsed = parseServiceRequest(lead.message);
+    setConverting(true);
+    const total = extractAmount(parsed?.estimatedPrice);
+    const dep = extractAmount(parsed?.deposit);
+    const title = parsed?.services?.length
+      ? parsed.services.map((s) => s.name).join(" + ")
+      : parsed?.service || `Project for ${lead.name}`;
+    const description = lead.message?.slice(0, 2000) ?? null;
+
+    const { data, error } = await supabase
+      .from("projects")
+      .insert({
+        title,
+        description,
+        client_name: lead.name,
+        client_email: lead.email,
+        lead_id: lead.id,
+        status: dep.cents > 0 ? "awaiting_deposit" : "pending_assignment",
+        total_amount_cents: total.cents,
+        deposit_amount_cents: dep.cents,
+      })
+      .select("id")
+      .single();
+    setConverting(false);
+    if (error || !data) { toast.error(error?.message || "Failed"); return; }
+    await supabase.from("leads").update({ status: "converted" }).eq("id", lead.id);
+    setLead({ ...lead, status: "converted" });
+    setLinkedProjectId(data.id);
+    toast.success(lang === "ar" ? "تم تحويل العميل إلى مشروع" : "Lead converted to project");
+    navigate(`/admin/projects/${data.id}`);
   };
 
   const remove = async () => {
@@ -284,6 +330,29 @@ export default function AdminLeadDetail() {
             <div className="flex items-center gap-2"><Calendar className="h-4 w-4 text-muted-foreground" /> {new Date(lead.created_at).toLocaleString(locale)}</div>
             {lead.source && <Badge variant="secondary">{lead.source}</Badge>}
           </div>
+
+          {linkedProjectId ? (
+            <Button
+              variant="default"
+              className="w-full"
+              onClick={() => navigate(`/admin/projects/${linkedProjectId}`)}
+            >
+              <ExternalLink className="h-4 w-4" />
+              {lang === "ar" ? "افتح المشروع المرتبط" : "Open linked project"}
+            </Button>
+          ) : (
+            <Button
+              variant="default"
+              className="w-full bg-gradient-to-r from-primary to-accent"
+              onClick={convertToProject}
+              disabled={converting}
+            >
+              <Rocket className="h-4 w-4" />
+              {converting
+                ? (lang === "ar" ? "جارٍ التحويل..." : "Converting...")
+                : (lang === "ar" ? "تحويل إلى مشروع" : "Convert to project")}
+            </Button>
+          )}
 
           <Button variant="destructive" onClick={remove} className="w-full">
             <Trash2 className="h-4 w-4" /> {t("admin.lead.delete")}
