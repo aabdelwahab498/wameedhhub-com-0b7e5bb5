@@ -440,6 +440,21 @@ export const WamdahAssistant = () => {
                   {isAr ? "مستشار المبيعات • متصل" : "Sales advisor • Online"}
                 </div>
               </div>
+              <select
+                value={market}
+                onChange={(e) => {
+                  const next = e.target.value as MarketCode;
+                  setMarket(next);
+                  try { localStorage.setItem("wamdah_market", next); } catch {}
+                  window.dispatchEvent(new CustomEvent("wamdah:market-change", { detail: { market: next } }));
+                }}
+                className="text-[11px] bg-background/70 border border-border/60 rounded-full px-2 py-1 outline-none"
+                aria-label="Market"
+              >
+                <option value="egypt">{isAr ? "🇪🇬 مصر" : "🇪🇬 Egypt"}</option>
+                <option value="gcc">{isAr ? "🌍 الخليج" : "🌍 GCC"}</option>
+                <option value="international">{isAr ? "🌐 دولي" : "🌐 Intl"}</option>
+              </select>
               <button
                 onClick={() => setOpen(false)}
                 className="p-1.5 rounded-full hover:bg-muted transition"
