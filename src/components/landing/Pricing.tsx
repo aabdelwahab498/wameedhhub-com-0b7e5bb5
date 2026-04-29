@@ -42,7 +42,11 @@ export const Pricing = () => {
     monthlyCents: number,
     isCustom: boolean,
   ) => {
-    if (isCustom || monthlyCents === 0) {
+    if (isCustom) {
+      setCalcOpen(true);
+      return;
+    }
+    if (monthlyCents === 0) {
       const el = document.getElementById("contact");
       if (el) el.scrollIntoView({ behavior: "smooth" });
       return;
