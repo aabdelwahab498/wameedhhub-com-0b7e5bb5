@@ -712,6 +712,191 @@ export type Database = {
           },
         ]
       }
+      pricing_features: {
+        Row: {
+          created_at: string
+          id: string
+          included: boolean
+          label_ar: string
+          label_en: string
+          plan_id: string
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          included?: boolean
+          label_ar: string
+          label_en: string
+          plan_id: string
+          position?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          included?: boolean
+          label_ar?: string
+          label_en?: string
+          plan_id?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pricing_features_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pricing_market_prices: {
+        Row: {
+          created_at: string
+          id: string
+          market_id: string
+          monthly_amount_cents: number
+          plan_id: string
+          setup_amount_cents: number
+          updated_at: string
+          yearly_discount_percent: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          market_id: string
+          monthly_amount_cents?: number
+          plan_id: string
+          setup_amount_cents?: number
+          updated_at?: string
+          yearly_discount_percent?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          market_id?: string
+          monthly_amount_cents?: number
+          plan_id?: string
+          setup_amount_cents?: number
+          updated_at?: string
+          yearly_discount_percent?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pricing_market_prices_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_markets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pricing_market_prices_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pricing_markets: {
+        Row: {
+          code: string
+          created_at: string
+          currency: string
+          currency_symbol: string
+          enabled: boolean
+          id: string
+          name_ar: string
+          name_en: string
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          currency: string
+          currency_symbol: string
+          enabled?: boolean
+          id?: string
+          name_ar: string
+          name_en: string
+          position?: number
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          currency?: string
+          currency_symbol?: string
+          enabled?: boolean
+          id?: string
+          name_ar?: string
+          name_en?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      pricing_plans: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          cta_label_ar: string | null
+          cta_label_en: string | null
+          description_ar: string | null
+          description_en: string | null
+          id: string
+          is_custom_pricing: boolean
+          is_recommended: boolean
+          name_ar: string
+          name_en: string
+          position: number
+          tagline_ar: string | null
+          tagline_en: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          cta_label_ar?: string | null
+          cta_label_en?: string | null
+          description_ar?: string | null
+          description_en?: string | null
+          id?: string
+          is_custom_pricing?: boolean
+          is_recommended?: boolean
+          name_ar: string
+          name_en: string
+          position?: number
+          tagline_ar?: string | null
+          tagline_en?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          cta_label_ar?: string | null
+          cta_label_en?: string | null
+          description_ar?: string | null
+          description_en?: string | null
+          id?: string
+          is_custom_pricing?: boolean
+          is_recommended?: boolean
+          name_ar?: string
+          name_en?: string
+          position?: number
+          tagline_ar?: string | null
+          tagline_en?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       project_deliverables: {
         Row: {
           added_by: string | null

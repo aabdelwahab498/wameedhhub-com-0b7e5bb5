@@ -26,6 +26,7 @@ import AdminProjects from "./pages/admin/Projects.tsx";
 import AdminProjectDetail from "./pages/admin/ProjectDetail.tsx";
 import AdminCampaigns from "./pages/admin/Campaigns.tsx";
 import AdminLearning from "./pages/admin/Learning.tsx";
+import AdminPricing from "./pages/admin/Pricing.tsx";
 import TeamDashboard from "./pages/team/TeamDashboard.tsx";
 import TeamProjects from "./pages/team/TeamProjects.tsx";
 import TeamProfile from "./pages/team/TeamProfile.tsx";
@@ -66,6 +67,7 @@ const App = () => (
               <Route path="/admin/projects" element={<AdminProjects />} />
               <Route path="/admin/projects/:id" element={<AdminProjectDetail />} />
               <Route path="/admin/learning" element={<AdminLearning />} />
+              <Route path="/admin/pricing" element={<AdminPricing />} />
               <Route path="/team" element={<TeamDashboard />} />
               <Route path="/team/projects" element={<TeamProjects />} />
               <Route path="/team/profile" element={<TeamProfile />} />
