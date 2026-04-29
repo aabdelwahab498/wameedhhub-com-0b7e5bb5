@@ -1320,14 +1320,54 @@ export const ServiceRequestWizard = () => {
         ...visibleFields.map((f) => `- ${f.label.en}: ${answers[f.id] || "—"}`),
       ].join("\n");
 
-      const { error } = await supabase.from("leads").insert({
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
-        message,
-        source: `service-request:${selectedServices.join("+")}`,
-      });
+      const { data: leadRow, error } = await supabase
+        .from("leads")
+        .insert({
+          name: user.name,
+          email: user.email,
+          phone: user.phone,
+          message,
+          source: `service-request:${selectedServices.join("+")}`,
+        })
+        .select("id")
+        .maybeSingle();
       if (error) throw error;
+
+      const leadId = leadRow?.id ?? null;
+
+      // Notify admin by email (best-effort, non-blocking)
+      supabase
+        .from("app_settings")
+        .select("contact_email, notify_on_new_lead")
+        .maybeSingle()
+        .then(({ data: settings }) => {
+          if (settings?.contact_email && settings.notify_on_new_lead !== false) {
+            supabase.functions
+              .invoke("send-email", {
+                body: {
+                  to: settings.contact_email,
+                  template: "admin_new_lead",
+                  data: {
+                    client_name: user.name,
+                    client_email: user.email,
+                    client_phone: user.phone,
+                    whatsapp: user.whatsapp,
+                    market: `${market.name.en} (${market.currency})`,
+                    services: selectedServiceDefs.map((svc) => ({
+                      name: svc.title.en,
+                      tier: PACKAGES.find((p) => p.key === tierOf(svc.key))!.name.en,
+                      price: fmt(priceOf(svc.key)),
+                    })),
+                    estimated_total: fmt(estimatedPrice),
+                    deposit: fmt(depositAmount),
+                    lead_id: leadId,
+                    app_url: window.location.origin,
+                  },
+                },
+              })
+              .catch(() => {});
+          }
+        });
 
       // Fire-and-forget automation webhook (n8n)
       supabase.functions
@@ -1352,6 +1392,7 @@ export const ServiceRequestWizard = () => {
             depositLocal: Math.round(depositAmount * market.rate),
             answers,
             language: lang,
+            leadId,
           },
         })
         .catch(() => {});
