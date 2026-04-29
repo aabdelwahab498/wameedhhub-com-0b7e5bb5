@@ -344,27 +344,33 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
                       <label
                         key={f.id}
                         htmlFor={f.id}
-                        className={`flex items-center justify-between gap-3 rounded-lg border p-3 cursor-pointer transition-all ${
+                        className={`flex flex-col gap-2 rounded-lg border p-3 cursor-pointer transition-all ${
                           checked
                             ? "border-primary/50 bg-primary/5"
                             : "border-border hover:border-primary/30"
                         }`}
                       >
-                        <div className="flex items-center gap-2">
-                          <Checkbox
-                            id={f.id}
-                            checked={checked}
-                            onCheckedChange={(v) =>
-                              setSelected((s) => ({ ...s, [f.id]: !!v }))
-                            }
-                          />
-                          <span className="text-sm">
-                            {isAr ? f.label_ar : f.label_en}
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-2 flex-1">
+                            <Checkbox
+                              id={f.id}
+                              checked={checked}
+                              className="mt-0.5"
+                              onCheckedChange={(v) =>
+                                setSelected((s) => ({ ...s, [f.id]: !!v }))
+                              }
+                            />
+                            <span className="text-sm font-medium leading-tight">
+                              {isAr ? f.label_ar : f.label_en}
+                            </span>
+                          </div>
+                          <span className="text-xs font-semibold text-primary whitespace-nowrap">
+                            +{fmtUSD(f.price)}
                           </span>
                         </div>
-                        <span className="text-xs font-semibold text-primary">
-                          +{fmtUSD(f.price)}
-                        </span>
+                        <p className="text-[11px] text-muted-foreground leading-snug ps-6">
+                          {isAr ? f.desc_ar : f.desc_en}
+                        </p>
                       </label>
                     );
                   })}
