@@ -334,6 +334,15 @@ export const ServiceRequestWizard = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  // Pre-fill from URL params (e.g. arriving from Pricing or EnterpriseCalculator)
+  const [searchParams] = useSearchParams();
+  const [planContext, setPlanContext] = useState<{
+    code: "starter" | "growth" | "enterprise";
+    enterpriseFeatureIds?: string[];
+    setupRange?: { low: number; high: number };
+    monthlyRange?: { low: number; high: number };
+  } | null>(null);
+
   // Market (currency / region). Defaults to stored choice → geo detection → international.
   const geo = useGeoMarket();
   const [marketCode, setMarketCode] = useState<MarketCode>(() => getStoredMarket() ?? "international");
