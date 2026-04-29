@@ -23,6 +23,7 @@ import {
 import { toast } from "sonner";
 import { CheckCircle2, XCircle, Clock, Loader2, RefreshCw, Receipt, FileText } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
+import { SubscriptionActionsDialog } from "@/components/admin/SubscriptionActionsDialog";
 
 type OrderStatus = Database["public"]["Enums"]["subscription_order_status"];
 
@@ -302,6 +303,7 @@ export default function AdminSubscriptions() {
                           >
                             <FileText className="h-4 w-4" />
                           </Button>
+                          <SubscriptionActionsDialog orderId={o.id} clientEmail={o.client_email} onChanged={load} />
                         </div>
                       </TableCell>
                     </TableRow>

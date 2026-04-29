@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Database } from "@/integrations/supabase/types";
 import { PaymentProofDialog } from "@/components/payments/PaymentProofDialog";
 import { PreviewReviewCard } from "@/components/client/PreviewReviewCard";
+import { ClientNotifications } from "@/components/client/ClientNotifications";
 import {
   CheckCircle2,
   Circle,
@@ -319,6 +320,7 @@ export default function ClientDashboard() {
         </div>
       ) : (
         <div className="space-y-6">
+          <ClientNotifications />
           {renderSubscriptions()}
           {renderInvoices()}
           {projects.map((p) => {

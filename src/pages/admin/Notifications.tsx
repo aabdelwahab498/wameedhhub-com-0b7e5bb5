@@ -22,9 +22,23 @@ export default function AdminNotifications() {
   useEffect(() => { load(); }, []);
 
   const load = async () => {
-    const { data } = await supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(100);
+    const { data } = await supabase
+      .from("notifications")
+      .select("*")
+      .is("target_user_id", null)
+      .order("created_at", { ascending: false })
+      .limit(100);
     setItems((data ?? []) as Notification[]);
   };
+
+  // Realtime
+  useEffect(() => {
+    const channel = supabase
+      .channel("admin-notif-page")
+      .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, () => load())
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, []);
 
   const markAllRead = async () => {
     const { error } = await supabase.from("notifications").update({ read: true }).eq("read", false);
