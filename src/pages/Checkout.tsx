@@ -88,7 +88,7 @@ export default function Checkout() {
   const ensureLoggedIn = () => {
     if (!me) {
       toast.error(ar ? "سجّل الدخول لإكمال الطلب" : "Please sign in to continue");
-      navigate(`/auth?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      navigate(`/auth?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`);
       return false;
     }
     return true;
@@ -381,7 +381,7 @@ export default function Checkout() {
                   <button
                     className="underline font-semibold"
                     onClick={() =>
-                      navigate(`/auth?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`)
+                      navigate(`/auth?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`)
                     }
                   >
                     {ar ? "تسجيل الدخول" : "Sign in"}
