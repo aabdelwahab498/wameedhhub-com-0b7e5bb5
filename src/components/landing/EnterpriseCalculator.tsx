@@ -410,6 +410,34 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
         </DialogHeader>
 
         <div className="space-y-6 mt-2">
+          {/* Growth baseline banner */}
+          <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+            <div className="flex items-center gap-2 text-sm font-bold">
+              <Sparkles className="h-4 w-4 text-primary" />
+              {isAr
+                ? "باقة المؤسسات = كل مزايا باقة النمو + إضافات مخصصة"
+                : "Enterprise = everything in Growth + custom add-ons"}
+            </div>
+            <p className="text-xs text-muted-foreground mt-1.5">
+              {isAr
+                ? "بتاخد كل مميزات باقة النمو كأساس، وبنبني فوقها اللي محتاجه شركتك بالظبط:"
+                : "You get all Growth features as a foundation, then we build on top exactly what your business needs:"}
+            </p>
+            <ul className="mt-2 grid sm:grid-cols-2 gap-x-4 gap-y-1 text-[12px] text-foreground/80">
+              {(isAr ? GROWTH_INCLUDED_AR : GROWTH_INCLUDED_EN).map((item) => (
+                <li key={item} className="flex items-start gap-1.5">
+                  <span className="text-primary mt-0.5">✓</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-[11px] text-muted-foreground/80 mt-3 border-t border-border/50 pt-2">
+              {isAr
+                ? "👇 اختار من الإضافات اللي تحت اللي محتاجها وهنحسبلك سعرها فوق سعر باقة النمو."
+                : "👇 Pick the add-ons below — we'll price them on top of your Growth plan."}
+            </p>
+          </div>
+
           {/* Features */}
           <div className="space-y-4">
             {groups.map(([groupName, items]) => {
@@ -417,15 +445,27 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
               const info = GROUP_INFO[enKey];
               return (
               <div key={groupName}>
-                <div className="mb-2 rounded-lg border border-border/60 bg-muted/30 p-3">
+                <div className="mb-2 rounded-lg border border-border/60 bg-muted/30 p-3 space-y-2">
                   <h4 className="text-sm font-bold flex items-center gap-1.5">
                     {info && <span>{info.icon}</span>}
                     <span>{groupName}</span>
                   </h4>
                   {info && (
-                    <p className="text-[12px] text-muted-foreground mt-1 leading-snug">
-                      {isAr ? info.ar : info.en}
-                    </p>
+                    <>
+                      <p className="text-[12px] text-muted-foreground leading-snug">
+                        {isAr ? info.ar : info.en}
+                      </p>
+                      <div className="flex items-start gap-1.5 text-[11px] text-foreground/70 bg-background/60 rounded-md p-2 border border-border/40">
+                        <span className="text-primary mt-0.5">✓</span>
+                        <span>{isAr ? info.growth_ar : info.growth_en}</span>
+                      </div>
+                      <div className="flex items-start gap-1.5 text-[11px] text-primary/90 bg-primary/5 rounded-md p-2 border border-primary/20">
+                        <span className="mt-0.5">+</span>
+                        <span className="font-medium">
+                          {isAr ? info.extra_ar : info.extra_en}
+                        </span>
+                      </div>
+                    </>
                   )}
                 </div>
                 <div className="grid sm:grid-cols-2 gap-2">
