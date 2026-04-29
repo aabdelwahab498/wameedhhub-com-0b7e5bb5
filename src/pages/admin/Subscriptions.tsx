@@ -88,7 +88,7 @@ export default function AdminSubscriptions() {
   const updateStatus = async (id: string, status: OrderStatus) => {
     setUpdatingId(id);
     try {
-      const patch: Record<string, unknown> = { status };
+      const patch: { status: OrderStatus; activated_at?: string } = { status };
       if (status === "active") patch.activated_at = new Date().toISOString();
       const { error } = await supabase.from("subscription_orders").update(patch).eq("id", id);
       if (error) throw error;
