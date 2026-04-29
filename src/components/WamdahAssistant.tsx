@@ -159,6 +159,7 @@ export const WamdahAssistant = () => {
   const [input, setInput] = useState("");
   const [businessType, setBusinessType] = useState<string>("");
   const [whatsappNumber, setWhatsappNumber] = useState<string>("");
+  const [messengerUrl, setMessengerUrl] = useState<string>("");
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const isAr = lang === "ar";
@@ -167,11 +168,12 @@ export const WamdahAssistant = () => {
   useEffect(() => {
     supabase
       .from("app_settings")
-      .select("whatsapp_number")
+      .select("whatsapp_number, messenger_url")
       .limit(1)
       .maybeSingle()
       .then(({ data }) => {
         if (data?.whatsapp_number) setWhatsappNumber(data.whatsapp_number);
+        if (data?.messenger_url) setMessengerUrl(data.messenger_url);
       });
   }, []);
 
