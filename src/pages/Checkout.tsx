@@ -114,6 +114,72 @@ export default function Checkout() {
     return true;
   };
 
+  const applyCoupon = async () => {
+    if (!couponInput.trim() || !plan || !market) return;
+    setCouponLoading(true);
+    try {
+      const { data, error } = await supabase.rpc("validate_coupon", {
+        _code: couponInput.trim(),
+        _plan_id: plan.id,
+        _market_id: market.id,
+        _setup_cents: setupCents,
+        _monthly_cents: monthlyCents,
+        _user_id: me?.id ?? null,
+      });
+      if (error) throw error;
+      const result = data as {
+        valid: boolean;
+        reason?: string;
+        coupon_id?: string;
+        code?: string;
+        setup_discount_cents?: number;
+        monthly_discount_cents?: number;
+        total_discount_cents?: number;
+      };
+      if (!result.valid) {
+        const reasons: Record<string, string> = ar
+          ? {
+              not_found: "كود غير موجود",
+              not_started: "لم يبدأ بعد",
+              expired: "منتهي الصلاحية",
+              limit_reached: "تم الوصول للحد الأقصى",
+              plan_not_allowed: "لا يطبّق على هذه الباقة",
+              market_not_allowed: "لا يطبّق على هذا السوق",
+              per_user_limit: "استخدمته من قبل",
+            }
+          : {
+              not_found: "Code not found",
+              not_started: "Not started yet",
+              expired: "Expired",
+              limit_reached: "Limit reached",
+              plan_not_allowed: "Not applicable to this plan",
+              market_not_allowed: "Not applicable to this market",
+              per_user_limit: "Already used",
+            };
+        toast.error(reasons[result.reason ?? ""] ?? (ar ? "كود غير صالح" : "Invalid code"));
+        setAppliedCoupon(null);
+        return;
+      }
+      setAppliedCoupon({
+        coupon_id: result.coupon_id!,
+        code: result.code!,
+        setup_discount_cents: result.setup_discount_cents ?? 0,
+        monthly_discount_cents: result.monthly_discount_cents ?? 0,
+        total_discount_cents: result.total_discount_cents ?? 0,
+      });
+      toast.success(ar ? "تم تطبيق الكوبون" : "Coupon applied");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Error");
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const removeCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput("");
+  };
+
   const createOrder = async (): Promise<string | null> => {
     if (!plan || !market) return null;
     if (!ensureLoggedIn() || !me) return null;
@@ -132,7 +198,11 @@ export default function Checkout() {
           billing,
           setup_amount_cents: setupCents,
           monthly_amount_cents: monthlyCents,
+          subtotal_amount_cents: subtotalCents,
+          discount_amount_cents: totalDiscount,
           total_amount_cents: totalCents,
+          coupon_id: appliedCoupon?.coupon_id ?? null,
+          coupon_code: appliedCoupon?.code ?? null,
           currency: market.currency,
           status: "pending_payment",
         })
@@ -140,6 +210,17 @@ export default function Checkout() {
         .single();
       if (error) throw error;
       setOrderId(data.id);
+      // Record redemption (best-effort)
+      if (appliedCoupon) {
+        await supabase.from("coupon_redemptions").insert({
+          coupon_id: appliedCoupon.coupon_id,
+          subscription_order_id: data.id,
+          client_user_id: me.id,
+          client_email: me.email,
+          discount_amount_cents: totalDiscount,
+          currency: market.currency,
+        });
+      }
       return data.id;
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Failed to create order");
