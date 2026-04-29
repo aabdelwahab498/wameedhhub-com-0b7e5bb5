@@ -92,6 +92,8 @@ export default function AdminLeadDetail() {
   const [lead, setLead] = useState<Lead | null>(null);
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [linkedProjectId, setLinkedProjectId] = useState<string | null>(null);
+  const [converting, setConverting] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -101,6 +103,8 @@ export default function AdminLeadDetail() {
         setLead(data as Lead);
         setNotes(data.notes ?? "");
       });
+    supabase.from("projects").select("id").eq("lead_id", id).maybeSingle()
+      .then(({ data }) => setLinkedProjectId(data?.id ?? null));
   }, [id, navigate, t]);
 
   const update = async (patch: Partial<Lead>) => {
@@ -111,6 +115,40 @@ export default function AdminLeadDetail() {
     if (error) return toast.error(error.message);
     setLead({ ...lead, ...patch });
     toast.success(t("admin.lead.saved"));
+  };
+
+  const convertToProject = async () => {
+    if (!lead || linkedProjectId || converting) return;
+    const parsed = parseServiceRequest(lead.message);
+    setConverting(true);
+    const total = extractAmount(parsed?.estimatedPrice);
+    const dep = extractAmount(parsed?.deposit);
+    const title = parsed?.services?.length
+      ? parsed.services.map((s) => s.name).join(" + ")
+      : parsed?.service || `Project for ${lead.name}`;
+    const description = lead.message?.slice(0, 2000) ?? null;
+
+    const { data, error } = await supabase
+      .from("projects")
+      .insert({
+        title,
+        description,
+        client_name: lead.name,
+        client_email: lead.email,
+        lead_id: lead.id,
+        status: dep.cents > 0 ? "awaiting_deposit" : "pending_assignment",
+        total_amount_cents: total.cents,
+        deposit_amount_cents: dep.cents,
+      })
+      .select("id")
+      .single();
+    setConverting(false);
+    if (error || !data) { toast.error(error?.message || "Failed"); return; }
+    await supabase.from("leads").update({ status: "converted" }).eq("id", lead.id);
+    setLead({ ...lead, status: "converted" });
+    setLinkedProjectId(data.id);
+    toast.success(lang === "ar" ? "تم تحويل العميل إلى مشروع" : "Lead converted to project");
+    navigate(`/admin/projects/${data.id}`);
   };
 
   const remove = async () => {
