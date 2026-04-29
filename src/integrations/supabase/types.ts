@@ -87,6 +87,7 @@ export type Database = {
           id: string
           instagram_page_url: string | null
           linkedin_page_url: string | null
+          messenger_url: string | null
           notify_on_new_lead: boolean
           notify_on_new_payment: boolean
           social_share_message: string | null
@@ -101,6 +102,7 @@ export type Database = {
           id?: string
           instagram_page_url?: string | null
           linkedin_page_url?: string | null
+          messenger_url?: string | null
           notify_on_new_lead?: boolean
           notify_on_new_payment?: boolean
           social_share_message?: string | null
@@ -115,6 +117,7 @@ export type Database = {
           id?: string
           instagram_page_url?: string | null
           linkedin_page_url?: string | null
+          messenger_url?: string | null
           notify_on_new_lead?: boolean
           notify_on_new_payment?: boolean
           social_share_message?: string | null
