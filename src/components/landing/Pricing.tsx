@@ -1,12 +1,30 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Check, Sparkles, Globe, X, Star } from "lucide-react";
 import { usePricingData, findPrice, planFeatures } from "@/hooks/use-pricing-data";
 import { EnterpriseCalculator } from "./EnterpriseCalculator";
+import {
+  useGeoMarket,
+  setStoredMarket,
+  getStoredMarket,
+  type MarketCode,
+} from "@/hooks/use-geo-market";
 
 type Billing = "monthly" | "yearly";
+
+const MARKET_CODE_MAP: Record<MarketCode, string> = {
+  egypt: "eg",
+  gcc: "gcc",
+  international: "intl",
+};
+
+const REVERSE_MARKET_CODE_MAP: Record<string, MarketCode> = {
+  eg: "egypt",
+  gcc: "gcc",
+  intl: "international",
+};
 
 export const Pricing = () => {
   const navigate = useNavigate();
@@ -16,6 +34,46 @@ export const Pricing = () => {
   const [marketId, setMarketId] = useState<string>("");
   const [billing, setBilling] = useState<Billing>("monthly");
   const [calcOpen, setCalcOpen] = useState(false);
+  const geo = useGeoMarket();
+
+  // Auto-select market based on stored choice or geo detection
+  useEffect(() => {
+    if (marketId || markets.length === 0) return;
+    const stored = getStoredMarket();
+    const targetMarketCode = stored
+      ? MARKET_CODE_MAP[stored]
+      : !geo.loading
+        ? MARKET_CODE_MAP[geo.market]
+        : null;
+    if (!targetMarketCode) return;
+    const match = markets.find((m) => m.code === targetMarketCode);
+    if (match) setMarketId(match.id);
+  }, [markets, geo.loading, geo.market, marketId]);
+
+  // Listen to manual region changes from popup / other components
+  useEffect(() => {
+    const handler = () => {
+      const stored = getStoredMarket();
+      if (!stored) return;
+      const code = MARKET_CODE_MAP[stored];
+      const match = markets.find((m) => m.code === code);
+      if (match) setMarketId(match.id);
+    };
+    window.addEventListener("storage", handler);
+    window.addEventListener("wamdah:market-change", handler);
+    return () => {
+      window.removeEventListener("storage", handler);
+      window.removeEventListener("wamdah:market-change", handler);
+    };
+  }, [markets]);
+
+  const handleMarketSelect = (id: string) => {
+    setMarketId(id);
+    const m = markets.find((x) => x.id === id);
+    if (m && REVERSE_MARKET_CODE_MAP[m.code]) {
+      setStoredMarket(REVERSE_MARKET_CODE_MAP[m.code]);
+    }
+  };
 
   // Default-select the first enabled market once data loads
   const activeMarketId = marketId || markets[0]?.id || "";
@@ -86,7 +144,7 @@ export const Pricing = () => {
               {markets.map((m) => (
                 <button
                   key={m.id}
-                  onClick={() => setMarketId(m.id)}
+                  onClick={() => handleMarketSelect(m.id)}
                   className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                     activeMarketId === m.id
                       ? "bg-primary text-primary-foreground shadow-glow"

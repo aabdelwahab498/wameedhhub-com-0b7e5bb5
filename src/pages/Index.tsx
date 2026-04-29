@@ -14,6 +14,7 @@ import { FollowJourney } from "@/components/landing/FollowJourney";
 import { FinalCTA } from "@/components/landing/FinalCTA";
 import { Footer } from "@/components/landing/Footer";
 import { UrgencyPopup } from "@/components/landing/UrgencyPopup";
+import { RegionPopup } from "@/components/landing/RegionPopup";
 
 const Index = () => {
   return (
@@ -36,6 +37,7 @@ const Index = () => {
       </main>
       <Footer />
       <UrgencyPopup />
+      <RegionPopup />
     </div>
   );
 };
