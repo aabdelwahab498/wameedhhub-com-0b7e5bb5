@@ -373,50 +373,25 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
             ))}
           </div>
 
-          {/* Complexity + Market */}
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <Label className="mb-1.5 block">
-                {isAr ? "مستوى التعقيد" : "Complexity Level"}
-              </Label>
-              <Select
-                value={complexity}
-                onValueChange={(v) => setComplexity(v as keyof typeof COMPLEXITY)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(COMPLEXITY) as Array<keyof typeof COMPLEXITY>).map(
-                    (k) => (
-                      <SelectItem key={k} value={k}>
-                        {isAr ? COMPLEXITY[k].label_ar : COMPLEXITY[k].label_en} (×
-                        {COMPLEXITY[k].mult})
-                      </SelectItem>
-                    ),
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label className="mb-1.5 block">{isAr ? "السوق" : "Market"}</Label>
-              <Select
-                value={market}
-                onValueChange={(v) => setMarket(v as keyof typeof MARKET)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(MARKET) as Array<keyof typeof MARKET>).map((k) => (
-                    <SelectItem key={k} value={k}>
-                      {isAr ? MARKET[k].label_ar : MARKET[k].label_en} (×
-                      {MARKET[k].mult})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          {/* Market */}
+          <div>
+            <Label className="mb-1.5 block">{isAr ? "السوق" : "Market"}</Label>
+            <Select
+              value={market}
+              onValueChange={(v) => setMarket(v as keyof typeof MARKET)}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.keys(MARKET) as Array<keyof typeof MARKET>).map((k) => (
+                  <SelectItem key={k} value={k}>
+                    {isAr ? MARKET[k].label_ar : MARKET[k].label_en} (×
+                    {MARKET[k].mult})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Result */}
