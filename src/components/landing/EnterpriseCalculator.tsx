@@ -122,7 +122,7 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
       (sum, f) => sum + f.price,
       0,
     );
-    const subtotal = BASE_PRICE + featuresSum;
+    const subtotal = featuresSum;
     const setup = subtotal * COMPLEXITY[complexity].mult * MARKET[market].mult;
     const setupLow = Math.round(setup);
     const setupHigh = Math.round(setup * 1.4);
@@ -230,32 +230,6 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
         </DialogHeader>
 
         <div className="space-y-6 mt-2">
-          {/* Base price */}
-          <div className="rounded-xl border border-border bg-muted/30 p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold">
-              <Sparkles className="h-4 w-4 text-primary" />
-              {isAr ? "السعر الأساسي" : "Base Price"}: {fmtUSD(BASE_PRICE)}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {isAr
-                ? "ده سعر بداية بناء النظام المخصص — يشمل:"
-                : "Starting cost for building a custom system — includes:"}
-            </p>
-            <ul className="mt-2 grid sm:grid-cols-2 gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
-              {(isAr ? BASE_INCLUDES_AR : BASE_INCLUDES_EN).map((item) => (
-                <li key={item} className="flex items-start gap-1.5">
-                  <span className="text-primary mt-0.5">•</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="text-[11px] text-muted-foreground/80 mt-3 border-t border-border/50 pt-2">
-              {isAr
-                ? "💡 الأسعار معروضة بالدولار للوضوح. السعر النهائي يتحول لعملة سوقك بعد تطبيق مُعامل المنطقة."
-                : "💡 Prices shown in USD for clarity. Final total is converted to your market currency after applying the regional multiplier."}
-            </p>
-          </div>
-
           {/* Features */}
           <div className="space-y-4">
             {groups.map(([groupName, items]) => (
@@ -341,39 +315,6 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
                 </SelectContent>
               </Select>
             </div>
-          </div>
-
-          {/* Result */}
-          <div className="rounded-2xl border-2 border-primary/40 bg-gradient-to-b from-primary/10 to-card p-5 transition-all animate-in fade-in">
-            <div className="text-xs font-bold uppercase tracking-wider opacity-60 mb-2">
-              {isAr ? "التقدير المبدئي" : "Estimated Range"}
-            </div>
-            <div className="space-y-2">
-              <div>
-                <div className="text-xs opacity-70">
-                  {isAr ? "الإعداد لمرة واحدة" : "One-Time Setup"}
-                </div>
-                <div className="text-2xl sm:text-3xl font-bold text-primary">
-                  {fmtFinal(calc.setupLow)} – {fmtFinal(calc.setupHigh)}
-                </div>
-              </div>
-              <div>
-                <div className="text-xs opacity-70">
-                  {isAr ? "الإدارة الشهرية" : "Monthly Management"}
-                </div>
-                <div className="text-xl sm:text-2xl font-bold">
-                  {fmtFinal(calc.monthlyLow)} – {fmtFinal(calc.monthlyHigh)}
-                  <span className="text-sm opacity-60 font-normal">
-                    {isAr ? " /شهر" : " /month"}
-                  </span>
-                </div>
-              </div>
-            </div>
-            <p className="text-[11px] opacity-60 mt-3">
-              {isAr
-                ? "* السعر النهائي يتحدد بعد جلسة استشارية مع الفريق."
-                : "* Final pricing confirmed after a consultation with our team."}
-            </p>
           </div>
 
           {/* CTA */}
