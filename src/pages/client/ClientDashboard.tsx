@@ -150,7 +150,7 @@ export default function ClientDashboard() {
         name: (sess.session.user.user_metadata?.full_name as string) ?? null,
       });
     }
-    const [projRes, proofRes, subRes] = await Promise.all([
+    const [projRes, proofRes, subRes, invRes] = await Promise.all([
       supabase
         .from("projects")
         .select("id, title, status, deadline, total_amount_cents, deposit_paid, final_paid, created_at, delivered_at, preview_url, preview_approved_at, final_rating, final_review_text, production_released_at, production_url, delivery_confirmed_at, delivery_notes")
@@ -161,12 +161,17 @@ export default function ClientDashboard() {
         .order("created_at", { ascending: false }),
       supabase
         .from("subscription_orders")
-        .select("id, status, billing, total_amount_cents, currency, created_at, activated_at, plan:pricing_plans(name_en, name_ar), market:pricing_markets(name_en, name_ar)")
+        .select("id, status, billing, total_amount_cents, currency, created_at, activated_at, current_period_end, next_renewal_at, auto_renew, coupon_code, plan:pricing_plans(name_en, name_ar), market:pricing_markets(name_en, name_ar)")
         .order("created_at", { ascending: false }),
+      supabase
+        .from("invoices")
+        .select("id, invoice_number, total_cents, currency, status, issued_at, pdf_url, plan_name")
+        .order("issued_at", { ascending: false }),
     ]);
     setProjects((projRes.data as ClientProject[]) ?? []);
     setProofs((proofRes.data as ProofRow[]) ?? []);
     setSubOrders((subRes.data as unknown as SubOrderRow[]) ?? []);
+    setInvoices((invRes.data as ClientInvoice[]) ?? []);
     setLoading(false);
   };
 
