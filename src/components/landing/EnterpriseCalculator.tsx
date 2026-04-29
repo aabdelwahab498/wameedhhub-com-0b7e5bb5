@@ -316,16 +316,18 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
 
   const currentMarket = MARKET[market];
 
-  // Always show feature/base prices in USD for clarity & consistency.
-  const fmtUSD = (n: number) => `$${Math.round(n).toLocaleString()}`;
-
-  // Final totals: convert USD → local currency for display only.
-  const fmtFinal = (usd: number) => {
+  // Convert USD → selected market currency. ALL prices in the UI follow the
+  // selected market: Egypt → EGP everywhere, GCC/International → USD everywhere.
+  const fmtPrice = (usd: number) => {
     const converted = Math.round(usd * currentMarket.rate);
     return currentMarket.currency === "EGP"
       ? `${converted.toLocaleString()} ${currentMarket.symbol}`
       : `$${converted.toLocaleString()}`;
   };
+
+  // Backwards-compatible aliases used across the component.
+  const fmtUSD = fmtPrice;
+  const fmtFinal = fmtPrice;
 
   const selectedFeatureLabels = FEATURES.filter((f) => selected[f.id]).map((f) =>
     isAr ? f.label_ar : f.label_en,
