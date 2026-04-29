@@ -262,6 +262,7 @@ interface Props {
 export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
   const { lang } = useI18n();
   const isAr = lang === "ar";
+  const navigate = useNavigate();
 
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [market, setMarket] = useState<keyof typeof MARKET>("gcc");
