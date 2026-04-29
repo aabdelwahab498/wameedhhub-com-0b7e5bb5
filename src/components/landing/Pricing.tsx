@@ -160,10 +160,10 @@ export const Pricing = () => {
       </span>
       <div className="flex-1">
         <div className="text-xs opacity-60 font-medium">{label}</div>
-        {value ? (
-          <div className="font-medium">{value}</div>
-        ) : (
+        {value === false ? (
           <div className="opacity-40 line-through text-xs">—</div>
+        ) : (
+          <div className="font-medium">{value === true ? "✓" : value}</div>
         )}
       </div>
     </li>
