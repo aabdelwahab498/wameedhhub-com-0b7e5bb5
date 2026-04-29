@@ -26,33 +26,128 @@ interface FeatureDef {
   group_en: string;
   label_ar: string;
   label_en: string;
+  desc_ar: string;
+  desc_en: string;
   price: number;
 }
 
 const FEATURES: FeatureDef[] = [
   // Core System
-  { id: "admin_dashboard", group_ar: "النظام الأساسي", group_en: "Core System", label_ar: "لوحة تحكم Admin", label_en: "Admin Dashboard", price: 3000 },
-  { id: "multi_role", group_ar: "النظام الأساسي", group_en: "Core System", label_ar: "نظام صلاحيات متعدد", label_en: "Multi-role system", price: 2000 },
-  { id: "api_integrations", group_ar: "النظام الأساسي", group_en: "Core System", label_ar: "تكاملات API", label_en: "API integrations", price: 2500 },
+  {
+    id: "admin_dashboard",
+    group_ar: "النظام الأساسي",
+    group_en: "Core System",
+    label_ar: "لوحة تحكم Admin",
+    label_en: "Admin Dashboard",
+    desc_ar: "لوحة تحكم كاملة لإدارة المستخدمين والمحتوى والطلبات والتقارير من مكان واحد.",
+    desc_en: "Full control panel to manage users, content, orders, and reports in one place.",
+    price: 3000,
+  },
+  {
+    id: "multi_role",
+    group_ar: "النظام الأساسي",
+    group_en: "Core System",
+    label_ar: "نظام صلاحيات متعدد",
+    label_en: "Multi-role system",
+    desc_ar: "أدوار وصلاحيات (مدير، موظف، عميل…) عشان كل واحد يشوف ويعمل اللي يخصه بس.",
+    desc_en: "Roles & permissions (admin, staff, client…) so each user only sees what concerns them.",
+    price: 2000,
+  },
+  {
+    id: "api_integrations",
+    group_ar: "النظام الأساسي",
+    group_en: "Core System",
+    label_ar: "تكاملات API",
+    label_en: "API integrations",
+    desc_ar: "ربط النظام بخدمات خارجية (دفع، شحن، CRM، إلخ) لأتمتة كاملة بدون عمل يدوي.",
+    desc_en: "Connect your system to external services (payments, shipping, CRM…) for full automation.",
+    price: 2500,
+  },
   // AI
-  { id: "ai_chatbot", group_ar: "ميزات الذكاء الاصطناعي", group_en: "AI Features", label_ar: "AI Chatbot", label_en: "AI Chatbot", price: 2000 },
-  { id: "ai_assistant", group_ar: "ميزات الذكاء الاصطناعي", group_en: "AI Features", label_ar: "مساعد AI متقدم", label_en: "Advanced AI assistant", price: 5000 },
+  {
+    id: "ai_chatbot",
+    group_ar: "ميزات الذكاء الاصطناعي",
+    group_en: "AI Features",
+    label_ar: "AI Chatbot",
+    label_en: "AI Chatbot",
+    desc_ar: "شات بوت ذكي يرد على عملاءك 24/7 ويجاوب على أسئلتهم ويحجزلهم مواعيد.",
+    desc_en: "Smart chatbot that answers customers 24/7 and books appointments automatically.",
+    price: 2000,
+  },
+  {
+    id: "ai_assistant",
+    group_ar: "ميزات الذكاء الاصطناعي",
+    group_en: "AI Features",
+    label_ar: "مساعد AI متقدم",
+    label_en: "Advanced AI assistant",
+    desc_ar: "مساعد ذكي يحلل بياناتك ويولّد تقارير وتوصيات ومحتوى تسويقي بشكل تلقائي.",
+    desc_en: "AI assistant that analyzes data and auto-generates reports, insights, and marketing content.",
+    price: 5000,
+  },
   // Automation
-  { id: "automation_basic", group_ar: "الأتمتة", group_en: "Automation", label_ar: "أتمتة أساسية", label_en: "Basic automation workflows", price: 2000 },
-  { id: "automation_advanced", group_ar: "الأتمتة", group_en: "Automation", label_ar: "نظام أتمتة متقدم", label_en: "Advanced automation system", price: 5000 },
+  {
+    id: "automation_basic",
+    group_ar: "الأتمتة",
+    group_en: "Automation",
+    label_ar: "أتمتة أساسية",
+    label_en: "Basic automation workflows",
+    desc_ar: "ورك فلوهات بسيطة (إيميل ترحيب، تذكير، إشعارات تلقائية) لتقليل العمل اليدوي.",
+    desc_en: "Simple workflows (welcome emails, reminders, auto notifications) to cut manual work.",
+    price: 2000,
+  },
+  {
+    id: "automation_advanced",
+    group_ar: "الأتمتة",
+    group_en: "Automation",
+    label_ar: "نظام أتمتة متقدم",
+    label_en: "Advanced automation system",
+    desc_ar: "أتمتة كاملة لرحلة العميل من أول تسجيل لحد الدفع والمتابعة بدون أي تدخل بشري.",
+    desc_en: "Full customer-journey automation from signup to payment and follow-up — hands-off.",
+    price: 5000,
+  },
   // Marketing
-  { id: "ads_system", group_ar: "نظام التسويق", group_en: "Marketing System", label_ar: "تكامل نظام إعلانات", label_en: "Ads system integration", price: 2000 },
-  { id: "full_funnel", group_ar: "نظام التسويق", group_en: "Marketing System", label_ar: "Funnel كامل", label_en: "Full funnel setup", price: 4000 },
+  {
+    id: "ads_system",
+    group_ar: "نظام التسويق",
+    group_en: "Marketing System",
+    label_ar: "تكامل نظام إعلانات",
+    label_en: "Ads system integration",
+    desc_ar: "ربط حملاتك على Meta و Google بالنظام لقياس النتائج وتتبع كل ليد لحد ما يبقى عميل.",
+    desc_en: "Connect Meta & Google ads to your system to track every lead until it converts.",
+    price: 2000,
+  },
+  {
+    id: "full_funnel",
+    group_ar: "نظام التسويق",
+    group_en: "Marketing System",
+    label_ar: "Funnel كامل",
+    label_en: "Full funnel setup",
+    desc_ar: "بناء قمع تسويقي متكامل (Landing + Lead Magnet + Email Sequence + Retargeting).",
+    desc_en: "Complete funnel build (Landing + Lead Magnet + Email Sequence + Retargeting).",
+    price: 4000,
+  },
   // Analytics
-  { id: "dashboard_analytics", group_ar: "التحليلات", group_en: "Analytics", label_ar: "تحليلات لوحة التحكم", label_en: "Dashboard analytics", price: 1500 },
-  { id: "bi_advanced", group_ar: "التحليلات", group_en: "Analytics", label_ar: "نظام BI متقدم", label_en: "Advanced BI system", price: 3500 },
+  {
+    id: "dashboard_analytics",
+    group_ar: "التحليلات",
+    group_en: "Analytics",
+    label_ar: "تحليلات لوحة التحكم",
+    label_en: "Dashboard analytics",
+    desc_ar: "رسوم وإحصائيات حية داخل لوحة التحكم لمتابعة المبيعات والمستخدمين والأداء.",
+    desc_en: "Live charts inside your dashboard to track sales, users, and overall performance.",
+    price: 1500,
+  },
+  {
+    id: "bi_advanced",
+    group_ar: "التحليلات",
+    group_en: "Analytics",
+    label_ar: "نظام BI متقدم",
+    label_en: "Advanced BI system",
+    desc_ar: "نظام Business Intelligence متقدم لتحليل عميق ومقارنات وتقارير قابلة للتصدير.",
+    desc_en: "Advanced Business Intelligence for deep analysis, comparisons, and exportable reports.",
+    price: 3500,
+  },
 ];
-
-const COMPLEXITY = {
-  basic: { mult: 1, label_ar: "أساسي", label_en: "Basic" },
-  medium: { mult: 1.5, label_ar: "متوسط", label_en: "Medium" },
-  advanced: { mult: 2, label_ar: "متقدم", label_en: "Advanced" },
-} as const;
 
 const MARKET = {
   egypt: { mult: 0.5, label_ar: "مصر", label_en: "Egypt", currency: "EGP", symbol: "ج.م", rate: 50 },
