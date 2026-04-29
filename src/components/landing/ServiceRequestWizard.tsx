@@ -1713,7 +1713,11 @@ export const ServiceRequestWizard = () => {
               </div>
               <h3 className="text-2xl font-semibold">{ui.requestReceived}</h3>
               <p className="text-foreground/70 max-w-md mx-auto">
-                {ui.thankYou(user.name.split(" ")[0], tr(selectedService!.title), user.email)}
+                {ui.thankYou(
+                  user.name.split(" ")[0],
+                  selectedServiceDefs.map((s) => tr(s.title)).join(isAr ? "، " : ", "),
+                  user.email,
+                )}
               </p>
             </div>
           )}
