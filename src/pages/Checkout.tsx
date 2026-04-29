@@ -203,7 +203,7 @@ export default function Checkout() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      
       <main className="container max-w-6xl py-10">
         <Button
           variant="ghost"
