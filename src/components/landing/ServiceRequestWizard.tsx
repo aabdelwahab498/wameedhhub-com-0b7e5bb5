@@ -1189,7 +1189,17 @@ export const ServiceRequestWizard = () => {
       default:
         return [];
     }
-  }, [service]);
+  };
+
+  // Sections for each selected service (with svcKey attached for grouping)
+  const fieldSectionsByService = useMemo(
+    () => selectedServices.map((k) => ({ svcKey: k, sections: sectionsForService(k) })),
+    [selectedServices],
+  );
+  const fieldSections = useMemo<FieldSection[]>(
+    () => fieldSectionsByService.flatMap((g) => g.sections),
+    [fieldSectionsByService],
+  );
 
   const dynamicFields = useMemo(
     () => fieldSections.flatMap((s) => s.fields),
