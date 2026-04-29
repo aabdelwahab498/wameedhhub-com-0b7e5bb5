@@ -1490,15 +1490,6 @@ export const ServiceRequestWizard = () => {
                       </div>
                       <h4 className="font-semibold text-base">{tr(section.title)}</h4>
                     </div>
-                const SecIcon = section.icon;
-                return (
-                  <div key={section.title.en} className="rounded-2xl border border-border bg-background/50 p-5">
-                    <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                        <SecIcon className="h-4 w-4" />
-                      </div>
-                      <h4 className="font-semibold text-base">{tr(section.title)}</h4>
-                    </div>
                     <div className="space-y-4">
                       {section.fields.map((f) => {
                         if (f.showIf && answers[f.showIf.field] !== f.showIf.equals) return null;
