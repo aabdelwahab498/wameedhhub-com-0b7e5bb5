@@ -331,6 +331,29 @@ export default function AdminLeadDetail() {
             {lead.source && <Badge variant="secondary">{lead.source}</Badge>}
           </div>
 
+          {linkedProjectId ? (
+            <Button
+              variant="default"
+              className="w-full"
+              onClick={() => navigate(`/admin/projects/${linkedProjectId}`)}
+            >
+              <ExternalLink className="h-4 w-4" />
+              {lang === "ar" ? "افتح المشروع المرتبط" : "Open linked project"}
+            </Button>
+          ) : (
+            <Button
+              variant="default"
+              className="w-full bg-gradient-to-r from-primary to-accent"
+              onClick={convertToProject}
+              disabled={converting}
+            >
+              <Rocket className="h-4 w-4" />
+              {converting
+                ? (lang === "ar" ? "جارٍ التحويل..." : "Converting...")
+                : (lang === "ar" ? "تحويل إلى مشروع" : "Convert to project")}
+            </Button>
+          )}
+
           <Button variant="destructive" onClick={remove} className="w-full">
             <Trash2 className="h-4 w-4" /> {t("admin.lead.delete")}
           </Button>
