@@ -137,45 +137,84 @@ export default function AdminLeadDetail() {
             }
             return (
               <div className="rounded-2xl bg-card border border-border p-6 shadow-card space-y-5">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-primary" />
-                  <h3 className="font-bold">{t("admin.lead.serviceRequest")}</h3>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-primary" />
+                    <h3 className="font-bold">{t("admin.lead.serviceRequest")}</h3>
+                  </div>
+                  {parsed.market && (
+                    <Badge variant="outline" className="text-xs">🌍 {parsed.market}</Badge>
+                  )}
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-3">
-                  {parsed.service && (
-                    <div className="rounded-xl border border-border bg-background p-4">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                        <Package className="h-3.5 w-3.5" /> {t("admin.lead.field.service")}
-                      </div>
-                      <div className="font-semibold text-sm">{parsed.service}</div>
+                {/* Multi-service list (new format) */}
+                {parsed.services.length > 0 && (
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">
+                      <Package className="h-3.5 w-3.5" />
+                      {lang === "ar"
+                        ? `الخدمات المطلوبة (${parsed.services.length})`
+                        : `Requested services (${parsed.services.length})`}
                     </div>
-                  )}
-                  {parsed.packageName && (
-                    <div className="rounded-xl border border-border bg-background p-4">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                        <Sparkles className="h-3.5 w-3.5" /> {t("admin.lead.field.package")}
-                      </div>
-                      <div className="font-semibold text-sm">{parsed.packageName}</div>
+                    <div className="rounded-xl border border-border overflow-hidden divide-y divide-border">
+                      {parsed.services.map((s, i) => (
+                        <div key={i} className="grid grid-cols-12 gap-2 px-4 py-2.5 items-center bg-background">
+                          <div className="col-span-6 sm:col-span-7 font-medium text-sm">{s.name}</div>
+                          <div className="col-span-3 sm:col-span-3 text-xs">
+                            <Badge variant="secondary" className="font-semibold">{s.tier}</Badge>
+                          </div>
+                          <div className="col-span-3 sm:col-span-2 text-end font-bold text-sm text-primary">
+                            {s.price}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  )}
-                  {parsed.estimatedPrice && (
-                    <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                        <CreditCard className="h-3.5 w-3.5" /> {t("admin.lead.field.estimatedPrice")}
+                  </div>
+                )}
+
+                {/* Legacy single-service fields */}
+                {(parsed.service || parsed.packageName) && (
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {parsed.service && (
+                      <div className="rounded-xl border border-border bg-background p-4">
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                          <Package className="h-3.5 w-3.5" /> {t("admin.lead.field.service")}
+                        </div>
+                        <div className="font-semibold text-sm">{parsed.service}</div>
                       </div>
-                      <div className="font-bold text-base text-primary">{parsed.estimatedPrice}</div>
-                    </div>
-                  )}
-                  {parsed.deposit && (
-                    <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                        <CreditCard className="h-3.5 w-3.5" /> {t("admin.lead.field.deposit")}
+                    )}
+                    {parsed.packageName && (
+                      <div className="rounded-xl border border-border bg-background p-4">
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                          <Sparkles className="h-3.5 w-3.5" /> {t("admin.lead.field.package")}
+                        </div>
+                        <div className="font-semibold text-sm">{parsed.packageName}</div>
                       </div>
-                      <div className="font-bold text-base text-primary">{parsed.deposit}</div>
-                    </div>
-                  )}
-                </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Totals */}
+                {(parsed.estimatedPrice || parsed.deposit) && (
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {parsed.estimatedPrice && (
+                      <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                          <CreditCard className="h-3.5 w-3.5" /> {t("admin.lead.field.estimatedPrice")}
+                        </div>
+                        <div className="font-bold text-base text-primary">{parsed.estimatedPrice}</div>
+                      </div>
+                    )}
+                    {parsed.deposit && (
+                      <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                          <CreditCard className="h-3.5 w-3.5" /> {t("admin.lead.field.deposit")}
+                        </div>
+                        <div className="font-bold text-base text-primary">{parsed.deposit}</div>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {parsed.details.length > 0 && (
                   <div>
