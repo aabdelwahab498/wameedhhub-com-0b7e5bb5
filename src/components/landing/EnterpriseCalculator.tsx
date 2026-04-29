@@ -26,33 +26,128 @@ interface FeatureDef {
   group_en: string;
   label_ar: string;
   label_en: string;
+  desc_ar: string;
+  desc_en: string;
   price: number;
 }
 
 const FEATURES: FeatureDef[] = [
   // Core System
-  { id: "admin_dashboard", group_ar: "النظام الأساسي", group_en: "Core System", label_ar: "لوحة تحكم Admin", label_en: "Admin Dashboard", price: 3000 },
-  { id: "multi_role", group_ar: "النظام الأساسي", group_en: "Core System", label_ar: "نظام صلاحيات متعدد", label_en: "Multi-role system", price: 2000 },
-  { id: "api_integrations", group_ar: "النظام الأساسي", group_en: "Core System", label_ar: "تكاملات API", label_en: "API integrations", price: 2500 },
+  {
+    id: "admin_dashboard",
+    group_ar: "النظام الأساسي",
+    group_en: "Core System",
+    label_ar: "لوحة تحكم Admin",
+    label_en: "Admin Dashboard",
+    desc_ar: "لوحة تحكم كاملة لإدارة المستخدمين والمحتوى والطلبات والتقارير من مكان واحد.",
+    desc_en: "Full control panel to manage users, content, orders, and reports in one place.",
+    price: 3000,
+  },
+  {
+    id: "multi_role",
+    group_ar: "النظام الأساسي",
+    group_en: "Core System",
+    label_ar: "نظام صلاحيات متعدد",
+    label_en: "Multi-role system",
+    desc_ar: "أدوار وصلاحيات (مدير، موظف، عميل…) عشان كل واحد يشوف ويعمل اللي يخصه بس.",
+    desc_en: "Roles & permissions (admin, staff, client…) so each user only sees what concerns them.",
+    price: 2000,
+  },
+  {
+    id: "api_integrations",
+    group_ar: "النظام الأساسي",
+    group_en: "Core System",
+    label_ar: "تكاملات API",
+    label_en: "API integrations",
+    desc_ar: "ربط النظام بخدمات خارجية (دفع، شحن، CRM، إلخ) لأتمتة كاملة بدون عمل يدوي.",
+    desc_en: "Connect your system to external services (payments, shipping, CRM…) for full automation.",
+    price: 2500,
+  },
   // AI
-  { id: "ai_chatbot", group_ar: "ميزات الذكاء الاصطناعي", group_en: "AI Features", label_ar: "AI Chatbot", label_en: "AI Chatbot", price: 2000 },
-  { id: "ai_assistant", group_ar: "ميزات الذكاء الاصطناعي", group_en: "AI Features", label_ar: "مساعد AI متقدم", label_en: "Advanced AI assistant", price: 5000 },
+  {
+    id: "ai_chatbot",
+    group_ar: "ميزات الذكاء الاصطناعي",
+    group_en: "AI Features",
+    label_ar: "AI Chatbot",
+    label_en: "AI Chatbot",
+    desc_ar: "شات بوت ذكي يرد على عملاءك 24/7 ويجاوب على أسئلتهم ويحجزلهم مواعيد.",
+    desc_en: "Smart chatbot that answers customers 24/7 and books appointments automatically.",
+    price: 2000,
+  },
+  {
+    id: "ai_assistant",
+    group_ar: "ميزات الذكاء الاصطناعي",
+    group_en: "AI Features",
+    label_ar: "مساعد AI متقدم",
+    label_en: "Advanced AI assistant",
+    desc_ar: "مساعد ذكي يحلل بياناتك ويولّد تقارير وتوصيات ومحتوى تسويقي بشكل تلقائي.",
+    desc_en: "AI assistant that analyzes data and auto-generates reports, insights, and marketing content.",
+    price: 5000,
+  },
   // Automation
-  { id: "automation_basic", group_ar: "الأتمتة", group_en: "Automation", label_ar: "أتمتة أساسية", label_en: "Basic automation workflows", price: 2000 },
-  { id: "automation_advanced", group_ar: "الأتمتة", group_en: "Automation", label_ar: "نظام أتمتة متقدم", label_en: "Advanced automation system", price: 5000 },
+  {
+    id: "automation_basic",
+    group_ar: "الأتمتة",
+    group_en: "Automation",
+    label_ar: "أتمتة أساسية",
+    label_en: "Basic automation workflows",
+    desc_ar: "ورك فلوهات بسيطة (إيميل ترحيب، تذكير، إشعارات تلقائية) لتقليل العمل اليدوي.",
+    desc_en: "Simple workflows (welcome emails, reminders, auto notifications) to cut manual work.",
+    price: 2000,
+  },
+  {
+    id: "automation_advanced",
+    group_ar: "الأتمتة",
+    group_en: "Automation",
+    label_ar: "نظام أتمتة متقدم",
+    label_en: "Advanced automation system",
+    desc_ar: "أتمتة كاملة لرحلة العميل من أول تسجيل لحد الدفع والمتابعة بدون أي تدخل بشري.",
+    desc_en: "Full customer-journey automation from signup to payment and follow-up — hands-off.",
+    price: 5000,
+  },
   // Marketing
-  { id: "ads_system", group_ar: "نظام التسويق", group_en: "Marketing System", label_ar: "تكامل نظام إعلانات", label_en: "Ads system integration", price: 2000 },
-  { id: "full_funnel", group_ar: "نظام التسويق", group_en: "Marketing System", label_ar: "Funnel كامل", label_en: "Full funnel setup", price: 4000 },
+  {
+    id: "ads_system",
+    group_ar: "نظام التسويق",
+    group_en: "Marketing System",
+    label_ar: "تكامل نظام إعلانات",
+    label_en: "Ads system integration",
+    desc_ar: "ربط حملاتك على Meta و Google بالنظام لقياس النتائج وتتبع كل ليد لحد ما يبقى عميل.",
+    desc_en: "Connect Meta & Google ads to your system to track every lead until it converts.",
+    price: 2000,
+  },
+  {
+    id: "full_funnel",
+    group_ar: "نظام التسويق",
+    group_en: "Marketing System",
+    label_ar: "Funnel كامل",
+    label_en: "Full funnel setup",
+    desc_ar: "بناء قمع تسويقي متكامل (Landing + Lead Magnet + Email Sequence + Retargeting).",
+    desc_en: "Complete funnel build (Landing + Lead Magnet + Email Sequence + Retargeting).",
+    price: 4000,
+  },
   // Analytics
-  { id: "dashboard_analytics", group_ar: "التحليلات", group_en: "Analytics", label_ar: "تحليلات لوحة التحكم", label_en: "Dashboard analytics", price: 1500 },
-  { id: "bi_advanced", group_ar: "التحليلات", group_en: "Analytics", label_ar: "نظام BI متقدم", label_en: "Advanced BI system", price: 3500 },
+  {
+    id: "dashboard_analytics",
+    group_ar: "التحليلات",
+    group_en: "Analytics",
+    label_ar: "تحليلات لوحة التحكم",
+    label_en: "Dashboard analytics",
+    desc_ar: "رسوم وإحصائيات حية داخل لوحة التحكم لمتابعة المبيعات والمستخدمين والأداء.",
+    desc_en: "Live charts inside your dashboard to track sales, users, and overall performance.",
+    price: 1500,
+  },
+  {
+    id: "bi_advanced",
+    group_ar: "التحليلات",
+    group_en: "Analytics",
+    label_ar: "نظام BI متقدم",
+    label_en: "Advanced BI system",
+    desc_ar: "نظام Business Intelligence متقدم لتحليل عميق ومقارنات وتقارير قابلة للتصدير.",
+    desc_en: "Advanced Business Intelligence for deep analysis, comparisons, and exportable reports.",
+    price: 3500,
+  },
 ];
-
-const COMPLEXITY = {
-  basic: { mult: 1, label_ar: "أساسي", label_en: "Basic" },
-  medium: { mult: 1.5, label_ar: "متوسط", label_en: "Medium" },
-  advanced: { mult: 2, label_ar: "متقدم", label_en: "Advanced" },
-} as const;
 
 const MARKET = {
   egypt: { mult: 0.5, label_ar: "مصر", label_en: "Egypt", currency: "EGP", symbol: "ج.م", rate: 50 },
@@ -90,7 +185,6 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
   const isAr = lang === "ar";
 
   const [selected, setSelected] = useState<Record<string, boolean>>({});
-  const [complexity, setComplexity] = useState<keyof typeof COMPLEXITY>("medium");
   const [market, setMarket] = useState<keyof typeof MARKET>("gcc");
   const [whatsapp, setWhatsapp] = useState<string | null>(null);
   const [messenger, setMessenger] = useState<string | null>(null);
@@ -125,9 +219,8 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
   const calc = useMemo(() => {
     const featuresSum = selectedFeatures.reduce((sum, f) => sum + f.price, 0);
     const subtotal = featuresSum;
-    const complexityMult = COMPLEXITY[complexity].mult;
     const marketMult = MARKET[market].mult;
-    const setup = subtotal * complexityMult * marketMult;
+    const setup = subtotal * marketMult;
     const setupLow = Math.round(setup);
     const setupHigh = Math.round(setup * 1.4);
     const monthlyLow = Math.round(setup * 0.1);
@@ -139,10 +232,9 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
       monthlyHigh,
       featuresSum,
       subtotal,
-      complexityMult,
       marketMult,
     };
-  }, [selectedFeatures, complexity, market]);
+  }, [selectedFeatures, market]);
 
   const currentMarket = MARKET[market];
 
@@ -166,7 +258,6 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
       ? [
           "مرحباً، عايز تقدير سعر لنظام Enterprise مخصص 👇",
           "",
-          `📊 المستوى: ${COMPLEXITY[complexity].label_ar}`,
           `🌍 السوق: ${MARKET[market].label_ar}`,
           "",
           "✅ الميزات المختارة:",
@@ -180,7 +271,6 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
       : [
           "Hi, I need an Enterprise system estimate 👇",
           "",
-          `📊 Level: ${COMPLEXITY[complexity].label_en}`,
           `🌍 Market: ${MARKET[market].label_en}`,
           "",
           "✅ Selected features:",
@@ -254,27 +344,33 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
                       <label
                         key={f.id}
                         htmlFor={f.id}
-                        className={`flex items-center justify-between gap-3 rounded-lg border p-3 cursor-pointer transition-all ${
+                        className={`flex flex-col gap-2 rounded-lg border p-3 cursor-pointer transition-all ${
                           checked
                             ? "border-primary/50 bg-primary/5"
                             : "border-border hover:border-primary/30"
                         }`}
                       >
-                        <div className="flex items-center gap-2">
-                          <Checkbox
-                            id={f.id}
-                            checked={checked}
-                            onCheckedChange={(v) =>
-                              setSelected((s) => ({ ...s, [f.id]: !!v }))
-                            }
-                          />
-                          <span className="text-sm">
-                            {isAr ? f.label_ar : f.label_en}
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-2 flex-1">
+                            <Checkbox
+                              id={f.id}
+                              checked={checked}
+                              className="mt-0.5"
+                              onCheckedChange={(v) =>
+                                setSelected((s) => ({ ...s, [f.id]: !!v }))
+                              }
+                            />
+                            <span className="text-sm font-medium leading-tight">
+                              {isAr ? f.label_ar : f.label_en}
+                            </span>
+                          </div>
+                          <span className="text-xs font-semibold text-primary whitespace-nowrap">
+                            +{fmtUSD(f.price)}
                           </span>
                         </div>
-                        <span className="text-xs font-semibold text-primary">
-                          +{fmtUSD(f.price)}
-                        </span>
+                        <p className="text-[11px] text-muted-foreground leading-snug ps-6">
+                          {isAr ? f.desc_ar : f.desc_en}
+                        </p>
                       </label>
                     );
                   })}
@@ -283,50 +379,25 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
             ))}
           </div>
 
-          {/* Complexity + Market */}
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <Label className="mb-1.5 block">
-                {isAr ? "مستوى التعقيد" : "Complexity Level"}
-              </Label>
-              <Select
-                value={complexity}
-                onValueChange={(v) => setComplexity(v as keyof typeof COMPLEXITY)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(COMPLEXITY) as Array<keyof typeof COMPLEXITY>).map(
-                    (k) => (
-                      <SelectItem key={k} value={k}>
-                        {isAr ? COMPLEXITY[k].label_ar : COMPLEXITY[k].label_en} (×
-                        {COMPLEXITY[k].mult})
-                      </SelectItem>
-                    ),
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label className="mb-1.5 block">{isAr ? "السوق" : "Market"}</Label>
-              <Select
-                value={market}
-                onValueChange={(v) => setMarket(v as keyof typeof MARKET)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(MARKET) as Array<keyof typeof MARKET>).map((k) => (
-                    <SelectItem key={k} value={k}>
-                      {isAr ? MARKET[k].label_ar : MARKET[k].label_en} (×
-                      {MARKET[k].mult})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          {/* Market */}
+          <div>
+            <Label className="mb-1.5 block">{isAr ? "السوق" : "Market"}</Label>
+            <Select
+              value={market}
+              onValueChange={(v) => setMarket(v as keyof typeof MARKET)}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.keys(MARKET) as Array<keyof typeof MARKET>).map((k) => (
+                  <SelectItem key={k} value={k}>
+                    {isAr ? MARKET[k].label_ar : MARKET[k].label_en} (×
+                    {MARKET[k].mult})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Result */}
@@ -362,13 +433,6 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
                   <div className="flex items-center justify-between border-t border-border/50 pt-1.5 font-semibold">
                     <span>{isAr ? "المجموع الفرعي" : "Subtotal"}</span>
                     <span>{fmtUSD(calc.subtotal)}</span>
-                  </div>
-                  <div className="flex items-center justify-between opacity-70">
-                    <span>
-                      × {isAr ? "مُعامل التعقيد" : "Complexity"} (
-                      {isAr ? COMPLEXITY[complexity].label_ar : COMPLEXITY[complexity].label_en})
-                    </span>
-                    <span>×{calc.complexityMult}</span>
                   </div>
                   <div className="flex items-center justify-between opacity-70">
                     <span>
