@@ -133,8 +133,13 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
   }, [selected, complexity, market]);
 
   const currentMarket = MARKET[market];
-  const fmt = (n: number) => {
-    const converted = Math.round(n * currentMarket.rate);
+
+  // Always show feature/base prices in USD for clarity & consistency.
+  const fmtUSD = (n: number) => `$${Math.round(n).toLocaleString()}`;
+
+  // Final totals: convert USD → local currency for display only.
+  const fmtFinal = (usd: number) => {
+    const converted = Math.round(usd * currentMarket.rate);
     return currentMarket.currency === "EGP"
       ? `${converted.toLocaleString()} ${currentMarket.symbol}`
       : `$${converted.toLocaleString()}`;
