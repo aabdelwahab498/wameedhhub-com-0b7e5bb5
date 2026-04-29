@@ -41,7 +41,6 @@ import {
 
 type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "custom" | "courses";
 type Lang = "en" | "ar";
-type MarketCode = "egypt" | "gcc" | "international";
 type TierKey = "basic" | "pro" | "premium";
 
 // Optional per-market, per-tier price overrides (in the market's local currency).
