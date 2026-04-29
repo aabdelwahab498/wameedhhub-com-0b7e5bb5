@@ -275,16 +275,44 @@ export const Pricing = () => {
                       ))}
                     </ul>
 
-                    <Button
-                      variant={isPopular ? "hero" : "glow"}
-                      size="lg"
-                      className="w-full mt-auto"
-                      onClick={() => handleCheckout(p.code, planName, monthlyCents, isCustom)}
-                    >
-                      {isAr
-                        ? p.cta_label_ar || "اشترك"
-                        : p.cta_label_en || "Subscribe"}
-                    </Button>
+                    <div className="flex flex-col gap-2 mt-auto">
+                      <Button
+                        variant={isPopular ? "hero" : "glow"}
+                        size="lg"
+                        className="w-full"
+                        onClick={() => {
+                          const params = new URLSearchParams();
+                          params.set("plan", p.code);
+                          if (currentMarket?.code) params.set("market", currentMarket.code);
+                          params.set("billing", billing);
+                          navigate(`/request-service?${params.toString()}`);
+                        }}
+                      >
+                        {isAr ? "اطلب الباقة وحدّد تفاصيلك" : "Request & customize"}
+                      </Button>
+                      {!isCustom && monthlyCents > 0 && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="w-full"
+                          onClick={() => handleCheckout(p.code, planName, monthlyCents, isCustom)}
+                        >
+                          {isAr
+                            ? `أو ادفع مباشرة (${p.cta_label_ar || "اشترك"})`
+                            : `Or pay directly (${p.cta_label_en || "Subscribe"})`}
+                        </Button>
+                      )}
+                      {isCustom && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="w-full"
+                          onClick={() => setCalcOpen(true)}
+                        >
+                          {isAr ? "احسب السعر التقديري" : "Calculate estimate"}
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
               );

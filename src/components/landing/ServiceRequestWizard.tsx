@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -333,6 +334,15 @@ export const ServiceRequestWizard = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  // Pre-fill from URL params (e.g. arriving from Pricing or EnterpriseCalculator)
+  const [searchParams] = useSearchParams();
+  const [planContext, setPlanContext] = useState<{
+    code: "starter" | "growth" | "enterprise";
+    enterpriseFeatureIds?: string[];
+    setupRange?: { low: number; high: number };
+    monthlyRange?: { low: number; high: number };
+  } | null>(null);
+
   // Market (currency / region). Defaults to stored choice → geo detection → international.
   const geo = useGeoMarket();
   const [marketCode, setMarketCode] = useState<MarketCode>(() => getStoredMarket() ?? "international");
@@ -362,6 +372,46 @@ export const ServiceRequestWizard = () => {
     setStoredMarket(code);
     window.dispatchEvent(new Event("wamdah:market-change"));
   };
+  // Read pricing-page params (plan, market, features, ranges) ONCE on mount.
+  useEffect(() => {
+    const plan = searchParams.get("plan");
+    const mkt = searchParams.get("market") as MarketCode | null;
+    if (mkt && (mkt === "egypt" || mkt === "gcc" || mkt === "international")) {
+      setMarketCode(mkt);
+      setStoredMarket(mkt);
+    }
+    if (!plan) return;
+
+    // Map plan code → suggested services + tier
+    const planMap: Record<string, { services: ServiceKey[]; tier: PackageDef["key"]; code: "starter" | "growth" | "enterprise" }> = {
+      starter: { services: ["website"], tier: "basic", code: "starter" },
+      growth: { services: ["website", "ads", "chatbot"], tier: "pro", code: "growth" },
+      enterprise: { services: ["webapp", "custom"], tier: "premium", code: "enterprise" },
+    };
+    const cfg = planMap[plan.toLowerCase()];
+    if (!cfg) return;
+
+    setSelectedServices(cfg.services);
+    const tiers: Record<string, PackageDef["key"]> = {};
+    cfg.services.forEach((s) => (tiers[s] = cfg.tier));
+    setServiceTiers(tiers as Record<ServiceKey, PackageDef["key"]>);
+
+    const ctx: typeof planContext = { code: cfg.code };
+    const featuresParam = searchParams.get("features");
+    if (featuresParam) ctx.enterpriseFeatureIds = featuresParam.split(",").filter(Boolean);
+    const sl = Number(searchParams.get("setupLow"));
+    const sh = Number(searchParams.get("setupHigh"));
+    const ml = Number(searchParams.get("monthlyLow"));
+    const mh = Number(searchParams.get("monthlyHigh"));
+    if (sl && sh) ctx.setupRange = { low: sl, high: sh };
+    if (ml && mh) ctx.monthlyRange = { low: ml, high: mh };
+    setPlanContext(ctx);
+
+    // Skip the service-selection step — they already chose a plan.
+    setStep(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const fmt = (usd: number) => {
     const v = Math.round(usd * market.rate);
     return market.currency === "USD"
@@ -1308,6 +1358,20 @@ export const ServiceRequestWizard = () => {
         return `- ${svc.title.en} → ${tier.name.en} (${fmt(priceOf(svc.key))})`;
       });
       const message = [
+        ...(planContext
+          ? [
+              `Plan: ${planContext.code.toUpperCase()}`,
+              ...(planContext.setupRange
+                ? [`Calculator setup estimate: ${fmt(planContext.setupRange.low)} - ${fmt(planContext.setupRange.high)}`]
+                : []),
+              ...(planContext.monthlyRange
+                ? [`Calculator monthly estimate: ${fmt(planContext.monthlyRange.low)} - ${fmt(planContext.monthlyRange.high)}`]
+                : []),
+              ...(planContext.enterpriseFeatureIds && planContext.enterpriseFeatureIds.length
+                ? [`Enterprise add-ons: ${planContext.enterpriseFeatureIds.join(", ")}`]
+                : []),
+            ]
+          : []),
         `Market: ${market.name.en} (${market.currency})`,
         `Services (${selectedServiceDefs.length}):`,
         ...lines,
@@ -1479,6 +1543,48 @@ export const ServiceRequestWizard = () => {
             })}
           </div>
         </div>
+
+        {/* Plan context banner — shown when arriving from Pricing/Calculator */}
+        {planContext && (
+          <div className="mb-5 rounded-2xl border-2 border-primary/40 bg-primary/5 p-4 sm:p-5">
+            <div className="flex items-start gap-3 flex-wrap">
+              <div className="flex items-center gap-2 font-bold text-sm">
+                <Sparkles className="h-4 w-4 text-primary" />
+                <span>
+                  {isAr ? "اختيارك:" : "Your choice:"}{" "}
+                  <span className="text-primary">
+                    {planContext.code === "starter"
+                      ? isAr ? "الباقة المبدئية" : "Starter plan"
+                      : planContext.code === "growth"
+                        ? isAr ? "باقة النمو" : "Growth plan"
+                        : isAr ? "باقة المؤسسات" : "Enterprise plan"}
+                  </span>
+                </span>
+              </div>
+              {planContext.setupRange && (
+                <div className="text-xs text-foreground/70 ms-auto">
+                  {isAr ? "تقديرك من الحاسبة:" : "Your calculator estimate:"}{" "}
+                  <span className="font-semibold text-foreground">
+                    {fmt(planContext.setupRange.low)} – {fmt(planContext.setupRange.high)}
+                  </span>
+                </div>
+              )}
+            </div>
+            {planContext.enterpriseFeatureIds && planContext.enterpriseFeatureIds.length > 0 && (
+              <p className="mt-2 text-xs text-foreground/70">
+                {isAr ? "الميزات اللي اخترتها هتتسجل مع طلبك:" : "Your selected features will be saved with your request:"}{" "}
+                <span className="font-medium text-foreground">
+                  {planContext.enterpriseFeatureIds.length} {isAr ? "ميزة" : "features"}
+                </span>
+              </p>
+            )}
+            <p className="mt-2 text-xs text-foreground/60">
+              {isAr
+                ? "كمّل البيانات اللي تحت عشان فريقنا يجهّزلك العرض النهائي."
+                : "Complete the details below so our team can prepare your final proposal."}
+            </p>
+          </div>
+        )}
 
         <div className="rounded-3xl bg-card border border-border shadow-card p-6 sm:p-8">
           {/* Step 1: Service (multi-select with inline tier picker) */}
