@@ -430,13 +430,6 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
                   </div>
                   <div className="flex items-center justify-between opacity-70">
                     <span>
-                      × {isAr ? "مُعامل التعقيد" : "Complexity"} (
-                      {isAr ? COMPLEXITY[complexity].label_ar : COMPLEXITY[complexity].label_en})
-                    </span>
-                    <span>×{calc.complexityMult}</span>
-                  </div>
-                  <div className="flex items-center justify-between opacity-70">
-                    <span>
                       × {isAr ? "مُعامل السوق" : "Market"} (
                       {isAr ? MARKET[market].label_ar : MARKET[market].label_en})
                     </span>
