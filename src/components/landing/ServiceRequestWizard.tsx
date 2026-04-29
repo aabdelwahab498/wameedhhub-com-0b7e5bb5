@@ -10,6 +10,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { useI18n } from "@/lib/i18n";
 import {
+  useGeoMarket,
+  setStoredMarket,
+  getStoredMarket,
+  type MarketCode,
+} from "@/hooks/use-geo-market";
+import {
   Megaphone,
   Bot,
   Globe,
