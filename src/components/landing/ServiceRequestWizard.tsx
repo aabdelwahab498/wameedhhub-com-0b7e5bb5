@@ -1682,7 +1682,7 @@ export const ServiceRequestWizard = () => {
                   const Icon = s.icon;
                   const active = selectedServices.includes(s.key);
                   const currentTier = tierOf(s.key);
-                  const linePrice = active ? priceOf(s.key) : Math.round(s.basePrice * 1);
+                  const linePrice = localTierPrice(s, currentTier);
                   return (
                     <div
                       key={s.key}
