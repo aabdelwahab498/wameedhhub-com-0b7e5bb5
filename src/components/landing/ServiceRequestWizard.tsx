@@ -392,6 +392,47 @@ export const ServiceRequestWizard = () => {
     setStoredMarket(code);
     window.dispatchEvent(new Event("wamdah:market-change"));
   };
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // SINGLE SOURCE OF TRUTH: live pricing from the database (`pricing_market_prices`).
+  // The wizard maps its 3 tiers (basic/pro/premium) → 3 plan codes (starter/growth/enterprise)
+  // and reads setup amounts per market directly from the same data the public Pricing
+  // section uses. This guarantees calculator ↔ landing ↔ checkout always show identical
+  // numbers; admins editing prices in /admin/pricing see changes everywhere.
+  // ────────────────────────────────────────────────────────────────────────────
+  const { plans: dbPlans, markets: dbMarkets, prices: dbPrices } = usePricingData();
+
+  const dbMarketCodeMap: Record<MarketCode, string> = { egypt: "eg", gcc: "gcc", international: "intl" };
+
+  // Returns the live local-currency setup amount for a plan in the active market, if known.
+  const livePlanSetup = React.useCallback(
+    (planCode: PlanCode): number | null => {
+      const plan = dbPlans.find((p) => p.code === planCode);
+      const dbMarket = dbMarkets.find((m) => m.code === dbMarketCodeMap[market.code]);
+      if (!plan || !dbMarket) return null;
+      const price = findPrice(dbPrices, plan.id, dbMarket.id);
+      if (!price) return null;
+      return price.setup_amount_cents / 100;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dbPlans, dbMarkets, dbPrices, market.code],
+  );
+
+  // Effective USD rate for the active market — derived from the GCC (USD) baseline plan
+  // when DB data is available, otherwise falls back to the static rate. This way ALL
+  // service estimates track the live FX rate the admin keeps in the DB.
+  const effectiveRate = useMemo(() => {
+    const localStarter = livePlanSetup("starter");
+    const gccPlan = dbPlans.find((p) => p.code === "starter");
+    const gccMarket = dbMarkets.find((m) => m.code === "gcc");
+    if (localStarter && gccPlan && gccMarket) {
+      const gccPrice = findPrice(dbPrices, gccPlan.id, gccMarket.id);
+      const usdSetup = gccPrice ? gccPrice.setup_amount_cents / 100 : null;
+      if (usdSetup && usdSetup > 0) return localStarter / usdSetup;
+    }
+    return market.rate;
+  }, [livePlanSetup, dbPlans, dbMarkets, dbPrices, market.rate]);
+
   // Read pricing-page params (plan, market, features, ranges) ONCE on mount.
   useEffect(() => {
     const plan = searchParams.get("plan");
@@ -427,13 +468,11 @@ export const ServiceRequestWizard = () => {
     if (ml && mh) ctx.monthlyRange = { low: ml, high: mh };
     setPlanContext(ctx);
 
-    // Stay on step 0 so the client can review/customize the suggested services from the package.
-    // The services are pre-selected; they can deselect what they don't need or add more.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fmt = (usd: number) => {
-    const v = Math.round(usd * market.rate);
+    const v = Math.round(usd * effectiveRate);
     return market.currency === "USD"
       ? `${market.symbol}${v.toLocaleString()}`
       : `${v.toLocaleString()} ${market.symbol}`;
@@ -448,13 +487,16 @@ export const ServiceRequestWizard = () => {
   };
 
   // Returns the LOCAL-currency price for a given service + tier in the active market.
-  // Uses priceOverrides when defined, otherwise falls back to basePrice × multiplier × marketRate.
+  // For plan-pricing services (e.g. website) → reads live amount from the DB.
+  // For ad-hoc services → applies basePrice × tier multiplier × effective FX rate.
   const localTierPrice = (svc: ServiceDef, tier: TierKey): number => {
-    const override = svc.priceOverrides?.[market.code]?.[tier];
-    if (typeof override === "number") return override;
+    if (svc.usesPlanPricing) {
+      const live = livePlanSetup(TIER_TO_PLAN_CODE[tier]);
+      if (live !== null) return live;
+    }
     const p = PACKAGES.find((x) => x.key === tier);
     if (!p) return 0;
-    return Math.round(svc.basePrice * p.multiplier * market.rate);
+    return Math.round(svc.basePrice * p.multiplier * effectiveRate);
   };
 
   // Local-currency price for a service's "starting from" (basic tier).
@@ -473,19 +515,19 @@ export const ServiceRequestWizard = () => {
     const svc = SERVICES.find((s) => s.key === key);
     const p = PACKAGES.find((x) => x.key === tierOf(key));
     if (!svc || !p) return 0;
-    // If we have a local override, convert it back to USD-equivalent for the sum.
-    const override = svc.priceOverrides?.[market.code]?.[tierOf(key)];
-    if (typeof override === "number") {
-      return market.rate > 0 ? Math.round(override / market.rate) : override;
+    if (svc.usesPlanPricing) {
+      const local = localTierPrice(svc, tierOf(key));
+      return effectiveRate > 0 ? Math.round(local / effectiveRate) : local;
     }
     return Math.round(svc.basePrice * p.multiplier);
   };
   const estimatedPrice = useMemo(
     () => selectedServices.reduce((sum, k) => sum + priceOf(k), 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectedServices, serviceTiers, marketCode],
+    [selectedServices, serviceTiers, marketCode, dbPrices],
   );
   const depositAmount = useMemo(() => Math.round(estimatedPrice * 0.3), [estimatedPrice]);
+
 
   const toggleService = (key: ServiceKey) => {
     setSelectedServices((prev) => {
