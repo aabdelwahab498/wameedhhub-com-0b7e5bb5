@@ -28,6 +28,8 @@ import AdminCampaigns from "./pages/admin/Campaigns.tsx";
 import AdminLearning from "./pages/admin/Learning.tsx";
 import AdminPricing from "./pages/admin/Pricing.tsx";
 import AdminSubscriptions from "./pages/admin/Subscriptions.tsx";
+import AdminCoupons from "./pages/admin/Coupons.tsx";
+import AdminInvoices from "./pages/admin/Invoices.tsx";
 import Checkout from "./pages/Checkout.tsx";
 import TeamDashboard from "./pages/team/TeamDashboard.tsx";
 import TeamProjects from "./pages/team/TeamProjects.tsx";
