@@ -106,54 +106,105 @@ const DISCOUNT_EN = `Yes! 🎁 We offer discounts on:
 
 Want me to connect you with sales for the current offer?`;
 
+// ============ Services Knowledge Base (mirror of ServiceRequestWizard) ============
+type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "custom" | "courses";
+const SERVICE_CATALOG: { key: ServiceKey; emoji: string; ar: string; en: string; basePrice: number }[] = [
+  { key: "ads",     emoji: "📣", ar: "إعلانات (فيسبوك / إنستجرام)", en: "Ads (Facebook / Instagram)", basePrice: 350 },
+  { key: "chatbot", emoji: "🤖", ar: "شات بوت",                      en: "Chatbot",                   basePrice: 450 },
+  { key: "website", emoji: "🌐", ar: "تصميم وتطوير المواقع",         en: "Website Development",       basePrice: 800 },
+  { key: "webapp",  emoji: "📱", ar: "تطبيق ويب / موبايل",           en: "Web / Mobile App",          basePrice: 1500 },
+  { key: "custom",  emoji: "⚙️", ar: "أنظمة مخصصة",                 en: "Custom Systems",            basePrice: 1200 },
+  { key: "courses", emoji: "🎓", ar: "كورسات",                        en: "Courses",                   basePrice: 199 },
+];
+const TIER_MULTIPLIERS = { basic: 1, pro: 1.8, premium: 3 } as const;
+const MARKET_INFO: Record<MarketCode, { label_ar: string; label_en: string; symbol: string; rate: number; isUsd: boolean }> = {
+  egypt:         { label_ar: "مصر",   label_en: "Egypt",         symbol: "ج.م", rate: 50,  isUsd: false },
+  gcc:           { label_ar: "الخليج", label_en: "GCC",           symbol: "$",   rate: 1,   isUsd: true  },
+  international: { label_ar: "دولي",   label_en: "International", symbol: "$",   rate: 1.3, isUsd: true  },
+};
+const formatMarketPrice = (usd: number, m: MarketCode) => {
+  const info = MARKET_INFO[m];
+  const v = Math.round(usd * info.rate);
+  return info.isUsd ? `${info.symbol}${v.toLocaleString()}` : `${v.toLocaleString()} ${info.symbol}`;
+};
+const detectServiceFromText = (raw: string): ServiceKey | null => {
+  const t = raw.toLowerCase();
+  if (/(اعلان|إعلان|اعلانات|ads?|facebook|instagram|فيس|انستا)/i.test(t)) return "ads";
+  if (/(شات|بوت|chatbot|bot|روبوت)/i.test(t)) return "chatbot";
+  if (/(موقع|landing|صفحة هبوط|website)/i.test(t)) return "website";
+  if (/(تطبيق|موبايل|mobile|app|application)/i.test(t)) return "webapp";
+  if (/(نظام مخصص|custom system|dashboard|لوحة تحكم|crm|erp)/i.test(t)) return "custom";
+  if (/(كورس|تدريب|course|training|تعلم)/i.test(t)) return "courses";
+  return null;
+};
+const buildServiceAnswer = (key: ServiceKey, market: MarketCode, isAr: boolean) => {
+  const svc = SERVICE_CATALOG.find((s) => s.key === key)!;
+  const m = MARKET_INFO[market];
+  const basic = formatMarketPrice(svc.basePrice * TIER_MULTIPLIERS.basic, market);
+  const pro = formatMarketPrice(svc.basePrice * TIER_MULTIPLIERS.pro, market);
+  const premium = formatMarketPrice(svc.basePrice * TIER_MULTIPLIERS.premium, market);
+  const marketLabel = isAr ? m.label_ar : m.label_en;
+  return isAr
+    ? `${svc.emoji} **${svc.ar}** — أسعار سوق ${marketLabel}:\n\n🟢 **Basic** — ${basic}\n🟡 **Pro** ⭐ (الأكتر طلباً) — ${pro}\n🔵 **Premium** — ${premium}\n\n💡 الفرق إن Pro فيها متابعة، تعديلات أكتر، وجلسة استراتيجية.\n\nتحب تبدأ طلب الخدمة دلوقتي؟ 👇`
+    : `${svc.emoji} **${svc.en}** — ${marketLabel} pricing:\n\n🟢 **Basic** — ${basic}\n🟡 **Pro** ⭐ (Most popular) — ${pro}\n🔵 **Premium** — ${premium}\n\n💡 Pro adds priority support, more revisions and a strategy call.\n\nWant to start a request now? 👇`;
+};
+const buildAllServicesAnswer = (market: MarketCode, isAr: boolean) => {
+  const m = MARKET_INFO[market];
+  const lines = SERVICE_CATALOG.map((s) =>
+    isAr
+      ? `${s.emoji} **${s.ar}** — ابتداءً من ${formatMarketPrice(s.basePrice, market)}`
+      : `${s.emoji} **${s.en}** — from ${formatMarketPrice(s.basePrice, market)}`,
+  ).join("\n");
+  return isAr
+    ? `عندنا 6 خدمات وكل خدمة فيها 3 باقات (Basic / Pro / Premium). الأسعار حالياً معروضة لسوق **${m.label_ar}**:\n\n${lines}\n\nاكتبلي اسم الخدمة وأنا أوريك الأسعار التفصيلية 💬`
+    : `We offer 6 services, each with 3 tiers (Basic / Pro / Premium). Prices shown for **${m.label_en}**:\n\n${lines}\n\nTell me which service interests you 💬`;
+};
+
 // ============ Intent Detection ============
 type Intent =
-  | "plans"
-  | "pricing"
-  | "value"
-  | "starter_push"
-  | "discount"
-  | "high_intent"
-  | "business_type"
-  | "goal_leads"
-  | "goal_sales"
-  | "goal_automation"
-  | "greeting"
-  | "thanks"
-  | "fallback";
+  | "plans" | "pricing" | "value" | "starter_push" | "discount"
+  | "high_intent" | "business_type"
+  | "goal_leads" | "goal_sales" | "goal_automation"
+  | "all_services" | "specific_service" | "start_request"
+  | "greeting" | "thanks" | "fallback";
 
-const detectIntent = (raw: string): Intent => {
+const detectIntent = (raw: string): { intent: Intent; service?: ServiceKey } => {
   const t = raw.toLowerCase().trim();
 
-  // High intent — wants to start / interested
+  if (/(ابدا طلب|ابدأ طلب|اطلب خدمة|اعمل طلب|طلب الخدمة|start (a )?request|service request|calculator|احسب)/i.test(t))
+    return { intent: "start_request" };
+
+  const svc = detectServiceFromText(t);
+  if (svc) return { intent: "specific_service", service: svc };
+
+  if (/(الخدمات|كل الخدمات|قائمة الخدمات|services|all services|خدماتكم)/i.test(t))
+    return { intent: "all_services" };
+
   if (/(عايز ابدأ|ازاي ابدا|إزاي أبدأ|كيف ابدا|موافق|تمام كده|ماشي|اوكي يلا|نبدأ|ابعتلي|تواصل|واتس|whats|start now|let'?s go|how (do|to) (i )?start|i'?m in|interested|sign me up|book)/i.test(t))
-    return "high_intent";
+    return { intent: "high_intent" };
 
   if (/(growth|enterprise|starter)/i.test(t) && /(عايز|ابدا|اخد|اشترك|كويس|مناسب|تمام|want|take|good for me|fits)/i.test(t))
-    return "high_intent";
+    return { intent: "high_intent" };
 
   if (/(starter كفاية|starter enough|الستارتر يكفي|ابدأ بالستارتر|هبدأ ستارتر|just starter)/i.test(t))
-    return "starter_push";
+    return { intent: "starter_push" };
 
-  if (/(خصم|discount|offer|عرض|تخفيض|deal)/i.test(t)) return "discount";
-  if (/(باق|plan|خطة|اشتراك|packages?)/i.test(t)) return "plans";
-  if (/(سعر|كام|بكام|price|cost|how much|تكلفة)/i.test(t)) return "pricing";
-  if (/(هستفيد|فايدة|benefit|value|بيقدم|بيعمل|ايه اللي)/i.test(t)) return "value";
+  if (/(خصم|discount|offer|عرض|تخفيض|deal)/i.test(t)) return { intent: "discount" };
+  if (/(باق|plan|خطة|اشتراك|packages?)/i.test(t)) return { intent: "plans" };
+  if (/(سعر|كام|بكام|price|cost|how much|تكلفة)/i.test(t)) return { intent: "pricing" };
+  if (/(هستفيد|فايدة|benefit|value|بيقدم|بيعمل|ايه اللي)/i.test(t)) return { intent: "value" };
 
-  // Goals
-  if (/(عملاء|leads?|زباين|عميل)/i.test(t)) return "goal_leads";
-  if (/(مبيعات|sales|بيع|ارباح|revenue)/i.test(t)) return "goal_sales";
-  if (/(اتمتة|automation|اوتوميشن|automate)/i.test(t)) return "goal_automation";
+  if (/(عملاء|leads?|زباين|عميل)/i.test(t)) return { intent: "goal_leads" };
+  if (/(مبيعات|sales|بيع|ارباح|revenue)/i.test(t)) return { intent: "goal_sales" };
+  if (/(اتمتة|automation|اوتوميشن|automate)/i.test(t)) return { intent: "goal_automation" };
 
-  // Greetings / thanks
-  if (/(ازيك|اهلا|هاي|hi|hello|hey|سلام)/i.test(t)) return "greeting";
-  if (/(شكرا|thanks|thank you|تسلم)/i.test(t)) return "thanks";
+  if (/(ازيك|اهلا|هاي|hi|hello|hey|سلام)/i.test(t)) return { intent: "greeting" };
+  if (/(شكرا|thanks|thank you|تسلم)/i.test(t)) return { intent: "thanks" };
 
-  // Business type detection (anything with "بشتغل" / "عندي" / "شركة" / etc.)
   if (/(بشتغل|عندي|شركة|محل|مطعم|عيادة|مصنع|متجر|store|shop|company|business|agency|clinic|restaurant|brand)/i.test(t))
-    return "business_type";
+    return { intent: "business_type" };
 
-  return "fallback";
+  return { intent: "fallback" };
 };
 
 // ============ Main Component ============
