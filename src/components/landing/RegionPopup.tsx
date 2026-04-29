@@ -44,6 +44,7 @@ export const RegionPopup = ({ onSelect }: Props) => {
   const accept = () => {
     setStoredMarket(geo.market);
     confirmMarket();
+    window.dispatchEvent(new Event("wamdah:market-change"));
     onSelect?.(geo.market);
     setOpen(false);
   };
@@ -51,6 +52,7 @@ export const RegionPopup = ({ onSelect }: Props) => {
   const choose = (m: MarketCode) => {
     setStoredMarket(m);
     confirmMarket();
+    window.dispatchEvent(new Event("wamdah:market-change"));
     onSelect?.(m);
     setOpen(false);
   };
