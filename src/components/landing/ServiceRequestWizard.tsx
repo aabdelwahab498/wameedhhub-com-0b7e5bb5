@@ -433,6 +433,27 @@ export const ServiceRequestWizard = () => {
       : `${v.toLocaleString()} ${market.symbol}`;
   };
 
+  // Format a value that is ALREADY in the active market's local currency.
+  const fmtLocal = (localAmount: number) => {
+    const v = Math.round(localAmount);
+    return market.currency === "USD"
+      ? `${market.symbol}${v.toLocaleString()}`
+      : `${v.toLocaleString()} ${market.symbol}`;
+  };
+
+  // Returns the LOCAL-currency price for a given service + tier in the active market.
+  // Uses priceOverrides when defined, otherwise falls back to basePrice × multiplier × marketRate.
+  const localTierPrice = (svc: ServiceDef, tier: TierKey): number => {
+    const override = svc.priceOverrides?.[market.code]?.[tier];
+    if (typeof override === "number") return override;
+    const p = PACKAGES.find((x) => x.key === tier);
+    if (!p) return 0;
+    return Math.round(svc.basePrice * p.multiplier * market.rate);
+  };
+
+  // Local-currency price for a service's "starting from" (basic tier).
+  const localBasePrice = (svc: ServiceDef): number => localTierPrice(svc, "basic");
+
   // Primary service drives the dynamic-questions section logic (first selected)
   const service: ServiceKey | null = selectedServices[0] ?? null;
   const selectedService = useMemo(() => SERVICES.find((s) => s.key === service) || null, [service]);
@@ -441,17 +462,22 @@ export const ServiceRequestWizard = () => {
     [selectedServices],
   );
   const tierOf = (key: ServiceKey): PackageDef["key"] => serviceTiers[key] ?? "pro";
-  // Returns the price in BASE USD (used for sums + formatted via fmt())
+  // Returns the price in BASE USD (used for sums + order/automation payloads).
   const priceOf = (key: ServiceKey): number => {
     const svc = SERVICES.find((s) => s.key === key);
     const p = PACKAGES.find((x) => x.key === tierOf(key));
     if (!svc || !p) return 0;
+    // If we have a local override, convert it back to USD-equivalent for the sum.
+    const override = svc.priceOverrides?.[market.code]?.[tierOf(key)];
+    if (typeof override === "number") {
+      return market.rate > 0 ? Math.round(override / market.rate) : override;
+    }
     return Math.round(svc.basePrice * p.multiplier);
   };
   const estimatedPrice = useMemo(
     () => selectedServices.reduce((sum, k) => sum + priceOf(k), 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectedServices, serviceTiers],
+    [selectedServices, serviceTiers, marketCode],
   );
   const depositAmount = useMemo(() => Math.round(estimatedPrice * 0.3), [estimatedPrice]);
 
