@@ -241,7 +241,7 @@ export const ServiceRequestWizard = () => {
         badge: "طلب خدمة",
         heroTitle: "قلنا محتاج إيه",
         heroDesc: "جاوب على شوية أسئلة سريعة واحصل على عرض سعر مبدئي.",
-        pickService: "اختر الخدمة",
+        pickService: "اختر خدمة أو أكثر",
         from: "ابتداءً من",
         detailsTitleA: "شوية تفاصيل عن",
         detailsDesc: "ساعدنا نفصّل لك أنسب حل.",
