@@ -97,6 +97,31 @@ function renderTemplate(template: string, data: Record<string, any> = {}) {
           Total: <strong>${data.amount}</strong></p>`,
         ),
       };
+    case "admin_new_lead": {
+      const servicesHtml: string = Array.isArray(data.services) && data.services.length
+        ? `<ul style="padding-left:18px;margin:8px 0 14px;">${data.services
+            .map(
+              (s: any) =>
+                `<li style="margin-bottom:4px;"><strong>${s.name ?? "—"}</strong> — ${s.tier ?? "—"} <span style="color:#3B82F6;font-weight:600;">(${s.price ?? "—"})</span></li>`,
+            )
+            .join("")}</ul>`
+        : "";
+      return {
+        subject: `🔔 New service request from ${data.client_name ?? data.client_email}`,
+        html: wrap(
+          "New service request",
+          `<p><strong>${data.client_name ?? data.client_email}</strong> just submitted a service request.</p>
+          <p style="margin:6px 0 4px;"><strong>Email:</strong> ${data.client_email ?? "—"}<br/>
+          <strong>Phone:</strong> ${data.client_phone ?? "—"}<br/>
+          <strong>WhatsApp:</strong> ${data.whatsapp ?? "—"}<br/>
+          <strong>Market:</strong> ${data.market ?? "—"}</p>
+          ${servicesHtml}
+          <p><strong>Estimated total:</strong> <span style="color:#3B82F6;font-weight:700;">${data.estimated_total ?? "—"}</span><br/>
+          <strong>Deposit:</strong> ${data.deposit ?? "—"}</p>
+          ${data.lead_id ? `<p style="margin-top:18px;">${btn("Open lead in admin", `${data.app_url ?? ""}/admin/leads/${data.lead_id}`)}</p>` : ""}`,
+        ),
+      };
+    }
     default:
       return { subject: data.subject ?? "Notification", html: data.html ?? "" };
   }
