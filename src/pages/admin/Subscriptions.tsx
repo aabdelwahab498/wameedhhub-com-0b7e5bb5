@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { CheckCircle2, XCircle, Clock, Loader2, RefreshCw, Receipt } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, Loader2, RefreshCw, Receipt, FileText } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
 
 type OrderStatus = Database["public"]["Enums"]["subscription_order_status"];
@@ -35,11 +35,16 @@ interface OrderRow {
   setup_amount_cents: number;
   monthly_amount_cents: number;
   total_amount_cents: number;
+  discount_amount_cents: number | null;
+  coupon_code: string | null;
   currency: string;
   status: OrderStatus;
   stripe_session_id: string | null;
   created_at: string;
   activated_at: string | null;
+  current_period_end: string | null;
+  next_renewal_at: string | null;
+  auto_renew: boolean | null;
   plan: { name_en: string; name_ar: string; code: string } | null;
   market: { name_en: string; name_ar: string; code: string } | null;
 }
@@ -73,7 +78,7 @@ export default function AdminSubscriptions() {
     const { data, error } = await supabase
       .from("subscription_orders")
       .select(
-        "id, client_email, client_name, client_phone, billing, setup_amount_cents, monthly_amount_cents, total_amount_cents, currency, status, stripe_session_id, created_at, activated_at, plan:pricing_plans(name_en, name_ar, code), market:pricing_markets(name_en, name_ar, code)",
+        "id, client_email, client_name, client_phone, billing, setup_amount_cents, monthly_amount_cents, total_amount_cents, discount_amount_cents, coupon_code, currency, status, stripe_session_id, created_at, activated_at, current_period_end, next_renewal_at, auto_renew, plan:pricing_plans(name_en, name_ar, code), market:pricing_markets(name_en, name_ar, code)",
       )
       .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
@@ -96,6 +101,26 @@ export default function AdminSubscriptions() {
       await load();
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Update failed");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const generateInvoice = async (orderId: string) => {
+    setUpdatingId(orderId);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-invoice", {
+        body: { subscription_order_id: orderId },
+      });
+      if (error) throw error;
+      const inv = (data as { invoice?: { invoice_number?: string } })?.invoice;
+      toast.success(
+        ar
+          ? `تم إنشاء الفاتورة ${inv?.invoice_number ?? ""}`
+          : `Invoice ${inv?.invoice_number ?? ""} created`,
+      );
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed");
     } finally {
       setUpdatingId(null);
     }
@@ -181,6 +206,7 @@ export default function AdminSubscriptions() {
                   <TableHead>{ar ? "الفوترة" : "Billing"}</TableHead>
                   <TableHead>{ar ? "الإجمالي" : "Total"}</TableHead>
                   <TableHead>{ar ? "الحالة" : "Status"}</TableHead>
+                  <TableHead>{ar ? "التجديد" : "Renewal"}</TableHead>
                   <TableHead>{ar ? "التاريخ" : "Date"}</TableHead>
                   <TableHead>{ar ? "إجراءات" : "Actions"}</TableHead>
                 </TableRow>
@@ -227,26 +253,56 @@ export default function AdminSubscriptions() {
                             : o.status.replace("_", " ")}
                         </Badge>
                       </TableCell>
+                      <TableCell className="text-xs">
+                        {o.current_period_end ? (
+                          <div>
+                            <div className="font-semibold">
+                              {new Date(o.current_period_end).toLocaleDateString(ar ? "ar-EG" : undefined)}
+                            </div>
+                            <div className="text-muted-foreground">
+                              {o.auto_renew ? (ar ? "تجديد تلقائي" : "Auto-renew") : (ar ? "بدون تجديد" : "No auto-renew")}
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                        {o.coupon_code && (
+                          <Badge variant="outline" className="font-mono text-[10px] mt-1">
+                            {o.coupon_code}
+                          </Badge>
+                        )}
+                      </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
                         {new Date(o.created_at).toLocaleDateString(ar ? "ar-EG" : undefined)}
                       </TableCell>
                       <TableCell>
-                        <Select
-                          value={o.status}
-                          onValueChange={(v) => updateStatus(o.id, v as OrderStatus)}
-                          disabled={updatingId === o.id}
-                        >
-                          <SelectTrigger className="w-36 h-8 text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="pending_payment">Pending</SelectItem>
-                            <SelectItem value="awaiting_review">Reviewing</SelectItem>
-                            <SelectItem value="active">Activate</SelectItem>
-                            <SelectItem value="cancelled">Cancel</SelectItem>
-                            <SelectItem value="expired">Expire</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <div className="flex items-center gap-1">
+                          <Select
+                            value={o.status}
+                            onValueChange={(v) => updateStatus(o.id, v as OrderStatus)}
+                            disabled={updatingId === o.id}
+                          >
+                            <SelectTrigger className="w-32 h-8 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="pending_payment">Pending</SelectItem>
+                              <SelectItem value="awaiting_review">Reviewing</SelectItem>
+                              <SelectItem value="active">Activate</SelectItem>
+                              <SelectItem value="cancelled">Cancel</SelectItem>
+                              <SelectItem value="expired">Expire</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => generateInvoice(o.id)}
+                            disabled={updatingId === o.id}
+                            title={ar ? "إنشاء فاتورة" : "Generate invoice"}
+                          >
+                            <FileText className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );

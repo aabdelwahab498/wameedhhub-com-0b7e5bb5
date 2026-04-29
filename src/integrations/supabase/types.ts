@@ -253,6 +253,107 @@ export type Database = {
         }
         Relationships: []
       }
+      coupon_redemptions: {
+        Row: {
+          client_email: string | null
+          client_user_id: string | null
+          coupon_id: string
+          currency: string
+          discount_amount_cents: number
+          id: string
+          redeemed_at: string
+          subscription_order_id: string | null
+        }
+        Insert: {
+          client_email?: string | null
+          client_user_id?: string | null
+          coupon_id: string
+          currency?: string
+          discount_amount_cents?: number
+          id?: string
+          redeemed_at?: string
+          subscription_order_id?: string | null
+        }
+        Update: {
+          client_email?: string | null
+          client_user_id?: string | null
+          coupon_id?: string
+          currency?: string
+          discount_amount_cents?: number
+          id?: string
+          redeemed_at?: string
+          subscription_order_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coupon_redemptions_coupon_id_fkey"
+            columns: ["coupon_id"]
+            isOneToOne: false
+            referencedRelation: "discount_coupons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      discount_coupons: {
+        Row: {
+          active: boolean
+          allowed_market_ids: string[] | null
+          allowed_plan_ids: string[] | null
+          applies_to: Database["public"]["Enums"]["coupon_applies_to"]
+          code: string
+          coupon_type: Database["public"]["Enums"]["coupon_type"]
+          created_at: string
+          created_by: string | null
+          description: string | null
+          expires_at: string | null
+          id: string
+          max_redemptions: number | null
+          per_user_limit: number | null
+          redemption_count: number
+          starts_at: string | null
+          updated_at: string
+          value: number
+        }
+        Insert: {
+          active?: boolean
+          allowed_market_ids?: string[] | null
+          allowed_plan_ids?: string[] | null
+          applies_to?: Database["public"]["Enums"]["coupon_applies_to"]
+          code: string
+          coupon_type?: Database["public"]["Enums"]["coupon_type"]
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          max_redemptions?: number | null
+          per_user_limit?: number | null
+          redemption_count?: number
+          starts_at?: string | null
+          updated_at?: string
+          value?: number
+        }
+        Update: {
+          active?: boolean
+          allowed_market_ids?: string[] | null
+          allowed_plan_ids?: string[] | null
+          applies_to?: Database["public"]["Enums"]["coupon_applies_to"]
+          code?: string
+          coupon_type?: Database["public"]["Enums"]["coupon_type"]
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          max_redemptions?: number | null
+          per_user_limit?: number | null
+          redemption_count?: number
+          starts_at?: string | null
+          updated_at?: string
+          value?: number
+        }
+        Relationships: []
+      }
       funnel_services: {
         Row: {
           funnel_id: string
@@ -344,6 +445,81 @@ export type Database = {
           id?: string
           name?: string
           status?: Database["public"]["Enums"]["funnel_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      invoices: {
+        Row: {
+          billing: string | null
+          client_email: string
+          client_name: string | null
+          client_user_id: string | null
+          coupon_code: string | null
+          created_at: string
+          currency: string
+          discount_cents: number
+          id: string
+          invoice_number: string
+          issued_at: string
+          market_name: string | null
+          meta: Json | null
+          monthly_cents: number
+          pdf_url: string | null
+          plan_name: string | null
+          setup_cents: number
+          status: Database["public"]["Enums"]["invoice_status"]
+          subscription_order_id: string | null
+          subtotal_cents: number
+          total_cents: number
+          updated_at: string
+        }
+        Insert: {
+          billing?: string | null
+          client_email: string
+          client_name?: string | null
+          client_user_id?: string | null
+          coupon_code?: string | null
+          created_at?: string
+          currency?: string
+          discount_cents?: number
+          id?: string
+          invoice_number: string
+          issued_at?: string
+          market_name?: string | null
+          meta?: Json | null
+          monthly_cents?: number
+          pdf_url?: string | null
+          plan_name?: string | null
+          setup_cents?: number
+          status?: Database["public"]["Enums"]["invoice_status"]
+          subscription_order_id?: string | null
+          subtotal_cents?: number
+          total_cents?: number
+          updated_at?: string
+        }
+        Update: {
+          billing?: string | null
+          client_email?: string
+          client_name?: string | null
+          client_user_id?: string | null
+          coupon_code?: string | null
+          created_at?: string
+          currency?: string
+          discount_cents?: number
+          id?: string
+          invoice_number?: string
+          issued_at?: string
+          market_name?: string | null
+          meta?: Json | null
+          monthly_cents?: number
+          pdf_url?: string | null
+          plan_name?: string | null
+          setup_cents?: number
+          status?: Database["public"]["Enums"]["invoice_status"]
+          subscription_order_id?: string | null
+          subtotal_cents?: number
+          total_cents?: number
           updated_at?: string
         }
         Relationships: []
@@ -1166,17 +1342,25 @@ export type Database = {
       subscription_orders: {
         Row: {
           activated_at: string | null
+          auto_renew: boolean
           billing: Database["public"]["Enums"]["subscription_billing"]
+          cancelled_at: string | null
           client_email: string
           client_name: string | null
           client_phone: string | null
           client_user_id: string | null
+          coupon_code: string | null
+          coupon_id: string | null
           created_at: string
           currency: string
+          current_period_end: string | null
+          current_period_start: string | null
+          discount_amount_cents: number
           expires_at: string | null
           id: string
           market_id: string
           monthly_amount_cents: number
+          next_renewal_at: string | null
           notes: string | null
           payment_id: string | null
           payment_proof_id: string | null
@@ -1184,22 +1368,31 @@ export type Database = {
           setup_amount_cents: number
           status: Database["public"]["Enums"]["subscription_order_status"]
           stripe_session_id: string | null
+          subtotal_amount_cents: number
           total_amount_cents: number
           updated_at: string
         }
         Insert: {
           activated_at?: string | null
+          auto_renew?: boolean
           billing?: Database["public"]["Enums"]["subscription_billing"]
+          cancelled_at?: string | null
           client_email: string
           client_name?: string | null
           client_phone?: string | null
           client_user_id?: string | null
+          coupon_code?: string | null
+          coupon_id?: string | null
           created_at?: string
           currency?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          discount_amount_cents?: number
           expires_at?: string | null
           id?: string
           market_id: string
           monthly_amount_cents?: number
+          next_renewal_at?: string | null
           notes?: string | null
           payment_id?: string | null
           payment_proof_id?: string | null
@@ -1207,22 +1400,31 @@ export type Database = {
           setup_amount_cents?: number
           status?: Database["public"]["Enums"]["subscription_order_status"]
           stripe_session_id?: string | null
+          subtotal_amount_cents?: number
           total_amount_cents?: number
           updated_at?: string
         }
         Update: {
           activated_at?: string | null
+          auto_renew?: boolean
           billing?: Database["public"]["Enums"]["subscription_billing"]
+          cancelled_at?: string | null
           client_email?: string
           client_name?: string | null
           client_phone?: string | null
           client_user_id?: string | null
+          coupon_code?: string | null
+          coupon_id?: string | null
           created_at?: string
           currency?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          discount_amount_cents?: number
           expires_at?: string | null
           id?: string
           market_id?: string
           monthly_amount_cents?: number
+          next_renewal_at?: string | null
           notes?: string | null
           payment_id?: string | null
           payment_proof_id?: string | null
@@ -1230,6 +1432,7 @@ export type Database = {
           setup_amount_cents?: number
           status?: Database["public"]["Enums"]["subscription_order_status"]
           stripe_session_id?: string | null
+          subtotal_amount_cents?: number
           total_amount_cents?: number
           updated_at?: string
         }
@@ -1571,6 +1774,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      generate_invoice_number: { Args: never; Returns: string }
       get_wallet_account_number: {
         Args: { _wallet_id: string }
         Returns: string
@@ -1587,6 +1791,7 @@ export type Database = {
         Args: { _team_id: string; _user_id: string }
         Returns: boolean
       }
+      process_subscription_renewals: { Args: never; Returns: Json }
       scan_workflow_issues: { Args: never; Returns: Json }
       upsert_team_wallet: {
         Args: {
@@ -1607,6 +1812,17 @@ export type Database = {
         Returns: {
           team_id: string
         }[]
+      }
+      validate_coupon: {
+        Args: {
+          _code: string
+          _market_id: string
+          _monthly_cents: number
+          _plan_id: string
+          _setup_cents: number
+          _user_id?: string
+        }
+        Returns: Json
       }
     }
     Enums: {
@@ -1629,6 +1845,8 @@ export type Database = {
         | "final_review"
       contribution_status: "pending" | "paid" | "waived"
       contribution_type: "subscription" | "voluntary"
+      coupon_applies_to: "setup" | "monthly" | "both"
+      coupon_type: "percentage" | "fixed"
       deliverable_kind:
         | "link"
         | "file"
@@ -1638,6 +1856,7 @@ export type Database = {
         | "other"
       funnel_status: "draft" | "active" | "archived"
       funnel_step_type: "landing" | "offer" | "checkout" | "thank_you"
+      invoice_status: "draft" | "issued" | "paid" | "void"
       lead_status: "new" | "contacted" | "converted" | "lost"
       learning_category:
         | "design"
@@ -1865,6 +2084,8 @@ export const Constants = {
       ],
       contribution_status: ["pending", "paid", "waived"],
       contribution_type: ["subscription", "voluntary"],
+      coupon_applies_to: ["setup", "monthly", "both"],
+      coupon_type: ["percentage", "fixed"],
       deliverable_kind: [
         "link",
         "file",
@@ -1875,6 +2096,7 @@ export const Constants = {
       ],
       funnel_status: ["draft", "active", "archived"],
       funnel_step_type: ["landing", "offer", "checkout", "thank_you"],
+      invoice_status: ["draft", "issued", "paid", "void"],
       lead_status: ["new", "contacted", "converted", "lost"],
       learning_category: [
         "design",

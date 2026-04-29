@@ -36,6 +36,15 @@ export default function Checkout() {
   const [stripeLoading, setStripeLoading] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [couponInput, setCouponInput] = useState("");
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    coupon_id: string;
+    code: string;
+    setup_discount_cents: number;
+    monthly_discount_cents: number;
+    total_discount_cents: number;
+  } | null>(null);
 
   // Auth
   useEffect(() => {
@@ -74,7 +83,18 @@ export default function Checkout() {
     billing === "yearly"
       ? Math.round(monthlyCents * 12 * (1 - yearlyDiscount / 100))
       : monthlyCents;
-  const totalCents = setupCents + recurringCents;
+  const subtotalCents = setupCents + recurringCents;
+  // Apply coupon discounts (monthly_discount applies once to recurring portion)
+  const couponSetupOff = appliedCoupon?.setup_discount_cents ?? 0;
+  const couponMonthlyOff = appliedCoupon?.monthly_discount_cents ?? 0;
+  // Scale monthly discount by 12 for yearly billing
+  const recurringDiscount =
+    billing === "yearly" && couponMonthlyOff > 0
+      ? Math.min(recurringCents, couponMonthlyOff * 12)
+      : Math.min(recurringCents, couponMonthlyOff);
+  const setupDiscount = Math.min(setupCents, couponSetupOff);
+  const totalDiscount = setupDiscount + recurringDiscount;
+  const totalCents = Math.max(0, subtotalCents - totalDiscount);
   const isCustom = plan?.is_custom_pricing ?? false;
 
   const fmt = (cents: number) => {
@@ -92,6 +112,72 @@ export default function Checkout() {
       return false;
     }
     return true;
+  };
+
+  const applyCoupon = async () => {
+    if (!couponInput.trim() || !plan || !market) return;
+    setCouponLoading(true);
+    try {
+      const { data, error } = await supabase.rpc("validate_coupon", {
+        _code: couponInput.trim(),
+        _plan_id: plan.id,
+        _market_id: market.id,
+        _setup_cents: setupCents,
+        _monthly_cents: monthlyCents,
+        _user_id: me?.id ?? null,
+      });
+      if (error) throw error;
+      const result = data as {
+        valid: boolean;
+        reason?: string;
+        coupon_id?: string;
+        code?: string;
+        setup_discount_cents?: number;
+        monthly_discount_cents?: number;
+        total_discount_cents?: number;
+      };
+      if (!result.valid) {
+        const reasons: Record<string, string> = ar
+          ? {
+              not_found: "كود غير موجود",
+              not_started: "لم يبدأ بعد",
+              expired: "منتهي الصلاحية",
+              limit_reached: "تم الوصول للحد الأقصى",
+              plan_not_allowed: "لا يطبّق على هذه الباقة",
+              market_not_allowed: "لا يطبّق على هذا السوق",
+              per_user_limit: "استخدمته من قبل",
+            }
+          : {
+              not_found: "Code not found",
+              not_started: "Not started yet",
+              expired: "Expired",
+              limit_reached: "Limit reached",
+              plan_not_allowed: "Not applicable to this plan",
+              market_not_allowed: "Not applicable to this market",
+              per_user_limit: "Already used",
+            };
+        toast.error(reasons[result.reason ?? ""] ?? (ar ? "كود غير صالح" : "Invalid code"));
+        setAppliedCoupon(null);
+        return;
+      }
+      setAppliedCoupon({
+        coupon_id: result.coupon_id!,
+        code: result.code!,
+        setup_discount_cents: result.setup_discount_cents ?? 0,
+        monthly_discount_cents: result.monthly_discount_cents ?? 0,
+        total_discount_cents: result.total_discount_cents ?? 0,
+      });
+      toast.success(ar ? "تم تطبيق الكوبون" : "Coupon applied");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Error");
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const removeCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput("");
   };
 
   const createOrder = async (): Promise<string | null> => {
@@ -112,7 +198,11 @@ export default function Checkout() {
           billing,
           setup_amount_cents: setupCents,
           monthly_amount_cents: monthlyCents,
+          subtotal_amount_cents: subtotalCents,
+          discount_amount_cents: totalDiscount,
           total_amount_cents: totalCents,
+          coupon_id: appliedCoupon?.coupon_id ?? null,
+          coupon_code: appliedCoupon?.code ?? null,
           currency: market.currency,
           status: "pending_payment",
         })
@@ -120,6 +210,17 @@ export default function Checkout() {
         .single();
       if (error) throw error;
       setOrderId(data.id);
+      // Record redemption (best-effort)
+      if (appliedCoupon) {
+        await supabase.from("coupon_redemptions").insert({
+          coupon_id: appliedCoupon.coupon_id,
+          subscription_order_id: data.id,
+          client_user_id: me.id,
+          client_email: me.email,
+          discount_amount_cents: totalDiscount,
+          currency: market.currency,
+        });
+      }
       return data.id;
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Failed to create order");
@@ -415,11 +516,66 @@ export default function Checkout() {
                   </span>
                   <span className="font-bold">{fmt(recurringCents)}</span>
                 </div>
+                {totalDiscount > 0 && (
+                  <div className="flex justify-between text-green-600">
+                    <span>
+                      {ar ? "خصم" : "Discount"}{" "}
+                      {appliedCoupon && (
+                        <span className="font-mono text-xs">({appliedCoupon.code})</span>
+                      )}
+                    </span>
+                    <span className="font-bold">-{fmt(totalDiscount)}</span>
+                  </div>
+                )}
                 <div className="border-t border-border pt-2 mt-2 flex justify-between text-base">
                   <span className="font-bold">{ar ? "الإجمالي اليوم" : "Total today"}</span>
                   <span className="font-extrabold text-primary text-lg">{fmt(totalCents)}</span>
                 </div>
               </div>
+
+              {/* Coupon */}
+              {!isCustom && (
+                <div className="border-t border-border pt-4 space-y-2">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    {ar ? "كوبون خصم" : "Promo code"}
+                  </Label>
+                  {appliedCoupon ? (
+                    <div className="flex items-center justify-between rounded-lg bg-green-500/10 border border-green-500/30 p-3">
+                      <div className="text-sm">
+                        <div className="font-mono font-bold">{appliedCoupon.code}</div>
+                        <div className="text-xs text-green-700 dark:text-green-400">
+                          {ar ? "تم التطبيق" : "Applied"} · -{fmt(totalDiscount)}
+                        </div>
+                      </div>
+                      <Button size="sm" variant="ghost" onClick={removeCoupon}>
+                        {ar ? "إزالة" : "Remove"}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder={ar ? "أدخل الكود" : "Enter code"}
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        className="font-mono uppercase"
+                      />
+                      <Button
+                        variant="outline"
+                        onClick={applyCoupon}
+                        disabled={couponLoading || !couponInput.trim()}
+                      >
+                        {couponLoading ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : ar ? (
+                          "تطبيق"
+                        ) : (
+                          "Apply"
+                        )}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {planFeats.length > 0 && (
                 <div className="border-t border-border pt-4">
