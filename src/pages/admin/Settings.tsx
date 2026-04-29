@@ -23,6 +23,7 @@ interface Settings {
   facebook_page_url: string | null;
   instagram_page_url: string | null;
   linkedin_page_url: string | null;
+  messenger_url: string | null;
 }
 
 export default function AdminSettings() {
