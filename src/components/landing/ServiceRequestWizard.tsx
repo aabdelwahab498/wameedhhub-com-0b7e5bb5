@@ -1358,6 +1358,20 @@ export const ServiceRequestWizard = () => {
         return `- ${svc.title.en} → ${tier.name.en} (${fmt(priceOf(svc.key))})`;
       });
       const message = [
+        ...(planContext
+          ? [
+              `Plan: ${planContext.code.toUpperCase()}`,
+              ...(planContext.setupRange
+                ? [`Calculator setup estimate: ${fmt(planContext.setupRange.low)} - ${fmt(planContext.setupRange.high)}`]
+                : []),
+              ...(planContext.monthlyRange
+                ? [`Calculator monthly estimate: ${fmt(planContext.monthlyRange.low)} - ${fmt(planContext.monthlyRange.high)}`]
+                : []),
+              ...(planContext.enterpriseFeatureIds && planContext.enterpriseFeatureIds.length
+                ? [`Enterprise add-ons: ${planContext.enterpriseFeatureIds.join(", ")}`]
+                : []),
+            ]
+          : []),
         `Market: ${market.name.en} (${market.currency})`,
         `Services (${selectedServiceDefs.length}):`,
         ...lines,
