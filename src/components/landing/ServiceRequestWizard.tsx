@@ -1724,7 +1724,7 @@ export const ServiceRequestWizard = () => {
                           <div className="min-w-0">
                             <div className="font-semibold truncate">{tr(svc.title)}</div>
                             <div className="text-[11px] text-foreground/60">
-                              {ui.from} ${svc.basePrice}
+                              {ui.from} {fmt(svc.basePrice)}
                             </div>
                           </div>
                         </div>
