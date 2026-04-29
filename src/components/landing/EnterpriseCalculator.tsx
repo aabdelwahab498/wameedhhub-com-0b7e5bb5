@@ -287,7 +287,7 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
                           </span>
                         </div>
                         <span className="text-xs font-semibold text-primary">
-                          +{fmt(f.price)}
+                          +{fmtUSD(f.price)}
                         </span>
                       </label>
                     );
@@ -354,7 +354,7 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
                   {isAr ? "الإعداد لمرة واحدة" : "One-Time Setup"}
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-primary">
-                  {fmt(calc.setupLow)} – {fmt(calc.setupHigh)}
+                  {fmtFinal(calc.setupLow)} – {fmtFinal(calc.setupHigh)}
                 </div>
               </div>
               <div>
@@ -362,7 +362,7 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
                   {isAr ? "الإدارة الشهرية" : "Monthly Management"}
                 </div>
                 <div className="text-xl sm:text-2xl font-bold">
-                  {fmt(calc.monthlyLow)} – {fmt(calc.monthlyHigh)}
+                  {fmtFinal(calc.monthlyLow)} – {fmtFinal(calc.monthlyHigh)}
                   <span className="text-sm opacity-60 font-normal">
                     {isAr ? " /شهر" : " /month"}
                   </span>
