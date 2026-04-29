@@ -1227,7 +1227,7 @@ export const ServiceRequestWizard = () => {
   const goBack = () => setStep((s) => Math.max(s - 1, 0));
 
   const handleSubmit = async () => {
-    if (!selectedService) return;
+    if (selectedServices.length === 0) return;
     setSubmitting(true);
     try {
       const visibleFields = dynamicFields.filter((f) => {
@@ -1235,10 +1235,15 @@ export const ServiceRequestWizard = () => {
         if (f.showIf && answers[f.showIf.field] !== f.showIf.equals) return false;
         return true;
       });
+      const lines = selectedServiceDefs.map((svc) => {
+        const tier = PACKAGES.find((p) => p.key === tierOf(svc.key))!;
+        return `- ${svc.title.en} → ${tier.name.en} ($${priceOf(svc.key)})`;
+      });
       const message = [
-        `Service: ${selectedService.title.en}`,
-        `Package: ${selectedPackage.name.en}`,
-        `Estimated price: $${estimatedPrice}`,
+        `Services (${selectedServiceDefs.length}):`,
+        ...lines,
+        ``,
+        `Estimated total: $${estimatedPrice}`,
         `Deposit: $${depositAmount}`,
         `WhatsApp: ${user.whatsapp}`,
         "",
@@ -1251,7 +1256,7 @@ export const ServiceRequestWizard = () => {
         email: user.email,
         phone: user.phone,
         message,
-        source: `service-request:${service}`,
+        source: `service-request:${selectedServices.join("+")}`,
       });
       if (error) throw error;
 
@@ -1263,9 +1268,12 @@ export const ServiceRequestWizard = () => {
             email: user.email,
             phone: user.phone,
             whatsapp: user.whatsapp,
-            service: selectedService.title.en,
-            serviceKey: service,
-            package: selectedPackage.name.en,
+            services: selectedServiceDefs.map((svc) => ({
+              key: svc.key,
+              name: svc.title.en,
+              tier: PACKAGES.find((p) => p.key === tierOf(svc.key))!.name.en,
+              price: priceOf(svc.key),
+            })),
             estimatedPrice,
             depositAmount,
             answers,
