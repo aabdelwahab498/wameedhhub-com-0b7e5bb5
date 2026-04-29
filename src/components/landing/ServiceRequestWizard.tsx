@@ -1477,7 +1477,7 @@ export const ServiceRequestWizard = () => {
                             <span className="text-[11px] font-semibold uppercase tracking-wide text-foreground/60">
                               {ui.choosePackage}
                             </span>
-                            <span className="text-sm font-bold text-primary">${linePrice}</span>
+                            <span className="text-sm font-bold text-primary">{fmt(linePrice)}</span>
                           </div>
                           <div className="grid grid-cols-3 gap-1.5">
                             {PACKAGES.map((p) => {
