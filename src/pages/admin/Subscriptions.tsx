@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { CheckCircle2, XCircle, Clock, Loader2, RefreshCw, Receipt } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, Loader2, RefreshCw, Receipt, FileText } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
 
 type OrderStatus = Database["public"]["Enums"]["subscription_order_status"];
@@ -35,11 +35,16 @@ interface OrderRow {
   setup_amount_cents: number;
   monthly_amount_cents: number;
   total_amount_cents: number;
+  discount_amount_cents: number | null;
+  coupon_code: string | null;
   currency: string;
   status: OrderStatus;
   stripe_session_id: string | null;
   created_at: string;
   activated_at: string | null;
+  current_period_end: string | null;
+  next_renewal_at: string | null;
+  auto_renew: boolean | null;
   plan: { name_en: string; name_ar: string; code: string } | null;
   market: { name_en: string; name_ar: string; code: string } | null;
 }
