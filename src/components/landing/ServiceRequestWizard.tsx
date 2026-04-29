@@ -1728,7 +1728,7 @@ export const ServiceRequestWizard = () => {
                             </div>
                           </div>
                         </div>
-                        <div className="text-lg font-bold text-primary shrink-0">${priceOf(svc.key)}</div>
+                        <div className="text-lg font-bold text-primary shrink-0">{fmt(priceOf(svc.key))}</div>
                       </div>
                       <div className="grid grid-cols-3 gap-2">
                         {PACKAGES.map((p) => {
