@@ -141,24 +141,24 @@ export default function AdminCoupons() {
   };
 
   return (
-    <AdminLayout>
+    <AdminLayout
+      title={ar ? "كوبونات الخصم" : "Discount Coupons"}
+      description={
+        ar
+          ? "أنشئ أكواد خصم تطبق على رسوم التأسيس أو الاشتراك الشهري"
+          : "Create promo codes that apply to setup fees or monthly subscriptions"
+      }
+      actions={
+        <Button onClick={openNew}>
+          <Plus className="h-4 w-4" />
+          {ar ? "كوبون جديد" : "New coupon"}
+        </Button>
+      }
+    >
       <div className="space-y-6">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div>
-            <h1 className="text-2xl font-extrabold flex items-center gap-2">
-              <Tag className="h-6 w-6 text-primary" />
-              {ar ? "كوبونات الخصم" : "Discount Coupons"}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              {ar
-                ? "أنشئ أكواد خصم تطبق على رسوم التأسيس أو الاشتراك الشهري"
-                : "Create promo codes that apply to setup fees or monthly subscriptions"}
-            </p>
-          </div>
-          <Button onClick={openNew}>
-            <Plus className="h-4 w-4" />
-            {ar ? "كوبون جديد" : "New coupon"}
-          </Button>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Tag className="h-4 w-4 text-primary" />
+          {ar ? `${list.length} كوبون` : `${list.length} coupons`}
         </div>
 
         {loading ? (
