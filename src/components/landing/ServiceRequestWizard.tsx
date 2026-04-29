@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -350,6 +350,7 @@ export const ServiceRequestWizard = () => {
 
   // Pre-fill from URL params (e.g. arriving from Pricing or EnterpriseCalculator)
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [planContext, setPlanContext] = useState<{
     code: "starter" | "growth" | "enterprise";
     enterpriseFeatureIds?: string[];
@@ -1405,6 +1406,11 @@ export const ServiceRequestWizard = () => {
       if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
+    // First step: navigate back to home page.
+    if (step === 0) {
+      navigate("/");
+      return;
+    }
     setStep((s) => Math.max(s - 1, 0));
   };
 
@@ -2088,14 +2094,15 @@ export const ServiceRequestWizard = () => {
             const hasNextSvc = inDetails && detailsSubIndex < selectedServices.length - 1;
             const nextSvcKey = hasNextSvc ? selectedServices[detailsSubIndex + 1] : null;
             const nextSvc = nextSvcKey ? SERVICES.find((s) => s.key === nextSvcKey) : null;
-            const canGoBack = step > 0 || (inDetails && detailsSubIndex > 0);
+            const canGoBack = true;
+            const backLabel = step === 0 ? (isAr ? "الرئيسية" : "Home") : ui.back;
             const nextLabel = hasNextSvc && nextSvc
               ? (isAr ? `التالي: ${tr(nextSvc.title)}` : `Next: ${tr(nextSvc.title)}`)
               : ui.continue;
             return (
               <div className="flex items-center justify-between mt-8 pt-6 border-t border-border gap-3 flex-wrap">
                 <Button variant="ghost" onClick={goBack} disabled={!canGoBack}>
-                  {isAr ? <ChevronRight /> : <ChevronLeft />} {ui.back}
+                  {isAr ? <ChevronRight /> : <ChevronLeft />} {backLabel}
                 </Button>
                 <Button variant="hero" onClick={goNext}>
                   {nextLabel} {isAr ? <ChevronLeft /> : <ChevronRight />}

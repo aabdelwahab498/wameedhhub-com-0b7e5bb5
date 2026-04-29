@@ -51,10 +51,10 @@ export const Header = () => {
 
   const navLinks = (
     <>
-      <a href="#home" onClick={() => setOpen(false)} className="hover:text-foreground transition-colors">{t("nav.home")}</a>
+      <a href="/#home" onClick={() => setOpen(false)} className="hover:text-foreground transition-colors">{t("nav.home")}</a>
       <a href="/#request" onClick={() => setOpen(false)} className="hover:text-foreground transition-colors">{t("nav.services")}</a>
-      <a href="#about" onClick={() => setOpen(false)} className="hover:text-foreground transition-colors">{t("nav.about")}</a>
-      <a href="#contact" onClick={() => setOpen(false)} className="hover:text-foreground transition-colors">{t("nav.contact")}</a>
+      <a href="/#about" onClick={() => setOpen(false)} className="hover:text-foreground transition-colors">{t("nav.about")}</a>
+      <a href="/#contact" onClick={() => setOpen(false)} className="hover:text-foreground transition-colors">{t("nav.contact")}</a>
     </>
   );
 
