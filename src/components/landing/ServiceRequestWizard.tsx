@@ -41,13 +41,20 @@ import {
 
 type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "custom" | "courses";
 type Lang = "en" | "ar";
+type MarketCode = "egypt" | "gcc" | "international";
+type TierKey = "basic" | "pro" | "premium";
+
+// Optional per-market, per-tier price overrides (in the market's local currency).
+// When provided, these take precedence over the basePrice × multiplier × marketRate formula.
+type PriceOverrides = Partial<Record<MarketCode, Partial<Record<TierKey, number>>>>;
 
 interface ServiceDef {
   key: ServiceKey;
   title: { en: string; ar: string };
   desc: { en: string; ar: string };
   icon: React.ComponentType<{ className?: string }>;
-  basePrice: number; // USD
+  basePrice: number; // USD (fallback when no override)
+  priceOverrides?: PriceOverrides;
 }
 
 const SERVICES: ServiceDef[] = [
