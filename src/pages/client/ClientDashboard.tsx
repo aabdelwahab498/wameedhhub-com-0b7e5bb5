@@ -21,7 +21,10 @@ import {
   Clock,
   XCircle,
   Upload,
+  Sparkles,
+  ShoppingBag,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 type ProjectStatus = Database["public"]["Enums"]["project_status"];
 
