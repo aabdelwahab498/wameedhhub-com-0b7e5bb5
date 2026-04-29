@@ -1497,7 +1497,7 @@ export const ServiceRequestWizard = () => {
                                 >
                                   <div className="font-semibold">{tr(p.name)}</div>
                                   <div className={`text-[10px] mt-0.5 ${tierActive ? "opacity-90" : "opacity-60"}`}>
-                                    ${tierPrice}
+                                    {fmt(tierPrice)}
                                   </div>
                                 </button>
                               );
