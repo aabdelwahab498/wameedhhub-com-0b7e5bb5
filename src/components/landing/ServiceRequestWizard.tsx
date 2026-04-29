@@ -1209,7 +1209,7 @@ export const ServiceRequestWizard = () => {
   };
 
   const goNext = () => {
-    if (step === 0 && !service) {
+    if (step === 0 && selectedServices.length === 0) {
       toast.error(ui.pleaseSelect);
       return;
     }
