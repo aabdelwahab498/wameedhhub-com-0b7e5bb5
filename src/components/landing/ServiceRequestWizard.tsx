@@ -333,6 +333,8 @@ export const ServiceRequestWizard = () => {
   const [user, setUser] = useState({ name: "", email: "", phone: "", whatsapp: "" });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  // Sub-step within the "details" step: which selected service we're filling now (0-based)
+  const [detailsSubIndex, setDetailsSubIndex] = useState(0);
 
   // Pre-fill from URL params (e.g. arriving from Pricing or EnterpriseCalculator)
   const [searchParams] = useSearchParams();
