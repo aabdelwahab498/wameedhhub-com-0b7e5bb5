@@ -1,0 +1,262 @@
+import { useEffect, useState } from "react";
+import { AppShell } from "@/components/app/AppShell";
+import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "sonner";
+import { CheckCircle2, XCircle, Clock, Loader2, RefreshCw, Receipt } from "lucide-react";
+import { Database } from "@/integrations/supabase/types";
+
+type OrderStatus = Database["public"]["Enums"]["subscription_order_status"];
+
+interface OrderRow {
+  id: string;
+  client_email: string;
+  client_name: string | null;
+  client_phone: string | null;
+  billing: string;
+  setup_amount_cents: number;
+  monthly_amount_cents: number;
+  total_amount_cents: number;
+  currency: string;
+  status: OrderStatus;
+  stripe_session_id: string | null;
+  created_at: string;
+  activated_at: string | null;
+  plan: { name_en: string; name_ar: string; code: string } | null;
+  market: { name_en: string; name_ar: string; code: string } | null;
+}
+
+const STATUS_STYLES: Record<OrderStatus, string> = {
+  pending_payment: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  awaiting_review: "bg-blue-500/15 text-blue-700 dark:text-blue-300",
+  active: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  cancelled: "bg-red-500/15 text-red-700 dark:text-red-300",
+  expired: "bg-muted text-muted-foreground",
+};
+
+const STATUS_ICONS: Record<OrderStatus, typeof Clock> = {
+  pending_payment: Clock,
+  awaiting_review: Receipt,
+  active: CheckCircle2,
+  cancelled: XCircle,
+  expired: XCircle,
+};
+
+export default function AdminSubscriptions() {
+  const { lang } = useI18n();
+  const ar = lang === "ar";
+  const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<OrderStatus | "all">("all");
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("subscription_orders")
+      .select(
+        "id, client_email, client_name, client_phone, billing, setup_amount_cents, monthly_amount_cents, total_amount_cents, currency, status, stripe_session_id, created_at, activated_at, plan:pricing_plans(name_en, name_ar, code), market:pricing_markets(name_en, name_ar, code)",
+      )
+      .order("created_at", { ascending: false });
+    if (error) toast.error(error.message);
+    setOrders((data as unknown as OrderRow[]) ?? []);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const updateStatus = async (id: string, status: OrderStatus) => {
+    setUpdatingId(id);
+    try {
+      const patch: Record<string, unknown> = { status };
+      if (status === "active") patch.activated_at = new Date().toISOString();
+      const { error } = await supabase.from("subscription_orders").update(patch).eq("id", id);
+      if (error) throw error;
+      toast.success(ar ? "تم تحديث الحالة" : "Status updated");
+      await load();
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Update failed");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const filtered = filter === "all" ? orders : orders.filter((o) => o.status === filter);
+
+  const fmt = (cents: number, currency: string) =>
+    currency === "USD"
+      ? `$${(cents / 100).toLocaleString()}`
+      : `${(cents / 100).toLocaleString()} ${currency}`;
+
+  const counts = {
+    all: orders.length,
+    pending_payment: orders.filter((o) => o.status === "pending_payment").length,
+    awaiting_review: orders.filter((o) => o.status === "awaiting_review").length,
+    active: orders.filter((o) => o.status === "active").length,
+  };
+
+  return (
+    <AppShell
+      variant="admin"
+      title={ar ? "طلبات الاشتراك" : "Subscription Orders"}
+      description={ar ? "كل طلبات الباقات اللي العملاء اختاروها" : "All subscription orders submitted by clients"}
+    >
+      <div className="space-y-6">
+        {/* Stats */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <Card className="p-4">
+            <div className="text-xs text-muted-foreground">{ar ? "الإجمالي" : "Total"}</div>
+            <div className="text-2xl font-extrabold">{counts.all}</div>
+          </Card>
+          <Card className="p-4">
+            <div className="text-xs text-muted-foreground">{ar ? "بانتظار الدفع" : "Pending payment"}</div>
+            <div className="text-2xl font-extrabold text-amber-600">{counts.pending_payment}</div>
+          </Card>
+          <Card className="p-4">
+            <div className="text-xs text-muted-foreground">{ar ? "بانتظار المراجعة" : "Awaiting review"}</div>
+            <div className="text-2xl font-extrabold text-blue-600">{counts.awaiting_review}</div>
+          </Card>
+          <Card className="p-4">
+            <div className="text-xs text-muted-foreground">{ar ? "مفعّلة" : "Active"}</div>
+            <div className="text-2xl font-extrabold text-emerald-600">{counts.active}</div>
+          </Card>
+        </div>
+
+        {/* Filter */}
+        <div className="flex items-center gap-3">
+          <Select value={filter} onValueChange={(v) => setFilter(v as OrderStatus | "all")}>
+            <SelectTrigger className="w-56">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{ar ? "كل الحالات" : "All statuses"}</SelectItem>
+              <SelectItem value="pending_payment">{ar ? "بانتظار الدفع" : "Pending payment"}</SelectItem>
+              <SelectItem value="awaiting_review">{ar ? "بانتظار المراجعة" : "Awaiting review"}</SelectItem>
+              <SelectItem value="active">{ar ? "مفعّلة" : "Active"}</SelectItem>
+              <SelectItem value="cancelled">{ar ? "ملغاة" : "Cancelled"}</SelectItem>
+              <SelectItem value="expired">{ar ? "منتهية" : "Expired"}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button variant="outline" size="sm" onClick={load}>
+            <RefreshCw className="h-4 w-4" />
+            {ar ? "تحديث" : "Refresh"}
+          </Button>
+        </div>
+
+        <Card>
+          {loading ? (
+            <div className="p-12 text-center">
+              <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="p-12 text-center text-muted-foreground">
+              {ar ? "لا توجد طلبات" : "No orders found"}
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{ar ? "العميل" : "Client"}</TableHead>
+                  <TableHead>{ar ? "الباقة" : "Plan"}</TableHead>
+                  <TableHead>{ar ? "السوق" : "Market"}</TableHead>
+                  <TableHead>{ar ? "الفوترة" : "Billing"}</TableHead>
+                  <TableHead>{ar ? "الإجمالي" : "Total"}</TableHead>
+                  <TableHead>{ar ? "الحالة" : "Status"}</TableHead>
+                  <TableHead>{ar ? "التاريخ" : "Date"}</TableHead>
+                  <TableHead>{ar ? "إجراءات" : "Actions"}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((o) => {
+                  const Icon = STATUS_ICONS[o.status];
+                  return (
+                    <TableRow key={o.id}>
+                      <TableCell>
+                        <div className="font-semibold text-sm">{o.client_name || "—"}</div>
+                        <div className="text-xs text-muted-foreground">{o.client_email}</div>
+                        {o.client_phone && (
+                          <div className="text-xs text-muted-foreground">{o.client_phone}</div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="font-semibold text-sm">
+                          {o.plan ? (ar ? o.plan.name_ar : o.plan.name_en) : "—"}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">
+                          {o.market ? (ar ? o.market.name_ar : o.market.name_en) : "—"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="text-xs">
+                          {o.billing === "yearly" ? (ar ? "سنوي" : "Yearly") : (ar ? "شهري" : "Monthly")}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="font-bold">{fmt(o.total_amount_cents, o.currency)}</TableCell>
+                      <TableCell>
+                        <Badge className={`${STATUS_STYLES[o.status]} gap-1`}>
+                          <Icon className="h-3 w-3" />
+                          {ar
+                            ? {
+                                pending_payment: "بانتظار الدفع",
+                                awaiting_review: "بانتظار المراجعة",
+                                active: "مفعّل",
+                                cancelled: "ملغي",
+                                expired: "منتهي",
+                              }[o.status]
+                            : o.status.replace("_", " ")}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
+                        {new Date(o.created_at).toLocaleDateString(ar ? "ar-EG" : undefined)}
+                      </TableCell>
+                      <TableCell>
+                        <Select
+                          value={o.status}
+                          onValueChange={(v) => updateStatus(o.id, v as OrderStatus)}
+                          disabled={updatingId === o.id}
+                        >
+                          <SelectTrigger className="w-36 h-8 text-xs">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pending_payment">Pending</SelectItem>
+                            <SelectItem value="awaiting_review">Reviewing</SelectItem>
+                            <SelectItem value="active">Activate</SelectItem>
+                            <SelectItem value="cancelled">Cancel</SelectItem>
+                            <SelectItem value="expired">Expire</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          )}
+        </Card>
+      </div>
+    </AppShell>
+  );
+}
