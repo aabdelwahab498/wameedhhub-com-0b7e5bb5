@@ -46,6 +46,26 @@ export default function AdminInvoices() {
     setLoading(false);
   };
 
+  const [downloading, setDownloading] = useState<string | null>(null);
+
+  const downloadPdf = async (inv: Invoice) => {
+    setDownloading(inv.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-invoice", {
+        body: { invoice_id: inv.id },
+      });
+      if (error) throw error;
+      const url = (data as any)?.download_url;
+      if (!url) throw new Error("No download URL");
+      window.open(url, "_blank");
+      if (!inv.pdf_url) load();
+    } catch (e: any) {
+      toast.error(e.message ?? "Failed to download");
+    } finally {
+      setDownloading(null);
+    }
+  };
+
   useEffect(() => {
     load();
   }, []);
@@ -157,14 +177,19 @@ export default function AdminInvoices() {
                     </div>
                   )}
                 </div>
-                {i.pdf_url && (
-                  <Button asChild variant="outline" size="sm">
-                    <a href={i.pdf_url} target="_blank" rel="noreferrer">
-                      <Download className="h-4 w-4" />
-                      PDF
-                    </a>
-                  </Button>
-                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => downloadPdf(i)}
+                  disabled={downloading === i.id}
+                >
+                  {downloading === i.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4" />
+                  )}
+                  PDF
+                </Button>
               </Card>
             ))}
           </div>
