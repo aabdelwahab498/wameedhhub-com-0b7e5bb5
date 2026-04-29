@@ -1603,18 +1603,53 @@ export const ServiceRequestWizard = () => {
               name: svc.title.en,
               tier: PACKAGES.find((p) => p.key === tierOf(svc.key))!.name.en,
               priceUsd: priceOf(svc.key),
-              priceLocal: Math.round(priceOf(svc.key) * market.rate),
+              priceLocal: Math.round(priceOf(svc.key) * effectiveRate),
             })),
             estimatedPriceUsd: estimatedPrice,
-            estimatedPriceLocal: Math.round(estimatedPrice * market.rate),
+            estimatedPriceLocal: Math.round(estimatedPrice * effectiveRate),
             depositUsd: depositAmount,
-            depositLocal: Math.round(depositAmount * market.rate),
+            depositLocal: Math.round(depositAmount * effectiveRate),
             answers,
             language: lang,
             leadId,
           },
         })
         .catch(() => {});
+
+      // If the user is signed in AND arrived from a plan, also create a
+      // subscription_order so the request shows up in the client/admin dashboards
+      // exactly like a checkout-initiated order. RLS requires client_user_id = auth.uid().
+      if (planContext) {
+        try {
+          const { data: { user: authUser } } = await supabase.auth.getUser();
+          if (authUser) {
+            const dbPlan = dbPlans.find((p) => p.code === planContext.code);
+            const dbMarket = dbMarkets.find((m) => m.code === dbMarketCodeMap[market.code]);
+            const dbPrice = dbPlan && dbMarket ? findPrice(dbPrices, dbPlan.id, dbMarket.id) : undefined;
+            if (dbPlan && dbMarket && dbPrice) {
+              await supabase.from("subscription_orders").insert({
+                client_user_id: authUser.id,
+                client_email: user.email,
+                client_name: user.name,
+                client_phone: user.phone,
+                plan_id: dbPlan.id,
+                market_id: dbMarket.id,
+                billing: "monthly",
+                setup_amount_cents: dbPrice.setup_amount_cents,
+                monthly_amount_cents: dbPrice.monthly_amount_cents,
+                subtotal_amount_cents: dbPrice.setup_amount_cents,
+                total_amount_cents: dbPrice.setup_amount_cents,
+                currency: dbMarket.currency,
+                status: "pending_payment",
+                notes: `Created via service request wizard. Lead #${leadId ?? "—"}.`,
+              });
+            }
+          }
+        } catch {
+          // best-effort — lead is already saved, don't block the success state
+        }
+      }
+
 
       setSubmitted(true);
       setStep(STEPS.length - 1);
