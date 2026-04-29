@@ -175,6 +175,45 @@ const BASE_INCLUDES_EN = [
   "Deployment + 1 month of technical support",
 ];
 
+// Friendly, plain-language explanation for each feature group so the
+// client understands what the whole category means before picking items.
+const GROUP_INFO: Record<string, { icon: string; ar: string; en: string }> = {
+  "Core System": {
+    icon: "🧱",
+    ar: "ده العمود الفقري لأي نظام: لوحة تحكم تتحكم بيها في كل حاجة، نظام صلاحيات لفريقك، وربط مع أي خدمات خارجية بتستخدمها (دفع، شحن، CRM…).",
+    en: "The backbone of any system: a control panel to manage everything, role-based access for your team, and integrations with external services (payments, shipping, CRM…).",
+  },
+  "AI Features": {
+    icon: "🤖",
+    ar: "خلي الذكاء الاصطناعي يشتغل بدالك: شات بوت يرد على عملاءك 24/7، ومساعد ذكي يحلل بياناتك ويولّد تقارير ومحتوى تلقائياً.",
+    en: "Let AI work for you: a chatbot that replies to customers 24/7, and a smart assistant that analyzes data and generates reports & content automatically.",
+  },
+  Automation: {
+    icon: "⚙️",
+    ar: "بدل ما فريقك يعمل نفس المهمة كل يوم يدوياً، النظام بيعملها أوتوماتيك (إيميلات، تذكيرات، متابعات، تحديث حالات…) فبتوفر وقت وفلوس.",
+    en: "Instead of your team doing the same task manually every day, the system runs it automatically (emails, reminders, follow-ups, status updates…) saving time and money.",
+  },
+  "Marketing System": {
+    icon: "📈",
+    ar: "نظام تسويق متكامل بيربط إعلاناتك بالنظام، وبيبني قمع كامل (Funnel) من أول ما الزائر يدخل لحد ما يبقى عميل دافع.",
+    en: "A full marketing system that connects your ads to your platform and builds a complete funnel from first visit to paying customer.",
+  },
+  Analytics: {
+    icon: "📊",
+    ar: "اعرف بياناتك بشكل مرئي: رسوم وإحصائيات حية لمتابعة المبيعات والمستخدمين والأداء، وتقارير متقدمة لاتخاذ قرارات مبنية على أرقام.",
+    en: "Know your numbers visually: live charts for sales, users, and performance, plus advanced reports for data-driven decisions.",
+  },
+};
+
+// Map AR group names to the EN keys used in GROUP_INFO above.
+const AR_TO_EN_GROUP: Record<string, string> = {
+  "النظام الأساسي": "Core System",
+  "ميزات الذكاء الاصطناعي": "AI Features",
+  "الأتمتة": "Automation",
+  "نظام التسويق": "Marketing System",
+  "التحليلات": "Analytics",
+};
+
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
