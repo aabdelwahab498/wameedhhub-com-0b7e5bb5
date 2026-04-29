@@ -1772,11 +1772,11 @@ export const ServiceRequestWizard = () => {
               <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm text-foreground/70">{ui.estimatedTotal}</span>
-                  <span className="text-2xl font-bold">${estimatedPrice}</span>
+                  <span className="text-2xl font-bold">{fmt(estimatedPrice)}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-foreground/70">{ui.depositToStart}</span>
-                  <span className="font-semibold text-primary">${depositAmount}</span>
+                  <span className="font-semibold text-primary">{fmt(depositAmount)}</span>
                 </div>
               </div>
 
