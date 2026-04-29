@@ -175,6 +175,45 @@ const BASE_INCLUDES_EN = [
   "Deployment + 1 month of technical support",
 ];
 
+// Friendly, plain-language explanation for each feature group so the
+// client understands what the whole category means before picking items.
+const GROUP_INFO: Record<string, { icon: string; ar: string; en: string }> = {
+  "Core System": {
+    icon: "🧱",
+    ar: "ده العمود الفقري لأي نظام: لوحة تحكم تتحكم بيها في كل حاجة، نظام صلاحيات لفريقك، وربط مع أي خدمات خارجية بتستخدمها (دفع، شحن، CRM…).",
+    en: "The backbone of any system: a control panel to manage everything, role-based access for your team, and integrations with external services (payments, shipping, CRM…).",
+  },
+  "AI Features": {
+    icon: "🤖",
+    ar: "خلي الذكاء الاصطناعي يشتغل بدالك: شات بوت يرد على عملاءك 24/7، ومساعد ذكي يحلل بياناتك ويولّد تقارير ومحتوى تلقائياً.",
+    en: "Let AI work for you: a chatbot that replies to customers 24/7, and a smart assistant that analyzes data and generates reports & content automatically.",
+  },
+  Automation: {
+    icon: "⚙️",
+    ar: "بدل ما فريقك يعمل نفس المهمة كل يوم يدوياً، النظام بيعملها أوتوماتيك (إيميلات، تذكيرات، متابعات، تحديث حالات…) فبتوفر وقت وفلوس.",
+    en: "Instead of your team doing the same task manually every day, the system runs it automatically (emails, reminders, follow-ups, status updates…) saving time and money.",
+  },
+  "Marketing System": {
+    icon: "📈",
+    ar: "نظام تسويق متكامل بيربط إعلاناتك بالنظام، وبيبني قمع كامل (Funnel) من أول ما الزائر يدخل لحد ما يبقى عميل دافع.",
+    en: "A full marketing system that connects your ads to your platform and builds a complete funnel from first visit to paying customer.",
+  },
+  Analytics: {
+    icon: "📊",
+    ar: "اعرف بياناتك بشكل مرئي: رسوم وإحصائيات حية لمتابعة المبيعات والمستخدمين والأداء، وتقارير متقدمة لاتخاذ قرارات مبنية على أرقام.",
+    en: "Know your numbers visually: live charts for sales, users, and performance, plus advanced reports for data-driven decisions.",
+  },
+};
+
+// Map AR group names to the EN keys used in GROUP_INFO above.
+const AR_TO_EN_GROUP: Record<string, string> = {
+  "النظام الأساسي": "Core System",
+  "ميزات الذكاء الاصطناعي": "AI Features",
+  "الأتمتة": "Automation",
+  "نظام التسويق": "Marketing System",
+  "التحليلات": "Analytics",
+};
+
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
@@ -334,9 +373,22 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
         <div className="space-y-6 mt-2">
           {/* Features */}
           <div className="space-y-4">
-            {groups.map(([groupName, items]) => (
+            {groups.map(([groupName, items]) => {
+              const enKey = isAr ? AR_TO_EN_GROUP[groupName] : groupName;
+              const info = GROUP_INFO[enKey];
+              return (
               <div key={groupName}>
-                <h4 className="text-sm font-bold mb-2">{groupName}</h4>
+                <div className="mb-2 rounded-lg border border-border/60 bg-muted/30 p-3">
+                  <h4 className="text-sm font-bold flex items-center gap-1.5">
+                    {info && <span>{info.icon}</span>}
+                    <span>{groupName}</span>
+                  </h4>
+                  {info && (
+                    <p className="text-[12px] text-muted-foreground mt-1 leading-snug">
+                      {isAr ? info.ar : info.en}
+                    </p>
+                  )}
+                </div>
                 <div className="grid sm:grid-cols-2 gap-2">
                   {items.map((f) => {
                     const checked = !!selected[f.id];
@@ -376,7 +428,8 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
                   })}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Market */}
