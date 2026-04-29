@@ -372,6 +372,46 @@ export const ServiceRequestWizard = () => {
     setStoredMarket(code);
     window.dispatchEvent(new Event("wamdah:market-change"));
   };
+  // Read pricing-page params (plan, market, features, ranges) ONCE on mount.
+  useEffect(() => {
+    const plan = searchParams.get("plan");
+    const mkt = searchParams.get("market") as MarketCode | null;
+    if (mkt && (mkt === "egypt" || mkt === "gcc" || mkt === "international")) {
+      setMarketCode(mkt);
+      setStoredMarket(mkt);
+    }
+    if (!plan) return;
+
+    // Map plan code → suggested services + tier
+    const planMap: Record<string, { services: ServiceKey[]; tier: PackageDef["key"]; code: "starter" | "growth" | "enterprise" }> = {
+      starter: { services: ["website"], tier: "basic", code: "starter" },
+      growth: { services: ["website", "ads", "chatbot"], tier: "pro", code: "growth" },
+      enterprise: { services: ["webapp", "custom"], tier: "premium", code: "enterprise" },
+    };
+    const cfg = planMap[plan.toLowerCase()];
+    if (!cfg) return;
+
+    setSelectedServices(cfg.services);
+    const tiers: Record<string, PackageDef["key"]> = {};
+    cfg.services.forEach((s) => (tiers[s] = cfg.tier));
+    setServiceTiers(tiers as Record<ServiceKey, PackageDef["key"]>);
+
+    const ctx: typeof planContext = { code: cfg.code };
+    const featuresParam = searchParams.get("features");
+    if (featuresParam) ctx.enterpriseFeatureIds = featuresParam.split(",").filter(Boolean);
+    const sl = Number(searchParams.get("setupLow"));
+    const sh = Number(searchParams.get("setupHigh"));
+    const ml = Number(searchParams.get("monthlyLow"));
+    const mh = Number(searchParams.get("monthlyHigh"));
+    if (sl && sh) ctx.setupRange = { low: sl, high: sh };
+    if (ml && mh) ctx.monthlyRange = { low: ml, high: mh };
+    setPlanContext(ctx);
+
+    // Skip the service-selection step — they already chose a plan.
+    setStep(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const fmt = (usd: number) => {
     const v = Math.round(usd * market.rate);
     return market.currency === "USD"
