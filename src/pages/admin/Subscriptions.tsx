@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AppShell } from "@/components/app/AppShell";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
