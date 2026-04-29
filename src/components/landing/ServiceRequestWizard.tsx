@@ -1735,7 +1735,7 @@ export const ServiceRequestWizard = () => {
                           <div className="grid grid-cols-3 gap-1.5">
                             {PACKAGES.map((p) => {
                               const tierActive = currentTier === p.key;
-                              const tierPrice = Math.round(s.basePrice * p.multiplier);
+                              const tierPrice = localTierPrice(s, p.key);
                               return (
                                 <button
                                   key={p.key}
@@ -1750,7 +1750,7 @@ export const ServiceRequestWizard = () => {
                                 >
                                   <div className="font-semibold">{tr(p.name)}</div>
                                   <div className={`text-[10px] mt-0.5 ${tierActive ? "opacity-90" : "opacity-60"}`}>
-                                    {fmt(tierPrice)}
+                                    {fmtLocal(tierPrice)}
                                   </div>
                                 </button>
                               );
