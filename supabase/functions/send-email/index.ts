@@ -16,6 +16,7 @@ interface SendBody {
     | "subscription_expiring"
     | "order_received"
     | "admin_new_order"
+    | "admin_new_lead"
     | "custom";
   data?: Record<string, any>;
   subject?: string;
