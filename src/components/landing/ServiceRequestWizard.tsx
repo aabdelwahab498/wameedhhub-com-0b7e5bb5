@@ -1337,39 +1337,107 @@ export const ServiceRequestWizard = () => {
         </div>
 
         <div className="rounded-3xl bg-card border border-border shadow-card p-6 sm:p-8">
-          {/* Step 1: Service */}
+          {/* Step 1: Service (multi-select with inline tier picker) */}
           {step === 0 && (
             <div className="space-y-4">
-              <h3 className="text-2xl font-semibold mb-2">{ui.pickService}</h3>
+              <div className="flex items-start justify-between gap-4 flex-wrap">
+                <div>
+                  <h3 className="text-2xl font-semibold mb-1">{ui.pickService}</h3>
+                  <p className="text-xs text-foreground/60">
+                    {isAr
+                      ? "اختر خدمة أو أكثر، وحدّد الباقة المناسبة لكل خدمة. السعر الإجمالي يُحسب تلقائيًا."
+                      : "Pick one or more services, choose a tier for each. The total updates automatically."}
+                  </p>
+                </div>
+                {selectedServices.length > 0 && (
+                  <div className="rounded-xl border border-primary/30 bg-primary/5 px-4 py-2 text-sm">
+                    <div className="text-[11px] text-foreground/60">{ui.estimatedTotal}</div>
+                    <div className="text-xl font-bold text-primary">${estimatedPrice}</div>
+                  </div>
+                )}
+              </div>
               <div className="grid sm:grid-cols-2 gap-3">
                 {SERVICES.map((s) => {
                   const Icon = s.icon;
-                  const active = service === s.key;
+                  const active = selectedServices.includes(s.key);
+                  const currentTier = tierOf(s.key);
+                  const linePrice = active ? priceOf(s.key) : Math.round(s.basePrice * 1);
                   return (
-                    <button
+                    <div
                       key={s.key}
-                      type="button"
-                      onClick={() => setService(s.key)}
-                      className={`text-left rounded-2xl border p-4 transition-all hover:border-primary/50 hover:shadow-card ${
-                        active ? "border-primary bg-primary/5 shadow-card" : "border-border bg-background"
+                      className={`text-left rounded-2xl border p-4 transition-all ${
+                        active
+                          ? "border-primary bg-primary/5 shadow-card"
+                          : "border-border bg-background hover:border-primary/50"
                       }`}
                     >
-                      <div className="flex items-start gap-3">
-                        <div
-                          className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                            active ? "bg-primary text-primary-foreground" : "bg-secondary text-primary"
-                          }`}
-                        >
-                          <Icon className="h-5 w-5" />
+                      <button
+                        type="button"
+                        onClick={() => toggleService(s.key)}
+                        className="w-full text-left"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div
+                            className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                              active ? "bg-primary text-primary-foreground" : "bg-secondary text-primary"
+                            }`}
+                          >
+                            <Icon className="h-5 w-5" />
+                          </div>
+                          <div className="flex-1">
+                            <div className="font-semibold">{tr(s.title)}</div>
+                            <div className="text-sm text-foreground/60 mt-0.5">{tr(s.desc)}</div>
+                            {!active && (
+                              <div className="text-xs text-primary mt-2 font-medium">
+                                {ui.from} ${s.basePrice}
+                              </div>
+                            )}
+                          </div>
+                          <div
+                            className={`h-5 w-5 shrink-0 rounded border-2 flex items-center justify-center ${
+                              active ? "bg-primary border-primary" : "border-border"
+                            }`}
+                          >
+                            {active && <Check className="h-3.5 w-3.5 text-primary-foreground" />}
+                          </div>
                         </div>
-                        <div className="flex-1">
-                          <div className="font-semibold">{tr(s.title)}</div>
-                          <div className="text-sm text-foreground/60 mt-0.5">{tr(s.desc)}</div>
-                          <div className="text-xs text-primary mt-2 font-medium">{ui.from} ${s.basePrice}</div>
+                      </button>
+
+                      {active && (
+                        <div className="mt-4 pt-3 border-t border-border space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-semibold uppercase tracking-wide text-foreground/60">
+                              {ui.choosePackage}
+                            </span>
+                            <span className="text-sm font-bold text-primary">${linePrice}</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {PACKAGES.map((p) => {
+                              const tierActive = currentTier === p.key;
+                              const tierPrice = Math.round(s.basePrice * p.multiplier);
+                              return (
+                                <button
+                                  key={p.key}
+                                  type="button"
+                                  onClick={(e) => { e.stopPropagation(); setTierFor(s.key, p.key); }}
+                                  className={`rounded-lg border px-2 py-1.5 text-[11px] transition-all ${
+                                    tierActive
+                                      ? "border-primary bg-primary text-primary-foreground"
+                                      : "border-border bg-background hover:border-primary/40"
+                                  }`}
+                                  title={p.features.map((f) => tr(f)).join(" · ")}
+                                >
+                                  <div className="font-semibold">{tr(p.name)}</div>
+                                  <div className={`text-[10px] mt-0.5 ${tierActive ? "opacity-90" : "opacity-60"}`}>
+                                    ${tierPrice}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
-                        {active && <Check className="h-5 w-5 text-primary shrink-0" />}
-                      </div>
-                    </button>
+                      )}
+                    </div>
                   );
                 })}
               </div>
