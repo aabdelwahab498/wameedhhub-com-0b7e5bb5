@@ -283,11 +283,25 @@ export default function ClientDashboard() {
                 <Badge variant={inv.status === "paid" ? "default" : "outline"} className="text-xs">
                   {inv.status}
                 </Badge>
-                {inv.pdf_url && (
-                  <a href={inv.pdf_url} target="_blank" rel="noreferrer" className="text-primary hover:underline text-xs">
-                    PDF
-                  </a>
-                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-7 px-2 text-xs"
+                  onClick={async () => {
+                    try {
+                      const { data, error } = await supabase.functions.invoke("generate-invoice", {
+                        body: { invoice_id: inv.id },
+                      });
+                      if (error) throw error;
+                      const url = (data as any)?.download_url;
+                      if (url) window.open(url, "_blank");
+                    } catch (e) {
+                      console.error(e);
+                    }
+                  }}
+                >
+                  PDF
+                </Button>
               </div>
             </div>
           ))}

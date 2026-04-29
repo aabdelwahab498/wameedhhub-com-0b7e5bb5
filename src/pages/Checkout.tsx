@@ -221,6 +221,35 @@ export default function Checkout() {
           currency: market.currency,
         });
       }
+      // Send notifications (best-effort, non-blocking)
+      const planName = ar ? plan.name_ar : plan.name_en;
+      const amount = `${(totalCents / 100).toLocaleString()} ${market.currency}`;
+      supabase.functions.invoke("send-email", {
+        body: {
+          to: me.email,
+          template: "order_received",
+          data: { client_name: name || me.name, plan_name: planName },
+        },
+      }).catch(() => {});
+      // Notify admins
+      supabase.from("app_settings").select("contact_email, notify_on_new_lead").maybeSingle()
+        .then(({ data: settings }) => {
+          if (settings?.contact_email && settings.notify_on_new_lead !== false) {
+            supabase.functions.invoke("send-email", {
+              body: {
+                to: settings.contact_email,
+                template: "admin_new_order",
+                data: {
+                  client_name: name || me.name,
+                  client_email: me.email,
+                  plan_name: planName,
+                  billing,
+                  amount,
+                },
+              },
+            }).catch(() => {});
+          }
+        });
       return data.id;
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Failed to create order");
