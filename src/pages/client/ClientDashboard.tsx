@@ -165,11 +165,70 @@ export default function ClientDashboard() {
   const proofsForProject = (pid: string) =>
     proofs.filter((p) => p.project_id === pid).slice(0, 3);
 
+  const renderSubscriptions = () => {
+    if (subOrders.length === 0) return null;
+    const fmt = (cents: number, currency: string) =>
+      currency === "USD"
+        ? `$${(cents / 100).toLocaleString()}`
+        : `${(cents / 100).toLocaleString()} ${currency}`;
+    const labelStatus = (s: string) =>
+      ar
+        ? ({
+            pending_payment: "بانتظار الدفع",
+            awaiting_review: "بانتظار المراجعة",
+            active: "مفعّل",
+            cancelled: "ملغي",
+            expired: "منتهي",
+          } as Record<string, string>)[s] || s
+        : s.replace("_", " ");
+    return (
+      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-primary" />
+            <h3 className="font-bold text-lg">{ar ? "اشتراكاتي" : "My subscriptions"}</h3>
+          </div>
+          <Link to="/#pricing">
+            <Button variant="outline" size="sm">
+              <ShoppingBag className="h-4 w-4" />
+              {ar ? "تصفح الباقات" : "Browse plans"}
+            </Button>
+          </Link>
+        </div>
+        <div className="space-y-2">
+          {subOrders.map((o) => (
+            <div key={o.id} className="flex items-center justify-between gap-3 flex-wrap rounded-lg bg-muted/30 p-3">
+              <div className="min-w-0">
+                <div className="font-semibold text-sm">
+                  {o.plan ? (ar ? o.plan.name_ar : o.plan.name_en) : "—"}
+                  <span className="text-muted-foreground font-normal text-xs">
+                    {" "}• {o.market ? (ar ? o.market.name_ar : o.market.name_en) : ""}
+                    {" "}• {o.billing === "yearly" ? (ar ? "سنوي" : "Yearly") : (ar ? "شهري" : "Monthly")}
+                  </span>
+                </div>
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  {new Date(o.created_at).toLocaleDateString(ar ? "ar-EG" : undefined)}
+                  {o.activated_at && (
+                    <> • {ar ? "مفعّل من" : "Active since"} {new Date(o.activated_at).toLocaleDateString(ar ? "ar-EG" : undefined)}</>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="font-bold text-sm">{fmt(o.total_amount_cents, o.currency)}</span>
+                <Badge className={`${SUB_STATUS_STYLES[o.status]} text-xs`}>{labelStatus(o.status)}</Badge>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <AppShell variant="client" title={t("client.dashboard.title")} description={t("client.dashboard.subtitle")}>
       {loading ? (
         <div className="text-center py-12 text-muted-foreground">{t("common.loading")}</div>
-      ) : projects.length === 0 ? (
+      ) : projects.length === 0 && subOrders.length === 0 ? (
         <div className="text-center py-16 rounded-2xl border border-dashed border-border max-w-xl mx-auto px-6">
           <Briefcase className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
           <h2 className="font-bold text-lg mb-2">
@@ -189,6 +248,7 @@ export default function ClientDashboard() {
         </div>
       ) : (
         <div className="space-y-6">
+          {renderSubscriptions()}
           {projects.map((p) => {
             const currentIdx = JOURNEY.findIndex((j) => j.status === p.status);
             const projectProofs = proofsForProject(p.id);
