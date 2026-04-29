@@ -311,7 +311,7 @@ export const ServiceRequestWizard = () => {
         popular: "POPULAR",
         estimatedTotal: "Estimated total",
         depositToStart: "Deposit to start (30%)",
-        payDeposit: (amt: number) => `Pay Deposit ($${amt}) to Start`,
+        payDeposit: (amt: string) => `Pay Deposit (${amt}) to Start`,
         submitting: "Submitting…",
         requestReceived: "Request received!",
         thankYou: (name: string, service: string, email: string) =>
