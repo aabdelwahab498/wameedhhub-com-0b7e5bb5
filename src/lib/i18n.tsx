@@ -826,6 +826,7 @@ const ar: Dict = {
   "admin.nav.leads": "العملاء المحتملين",
   "admin.nav.funnels": "القمعات البيعية",
   "admin.nav.services": "الخدمات",
+  "admin.nav.pricing": "الأسعار",
   "admin.nav.payments": "المدفوعات",
   "admin.nav.paymentProofs": "إثباتات الدفع",
   "admin.nav.analytics": "التحليلات",
