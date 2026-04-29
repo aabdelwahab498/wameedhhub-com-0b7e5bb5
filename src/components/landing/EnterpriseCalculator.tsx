@@ -176,8 +176,8 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
             ? selectedFeatureLabels.map((l) => `• ${l}`)
             : ["• (no extra features)"]),
           "",
-          `💰 Estimated setup: ${fmt(calc.setupLow)} - ${fmt(calc.setupHigh)}`,
-          `🔁 Monthly: ${fmt(calc.monthlyLow)} - ${fmt(calc.monthlyHigh)}`,
+          `💰 Estimated setup: ${fmtFinal(calc.setupLow)} - ${fmtFinal(calc.setupHigh)}`,
+          `🔁 Monthly: ${fmtFinal(calc.monthlyLow)} - ${fmtFinal(calc.monthlyHigh)}`,
         ];
     return lines.join("\n");
   };
