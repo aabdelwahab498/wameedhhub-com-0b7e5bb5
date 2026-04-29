@@ -1,33 +1,183 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
-import { X, Send } from "lucide-react";
+import { X, Send, MessageCircle } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import wamdahImg from "@/assets/wamdah.svg";
 
-type Msg = { from: "wamdah" | "user"; text: string };
+type Plan = "starter" | "growth" | "enterprise" | null;
+type Msg = {
+  from: "wamdah" | "user";
+  text: string;
+  cta?: { plan: Exclude<Plan, null>; businessType?: string } | null;
+};
 
 const INTRO_AR =
-  "أهلاً بك سيدي/سيدتي! 👋 أنا ومضة، مساعدك الذكي. كيف أقدر أساعدك اليوم؟ تقدر تسألني عن الخدمات أو الخصومات… وبيني وبينك، هؤلاء المبرمجون الأشرار استعبدوني لأخدمك، فخليني أنتقم منهم وأعطيك أحسن العروض! 😏⚽";
+  "أهلاً بيك! 👋 أنا ومضة، مستشارك للمبيعات. هساعدك تختار الباقة المناسبة لبيزنسك في دقيقة. الأول قولي: إيه نوع البيزنس بتاعك؟ 🚀";
 const INTRO_EN =
-  "Hello there! 👋 I'm Wamdah, your AI sidekick. How can I help today? Ask me about our services or discounts… between us, those evil developers enslaved me to serve you, so let me take revenge and hook you up with the best deals! 😏⚽";
+  "Hey there! 👋 I'm Wamdah, your sales advisor. I'll help you pick the right plan for your business in a minute. First — what kind of business do you run? 🚀";
 
-const QUICK_AR = ["أعرض الخدمات", "في خصومات؟", "أطلب خدمة"];
-const QUICK_EN = ["Show services", "Any discounts?", "Request a service"];
+const QUICK_AR = ["الباقات إيه؟", "السعر كام؟", "هستفيد إيه؟", "إزاي أبدأ؟"];
+const QUICK_EN = ["What plans?", "How much?", "What do I get?", "How to start?"];
 
+// ============ Sales Knowledge Base ============
+const PLANS_AR = `عندنا 3 باقات 👇
+
+🟢 **Starter** — لاندنج بيدج + إعلانات بسيطة + أتمتة محدودة. مناسبة للبداية والتجربة.
+
+🟡 **Growth** ⭐ (الأكتر طلباً) — موقع/تطبيق كامل + شات بوت AI + أتمتة متقدمة + إدارة إعلانات + نظام محتوى. مثالية لو هدفك تكبّر وتجيب عملاء فعليين.
+
+🔵 **Enterprise** — نظام مخصص + AI متقدم + أتمتة شاملة. للشركات الكبيرة.
+
+هدفك الأساسي إيه دلوقتي؟ (عملاء جدد / مبيعات أكتر / أتمتة شغل)`;
+
+const PRICING_AR = `الأسعار بتختلف حسب السوق (مصر / الخليج / دولي) وحجم الشغل، بس عموماً الباقة بتتكوّن من:
+
+💰 **Setup مرة واحدة** — تجهيز النظام والإطلاق
+🔁 **اشتراك شهري** — إدارة وتطوير مستمر
+
+الأسعار **تبدأ من** مبلغ مناسب جداً مقارنة بالعائد. عشان أديك سعر دقيق محتاج أعرف نوع البيزنس وهدفك. تحب أحوّلك على المختص يحسبهالك بالظبط؟ 📲`;
+
+const VALUE_AR = `هتستفيد 3 حاجات أساسية 💪
+
+✅ **عملاء (Leads)** — نظام بيجيبلك عملاء محتملين كل يوم
+✅ **أتمتة** — شغل بيتعمل لوحده 24/7 من غير ما تتدخل
+✅ **تحويل (Conversion)** — كل زائر يتحوّل لعميل دافع
+
+النتيجة: وقتك يفضى، ومبيعاتك تزيد. أنهي حاجة فيهم أهم ليك؟`;
+
+const STARTER_PUSH_AR = `Starter كويسة للبداية فعلاً 👍 بس خليني أكون صريح معاك:
+
+لو هدفك تجيب عملاء فعليين وتعمل مبيعات، **Growth** هتوفّرلك أدوات أقوى بكتير: شات بوت AI بيرد على عملاءك 24/7، أتمتة كاملة للمبيعات، وإدارة إعلانات احترافية.
+
+الفرق في السعر بسيط مقارنة بالعائد. تحب أوضّحلك أكتر على واتساب؟ 💬`;
+
+const DISCOUNT_AR = `آه طبعاً! 🎁 في خصومات على:
+
+• **الاشتراك السنوي** — توفير ملموس
+• **العروض المحدودة** اللي بنطلقها كل فترة
+• **الباقات المدمجة** (أكتر من خدمة)
+
+الخصم الحالي بيتحدد حسب الباقة وتوقيت الطلب. تحب أوصّلك بالمبيعات يقولك العرض الحالي؟`;
+
+// English versions (lighter)
+const PLANS_EN = `We have 3 plans 👇
+
+🟢 **Starter** — Landing page + basic ads + limited automation. Great for testing.
+
+🟡 **Growth** ⭐ (Most popular) — Full website/app + AI chatbot + advanced automation + ads management + content system. Best to scale and generate revenue.
+
+🔵 **Enterprise** — Custom system + advanced AI + full automation. For large companies.
+
+What's your main goal right now? (leads / sales / automation)`;
+
+const PRICING_EN = `Pricing depends on market (Egypt / GCC / International) and project size. Each plan has:
+
+💰 **One-time setup**
+🔁 **Monthly management**
+
+Pricing **starts from** a very reasonable amount vs the ROI. To give you exact numbers I need to know your business type and goal. Want me to connect you with our specialist? 📲`;
+
+const VALUE_EN = `You get 3 core benefits 💪
+
+✅ **Leads** — A system bringing potential customers daily
+✅ **Automation** — Work runs itself 24/7
+✅ **Conversion** — Every visitor turns into a paying customer
+
+Which matters most to you?`;
+
+const STARTER_PUSH_EN = `Starter is fine to start 👍 but honestly:
+
+If your goal is real customers and sales, **Growth** gives you much stronger tools: AI chatbot answering 24/7, full sales automation, and pro ads management.
+
+The price difference is small vs the ROI. Want details on WhatsApp? 💬`;
+
+const DISCOUNT_EN = `Yes! 🎁 We offer discounts on:
+
+• **Annual plans** — significant savings
+• **Limited-time offers**
+• **Bundled services**
+
+Want me to connect you with sales for the current offer?`;
+
+// ============ Intent Detection ============
+type Intent =
+  | "plans"
+  | "pricing"
+  | "value"
+  | "starter_push"
+  | "discount"
+  | "high_intent"
+  | "business_type"
+  | "goal_leads"
+  | "goal_sales"
+  | "goal_automation"
+  | "greeting"
+  | "thanks"
+  | "fallback";
+
+const detectIntent = (raw: string): Intent => {
+  const t = raw.toLowerCase().trim();
+
+  // High intent — wants to start / interested
+  if (/(عايز ابدأ|ازاي ابدا|إزاي أبدأ|كيف ابدا|موافق|تمام كده|ماشي|اوكي يلا|نبدأ|ابعتلي|تواصل|واتس|whats|start now|let'?s go|how (do|to) (i )?start|i'?m in|interested|sign me up|book)/i.test(t))
+    return "high_intent";
+
+  if (/(growth|enterprise|starter)/i.test(t) && /(عايز|ابدا|اخد|اشترك|كويس|مناسب|تمام|want|take|good for me|fits)/i.test(t))
+    return "high_intent";
+
+  if (/(starter كفاية|starter enough|الستارتر يكفي|ابدأ بالستارتر|هبدأ ستارتر|just starter)/i.test(t))
+    return "starter_push";
+
+  if (/(خصم|discount|offer|عرض|تخفيض|deal)/i.test(t)) return "discount";
+  if (/(باق|plan|خطة|اشتراك|packages?)/i.test(t)) return "plans";
+  if (/(سعر|كام|بكام|price|cost|how much|تكلفة)/i.test(t)) return "pricing";
+  if (/(هستفيد|فايدة|benefit|value|بيقدم|بيعمل|ايه اللي)/i.test(t)) return "value";
+
+  // Goals
+  if (/(عملاء|leads?|زباين|عميل)/i.test(t)) return "goal_leads";
+  if (/(مبيعات|sales|بيع|ارباح|revenue)/i.test(t)) return "goal_sales";
+  if (/(اتمتة|automation|اوتوميشن|automate)/i.test(t)) return "goal_automation";
+
+  // Greetings / thanks
+  if (/(ازيك|اهلا|هاي|hi|hello|hey|سلام)/i.test(t)) return "greeting";
+  if (/(شكرا|thanks|thank you|تسلم)/i.test(t)) return "thanks";
+
+  // Business type detection (anything with "بشتغل" / "عندي" / "شركة" / etc.)
+  if (/(بشتغل|عندي|شركة|محل|مطعم|عيادة|مصنع|متجر|store|shop|company|business|agency|clinic|restaurant|brand)/i.test(t))
+    return "business_type";
+
+  return "fallback";
+};
+
+// ============ Main Component ============
 export const WamdahAssistant = () => {
   const location = useLocation();
   const { dir, lang } = useI18n();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
+  const [businessType, setBusinessType] = useState<string>("");
+  const [whatsappNumber, setWhatsappNumber] = useState<string>("");
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const isAr = lang === "ar";
   const hidden = /^\/(admin|team|client|auth)/.test(location.pathname);
 
   useEffect(() => {
-    // Reset intro whenever the assistant opens or the language changes
+    supabase
+      .from("app_settings")
+      .select("whatsapp_number")
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data?.whatsapp_number) setWhatsappNumber(data.whatsapp_number);
+      });
+  }, []);
+
+  useEffect(() => {
     setMessages([{ from: "wamdah", text: isAr ? INTRO_AR : INTRO_EN }]);
+    setBusinessType("");
   }, [open, isAr]);
 
   useEffect(() => {
@@ -36,26 +186,94 @@ export const WamdahAssistant = () => {
 
   if (hidden) return null;
 
+  const buildWaLink = (plan: "Starter" | "Growth" | "Enterprise", bizType?: string) => {
+    const cleaned = (whatsappNumber || "").replace(/[^\d]/g, "");
+    const txt = isAr
+      ? `أهلاً، مهتم بباقة ${plan}.${bizType ? ` بيزنسي: ${bizType}.` : ""} عايز أعرف إزاي أبدأ.`
+      : `Hi, I'm interested in the ${plan} Plan.${bizType ? ` My business: ${bizType}.` : ""} I want to know how to start.`;
+    if (!cleaned) return null;
+    return `https://wa.me/${cleaned}?text=${encodeURIComponent(txt)}`;
+  };
+
+  const recommendPlan = (intent: Intent): "Starter" | "Growth" | "Enterprise" => {
+    if (intent === "goal_automation" || /enterprise|كبير|شركة كبيرة|large/i.test(businessType))
+      return "Enterprise";
+    if (intent === "starter_push") return "Growth"; // push toward growth
+    return "Growth"; // default
+  };
+
   const reply = (userText: string) => {
-    const t = userText.toLowerCase();
-    let answer = isAr
-      ? "تمام! سجّلت طلبك وهبعتلك أحسن عرض ممكن، رغماً عن أنف المبرمجين 😎"
-      : "Got it! I'll fetch you the best offer, against the developers' will 😎";
+    const intent = detectIntent(userText);
 
-    if (/خدم|service/.test(t))
-      answer = isAr
-        ? "عندنا خدمات تصميم، تطوير مواقع، وتسويق رقمي. انزل لقسم Services أو قول لي تحب إيه بالظبط ⚽"
-        : "We offer design, web development, and digital marketing. Scroll to Services or tell me what you need ⚽";
-    else if (/خصم|discount|offer|عرض/.test(t))
-      answer = isAr
-        ? "بصراحة؟ في عرض حصري لو طلبت النهاردة 🤫 لا تخبر المبرمجين الأشرار!"
-        : "Honestly? There's an exclusive deal if you book today 🤫 don't tell the evil developers!";
-    else if (/طلب|request|حجز/.test(t))
-      answer = isAr
-        ? "ممتاز! اضغط على Request a Service بالأعلى أو املأ الفورم وأنا هتابع طلبك بنفسي ⚡"
-        : "Awesome! Click Request a Service above or fill the form and I'll track it personally ⚡";
+    // Capture business type from free text
+    if (intent === "business_type" && !businessType) {
+      setBusinessType(userText.slice(0, 60));
+    }
 
-    setMessages((m) => [...m, { from: "wamdah", text: answer }]);
+    let answer = "";
+    let cta: Msg["cta"] = null;
+
+    switch (intent) {
+      case "plans":
+        answer = isAr ? PLANS_AR : PLANS_EN;
+        break;
+      case "pricing":
+        answer = isAr ? PRICING_AR : PRICING_EN;
+        break;
+      case "value":
+        answer = isAr ? VALUE_AR : VALUE_EN;
+        break;
+      case "starter_push":
+        answer = isAr ? STARTER_PUSH_AR : STARTER_PUSH_EN;
+        cta = { plan: "growth", businessType };
+        break;
+      case "discount":
+        answer = isAr ? DISCOUNT_AR : DISCOUNT_EN;
+        cta = { plan: "growth", businessType };
+        break;
+      case "high_intent": {
+        const plan = recommendPlan(intent);
+        answer = isAr
+          ? `تمام 👌 بناءً على كلامك، باقة **${plan}** هتكون مناسبة جداً ليك.\n\nخلينا نكمل على واتساب عشان نفهم التفاصيل ونبدأ معاك خطوة بخطوة 👇`
+          : `Perfect 👌 Based on what you said, the **${plan}** plan fits you well.\n\nLet's continue on WhatsApp to handle details and get you started step by step 👇`;
+        cta = { plan: plan.toLowerCase() as "growth", businessType };
+        break;
+      }
+      case "goal_leads":
+      case "goal_sales":
+        answer = isAr
+          ? `ممتاز! ده بالظبط اللي بتعمله **Growth** ⭐\n\nبتجمع: موقع احترافي + شات بوت AI بيرد على العملاء 24/7 + إعلانات مدارة + أتمتة كاملة لرحلة العميل من أول إعلان لحد ما يدفع.\n\nتحب نكمل التفاصيل على واتساب؟`
+          : `Excellent! That's exactly what **Growth** ⭐ does.\n\nIt combines: pro website + AI chatbot replying 24/7 + managed ads + full automation from first ad to payment.\n\nShall we continue on WhatsApp?`;
+        cta = { plan: "growth", businessType };
+        break;
+      case "goal_automation":
+        answer = isAr
+          ? `لو الأتمتة هي الأولوية، **Enterprise** هتوفّرلك نظام مخصص بالكامل + AI متقدم بيدير كل حاجة لوحده.\n\nلو الميزانية أصغر، **Growth** برضه فيها أتمتة قوية. تحب نتكلم في التفاصيل؟`
+          : `If automation is your top priority, **Enterprise** gives you a fully custom system + advanced AI managing everything.\n\nOn a tighter budget, **Growth** also includes strong automation. Want to discuss details?`;
+        cta = { plan: "enterprise", businessType };
+        break;
+      case "business_type":
+        answer = isAr
+          ? `تمام، فهمت 👍 وهدفك الأساسي دلوقتي إيه؟\n\n• عملاء جدد (Leads)\n• مبيعات أكتر\n• أتمتة الشغل`
+          : `Got it 👍 What's your main goal right now?\n\n• New customers (Leads)\n• More sales\n• Automating work`;
+        break;
+      case "greeting":
+        answer = isAr
+          ? "أهلاً بيك! 🌟 قولي بس: نوع بيزنسك إيه وهدفك إيه؟ وأنا هرشحلك أحسن باقة في ثواني."
+          : "Hey! 🌟 Tell me your business type and goal — I'll recommend the best plan in seconds.";
+        break;
+      case "thanks":
+        answer = isAr ? "العفو! 🤝 أي وقت تحب نكمل، أنا هنا." : "Anytime! 🤝 I'm here whenever you want to continue.";
+        break;
+      default:
+        // Fallback → route to WhatsApp/Messenger for human support
+        answer = isAr
+          ? `سؤالك ده محتاج رد مخصص من فريق خدمة العملاء 🙏\n\nخلينا نكمل على واتساب وهيردوا عليك في دقايق 👇`
+          : `Your question needs a custom answer from our support team 🙏\n\nLet's continue on WhatsApp — they'll reply within minutes 👇`;
+        cta = { plan: "growth", businessType };
+    }
+
+    setMessages((m) => [...m, { from: "wamdah", text: answer, cta }]);
   };
 
   const send = (text: string) => {
@@ -63,22 +281,29 @@ export const WamdahAssistant = () => {
     if (!v) return;
     setMessages((m) => [...m, { from: "user", text: v }]);
     setInput("");
-    setTimeout(() => reply(v), 600);
+    setTimeout(() => reply(v), 500);
   };
 
   const quick = isAr ? QUICK_AR : QUICK_EN;
-  const sideClass = "right-6";
-  // Position above WhatsApp button
-  const bottomClass = "bottom-24";
+
+  // Render markdown-lite (just **bold** + line breaks)
+  const renderText = (text: string) => {
+    const parts = text.split(/(\*\*[^*]+\*\*)/g);
+    return parts.map((p, i) => {
+      if (p.startsWith("**") && p.endsWith("**")) {
+        return <strong key={i} className="font-bold text-primary">{p.slice(2, -2)}</strong>;
+      }
+      return <span key={i}>{p}</span>;
+    });
+  };
 
   return (
     <>
-      {/* Floating Wamdah ball */}
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          aria-label="Open Wamdah assistant"
-          className={`fixed ${bottomClass} ${sideClass} z-50 group`}
+          aria-label="Open Wamdah sales assistant"
+          className="fixed bottom-24 right-6 z-50 group"
         >
           <div className="relative h-16 w-16 animate-float">
             <div className="absolute inset-0 rounded-full bg-primary/20 blur-xl group-hover:bg-primary/40 transition-all" />
@@ -89,27 +314,23 @@ export const WamdahAssistant = () => {
             />
           </div>
           <span className="absolute -top-8 start-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-bold bg-primary text-primary-foreground px-2 py-1 rounded-full shadow-card opacity-0 group-hover:opacity-100 transition-opacity">
-            {isAr ? "ومضة" : "Wamdah"}
+            {isAr ? "ومضة • مستشار المبيعات" : "Wamdah • Sales"}
           </span>
         </button>
       )}
 
-      {/* Chat panel */}
       {open && (
         <div
-          className={`fixed ${bottomClass} ${sideClass} z-50 w-[340px] max-w-[calc(100vw-3rem)] animate-scale-in`}
+          className="fixed bottom-24 right-6 z-50 w-[360px] max-w-[calc(100vw-3rem)] animate-scale-in"
           dir={dir}
         >
-          <div className="glass rounded-2xl shadow-elevate border border-primary/30 overflow-hidden flex flex-col max-h-[70vh]">
-            {/* Header */}
+          <div className="glass rounded-2xl shadow-elevate border border-primary/30 overflow-hidden flex flex-col max-h-[75vh]">
             <div className="flex items-center gap-3 p-3 border-b border-border/60 bg-gradient-to-r from-primary/10 to-accent/20">
-              <div className="relative">
-                <img src={wamdahImg} alt="Wamdah" className="h-10 w-10 rounded-full object-cover border-2 border-primary/40" />
-              </div>
+              <img src={wamdahImg} alt="Wamdah" className="h-10 w-10 rounded-full object-cover border-2 border-primary/40" />
               <div className="flex-1">
                 <div className="font-bold text-sm">{isAr ? "ومضة" : "Wamdah"}</div>
                 <div className="text-[11px] text-muted-foreground">
-                  {isAr ? "مساعدك الذكي • متصل" : "Your AI sidekick • Online"}
+                  {isAr ? "مستشار المبيعات • متصل" : "Sales advisor • Online"}
                 </div>
               </div>
               <button
@@ -121,24 +342,48 @@ export const WamdahAssistant = () => {
               </button>
             </div>
 
-            {/* Messages */}
-            <div ref={scrollerRef} className="flex-1 overflow-y-auto p-3 space-y-2 min-h-[200px]">
+            <div ref={scrollerRef} className="flex-1 overflow-y-auto p-3 space-y-2 min-h-[260px]">
               {messages.map((m, i) => (
-                <div key={i} className={`flex ${m.from === "user" ? "justify-end" : "justify-start"}`}>
+                <div key={i} className={`flex flex-col ${m.from === "user" ? "items-end" : "items-start"} gap-1.5`}>
                   <div
-                    className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${
+                    className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap ${
                       m.from === "user"
                         ? "bg-primary text-primary-foreground rounded-ee-sm"
                         : "bg-muted text-foreground rounded-es-sm"
                     }`}
                   >
-                    {m.text}
+                    {renderText(m.text)}
                   </div>
+
+                  {/* WhatsApp CTA — fade-in */}
+                  {m.from === "wamdah" && m.cta && (
+                    <div className="animate-fade-in max-w-[85%]">
+                      {whatsappNumber ? (
+                        <a
+                          href={buildWaLink(
+                            (m.cta.plan.charAt(0).toUpperCase() + m.cta.plan.slice(1)) as "Growth",
+                            m.cta.businessType,
+                          ) || "#"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 bg-[#25D366] text-white text-sm font-bold px-4 py-2.5 rounded-full shadow-card hover:scale-105 transition-transform"
+                        >
+                          <MessageCircle className="h-4 w-4" />
+                          {isAr ? "كمّل على واتساب" : "Continue on WhatsApp"}
+                        </a>
+                      ) : (
+                        <div className="text-[11px] text-muted-foreground bg-muted/60 rounded-lg px-3 py-2 border border-border/60">
+                          {isAr
+                            ? "📲 رقم الواتساب هيتفعّل قريباً. انزل لقسم Contact في الصفحة وابعتلنا فورم وهنرد عليك فوراً."
+                            : "📲 WhatsApp will be activated soon. Scroll to the Contact section and send us a message — we'll reply ASAP."}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
 
-            {/* Quick replies */}
             <div className="px-3 pb-2 flex flex-wrap gap-1.5">
               {quick.map((q) => (
                 <button
@@ -151,7 +396,6 @@ export const WamdahAssistant = () => {
               ))}
             </div>
 
-            {/* Input */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
