@@ -373,9 +373,22 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
         <div className="space-y-6 mt-2">
           {/* Features */}
           <div className="space-y-4">
-            {groups.map(([groupName, items]) => (
+            {groups.map(([groupName, items]) => {
+              const enKey = isAr ? AR_TO_EN_GROUP[groupName] : groupName;
+              const info = GROUP_INFO[enKey];
+              return (
               <div key={groupName}>
-                <h4 className="text-sm font-bold mb-2">{groupName}</h4>
+                <div className="mb-2 rounded-lg border border-border/60 bg-muted/30 p-3">
+                  <h4 className="text-sm font-bold flex items-center gap-1.5">
+                    {info && <span>{info.icon}</span>}
+                    <span>{groupName}</span>
+                  </h4>
+                  {info && (
+                    <p className="text-[12px] text-muted-foreground mt-1 leading-snug">
+                      {isAr ? info.ar : info.en}
+                    </p>
+                  )}
+                </div>
                 <div className="grid sm:grid-cols-2 gap-2">
                   {items.map((f) => {
                     const checked = !!selected[f.id];
