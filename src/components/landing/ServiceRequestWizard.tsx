@@ -346,8 +346,8 @@ export const ServiceRequestWizard = () => {
 
   const progress = ((step + 1) / STEPS.length) * 100;
 
-  const fieldSections = useMemo<FieldSection[]>(() => {
-    switch (service) {
+  const sectionsForService = (svcKey: ServiceKey | null): FieldSection[] => {
+    switch (svcKey) {
       case "website":
         return [
           {
