@@ -54,16 +54,35 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
       setChecking(false);
 
       if (admin) {
-        const { count } = await supabase
-          .from("notifications")
-          .select("*", { count: "exact", head: true })
-          .eq("read", false);
-        setUnread(count ?? 0);
+        const refreshUnread = async () => {
+          const { count } = await supabase
+            .from("notifications")
+            .select("*", { count: "exact", head: true })
+            .eq("read", false)
+            .is("target_user_id", null);
+          if (mounted) setUnread(count ?? 0);
+        };
+        await refreshUnread();
+
+        // Realtime updates
+        const channel = supabase
+          .channel("admin-notifications")
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "notifications" },
+            () => refreshUnread(),
+          )
+          .subscribe();
+
+        return () => {
+          supabase.removeChannel(channel);
+        };
       }
     };
-    init();
+    const cleanup = init();
     return () => {
       mounted = false;
+      cleanup.then((fn) => fn?.());
     };
   }, [navigate]);
 
