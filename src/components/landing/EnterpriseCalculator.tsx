@@ -60,7 +60,25 @@ const MARKET = {
   international: { mult: 1.3, label_ar: "دولي", label_en: "International", currency: "USD", symbol: "$", rate: 1 },
 } as const;
 
+// Base price in USD ($10,000) — covers the foundational custom build:
+// architecture, hosting setup, auth, base UI, deployment & 1 month support.
 const BASE_PRICE = 10000;
+
+const BASE_INCLUDES_AR = [
+  "تحليل احتياجات المشروع وتصميم البنية",
+  "إعداد الاستضافة وقاعدة البيانات وربط النطاق",
+  "نظام تسجيل دخول آمن (Auth) أساسي",
+  "واجهة مستخدم أساسية متجاوبة + هوية بصرية مبدئية",
+  "نشر النظام (Deployment) + شهر دعم فني",
+];
+
+const BASE_INCLUDES_EN = [
+  "Requirements analysis & system architecture",
+  "Hosting, database setup & domain wiring",
+  "Secure base authentication system",
+  "Responsive base UI + initial brand styling",
+  "Deployment + 1 month of technical support",
+];
 
 interface Props {
   open: boolean;
