@@ -428,7 +428,8 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
                   })}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Market */}
