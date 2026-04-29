@@ -215,12 +215,9 @@ export const Pricing = () => {
                       variant={isPopular ? "hero" : "glow"}
                       size="lg"
                       className="w-full mt-auto"
-                      disabled={loading === p.code}
                       onClick={() => handleCheckout(p.code, planName, monthlyCents, isCustom)}
                     >
-                      {loading === p.code
-                        ? "…"
-                        : isAr
+                      {isAr
                         ? p.cta_label_ar || "اشترك"
                         : p.cta_label_en || "Subscribe"}
                     </Button>
