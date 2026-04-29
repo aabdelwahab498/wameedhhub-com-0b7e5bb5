@@ -341,10 +341,51 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
                   : "Pick the features you need and your estimate will appear here."}
               </p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-4">
+                {/* Breakdown */}
+                <div className="rounded-lg bg-background/60 border border-border/60 p-3 space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between opacity-70">
+                    <span>{isAr ? "السعر الأساسي" : "Base Price"}</span>
+                    <span>{fmtUSD(0)}</span>
+                  </div>
+                  <div className="border-t border-border/50 pt-1.5 space-y-1">
+                    <div className="font-semibold opacity-80">
+                      {isAr ? "الميزات المختارة:" : "Selected features:"}
+                    </div>
+                    {selectedFeatures.map((f) => (
+                      <div key={f.id} className="flex items-center justify-between opacity-80">
+                        <span>• {isAr ? f.label_ar : f.label_en}</span>
+                        <span className="text-primary">+{fmtUSD(f.price)}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-between border-t border-border/50 pt-1.5 font-semibold">
+                    <span>{isAr ? "المجموع الفرعي" : "Subtotal"}</span>
+                    <span>{fmtUSD(calc.subtotal)}</span>
+                  </div>
+                  <div className="flex items-center justify-between opacity-70">
+                    <span>
+                      × {isAr ? "مُعامل التعقيد" : "Complexity"} (
+                      {isAr ? COMPLEXITY[complexity].label_ar : COMPLEXITY[complexity].label_en})
+                    </span>
+                    <span>×{calc.complexityMult}</span>
+                  </div>
+                  <div className="flex items-center justify-between opacity-70">
+                    <span>
+                      × {isAr ? "مُعامل السوق" : "Market"} (
+                      {isAr ? MARKET[market].label_ar : MARKET[market].label_en})
+                    </span>
+                    <span>×{calc.marketMult}</span>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-primary/40 pt-1.5 font-bold text-primary">
+                    <span>= {isAr ? "الناتج" : "Result"}</span>
+                    <span>{fmtFinal(calc.setupLow)}</span>
+                  </div>
+                </div>
+
                 <div>
                   <div className="text-xs opacity-70">
-                    {isAr ? "الإعداد لمرة واحدة" : "One-Time Setup"}
+                    {isAr ? "الإعداد لمرة واحدة (نطاق)" : "One-Time Setup (range)"}
                   </div>
                   <div className="text-2xl sm:text-3xl font-bold text-primary">
                     {fmtFinal(calc.setupLow)} – {fmtFinal(calc.setupHigh)}
