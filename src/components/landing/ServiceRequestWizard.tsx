@@ -1789,7 +1789,7 @@ export const ServiceRequestWizard = () => {
                 disabled={submitting}
               >
                 <CreditCard />
-                {submitting ? ui.submitting : ui.payDeposit(depositAmount)}
+                {submitting ? ui.submitting : ui.payDeposit(fmt(depositAmount))}
               </Button>
             </div>
           )}
