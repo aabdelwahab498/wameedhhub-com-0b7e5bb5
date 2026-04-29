@@ -234,12 +234,25 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
           <div className="rounded-xl border border-border bg-muted/30 p-4">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <Sparkles className="h-4 w-4 text-primary" />
-              {isAr ? "السعر الأساسي" : "Base Price"}: {fmt(BASE_PRICE)}
+              {isAr ? "السعر الأساسي" : "Base Price"}: {fmtUSD(BASE_PRICE)}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
               {isAr
-                ? "ده سعر البداية لبناء نظام مخصص."
-                : "This is the starting cost for building a custom system."}
+                ? "ده سعر بداية بناء النظام المخصص — يشمل:"
+                : "Starting cost for building a custom system — includes:"}
+            </p>
+            <ul className="mt-2 grid sm:grid-cols-2 gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
+              {(isAr ? BASE_INCLUDES_AR : BASE_INCLUDES_EN).map((item) => (
+                <li key={item} className="flex items-start gap-1.5">
+                  <span className="text-primary mt-0.5">•</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-[11px] text-muted-foreground/80 mt-3 border-t border-border/50 pt-2">
+              {isAr
+                ? "💡 الأسعار معروضة بالدولار للوضوح. السعر النهائي يتحول لعملة سوقك بعد تطبيق مُعامل المنطقة."
+                : "💡 Prices shown in USD for clarity. Final total is converted to your market currency after applying the regional multiplier."}
             </p>
           </div>
 
