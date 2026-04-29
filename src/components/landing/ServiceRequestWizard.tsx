@@ -1613,8 +1613,8 @@ export const ServiceRequestWizard = () => {
             )}
             <p className="mt-2 text-xs text-foreground/60">
               {isAr
-                ? "كمّل البيانات اللي تحت عشان فريقنا يجهّزلك العرض النهائي."
-                : "Complete the details below so our team can prepare your final proposal."}
+                ? "اخترنالك الخدمات المقترحة في الباقة. تقدر تشيل أو تضيف اللي تحبه قبل ما تكمل، ثم بعدها هنملا نموذج لكل خدمة على حدة بتفاصيلها."
+                : "We've pre-selected the services included in your plan. Feel free to add or remove any before continuing — you'll then fill a dedicated form for each service."}
             </p>
           </div>
         )}
