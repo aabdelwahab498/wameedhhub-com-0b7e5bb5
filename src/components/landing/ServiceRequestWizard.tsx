@@ -1611,6 +1611,9 @@ export const ServiceRequestWizard = () => {
                   </div>
                 );
               })}
+                  </div>
+                );
+              })}
             </div>
           )}
 
