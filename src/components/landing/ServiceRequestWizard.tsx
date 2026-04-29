@@ -1420,7 +1420,7 @@ export const ServiceRequestWizard = () => {
                 {selectedServices.length > 0 && (
                   <div className="rounded-xl border border-primary/30 bg-primary/5 px-4 py-2 text-sm">
                     <div className="text-[11px] text-foreground/60">{ui.estimatedTotal}</div>
-                    <div className="text-xl font-bold text-primary">${estimatedPrice}</div>
+                    <div className="text-xl font-bold text-primary">{fmt(estimatedPrice)}</div>
                   </div>
                 )}
               </div>
