@@ -162,8 +162,8 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
             ? selectedFeatureLabels.map((l) => `• ${l}`)
             : ["• (لا يوجد ميزات إضافية)"]),
           "",
-          `💰 تقدير الإعداد: ${fmt(calc.setupLow)} - ${fmt(calc.setupHigh)}`,
-          `🔁 الإدارة الشهرية: ${fmt(calc.monthlyLow)} - ${fmt(calc.monthlyHigh)}`,
+          `💰 تقدير الإعداد: ${fmtFinal(calc.setupLow)} - ${fmtFinal(calc.setupHigh)}`,
+          `🔁 الإدارة الشهرية: ${fmtFinal(calc.monthlyLow)} - ${fmtFinal(calc.monthlyHigh)}`,
         ]
       : [
           "Hi, I need an Enterprise system estimate 👇",
