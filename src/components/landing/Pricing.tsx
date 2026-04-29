@@ -1,20 +1,19 @@
 import { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Check, Sparkles, Globe, X, Star } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 import { usePricingData, findPrice, planFeatures } from "@/hooks/use-pricing-data";
 
 type Billing = "monthly" | "yearly";
 
 export const Pricing = () => {
+  const navigate = useNavigate();
   const { lang } = useI18n();
   const isAr = lang === "ar";
   const { loading: pricingLoading, markets, plans, prices, features } = usePricingData();
   const [marketId, setMarketId] = useState<string>("");
   const [billing, setBilling] = useState<Billing>("monthly");
-  const [loading, setLoading] = useState<string | null>(null);
 
   // Default-select the first enabled market once data loads
   const activeMarketId = marketId || markets[0]?.id || "";
@@ -35,9 +34,9 @@ export const Pricing = () => {
     [plans],
   );
 
-  const handleCheckout = async (
+  const handleCheckout = (
     planCode: string,
-    planName: string,
+    _planName: string,
     monthlyCents: number,
     isCustom: boolean,
   ) => {
@@ -46,26 +45,10 @@ export const Pricing = () => {
       if (el) el.scrollIntoView({ behavior: "smooth" });
       return;
     }
-    setLoading(planCode);
-    try {
-      // Convert non-USD markets to a rough USD-equivalent for the existing Stripe checkout.
-      // (Phase 2 will do this server-side with proper FX + multi-currency support.)
-      const usdCents =
-        currentMarket?.currency === "USD"
-          ? monthlyCents
-          : Math.max(50, Math.round(monthlyCents / 30)); // EGP ≈ /30 → USD cents
-      const cents = Math.max(50, billing === "yearly" ? Math.round(usdCents * 0.8) : usdCents);
-      const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { plan: planCode, planName: `${planName} - ${billing}`, amount: cents },
-      });
-      if (error) throw error;
-      if (data?.url) window.open(data.url, "_blank");
-      else throw new Error("No checkout URL returned");
-    } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Checkout error");
-    } finally {
-      setLoading(null);
-    }
+    const params = new URLSearchParams();
+    if (currentMarket?.code) params.set("market", currentMarket.code);
+    params.set("billing", billing);
+    navigate(`/checkout/${planCode}?${params.toString()}`);
   };
 
   return (
@@ -232,12 +215,9 @@ export const Pricing = () => {
                       variant={isPopular ? "hero" : "glow"}
                       size="lg"
                       className="w-full mt-auto"
-                      disabled={loading === p.code}
                       onClick={() => handleCheckout(p.code, planName, monthlyCents, isCustom)}
                     >
-                      {loading === p.code
-                        ? "…"
-                        : isAr
+                      {isAr
                         ? p.cta_label_ar || "اشترك"
                         : p.cta_label_en || "Subscribe"}
                     </Button>
