@@ -611,16 +611,39 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
             </p>
           </div>
 
-          {/* CTA */}
+          {/* CTA — primary: customize & request via wizard */}
           <Button
+            size="lg"
+            className="w-full"
+            onClick={() => {
+              const params = new URLSearchParams();
+              params.set("plan", "enterprise");
+              params.set("market", market);
+              const ids = selectedFeatures.map((f) => f.id).join(",");
+              if (ids) params.set("features", ids);
+              params.set("setupLow", String(calc.setupLow));
+              params.set("setupHigh", String(calc.setupHigh));
+              params.set("monthlyLow", String(calc.monthlyLow));
+              params.set("monthlyHigh", String(calc.monthlyHigh));
+              onOpenChange(false);
+              navigate(`/request-service?${params.toString()}`);
+            }}
+          >
+            <Sparkles className="h-4 w-4 me-2" />
+            {isAr ? "أكمل طلبي وحدّد بياناتي" : "Continue & customize my request"}
+          </Button>
+
+          {/* Secondary: WhatsApp / Messenger quick contact */}
+          <Button
+            variant="outline"
             size="lg"
             className="w-full"
             onClick={handleContact}
             style={
               !whatsapp && messenger
-                ? { backgroundColor: "#0084FF", color: "#fff" }
+                ? { borderColor: "#0084FF", color: "#0084FF" }
                 : whatsapp
-                  ? { backgroundColor: "#25D366", color: "#fff" }
+                  ? { borderColor: "#25D366", color: "#25D366" }
                   : undefined
             }
           >
