@@ -516,11 +516,66 @@ export default function Checkout() {
                   </span>
                   <span className="font-bold">{fmt(recurringCents)}</span>
                 </div>
+                {totalDiscount > 0 && (
+                  <div className="flex justify-between text-green-600">
+                    <span>
+                      {ar ? "خصم" : "Discount"}{" "}
+                      {appliedCoupon && (
+                        <span className="font-mono text-xs">({appliedCoupon.code})</span>
+                      )}
+                    </span>
+                    <span className="font-bold">-{fmt(totalDiscount)}</span>
+                  </div>
+                )}
                 <div className="border-t border-border pt-2 mt-2 flex justify-between text-base">
                   <span className="font-bold">{ar ? "الإجمالي اليوم" : "Total today"}</span>
                   <span className="font-extrabold text-primary text-lg">{fmt(totalCents)}</span>
                 </div>
               </div>
+
+              {/* Coupon */}
+              {!isCustom && (
+                <div className="border-t border-border pt-4 space-y-2">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    {ar ? "كوبون خصم" : "Promo code"}
+                  </Label>
+                  {appliedCoupon ? (
+                    <div className="flex items-center justify-between rounded-lg bg-green-500/10 border border-green-500/30 p-3">
+                      <div className="text-sm">
+                        <div className="font-mono font-bold">{appliedCoupon.code}</div>
+                        <div className="text-xs text-green-700 dark:text-green-400">
+                          {ar ? "تم التطبيق" : "Applied"} · -{fmt(totalDiscount)}
+                        </div>
+                      </div>
+                      <Button size="sm" variant="ghost" onClick={removeCoupon}>
+                        {ar ? "إزالة" : "Remove"}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder={ar ? "أدخل الكود" : "Enter code"}
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        className="font-mono uppercase"
+                      />
+                      <Button
+                        variant="outline"
+                        onClick={applyCoupon}
+                        disabled={couponLoading || !couponInput.trim()}
+                      >
+                        {couponLoading ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : ar ? (
+                          "تطبيق"
+                        ) : (
+                          "Apply"
+                        )}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {planFeats.length > 0 && (
                 <div className="border-t border-border pt-4">
