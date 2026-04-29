@@ -1,12 +1,30 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Check, Sparkles, Globe, X, Star } from "lucide-react";
 import { usePricingData, findPrice, planFeatures } from "@/hooks/use-pricing-data";
 import { EnterpriseCalculator } from "./EnterpriseCalculator";
+import {
+  useGeoMarket,
+  setStoredMarket,
+  getStoredMarket,
+  type MarketCode,
+} from "@/hooks/use-geo-market";
 
 type Billing = "monthly" | "yearly";
+
+const MARKET_CODE_MAP: Record<MarketCode, string> = {
+  egypt: "eg",
+  gcc: "gcc",
+  international: "intl",
+};
+
+const REVERSE_MARKET_CODE_MAP: Record<string, MarketCode> = {
+  eg: "egypt",
+  gcc: "gcc",
+  intl: "international",
+};
 
 export const Pricing = () => {
   const navigate = useNavigate();
