@@ -1163,6 +1163,93 @@ export type Database = {
           },
         ]
       }
+      subscription_orders: {
+        Row: {
+          activated_at: string | null
+          billing: Database["public"]["Enums"]["subscription_billing"]
+          client_email: string
+          client_name: string | null
+          client_phone: string | null
+          client_user_id: string | null
+          created_at: string
+          currency: string
+          expires_at: string | null
+          id: string
+          market_id: string
+          monthly_amount_cents: number
+          notes: string | null
+          payment_id: string | null
+          payment_proof_id: string | null
+          plan_id: string
+          setup_amount_cents: number
+          status: Database["public"]["Enums"]["subscription_order_status"]
+          stripe_session_id: string | null
+          total_amount_cents: number
+          updated_at: string
+        }
+        Insert: {
+          activated_at?: string | null
+          billing?: Database["public"]["Enums"]["subscription_billing"]
+          client_email: string
+          client_name?: string | null
+          client_phone?: string | null
+          client_user_id?: string | null
+          created_at?: string
+          currency?: string
+          expires_at?: string | null
+          id?: string
+          market_id: string
+          monthly_amount_cents?: number
+          notes?: string | null
+          payment_id?: string | null
+          payment_proof_id?: string | null
+          plan_id: string
+          setup_amount_cents?: number
+          status?: Database["public"]["Enums"]["subscription_order_status"]
+          stripe_session_id?: string | null
+          total_amount_cents?: number
+          updated_at?: string
+        }
+        Update: {
+          activated_at?: string | null
+          billing?: Database["public"]["Enums"]["subscription_billing"]
+          client_email?: string
+          client_name?: string | null
+          client_phone?: string | null
+          client_user_id?: string | null
+          created_at?: string
+          currency?: string
+          expires_at?: string | null
+          id?: string
+          market_id?: string
+          monthly_amount_cents?: number
+          notes?: string | null
+          payment_id?: string | null
+          payment_proof_id?: string | null
+          plan_id?: string
+          setup_amount_cents?: number
+          status?: Database["public"]["Enums"]["subscription_order_status"]
+          stripe_session_id?: string | null
+          total_amount_cents?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_orders_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_markets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscription_orders_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tasks: {
         Row: {
           assigned_to: string | null
@@ -1596,6 +1683,13 @@ export type Database = {
         | "tiktok"
         | "other"
       social_share_status: "pending" | "verified" | "rejected"
+      subscription_billing: "monthly" | "yearly"
+      subscription_order_status:
+        | "pending_payment"
+        | "awaiting_review"
+        | "active"
+        | "cancelled"
+        | "expired"
       task_priority: "low" | "medium" | "high" | "urgent"
       task_status: "todo" | "in_progress" | "in_review" | "done" | "blocked"
       team_type:
@@ -1831,6 +1925,14 @@ export const Constants = {
         "other",
       ],
       social_share_status: ["pending", "verified", "rejected"],
+      subscription_billing: ["monthly", "yearly"],
+      subscription_order_status: [
+        "pending_payment",
+        "awaiting_review",
+        "active",
+        "cancelled",
+        "expired",
+      ],
       task_priority: ["low", "medium", "high", "urgent"],
       task_status: ["todo", "in_progress", "in_review", "done", "blocked"],
       team_type: [
