@@ -1727,33 +1727,53 @@ export const ServiceRequestWizard = () => {
             </div>
           )}
 
-          {/* Step 2: Dynamic Questions (grouped by service, then by section) */}
-          {step === 1 && selectedServices.length > 0 && (
-            <div className="space-y-7">
-              <div>
-                <h3 className="text-2xl font-semibold mb-1">
-                  {selectedServices.length > 1
-                    ? (isAr ? "تفاصيل خدماتك" : "Details for your services")
-                    : `${ui.detailsTitleA} ${selectedService ? tr(selectedService.title) : ""}`}
-                </h3>
-                <p className="text-sm text-foreground/60">{ui.detailsDesc}</p>
-              </div>
-
-              {fieldSectionsByService.map((group) => {
-                const svc = SERVICES.find((s) => s.key === group.svcKey)!;
-                const SvcIcon = svc.icon;
-                if (group.sections.length === 0) return null;
-                return (
-                  <div key={group.svcKey} className="space-y-4">
-                    {selectedServices.length > 1 && (
-                      <div className="flex items-center gap-2 px-1">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                          <SvcIcon className="h-3.5 w-3.5" />
-                        </div>
-                        <h4 className="font-bold text-lg">{tr(svc.title)}</h4>
+          {/* Step 2: Dynamic Questions — one service at a time (wizard style) */}
+          {step === 1 && selectedServices.length > 0 && (() => {
+            const currentSvcKey = selectedServices[detailsSubIndex] ?? selectedServices[0];
+            const currentGroup = fieldSectionsByService.find((g) => g.svcKey === currentSvcKey);
+            const currentSvc = SERVICES.find((s) => s.key === currentSvcKey)!;
+            const SvcIcon = currentSvc.icon;
+            const hasMultiple = selectedServices.length > 1;
+            return (
+              <div className="space-y-7">
+                <div>
+                  {hasMultiple && (
+                    <div className="mb-3 flex items-center justify-between gap-3 flex-wrap">
+                      <div className="text-xs font-semibold text-foreground/60">
+                        {isAr
+                          ? `الخدمة ${detailsSubIndex + 1} من ${selectedServices.length}`
+                          : `Service ${detailsSubIndex + 1} of ${selectedServices.length}`}
+                      </div>
+                      <div className="flex gap-1">
+                        {selectedServices.map((k, i) => (
+                          <span
+                            key={k}
+                            className={`h-1.5 w-6 rounded-full transition-all ${
+                              i === detailsSubIndex
+                                ? "bg-primary"
+                                : i < detailsSubIndex
+                                  ? "bg-primary/50"
+                                  : "bg-border"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-3 mb-1">
+                    {hasMultiple && (
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                        <SvcIcon className="h-4 w-4" />
                       </div>
                     )}
-                    {group.sections.map((section) => {
+                    <h3 className="text-2xl font-semibold">
+                      {`${ui.detailsTitleA} ${tr(currentSvc.title)}`}
+                    </h3>
+                  </div>
+                  <p className="text-sm text-foreground/60">{ui.detailsDesc}</p>
+                </div>
+
+                {currentGroup && currentGroup.sections.map((section) => {
                 const SecIcon = section.icon;
                 return (
                   <div key={section.title.en} className="rounded-2xl border border-border bg-background/50 p-5">
