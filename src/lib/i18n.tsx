@@ -228,6 +228,7 @@ const en: Dict = {
   "admin.nav.leads": "Leads",
   "admin.nav.funnels": "Funnels",
   "admin.nav.services": "Services",
+  "admin.nav.pricing": "Pricing",
   "admin.nav.payments": "Payments",
   "admin.nav.paymentProofs": "Payment Proofs",
   "admin.nav.analytics": "Analytics",
