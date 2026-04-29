@@ -116,8 +116,7 @@ export default function AdminSubscriptions() {
   };
 
   return (
-    <AppShell
-      variant="admin"
+    <AdminLayout
       title={ar ? "طلبات الاشتراك" : "Subscription Orders"}
       description={ar ? "كل طلبات الباقات اللي العملاء اختاروها" : "All subscription orders submitted by clients"}
     >
