@@ -738,6 +738,8 @@ export type Database = {
           id: string
           link: string | null
           read: boolean
+          target_email: string | null
+          target_user_id: string | null
           title: string
           type: Database["public"]["Enums"]["notification_type"]
         }
@@ -747,6 +749,8 @@ export type Database = {
           id?: string
           link?: string | null
           read?: boolean
+          target_email?: string | null
+          target_user_id?: string | null
           title: string
           type: Database["public"]["Enums"]["notification_type"]
         }
@@ -756,6 +760,8 @@ export type Database = {
           id?: string
           link?: string | null
           read?: boolean
+          target_email?: string | null
+          target_user_id?: string | null
           title?: string
           type?: Database["public"]["Enums"]["notification_type"]
         }
@@ -1339,6 +1345,36 @@ export type Database = {
           },
         ]
       }
+      subscription_audit_log: {
+        Row: {
+          action: string
+          created_at: string
+          details: Json
+          id: string
+          performed_by: string | null
+          performed_by_email: string | null
+          subscription_order_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          details?: Json
+          id?: string
+          performed_by?: string | null
+          performed_by_email?: string | null
+          subscription_order_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: Json
+          id?: string
+          performed_by?: string | null
+          performed_by_email?: string | null
+          subscription_order_id?: string
+        }
+        Relationships: []
+      }
       subscription_orders: {
         Row: {
           activated_at: string | null
@@ -1743,6 +1779,18 @@ export type Database = {
     }
     Functions: {
       _get_wallet_encryption_key: { Args: never; Returns: string }
+      admin_cancel_subscription: {
+        Args: { _order_id: string; _reason?: string }
+        Returns: Json
+      }
+      admin_change_subscription_plan: {
+        Args: { _new_plan_id: string; _note?: string; _order_id: string }
+        Returns: Json
+      }
+      admin_extend_subscription: {
+        Args: { _days: number; _note?: string; _order_id: string }
+        Returns: Json
+      }
       admin_generate_monthly_payouts: {
         Args: { _period_month: string }
         Returns: Json
@@ -1766,6 +1814,11 @@ export type Database = {
         Args: { _period_month: string }
         Returns: Json
       }
+      admin_reactivate_subscription: {
+        Args: { _order_id: string }
+        Returns: Json
+      }
+      admin_revenue_analytics: { Args: never; Returns: Json }
       admin_set_user_role: {
         Args: {
           _grant: boolean
@@ -1872,7 +1925,11 @@ export type Database = {
         | "book"
         | "podcast"
         | "other"
-      notification_type: "new_lead" | "new_payment" | "system"
+      notification_type:
+        | "new_lead"
+        | "new_payment"
+        | "system"
+        | "client_message"
       payment_status: "pending" | "succeeded" | "failed" | "refunded"
       payout_status: "pending" | "paid"
       project_status:
@@ -2114,7 +2171,12 @@ export const Constants = {
         "podcast",
         "other",
       ],
-      notification_type: ["new_lead", "new_payment", "system"],
+      notification_type: [
+        "new_lead",
+        "new_payment",
+        "system",
+        "client_message",
+      ],
       payment_status: ["pending", "succeeded", "failed", "refunded"],
       payout_status: ["pending", "paid"],
       project_status: [
