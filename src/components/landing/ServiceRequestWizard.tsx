@@ -138,6 +138,21 @@ const PACKAGES: PackageDef[] = [
   },
 ];
 
+// Market-based pricing: base prices are in USD, then converted per market.
+interface MarketDef {
+  code: MarketCode;
+  name: { en: string; ar: string };
+  flag: string;
+  currency: string;
+  symbol: string;
+  rate: number; // multiplier applied to base USD price
+}
+const MARKETS: MarketDef[] = [
+  { code: "egypt",         name: { en: "Egypt",         ar: "مصر" },     flag: "🇪🇬", currency: "EGP", symbol: "ج.م", rate: 50 },
+  { code: "gcc",           name: { en: "GCC",           ar: "الخليج" },  flag: "🌙", currency: "USD", symbol: "$",   rate: 1 },
+  { code: "international", name: { en: "International", ar: "دولي" },    flag: "🌍", currency: "USD", symbol: "$",   rate: 1.3 },
+];
+
 const userInfoSchema = z.object({
   name: z.string().trim().min(2).max(200),
   email: z.string().trim().email().max(320),
