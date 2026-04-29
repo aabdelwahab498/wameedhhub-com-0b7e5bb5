@@ -1,0 +1,357 @@
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Calculator, MessageCircle, Sparkles } from "lucide-react";
+
+interface FeatureDef {
+  id: string;
+  group_ar: string;
+  group_en: string;
+  label_ar: string;
+  label_en: string;
+  price: number;
+}
+
+const FEATURES: FeatureDef[] = [
+  // Core System
+  { id: "admin_dashboard", group_ar: "النظام الأساسي", group_en: "Core System", label_ar: "لوحة تحكم Admin", label_en: "Admin Dashboard", price: 3000 },
+  { id: "multi_role", group_ar: "النظام الأساسي", group_en: "Core System", label_ar: "نظام صلاحيات متعدد", label_en: "Multi-role system", price: 2000 },
+  { id: "api_integrations", group_ar: "النظام الأساسي", group_en: "Core System", label_ar: "تكاملات API", label_en: "API integrations", price: 2500 },
+  // AI
+  { id: "ai_chatbot", group_ar: "ميزات الذكاء الاصطناعي", group_en: "AI Features", label_ar: "AI Chatbot", label_en: "AI Chatbot", price: 2000 },
+  { id: "ai_assistant", group_ar: "ميزات الذكاء الاصطناعي", group_en: "AI Features", label_ar: "مساعد AI متقدم", label_en: "Advanced AI assistant", price: 5000 },
+  // Automation
+  { id: "automation_basic", group_ar: "الأتمتة", group_en: "Automation", label_ar: "أتمتة أساسية", label_en: "Basic automation workflows", price: 2000 },
+  { id: "automation_advanced", group_ar: "الأتمتة", group_en: "Automation", label_ar: "نظام أتمتة متقدم", label_en: "Advanced automation system", price: 5000 },
+  // Marketing
+  { id: "ads_system", group_ar: "نظام التسويق", group_en: "Marketing System", label_ar: "تكامل نظام إعلانات", label_en: "Ads system integration", price: 2000 },
+  { id: "full_funnel", group_ar: "نظام التسويق", group_en: "Marketing System", label_ar: "Funnel كامل", label_en: "Full funnel setup", price: 4000 },
+  // Analytics
+  { id: "dashboard_analytics", group_ar: "التحليلات", group_en: "Analytics", label_ar: "تحليلات لوحة التحكم", label_en: "Dashboard analytics", price: 1500 },
+  { id: "bi_advanced", group_ar: "التحليلات", group_en: "Analytics", label_ar: "نظام BI متقدم", label_en: "Advanced BI system", price: 3500 },
+];
+
+const COMPLEXITY = {
+  basic: { mult: 1, label_ar: "أساسي", label_en: "Basic" },
+  medium: { mult: 1.5, label_ar: "متوسط", label_en: "Medium" },
+  advanced: { mult: 2, label_ar: "متقدم", label_en: "Advanced" },
+} as const;
+
+const MARKET = {
+  egypt: { mult: 0.5, label_ar: "مصر", label_en: "Egypt" },
+  gcc: { mult: 1, label_ar: "الخليج", label_en: "GCC" },
+  international: { mult: 1.3, label_ar: "دولي", label_en: "International" },
+} as const;
+
+const BASE_PRICE = 10000;
+
+interface Props {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}
+
+export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
+  const { lang } = useI18n();
+  const isAr = lang === "ar";
+
+  const [selected, setSelected] = useState<Record<string, boolean>>({});
+  const [complexity, setComplexity] = useState<keyof typeof COMPLEXITY>("medium");
+  const [market, setMarket] = useState<keyof typeof MARKET>("gcc");
+  const [whatsapp, setWhatsapp] = useState<string | null>(null);
+  const [messenger, setMessenger] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase
+      .from("app_settings")
+      .select("whatsapp_number, messenger_url")
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        setWhatsapp(data?.whatsapp_number ?? null);
+        setMessenger(data?.messenger_url ?? null);
+      });
+  }, []);
+
+  const groups = useMemo(() => {
+    const map = new Map<string, FeatureDef[]>();
+    FEATURES.forEach((f) => {
+      const key = isAr ? f.group_ar : f.group_en;
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(f);
+    });
+    return Array.from(map.entries());
+  }, [isAr]);
+
+  const calc = useMemo(() => {
+    const featuresSum = FEATURES.filter((f) => selected[f.id]).reduce(
+      (sum, f) => sum + f.price,
+      0,
+    );
+    const subtotal = BASE_PRICE + featuresSum;
+    const setup = subtotal * COMPLEXITY[complexity].mult * MARKET[market].mult;
+    const setupLow = Math.round(setup);
+    const setupHigh = Math.round(setup * 1.4);
+    // Monthly = ~10–20% of setup
+    const monthlyLow = Math.round(setup * 0.1);
+    const monthlyHigh = Math.round(setup * 0.2);
+    return { setupLow, setupHigh, monthlyLow, monthlyHigh, featuresSum };
+  }, [selected, complexity, market]);
+
+  const fmt = (n: number) => `$${n.toLocaleString()}`;
+
+  const selectedFeatureLabels = FEATURES.filter((f) => selected[f.id]).map((f) =>
+    isAr ? f.label_ar : f.label_en,
+  );
+
+  const buildMessage = () => {
+    const lines = isAr
+      ? [
+          "مرحباً، عايز تقدير سعر لنظام Enterprise مخصص 👇",
+          "",
+          `📊 المستوى: ${COMPLEXITY[complexity].label_ar}`,
+          `🌍 السوق: ${MARKET[market].label_ar}`,
+          "",
+          "✅ الميزات المختارة:",
+          ...(selectedFeatureLabels.length
+            ? selectedFeatureLabels.map((l) => `• ${l}`)
+            : ["• (لا يوجد ميزات إضافية)"]),
+          "",
+          `💰 تقدير الإعداد: ${fmt(calc.setupLow)} - ${fmt(calc.setupHigh)}`,
+          `🔁 الإدارة الشهرية: ${fmt(calc.monthlyLow)} - ${fmt(calc.monthlyHigh)}`,
+        ]
+      : [
+          "Hi, I need an Enterprise system estimate 👇",
+          "",
+          `📊 Level: ${COMPLEXITY[complexity].label_en}`,
+          `🌍 Market: ${MARKET[market].label_en}`,
+          "",
+          "✅ Selected features:",
+          ...(selectedFeatureLabels.length
+            ? selectedFeatureLabels.map((l) => `• ${l}`)
+            : ["• (no extra features)"]),
+          "",
+          `💰 Estimated setup: ${fmt(calc.setupLow)} - ${fmt(calc.setupHigh)}`,
+          `🔁 Monthly: ${fmt(calc.monthlyLow)} - ${fmt(calc.monthlyHigh)}`,
+        ];
+    return lines.join("\n");
+  };
+
+  const handleContact = () => {
+    const msg = encodeURIComponent(buildMessage());
+    if (whatsapp) {
+      const num = whatsapp.replace(/[^\d]/g, "");
+      window.open(`https://wa.me/${num}?text=${msg}`, "_blank");
+    } else if (messenger) {
+      window.open(messenger, "_blank");
+    } else {
+      const el = document.getElementById("contact");
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+      onOpenChange(false);
+    }
+  };
+
+  const ctaLabel = whatsapp
+    ? isAr
+      ? "ناقش مشروعك على واتساب"
+      : "Discuss your project on WhatsApp"
+    : messenger
+      ? isAr
+        ? "كمّل على ماسنجر"
+        : "Continue on Messenger"
+      : isAr
+        ? "تواصل معنا"
+        : "Contact us";
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <div className="flex items-center gap-2">
+            <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary">
+              <Calculator className="h-5 w-5" />
+            </div>
+            <div>
+              <DialogTitle>
+                {isAr ? "حاسبة باقة المؤسسات" : "Enterprise Pricing Calculator"}
+              </DialogTitle>
+              <DialogDescription>
+                {isAr
+                  ? "اختار الميزات اللي محتاجها وهنحسبلك تقدير مبدئي للسعر."
+                  : "Pick the features you need and we'll estimate your project."}
+              </DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
+
+        <div className="space-y-6 mt-2">
+          {/* Base price */}
+          <div className="rounded-xl border border-border bg-muted/30 p-4">
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <Sparkles className="h-4 w-4 text-primary" />
+              {isAr ? "السعر الأساسي" : "Base Price"}: {fmt(BASE_PRICE)}
+            </div>
+            <p className="text-xs text-muted-foreground mt-1">
+              {isAr
+                ? "ده سعر البداية لبناء نظام مخصص."
+                : "This is the starting cost for building a custom system."}
+            </p>
+          </div>
+
+          {/* Features */}
+          <div className="space-y-4">
+            {groups.map(([groupName, items]) => (
+              <div key={groupName}>
+                <h4 className="text-sm font-bold mb-2">{groupName}</h4>
+                <div className="grid sm:grid-cols-2 gap-2">
+                  {items.map((f) => {
+                    const checked = !!selected[f.id];
+                    return (
+                      <label
+                        key={f.id}
+                        htmlFor={f.id}
+                        className={`flex items-center justify-between gap-3 rounded-lg border p-3 cursor-pointer transition-all ${
+                          checked
+                            ? "border-primary/50 bg-primary/5"
+                            : "border-border hover:border-primary/30"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <Checkbox
+                            id={f.id}
+                            checked={checked}
+                            onCheckedChange={(v) =>
+                              setSelected((s) => ({ ...s, [f.id]: !!v }))
+                            }
+                          />
+                          <span className="text-sm">
+                            {isAr ? f.label_ar : f.label_en}
+                          </span>
+                        </div>
+                        <span className="text-xs font-semibold text-primary">
+                          +{fmt(f.price)}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Complexity + Market */}
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <Label className="mb-1.5 block">
+                {isAr ? "مستوى التعقيد" : "Complexity Level"}
+              </Label>
+              <Select
+                value={complexity}
+                onValueChange={(v) => setComplexity(v as keyof typeof COMPLEXITY)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(COMPLEXITY) as Array<keyof typeof COMPLEXITY>).map(
+                    (k) => (
+                      <SelectItem key={k} value={k}>
+                        {isAr ? COMPLEXITY[k].label_ar : COMPLEXITY[k].label_en} (×
+                        {COMPLEXITY[k].mult})
+                      </SelectItem>
+                    ),
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="mb-1.5 block">{isAr ? "السوق" : "Market"}</Label>
+              <Select
+                value={market}
+                onValueChange={(v) => setMarket(v as keyof typeof MARKET)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(MARKET) as Array<keyof typeof MARKET>).map((k) => (
+                    <SelectItem key={k} value={k}>
+                      {isAr ? MARKET[k].label_ar : MARKET[k].label_en} (×
+                      {MARKET[k].mult})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Result */}
+          <div className="rounded-2xl border-2 border-primary/40 bg-gradient-to-b from-primary/10 to-card p-5 transition-all animate-in fade-in">
+            <div className="text-xs font-bold uppercase tracking-wider opacity-60 mb-2">
+              {isAr ? "التقدير المبدئي" : "Estimated Range"}
+            </div>
+            <div className="space-y-2">
+              <div>
+                <div className="text-xs opacity-70">
+                  {isAr ? "الإعداد لمرة واحدة" : "One-Time Setup"}
+                </div>
+                <div className="text-2xl sm:text-3xl font-bold text-primary">
+                  {fmt(calc.setupLow)} – {fmt(calc.setupHigh)}
+                </div>
+              </div>
+              <div>
+                <div className="text-xs opacity-70">
+                  {isAr ? "الإدارة الشهرية" : "Monthly Management"}
+                </div>
+                <div className="text-xl sm:text-2xl font-bold">
+                  {fmt(calc.monthlyLow)} – {fmt(calc.monthlyHigh)}
+                  <span className="text-sm opacity-60 font-normal">
+                    {isAr ? " /شهر" : " /month"}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <p className="text-[11px] opacity-60 mt-3">
+              {isAr
+                ? "* السعر النهائي يتحدد بعد جلسة استشارية مع الفريق."
+                : "* Final pricing confirmed after a consultation with our team."}
+            </p>
+          </div>
+
+          {/* CTA */}
+          <Button
+            size="lg"
+            className="w-full"
+            onClick={handleContact}
+            style={
+              !whatsapp && messenger
+                ? { backgroundColor: "#0084FF", color: "#fff" }
+                : whatsapp
+                  ? { backgroundColor: "#25D366", color: "#fff" }
+                  : undefined
+            }
+          >
+            <MessageCircle className="h-4 w-4 me-2" />
+            {ctaLabel}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
