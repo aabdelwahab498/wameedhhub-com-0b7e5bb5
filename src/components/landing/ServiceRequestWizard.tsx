@@ -1406,6 +1406,11 @@ export const ServiceRequestWizard = () => {
       if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
+    // First step: navigate back to home page.
+    if (step === 0) {
+      navigate("/");
+      return;
+    }
     setStep((s) => Math.max(s - 1, 0));
   };
 
