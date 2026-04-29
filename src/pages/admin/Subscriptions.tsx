@@ -206,6 +206,7 @@ export default function AdminSubscriptions() {
                   <TableHead>{ar ? "الفوترة" : "Billing"}</TableHead>
                   <TableHead>{ar ? "الإجمالي" : "Total"}</TableHead>
                   <TableHead>{ar ? "الحالة" : "Status"}</TableHead>
+                  <TableHead>{ar ? "التجديد" : "Renewal"}</TableHead>
                   <TableHead>{ar ? "التاريخ" : "Date"}</TableHead>
                   <TableHead>{ar ? "إجراءات" : "Actions"}</TableHead>
                 </TableRow>
