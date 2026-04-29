@@ -67,6 +67,7 @@ const App = () => (
               <Route path="/admin/projects" element={<AdminProjects />} />
               <Route path="/admin/projects/:id" element={<AdminProjectDetail />} />
               <Route path="/admin/learning" element={<AdminLearning />} />
+              <Route path="/admin/pricing" element={<AdminPricing />} />
               <Route path="/team" element={<TeamDashboard />} />
               <Route path="/team/projects" element={<TeamProjects />} />
               <Route path="/team/profile" element={<TeamProfile />} />
