@@ -319,7 +319,8 @@ Deno.serve(async (req) => {
     }
 
     // Generate PDF if not already stored
-    if (!invoice.pdf_url) {
+    const isNewPdf = !invoice.pdf_url;
+    if (isNewPdf) {
       const pdfBytes = buildPdf(invoice);
       const ownerId = invoice.client_user_id ?? userData.user.id;
       const path = `${ownerId}/${invoice.invoice_number}.pdf`;
@@ -347,6 +348,28 @@ Deno.serve(async (req) => {
       .from("invoices")
       .createSignedUrl(invoice.pdf_url, 3600);
     if (signErr) throw signErr;
+
+    // Send invoice email on first PDF generation (best-effort)
+    if (isNewPdf && invoice.client_email) {
+      try {
+        const fmtAmount = `${(invoice.total_cents / 100).toLocaleString()} ${invoice.currency}`;
+        await admin.functions.invoke("send-email", {
+          body: {
+            to: invoice.client_email,
+            template: "invoice_issued",
+            data: {
+              client_name: invoice.client_name,
+              invoice_number: invoice.invoice_number,
+              amount: fmtAmount,
+              plan_name: invoice.plan_name,
+              download_url: signed.signedUrl,
+            },
+          },
+        });
+      } catch (_e) {
+        // non-critical
+      }
+    }
 
     return new Response(
       JSON.stringify({ invoice, download_url: signed.signedUrl }),
