@@ -185,7 +185,6 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
   const isAr = lang === "ar";
 
   const [selected, setSelected] = useState<Record<string, boolean>>({});
-  const [complexity, setComplexity] = useState<keyof typeof COMPLEXITY>("medium");
   const [market, setMarket] = useState<keyof typeof MARKET>("gcc");
   const [whatsapp, setWhatsapp] = useState<string | null>(null);
   const [messenger, setMessenger] = useState<string | null>(null);
@@ -220,9 +219,8 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
   const calc = useMemo(() => {
     const featuresSum = selectedFeatures.reduce((sum, f) => sum + f.price, 0);
     const subtotal = featuresSum;
-    const complexityMult = COMPLEXITY[complexity].mult;
     const marketMult = MARKET[market].mult;
-    const setup = subtotal * complexityMult * marketMult;
+    const setup = subtotal * marketMult;
     const setupLow = Math.round(setup);
     const setupHigh = Math.round(setup * 1.4);
     const monthlyLow = Math.round(setup * 0.1);
@@ -234,10 +232,9 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
       monthlyHigh,
       featuresSum,
       subtotal,
-      complexityMult,
       marketMult,
     };
-  }, [selectedFeatures, complexity, market]);
+  }, [selectedFeatures, market]);
 
   const currentMarket = MARKET[market];
 
@@ -261,7 +258,6 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
       ? [
           "مرحباً، عايز تقدير سعر لنظام Enterprise مخصص 👇",
           "",
-          `📊 المستوى: ${COMPLEXITY[complexity].label_ar}`,
           `🌍 السوق: ${MARKET[market].label_ar}`,
           "",
           "✅ الميزات المختارة:",
@@ -275,7 +271,6 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
       : [
           "Hi, I need an Enterprise system estimate 👇",
           "",
-          `📊 Level: ${COMPLEXITY[complexity].label_en}`,
           `🌍 Market: ${MARKET[market].label_en}`,
           "",
           "✅ Selected features:",
