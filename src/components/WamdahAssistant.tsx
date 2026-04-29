@@ -210,7 +210,10 @@ const detectIntent = (raw: string): { intent: Intent; service?: ServiceKey } => 
 // ============ Main Component ============
 export const WamdahAssistant = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { dir, lang } = useI18n();
+  const geo = useGeoMarket();
+  const [market, setMarket] = useState<MarketCode>(getStoredMarket() || geo.market);
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -221,6 +224,17 @@ export const WamdahAssistant = () => {
 
   const isAr = lang === "ar";
   const hidden = /^\/(admin|team|client|auth)/.test(location.pathname);
+
+  // Sync with geo + manual overrides from elsewhere
+  useEffect(() => { setMarket(geo.market); }, [geo.market]);
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const next = (e as CustomEvent<{ market: MarketCode }>).detail?.market;
+      if (next) setMarket(next);
+    };
+    window.addEventListener("wamdah:market-change", handler as EventListener);
+    return () => window.removeEventListener("wamdah:market-change", handler as EventListener);
+  }, []);
 
   useEffect(() => {
     supabase
