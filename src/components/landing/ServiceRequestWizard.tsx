@@ -2004,7 +2004,7 @@ export const ServiceRequestWizard = () => {
                       <div className="grid grid-cols-3 gap-2">
                         {PACKAGES.map((p) => {
                           const tierActive = currentTier === p.key;
-                          const tierPrice = Math.round(svc.basePrice * p.multiplier);
+                          const tierPrice = localTierPrice(svc, p.key);
                           return (
                             <button
                               key={p.key}
