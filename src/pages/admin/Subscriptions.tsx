@@ -256,6 +256,6 @@ export default function AdminSubscriptions() {
           )}
         </Card>
       </div>
-    </AppShell>
+    </AdminLayout>
   );
 }
