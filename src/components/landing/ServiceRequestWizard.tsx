@@ -16,6 +16,7 @@ import {
   getStoredMarket,
   type MarketCode,
 } from "@/hooks/use-geo-market";
+import { usePricingData, findPrice } from "@/hooks/use-pricing-data";
 import {
   Megaphone,
   Bot,
