@@ -122,7 +122,7 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
       (sum, f) => sum + f.price,
       0,
     );
-    const subtotal = BASE_PRICE + featuresSum;
+    const subtotal = featuresSum;
     const setup = subtotal * COMPLEXITY[complexity].mult * MARKET[market].mult;
     const setupLow = Math.round(setup);
     const setupHigh = Math.round(setup * 1.4);
