@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { CreditCard, Upload, Loader2, ShieldCheck, ArrowLeft, Wallet, Check } from "lucide-react";
 import { usePricingData, findPrice, planFeatures } from "@/hooks/use-pricing-data";
 import { PaymentProofDialog } from "@/components/payments/PaymentProofDialog";
-import { Header } from "@/components/landing/Header";
+
 
 type Billing = "monthly" | "yearly";
 
