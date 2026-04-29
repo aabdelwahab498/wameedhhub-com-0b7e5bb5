@@ -1530,6 +1530,48 @@ export const ServiceRequestWizard = () => {
           </div>
         </div>
 
+        {/* Plan context banner — shown when arriving from Pricing/Calculator */}
+        {planContext && (
+          <div className="mb-5 rounded-2xl border-2 border-primary/40 bg-primary/5 p-4 sm:p-5">
+            <div className="flex items-start gap-3 flex-wrap">
+              <div className="flex items-center gap-2 font-bold text-sm">
+                <Sparkles className="h-4 w-4 text-primary" />
+                <span>
+                  {isAr ? "اختيارك:" : "Your choice:"}{" "}
+                  <span className="text-primary">
+                    {planContext.code === "starter"
+                      ? isAr ? "الباقة المبدئية" : "Starter plan"
+                      : planContext.code === "growth"
+                        ? isAr ? "باقة النمو" : "Growth plan"
+                        : isAr ? "باقة المؤسسات" : "Enterprise plan"}
+                  </span>
+                </span>
+              </div>
+              {planContext.setupRange && (
+                <div className="text-xs text-foreground/70 ms-auto">
+                  {isAr ? "تقديرك من الحاسبة:" : "Your calculator estimate:"}{" "}
+                  <span className="font-semibold text-foreground">
+                    {fmt(planContext.setupRange.low)} – {fmt(planContext.setupRange.high)}
+                  </span>
+                </div>
+              )}
+            </div>
+            {planContext.enterpriseFeatureIds && planContext.enterpriseFeatureIds.length > 0 && (
+              <p className="mt-2 text-xs text-foreground/70">
+                {isAr ? "الميزات اللي اخترتها هتتسجل مع طلبك:" : "Your selected features will be saved with your request:"}{" "}
+                <span className="font-medium text-foreground">
+                  {planContext.enterpriseFeatureIds.length} {isAr ? "ميزة" : "features"}
+                </span>
+              </p>
+            )}
+            <p className="mt-2 text-xs text-foreground/60">
+              {isAr
+                ? "كمّل البيانات اللي تحت عشان فريقنا يجهّزلك العرض النهائي."
+                : "Complete the details below so our team can prepare your final proposal."}
+            </p>
+          </div>
+        )}
+
         <div className="rounded-3xl bg-card border border-border shadow-card p-6 sm:p-8">
           {/* Step 1: Service (multi-select with inline tier picker) */}
           {step === 0 && (
