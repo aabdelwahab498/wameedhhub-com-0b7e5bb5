@@ -1410,6 +1410,35 @@ export const ServiceRequestWizard = () => {
           <Progress value={progress} className="h-2" />
         </div>
 
+        {/* Market / region switcher */}
+        <div className="mb-5 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-border bg-card/60 px-4 py-3">
+          <div className="text-xs text-foreground/70 flex items-center gap-2">
+            <span>🌍</span>
+            <span>{isAr ? "اختر سوقك لعرض الأسعار بعملتك:" : "Pick your market to see prices in your currency:"}</span>
+          </div>
+          <div className="inline-flex items-center gap-1 rounded-full border border-border bg-background p-1">
+            {MARKETS.map((m) => {
+              const active = market.code === m.code;
+              return (
+                <button
+                  key={m.code}
+                  type="button"
+                  onClick={() => handleMarketChange(m.code)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-glow"
+                      : "text-foreground/70 hover:text-foreground"
+                  }`}
+                >
+                  <span>{m.flag}</span>
+                  <span>{tr(m.name)}</span>
+                  <span className={`text-[10px] ${active ? "opacity-90" : "opacity-60"}`}>{m.currency}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="rounded-3xl bg-card border border-border shadow-card p-6 sm:p-8">
           {/* Step 1: Service (multi-select with inline tier picker) */}
           {step === 0 && (
