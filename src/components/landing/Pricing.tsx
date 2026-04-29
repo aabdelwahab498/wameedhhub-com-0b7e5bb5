@@ -8,12 +8,12 @@ import { usePricingData, findPrice, planFeatures } from "@/hooks/use-pricing-dat
 type Billing = "monthly" | "yearly";
 
 export const Pricing = () => {
+  const navigate = useNavigate();
   const { lang } = useI18n();
   const isAr = lang === "ar";
   const { loading: pricingLoading, markets, plans, prices, features } = usePricingData();
   const [marketId, setMarketId] = useState<string>("");
   const [billing, setBilling] = useState<Billing>("monthly");
-  const [loading, setLoading] = useState<string | null>(null);
 
   // Default-select the first enabled market once data loads
   const activeMarketId = marketId || markets[0]?.id || "";
