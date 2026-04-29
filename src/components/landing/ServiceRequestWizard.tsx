@@ -2045,16 +2045,26 @@ export const ServiceRequestWizard = () => {
           )}
 
           {/* Nav buttons */}
-          {step < 3 && (
-            <div className="flex items-center justify-between mt-8 pt-6 border-t border-border">
-              <Button variant="ghost" onClick={goBack} disabled={step === 0}>
-                {isAr ? <ChevronRight /> : <ChevronLeft />} {ui.back}
-              </Button>
-              <Button variant="hero" onClick={goNext}>
-                {ui.continue} {isAr ? <ChevronLeft /> : <ChevronRight />}
-              </Button>
-            </div>
-          )}
+          {step < 3 && (() => {
+            const inDetails = step === 1;
+            const hasNextSvc = inDetails && detailsSubIndex < selectedServices.length - 1;
+            const nextSvcKey = hasNextSvc ? selectedServices[detailsSubIndex + 1] : null;
+            const nextSvc = nextSvcKey ? SERVICES.find((s) => s.key === nextSvcKey) : null;
+            const canGoBack = step > 0 || (inDetails && detailsSubIndex > 0);
+            const nextLabel = hasNextSvc && nextSvc
+              ? (isAr ? `التالي: ${tr(nextSvc.title)}` : `Next: ${tr(nextSvc.title)}`)
+              : ui.continue;
+            return (
+              <div className="flex items-center justify-between mt-8 pt-6 border-t border-border gap-3 flex-wrap">
+                <Button variant="ghost" onClick={goBack} disabled={!canGoBack}>
+                  {isAr ? <ChevronRight /> : <ChevronLeft />} {ui.back}
+                </Button>
+                <Button variant="hero" onClick={goNext}>
+                  {nextLabel} {isAr ? <ChevronLeft /> : <ChevronRight />}
+                </Button>
+              </div>
+            );
+          })()}
           {step === 3 && (
             <div className="flex items-center justify-start mt-6">
               <Button variant="ghost" onClick={goBack}>
