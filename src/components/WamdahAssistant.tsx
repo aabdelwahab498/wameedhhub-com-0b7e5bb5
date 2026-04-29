@@ -512,6 +512,18 @@ export const WamdahAssistant = () => {
                       )}
                     </div>
                   )}
+                  {/* Wizard CTA */}
+                  {m.from === "wamdah" && m.ctaWizard && (
+                    <div className="animate-fade-in max-w-[85%]">
+                      <button
+                        onClick={goWizard}
+                        className="inline-flex items-center gap-2 bg-gradient-to-r from-primary to-accent text-primary-foreground text-sm font-bold px-4 py-2.5 rounded-full shadow-card hover:scale-105 transition-transform"
+                      >
+                        <Sparkles className="h-4 w-4" />
+                        {isAr ? "ابدأ طلب الخدمة" : "Start Service Request"}
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
