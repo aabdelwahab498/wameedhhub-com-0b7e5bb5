@@ -99,8 +99,23 @@ interface SubOrderRow {
   currency: string;
   created_at: string;
   activated_at: string | null;
+  current_period_end: string | null;
+  next_renewal_at: string | null;
+  auto_renew: boolean | null;
+  coupon_code: string | null;
   plan: { name_en: string; name_ar: string } | null;
   market: { name_en: string; name_ar: string } | null;
+}
+
+interface ClientInvoice {
+  id: string;
+  invoice_number: string;
+  total_cents: number;
+  currency: string;
+  status: string;
+  issued_at: string;
+  pdf_url: string | null;
+  plan_name: string | null;
 }
 
 const SUB_STATUS_STYLES: Record<string, string> = {
