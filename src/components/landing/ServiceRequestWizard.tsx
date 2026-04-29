@@ -16,6 +16,7 @@ import {
   getStoredMarket,
   type MarketCode,
 } from "@/hooks/use-geo-market";
+import { usePricingData, findPrice } from "@/hooks/use-pricing-data";
 import {
   Megaphone,
   Bot,
@@ -43,17 +44,26 @@ type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "custom" | "courses
 type Lang = "en" | "ar";
 type TierKey = "basic" | "pro" | "premium";
 
-// Optional per-market, per-tier price overrides (in the market's local currency).
-// When provided, these take precedence over the basePrice × multiplier × marketRate formula.
-type PriceOverrides = Partial<Record<MarketCode, Partial<Record<TierKey, number>>>>;
+// Plan codes used as a single source of truth (matches `pricing_plans.code` in DB).
+type PlanCode = "starter" | "growth" | "enterprise";
+
+// Maps the wizard's tier keys to the DB plan codes so we can pull live prices
+// from `pricing_market_prices` instead of hard-coding them.
+const TIER_TO_PLAN_CODE: Record<TierKey, PlanCode> = {
+  basic: "starter",
+  pro: "growth",
+  premium: "enterprise",
+};
 
 interface ServiceDef {
   key: ServiceKey;
   title: { en: string; ar: string };
   desc: { en: string; ar: string };
   icon: React.ComponentType<{ className?: string }>;
-  basePrice: number; // USD (fallback when no override)
-  priceOverrides?: PriceOverrides;
+  basePrice: number; // USD — fallback for ad-hoc services that don't map to a plan
+  // When true, this service uses the live plan pricing from the DB
+  // (Starter / Growth / Enterprise) instead of the basePrice × multiplier formula.
+  usesPlanPricing?: boolean;
 }
 
 const SERVICES: ServiceDef[] = [
@@ -77,12 +87,7 @@ const SERVICES: ServiceDef[] = [
     desc: { en: "Modern, fast, conversion-focused websites.", ar: "مواقع حديثة وسريعة ومُعدّة للتحويل." },
     icon: Globe,
     basePrice: 800,
-    // Aligned with the Starter / Growth / Enterprise package reference (April 2026).
-    priceOverrides: {
-      egypt:         { basic: 5000,  pro: 15000, premium: 50000 },
-      gcc:           { basic: 545,   pro: 1362,  premium: 8174  },
-      international: { basic: 300,   pro: 1000,  premium: 8000  },
-    },
+    usesPlanPricing: true,
   },
   {
     key: "webapp",
@@ -387,6 +392,47 @@ export const ServiceRequestWizard = () => {
     setStoredMarket(code);
     window.dispatchEvent(new Event("wamdah:market-change"));
   };
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // SINGLE SOURCE OF TRUTH: live pricing from the database (`pricing_market_prices`).
+  // The wizard maps its 3 tiers (basic/pro/premium) → 3 plan codes (starter/growth/enterprise)
+  // and reads setup amounts per market directly from the same data the public Pricing
+  // section uses. This guarantees calculator ↔ landing ↔ checkout always show identical
+  // numbers; admins editing prices in /admin/pricing see changes everywhere.
+  // ────────────────────────────────────────────────────────────────────────────
+  const { plans: dbPlans, markets: dbMarkets, prices: dbPrices } = usePricingData();
+
+  const dbMarketCodeMap: Record<MarketCode, string> = { egypt: "eg", gcc: "gcc", international: "intl" };
+
+  // Returns the live local-currency setup amount for a plan in the active market, if known.
+  const livePlanSetup = React.useCallback(
+    (planCode: PlanCode): number | null => {
+      const plan = dbPlans.find((p) => p.code === planCode);
+      const dbMarket = dbMarkets.find((m) => m.code === dbMarketCodeMap[market.code]);
+      if (!plan || !dbMarket) return null;
+      const price = findPrice(dbPrices, plan.id, dbMarket.id);
+      if (!price) return null;
+      return price.setup_amount_cents / 100;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dbPlans, dbMarkets, dbPrices, market.code],
+  );
+
+  // Effective USD rate for the active market — derived from the GCC (USD) baseline plan
+  // when DB data is available, otherwise falls back to the static rate. This way ALL
+  // service estimates track the live FX rate the admin keeps in the DB.
+  const effectiveRate = useMemo(() => {
+    const localStarter = livePlanSetup("starter");
+    const gccPlan = dbPlans.find((p) => p.code === "starter");
+    const gccMarket = dbMarkets.find((m) => m.code === "gcc");
+    if (localStarter && gccPlan && gccMarket) {
+      const gccPrice = findPrice(dbPrices, gccPlan.id, gccMarket.id);
+      const usdSetup = gccPrice ? gccPrice.setup_amount_cents / 100 : null;
+      if (usdSetup && usdSetup > 0) return localStarter / usdSetup;
+    }
+    return market.rate;
+  }, [livePlanSetup, dbPlans, dbMarkets, dbPrices, market.rate]);
+
   // Read pricing-page params (plan, market, features, ranges) ONCE on mount.
   useEffect(() => {
     const plan = searchParams.get("plan");
@@ -422,13 +468,11 @@ export const ServiceRequestWizard = () => {
     if (ml && mh) ctx.monthlyRange = { low: ml, high: mh };
     setPlanContext(ctx);
 
-    // Stay on step 0 so the client can review/customize the suggested services from the package.
-    // The services are pre-selected; they can deselect what they don't need or add more.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fmt = (usd: number) => {
-    const v = Math.round(usd * market.rate);
+    const v = Math.round(usd * effectiveRate);
     return market.currency === "USD"
       ? `${market.symbol}${v.toLocaleString()}`
       : `${v.toLocaleString()} ${market.symbol}`;
@@ -443,13 +487,16 @@ export const ServiceRequestWizard = () => {
   };
 
   // Returns the LOCAL-currency price for a given service + tier in the active market.
-  // Uses priceOverrides when defined, otherwise falls back to basePrice × multiplier × marketRate.
+  // For plan-pricing services (e.g. website) → reads live amount from the DB.
+  // For ad-hoc services → applies basePrice × tier multiplier × effective FX rate.
   const localTierPrice = (svc: ServiceDef, tier: TierKey): number => {
-    const override = svc.priceOverrides?.[market.code]?.[tier];
-    if (typeof override === "number") return override;
+    if (svc.usesPlanPricing) {
+      const live = livePlanSetup(TIER_TO_PLAN_CODE[tier]);
+      if (live !== null) return live;
+    }
     const p = PACKAGES.find((x) => x.key === tier);
     if (!p) return 0;
-    return Math.round(svc.basePrice * p.multiplier * market.rate);
+    return Math.round(svc.basePrice * p.multiplier * effectiveRate);
   };
 
   // Local-currency price for a service's "starting from" (basic tier).
@@ -468,19 +515,19 @@ export const ServiceRequestWizard = () => {
     const svc = SERVICES.find((s) => s.key === key);
     const p = PACKAGES.find((x) => x.key === tierOf(key));
     if (!svc || !p) return 0;
-    // If we have a local override, convert it back to USD-equivalent for the sum.
-    const override = svc.priceOverrides?.[market.code]?.[tierOf(key)];
-    if (typeof override === "number") {
-      return market.rate > 0 ? Math.round(override / market.rate) : override;
+    if (svc.usesPlanPricing) {
+      const local = localTierPrice(svc, tierOf(key));
+      return effectiveRate > 0 ? Math.round(local / effectiveRate) : local;
     }
     return Math.round(svc.basePrice * p.multiplier);
   };
   const estimatedPrice = useMemo(
     () => selectedServices.reduce((sum, k) => sum + priceOf(k), 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectedServices, serviceTiers, marketCode],
+    [selectedServices, serviceTiers, marketCode, dbPrices],
   );
   const depositAmount = useMemo(() => Math.round(estimatedPrice * 0.3), [estimatedPrice]);
+
 
   const toggleService = (key: ServiceKey) => {
     setSelectedServices((prev) => {
@@ -1556,18 +1603,53 @@ export const ServiceRequestWizard = () => {
               name: svc.title.en,
               tier: PACKAGES.find((p) => p.key === tierOf(svc.key))!.name.en,
               priceUsd: priceOf(svc.key),
-              priceLocal: Math.round(priceOf(svc.key) * market.rate),
+              priceLocal: Math.round(priceOf(svc.key) * effectiveRate),
             })),
             estimatedPriceUsd: estimatedPrice,
-            estimatedPriceLocal: Math.round(estimatedPrice * market.rate),
+            estimatedPriceLocal: Math.round(estimatedPrice * effectiveRate),
             depositUsd: depositAmount,
-            depositLocal: Math.round(depositAmount * market.rate),
+            depositLocal: Math.round(depositAmount * effectiveRate),
             answers,
             language: lang,
             leadId,
           },
         })
         .catch(() => {});
+
+      // If the user is signed in AND arrived from a plan, also create a
+      // subscription_order so the request shows up in the client/admin dashboards
+      // exactly like a checkout-initiated order. RLS requires client_user_id = auth.uid().
+      if (planContext) {
+        try {
+          const { data: { user: authUser } } = await supabase.auth.getUser();
+          if (authUser) {
+            const dbPlan = dbPlans.find((p) => p.code === planContext.code);
+            const dbMarket = dbMarkets.find((m) => m.code === dbMarketCodeMap[market.code]);
+            const dbPrice = dbPlan && dbMarket ? findPrice(dbPrices, dbPlan.id, dbMarket.id) : undefined;
+            if (dbPlan && dbMarket && dbPrice) {
+              await supabase.from("subscription_orders").insert({
+                client_user_id: authUser.id,
+                client_email: user.email,
+                client_name: user.name,
+                client_phone: user.phone,
+                plan_id: dbPlan.id,
+                market_id: dbMarket.id,
+                billing: "monthly",
+                setup_amount_cents: dbPrice.setup_amount_cents,
+                monthly_amount_cents: dbPrice.monthly_amount_cents,
+                subtotal_amount_cents: dbPrice.setup_amount_cents,
+                total_amount_cents: dbPrice.setup_amount_cents,
+                currency: dbMarket.currency,
+                status: "pending_payment",
+                notes: `Created via service request wizard. Lead #${leadId ?? "—"}.`,
+              });
+            }
+          }
+        } catch {
+          // best-effort — lead is already saved, don't block the success state
+        }
+      }
+
 
       setSubmitted(true);
       setStep(STEPS.length - 1);
