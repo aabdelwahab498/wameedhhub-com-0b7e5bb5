@@ -36,6 +36,15 @@ export default function Checkout() {
   const [stripeLoading, setStripeLoading] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [couponInput, setCouponInput] = useState("");
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    coupon_id: string;
+    code: string;
+    setup_discount_cents: number;
+    monthly_discount_cents: number;
+    total_discount_cents: number;
+  } | null>(null);
 
   // Auth
   useEffect(() => {
