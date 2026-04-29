@@ -227,16 +227,65 @@ export default function ClientDashboard() {
                     {" "}• {o.billing === "yearly" ? (ar ? "سنوي" : "Yearly") : (ar ? "شهري" : "Monthly")}
                   </span>
                 </div>
-                <div className="text-xs text-muted-foreground mt-0.5">
-                  {new Date(o.created_at).toLocaleDateString(ar ? "ar-EG" : undefined)}
+                <div className="text-xs text-muted-foreground mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
+                  <span>{new Date(o.created_at).toLocaleDateString(ar ? "ar-EG" : undefined)}</span>
                   {o.activated_at && (
-                    <> • {ar ? "مفعّل من" : "Active since"} {new Date(o.activated_at).toLocaleDateString(ar ? "ar-EG" : undefined)}</>
+                    <span>• {ar ? "مفعّل من" : "Active since"} {new Date(o.activated_at).toLocaleDateString(ar ? "ar-EG" : undefined)}</span>
+                  )}
+                  {o.current_period_end && (
+                    <span className="text-foreground/80">
+                      • {ar ? "التجديد التالي" : "Next renewal"}: {new Date(o.current_period_end).toLocaleDateString(ar ? "ar-EG" : undefined)}
+                      {o.auto_renew === false && ` (${ar ? "بدون تجديد تلقائي" : "no auto-renew"})`}
+                    </span>
+                  )}
+                  {o.coupon_code && (
+                    <Badge variant="outline" className="font-mono text-[10px] h-5 px-1.5">{o.coupon_code}</Badge>
                   )}
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <span className="font-bold text-sm">{fmt(o.total_amount_cents, o.currency)}</span>
                 <Badge className={`${SUB_STATUS_STYLES[o.status]} text-xs`}>{labelStatus(o.status)}</Badge>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const renderInvoices = () => {
+    if (invoices.length === 0) return null;
+    const fmt = (cents: number, currency: string) =>
+      currency === "USD"
+        ? `$${(cents / 100).toLocaleString()}`
+        : `${(cents / 100).toLocaleString()} ${currency}`;
+    return (
+      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <div className="flex items-center gap-2 mb-4">
+          <FileText className="h-5 w-5 text-primary" />
+          <h3 className="font-bold text-lg">{ar ? "فواتيري" : "My invoices"}</h3>
+        </div>
+        <div className="space-y-2">
+          {invoices.map((inv) => (
+            <div key={inv.id} className="flex items-center justify-between gap-3 flex-wrap rounded-lg bg-muted/30 p-3">
+              <div className="min-w-0">
+                <div className="font-mono font-bold text-sm">{inv.invoice_number}</div>
+                <div className="text-xs text-muted-foreground">
+                  {inv.plan_name && <>{inv.plan_name} • </>}
+                  {new Date(inv.issued_at).toLocaleDateString(ar ? "ar-EG" : undefined)}
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="font-bold text-sm">{fmt(inv.total_cents, inv.currency)}</span>
+                <Badge variant={inv.status === "paid" ? "default" : "outline"} className="text-xs">
+                  {inv.status}
+                </Badge>
+                {inv.pdf_url && (
+                  <a href={inv.pdf_url} target="_blank" rel="noreferrer" className="text-primary hover:underline text-xs">
+                    PDF
+                  </a>
+                )}
               </div>
             </div>
           ))}
