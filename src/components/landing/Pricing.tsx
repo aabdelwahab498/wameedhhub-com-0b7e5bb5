@@ -34,6 +34,46 @@ export const Pricing = () => {
   const [marketId, setMarketId] = useState<string>("");
   const [billing, setBilling] = useState<Billing>("monthly");
   const [calcOpen, setCalcOpen] = useState(false);
+  const geo = useGeoMarket();
+
+  // Auto-select market based on stored choice or geo detection
+  useEffect(() => {
+    if (marketId || markets.length === 0) return;
+    const stored = getStoredMarket();
+    const targetMarketCode = stored
+      ? MARKET_CODE_MAP[stored]
+      : !geo.loading
+        ? MARKET_CODE_MAP[geo.market]
+        : null;
+    if (!targetMarketCode) return;
+    const match = markets.find((m) => m.code === targetMarketCode);
+    if (match) setMarketId(match.id);
+  }, [markets, geo.loading, geo.market, marketId]);
+
+  // Listen to manual region changes from popup / other components
+  useEffect(() => {
+    const handler = () => {
+      const stored = getStoredMarket();
+      if (!stored) return;
+      const code = MARKET_CODE_MAP[stored];
+      const match = markets.find((m) => m.code === code);
+      if (match) setMarketId(match.id);
+    };
+    window.addEventListener("storage", handler);
+    window.addEventListener("wamdah:market-change", handler);
+    return () => {
+      window.removeEventListener("storage", handler);
+      window.removeEventListener("wamdah:market-change", handler);
+    };
+  }, [markets]);
+
+  const handleMarketSelect = (id: string) => {
+    setMarketId(id);
+    const m = markets.find((x) => x.id === id);
+    if (m && REVERSE_MARKET_CODE_MAP[m.code]) {
+      setStoredMarket(REVERSE_MARKET_CODE_MAP[m.code]);
+    }
+  };
 
   // Default-select the first enabled market once data loads
   const activeMarketId = marketId || markets[0]?.id || "";
