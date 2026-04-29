@@ -317,6 +317,47 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
             </div>
           </div>
 
+          {/* Result */}
+          <div className="rounded-2xl border-2 border-primary/40 bg-gradient-to-b from-primary/10 to-card p-5 transition-all animate-in fade-in">
+            <div className="text-xs font-bold uppercase tracking-wider opacity-60 mb-2">
+              {isAr ? "التقدير المبدئي" : "Estimated Range"}
+            </div>
+            {calc.featuresSum === 0 ? (
+              <p className="text-sm opacity-70">
+                {isAr
+                  ? "ابدأ باختيار الميزات اللي محتاجها وهيظهرلك التقدير هنا تلقائياً."
+                  : "Pick the features you need and your estimate will appear here."}
+              </p>
+            ) : (
+              <div className="space-y-2">
+                <div>
+                  <div className="text-xs opacity-70">
+                    {isAr ? "الإعداد لمرة واحدة" : "One-Time Setup"}
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-bold text-primary">
+                    {fmtFinal(calc.setupLow)} – {fmtFinal(calc.setupHigh)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs opacity-70">
+                    {isAr ? "الإدارة الشهرية" : "Monthly Management"}
+                  </div>
+                  <div className="text-xl sm:text-2xl font-bold">
+                    {fmtFinal(calc.monthlyLow)} – {fmtFinal(calc.monthlyHigh)}
+                    <span className="text-sm opacity-60 font-normal">
+                      {isAr ? " /شهر" : " /month"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+            <p className="text-[11px] opacity-60 mt-3">
+              {isAr
+                ? "* السعر النهائي يتحدد بعد جلسة استشارية مع الفريق."
+                : "* Final pricing confirmed after a consultation with our team."}
+            </p>
+          </div>
+
           {/* CTA */}
           <Button
             size="lg"
