@@ -55,9 +55,9 @@ const COMPLEXITY = {
 } as const;
 
 const MARKET = {
-  egypt: { mult: 0.5, label_ar: "مصر", label_en: "Egypt" },
-  gcc: { mult: 1, label_ar: "الخليج", label_en: "GCC" },
-  international: { mult: 1.3, label_ar: "دولي", label_en: "International" },
+  egypt: { mult: 0.5, label_ar: "مصر", label_en: "Egypt", currency: "EGP", symbol: "ج.م", rate: 50 },
+  gcc: { mult: 1, label_ar: "الخليج", label_en: "GCC", currency: "USD", symbol: "$", rate: 1 },
+  international: { mult: 1.3, label_ar: "دولي", label_en: "International", currency: "USD", symbol: "$", rate: 1 },
 } as const;
 
 const BASE_PRICE = 10000;
