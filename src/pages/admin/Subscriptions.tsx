@@ -253,26 +253,56 @@ export default function AdminSubscriptions() {
                             : o.status.replace("_", " ")}
                         </Badge>
                       </TableCell>
+                      <TableCell className="text-xs">
+                        {o.current_period_end ? (
+                          <div>
+                            <div className="font-semibold">
+                              {new Date(o.current_period_end).toLocaleDateString(ar ? "ar-EG" : undefined)}
+                            </div>
+                            <div className="text-muted-foreground">
+                              {o.auto_renew ? (ar ? "تجديد تلقائي" : "Auto-renew") : (ar ? "بدون تجديد" : "No auto-renew")}
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                        {o.coupon_code && (
+                          <Badge variant="outline" className="font-mono text-[10px] mt-1">
+                            {o.coupon_code}
+                          </Badge>
+                        )}
+                      </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
                         {new Date(o.created_at).toLocaleDateString(ar ? "ar-EG" : undefined)}
                       </TableCell>
                       <TableCell>
-                        <Select
-                          value={o.status}
-                          onValueChange={(v) => updateStatus(o.id, v as OrderStatus)}
-                          disabled={updatingId === o.id}
-                        >
-                          <SelectTrigger className="w-36 h-8 text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="pending_payment">Pending</SelectItem>
-                            <SelectItem value="awaiting_review">Reviewing</SelectItem>
-                            <SelectItem value="active">Activate</SelectItem>
-                            <SelectItem value="cancelled">Cancel</SelectItem>
-                            <SelectItem value="expired">Expire</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <div className="flex items-center gap-1">
+                          <Select
+                            value={o.status}
+                            onValueChange={(v) => updateStatus(o.id, v as OrderStatus)}
+                            disabled={updatingId === o.id}
+                          >
+                            <SelectTrigger className="w-32 h-8 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="pending_payment">Pending</SelectItem>
+                              <SelectItem value="awaiting_review">Reviewing</SelectItem>
+                              <SelectItem value="active">Activate</SelectItem>
+                              <SelectItem value="cancelled">Cancel</SelectItem>
+                              <SelectItem value="expired">Expire</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => generateInvoice(o.id)}
+                            disabled={updatingId === o.id}
+                            title={ar ? "إنشاء فاتورة" : "Generate invoice"}
+                          >
+                            <FileText className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
