@@ -151,19 +151,41 @@ export const Header = () => {
         </div>
       </div>
       {open && (
-        <nav className="md:hidden border-t border-border bg-background">
-          <div className="container py-4 flex flex-col gap-3 text-sm font-medium text-muted-foreground">
-            {navLinks}
-            {session && (
-              <>
-                <Link to="/auth?mode=signin&switch=1" onClick={() => setOpen(false)} className="hover:text-foreground transition-colors">
-                  {t("auth.signIn")}
-                </Link>
-                <button onClick={handleSignOut} className="text-start hover:text-foreground transition-colors">
-                  {t("admin.signOut")}
-                </button>
-              </>
-            )}
+        <nav className="md:hidden border-t border-border bg-background animate-in slide-in-from-top-2">
+          <div className="container py-4 flex flex-col gap-1 text-sm font-medium">
+            <div className="flex flex-col gap-1 mb-2">
+              <a href="/#home" onClick={() => setOpen(false)} className="px-2 py-3 rounded-lg hover:bg-muted active:bg-muted/70 transition-colors text-foreground/80 hover:text-foreground">{t("nav.home")}</a>
+              <a href="/#request" onClick={() => setOpen(false)} className="px-2 py-3 rounded-lg hover:bg-muted active:bg-muted/70 transition-colors text-foreground/80 hover:text-foreground">{t("nav.services")}</a>
+              <a href="/#about" onClick={() => setOpen(false)} className="px-2 py-3 rounded-lg hover:bg-muted active:bg-muted/70 transition-colors text-foreground/80 hover:text-foreground">{t("nav.about")}</a>
+              <a href="/#contact" onClick={() => setOpen(false)} className="px-2 py-3 rounded-lg hover:bg-muted active:bg-muted/70 transition-colors text-foreground/80 hover:text-foreground">{t("nav.contact")}</a>
+            </div>
+            <div className="border-t border-border pt-3 flex flex-col gap-2">
+              {session ? (
+                <>
+                  <Link to={dashboardRoute} onClick={() => setOpen(false)}>
+                    <Button variant="hero" size="lg" className="w-full justify-center">
+                      <LayoutDashboard className="h-4 w-4" /> {t("nav.dashboard")}
+                    </Button>
+                  </Link>
+                  <button onClick={handleSignOut} className="px-2 py-3 text-start rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2">
+                    <LogOut className="h-4 w-4" /> {t("admin.signOut")}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/auth?mode=signin" onClick={() => setOpen(false)}>
+                    <Button variant="outline" size="lg" className="w-full justify-center">
+                      <LogIn className="h-4 w-4" /> {t("auth.signIn")}
+                    </Button>
+                  </Link>
+                  <Link to="/auth?mode=signup" onClick={() => setOpen(false)}>
+                    <Button variant="hero" size="lg" className="w-full justify-center">
+                      <UserPlus className="h-4 w-4" /> {t("auth.signUp")}
+                    </Button>
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         </nav>
       )}
