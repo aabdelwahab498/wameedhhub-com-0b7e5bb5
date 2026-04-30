@@ -429,7 +429,8 @@ export const WamdahAssistant = () => {
 
       {open && (
         <div
-          className="fixed bottom-24 right-6 z-50 w-[360px] max-w-[calc(100vw-3rem)] animate-scale-in"
+          className="fixed bottom-[5.5rem] right-2 left-2 sm:left-auto sm:bottom-24 sm:right-6 z-50 sm:w-[360px] max-w-[calc(100vw-1rem)] animate-scale-in"
+          style={{ bottom: "calc(max(env(safe-area-inset-bottom), 1rem) + 4.5rem)" }}
           dir={dir}
         >
           <div className="glass rounded-2xl shadow-elevate border border-primary/30 overflow-hidden flex flex-col max-h-[75vh]">
