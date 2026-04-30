@@ -410,7 +410,8 @@ export const WamdahAssistant = () => {
         <button
           onClick={() => setOpen(true)}
           aria-label="Open Wamdah sales assistant"
-          className="fixed bottom-24 right-6 z-50 group"
+          className="fixed bottom-[5.5rem] right-4 sm:bottom-24 sm:right-6 z-50 group"
+          style={{ bottom: "calc(max(env(safe-area-inset-bottom), 1rem) + 4.5rem)" }}
         >
           <div className="relative h-16 w-16 animate-float">
             <div className="absolute inset-0 rounded-full bg-primary/20 blur-xl group-hover:bg-primary/40 transition-all" />
