@@ -84,9 +84,11 @@ export const Pricing = () => {
     const price = cents / 100;
     const final = applyYearly && billing === "yearly" ? Math.round(price * 0.8) : price;
     const isUsd = currentMarket.currency === "USD";
+    // In English, show ISO currency code (e.g. EGP) instead of localized symbol (ج.م)
+    const symbol = isAr ? currentMarket.currency_symbol : currentMarket.currency;
     return isUsd
       ? `$${final.toLocaleString()}`
-      : `${final.toLocaleString()} ${currentMarket.currency_symbol}`;
+      : `${final.toLocaleString()} ${symbol}`;
   };
 
   const orderedPlans = useMemo(
