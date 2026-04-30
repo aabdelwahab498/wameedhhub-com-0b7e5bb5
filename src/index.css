@@ -160,4 +160,28 @@
   .bg-pastel-violet { background-color: hsl(var(--secondary)); color: hsl(var(--secondary-foreground)); }
   .bg-pastel-yellow { background-color: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
   .bg-pastel-blue { background-color: hsl(var(--info)); color: hsl(var(--info-foreground)); }
+
+  /* Mobile / iOS safe-area helpers */
+  .safe-pb { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }
+  .safe-pt { padding-top: max(env(safe-area-inset-top), 0.5rem); }
+}
+
+@layer base {
+  /* Prevent horizontal overflow + smoother mobile feel */
+  html, body {
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, a, [role="button"] {
+    touch-action: manipulation;
+  }
+  /* Avoid iOS auto-zoom on focus by ensuring 16px minimum on inputs */
+  @media (max-width: 640px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
 }

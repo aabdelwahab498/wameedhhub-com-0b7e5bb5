@@ -33,7 +33,8 @@ export const WhatsAppFloat = () => {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"
-      className="fixed bottom-6 right-6 z-50 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-elevate hover:scale-110 hover:shadow-2xl transition-all duration-300 animate-fade-in"
+      className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-50 grid h-12 w-12 sm:h-14 sm:w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-elevate hover:scale-110 active:scale-95 hover:shadow-2xl transition-all duration-300 animate-fade-in"
+      style={{ bottom: "max(env(safe-area-inset-bottom), 1rem)" }}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

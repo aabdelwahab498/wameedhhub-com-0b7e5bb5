@@ -26,7 +26,7 @@ export const UrgencyPopup = () => {
 
   return (
     <div
-      className={`fixed bottom-6 z-40 max-w-xs animate-fade-in ${dir === "rtl" ? "right-6" : "left-6"}`}
+      className={`hidden md:block fixed bottom-6 z-40 max-w-xs animate-fade-in ${dir === "rtl" ? "right-6" : "left-6"}`}
     >
       <div className="glass rounded-xl shadow-elevate border border-primary/30 p-4 pe-8 relative">
         <button
