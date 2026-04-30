@@ -86,7 +86,7 @@ export const Hero = () => {
           {/* Soft glow halo behind images */}
           <div className="absolute -inset-6 bg-gradient-glow opacity-70 blur-3xl rounded-full -z-10" />
 
-          <div className="grid grid-cols-5 grid-rows-2 gap-2 sm:gap-3 md:gap-4 h-[280px] sm:h-[420px] md:h-[500px] lg:h-[560px]">
+          <div className="grid grid-cols-5 grid-rows-2 gap-2 sm:gap-3 md:gap-4 h-[340px] sm:h-[420px] md:h-[500px] lg:h-[560px]">
             {/* Main woman image — left tall */}
             <div className="col-span-3 row-span-2 rounded-3xl overflow-hidden shadow-card">
               <img
