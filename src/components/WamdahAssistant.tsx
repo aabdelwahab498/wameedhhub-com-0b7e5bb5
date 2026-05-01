@@ -362,15 +362,15 @@ export const WamdahAssistant = () => {
           answer = buildServiceAnswer(service, market, isAr);
           ctaWizard = true;
         } else {
-          answer = isAr ? PLANS_AR : PLANS_EN;
+          answer = buildPlansAnswer(market, isAr);
         }
         break;
       case "plans":
-        answer = isAr ? PLANS_AR : PLANS_EN;
+        answer = buildPlansAnswer(market, isAr);
         ctaWizard = true;
         break;
       case "pricing":
-        answer = buildAllServicesAnswer(market, isAr);
+        answer = buildPlansAnswer(market, isAr);
         ctaWizard = true;
         break;
       case "value":
