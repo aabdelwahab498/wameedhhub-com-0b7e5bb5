@@ -645,7 +645,7 @@ export const BundlesSection = () => {
         bundles={bundles}
         services={services}
         links={links}
-        prices={prices}
+        prices={adjustedPrices}
         marketId={marketId}
         currencySymbol={currencySymbol}
         onUpgrade={(b) => {
