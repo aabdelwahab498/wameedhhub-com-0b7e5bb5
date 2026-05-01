@@ -479,8 +479,25 @@ export const WamdahAssistant = () => {
 
   const submitHandoff = async (msgIndex: number) => {
     if (handoffSending) return;
-    // Require at least one contact channel
-    const hasContact = !!(handoffForm.phone || handoffForm.whatsapp || handoffForm.email || handoffForm.messenger);
+    // Build full international numbers
+    const cleanPhone = handoffForm.phone.replace(/[^\d]/g, "");
+    const cleanWa = handoffForm.whatsapp.replace(/[^\d]/g, "");
+    const fullPhone = cleanPhone ? `${handoffForm.country_code}${cleanPhone.replace(/^0+/, "")}` : "";
+    const fullWa = cleanWa ? `${handoffForm.whatsapp_country_code}${cleanWa.replace(/^0+/, "")}` : "";
+    // Validations
+    if (cleanPhone && cleanPhone.length < 6) {
+      setMessages((m) => [...m, { from: "wamdah", text: isAr ? "رقم التليفون قصير 😅 تأكد منه لو سمحت." : "Phone number is too short 😅 please double-check." }]);
+      return;
+    }
+    if (cleanWa && cleanWa.length < 6) {
+      setMessages((m) => [...m, { from: "wamdah", text: isAr ? "رقم الواتساب قصير 😅 تأكد منه لو سمحت." : "WhatsApp number is too short 😅 please double-check." }]);
+      return;
+    }
+    if (handoffForm.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(handoffForm.email)) {
+      setMessages((m) => [...m, { from: "wamdah", text: isAr ? "الإيميل شكله مش مظبوط 😅" : "Email looks invalid 😅" }]);
+      return;
+    }
+    const hasContact = !!(fullPhone || fullWa || handoffForm.email || handoffForm.messenger);
     if (!hasContact) {
       setMessages((m) => [...m, { from: "wamdah", text: isAr ? "محتاج وسيلة تواصل واحدة على الأقل (تليفون / واتساب / إيميل / ماسنجر) 🙏" : "Please provide at least one contact (phone / WhatsApp / email / messenger) 🙏" }]);
       return;
@@ -490,8 +507,8 @@ export const WamdahAssistant = () => {
     const contextMessage = userMsgs.slice(-5).join(" | ");
     const { error } = await supabase.from("support_handoff_requests").insert({
       name: handoffForm.name || null,
-      phone: handoffForm.phone || null,
-      whatsapp: handoffForm.whatsapp || null,
+      phone: fullPhone || null,
+      whatsapp: fullWa || null,
       email: handoffForm.email || null,
       messenger: handoffForm.messenger || null,
       preferred_channel: handoffForm.preferred_channel,
