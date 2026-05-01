@@ -1364,11 +1364,11 @@ export const ServiceRequestWizard = () => {
             icon: Globe,
             fields: [
               { id: "platforms", label: { en: "Which platforms do you need?", ar: "ما المنصات التي تحتاجها؟" }, type: "select", options: [
-                { en: "Web only (browser-based)", ar: "ويب فقط (متصفح)" },
-                { en: "Web + Mobile App (iOS & Android)", ar: "ويب + تطبيق موبايل (iOS و Android)" },
-                { en: "Web + Mobile responsive (no app)", ar: "ويب + متجاوب للموبايل (بدون تطبيق)" },
-                { en: "Mobile App only", ar: "تطبيق موبايل فقط" },
-                { en: "Desktop App", ar: "تطبيق ديسكتوب" },
+                { en: "Web only (browser-based)", ar: "ويب فقط (متصفح)", minTier: "starter" },
+                { en: "Web + Mobile responsive (no app)", ar: "ويب + متجاوب للموبايل (بدون تطبيق)", minTier: "growth" },
+                { en: "Web + Mobile App (iOS & Android)", ar: "ويب + تطبيق موبايل (iOS و Android)", minTier: "enterprise" },
+                { en: "Mobile App only", ar: "تطبيق موبايل فقط", minTier: "enterprise" },
+                { en: "Desktop App", ar: "تطبيق ديسكتوب", minTier: "enterprise" },
               ], required: true },
               { id: "needsOffline", label: { en: "Need offline mode?", ar: "هل تحتاج وضع Offline؟" }, type: "select", options: [
                 { en: "Yes, must work offline", ar: "نعم، يجب أن يعمل أوفلاين" },
