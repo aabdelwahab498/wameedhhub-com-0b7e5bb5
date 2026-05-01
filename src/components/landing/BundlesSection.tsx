@@ -57,6 +57,10 @@ export const BundlesSection = () => {
   const [marketId, setMarketId] = useState<string>("");
   const [activeBundleId, setActiveBundleId] = useState<string>("");
   const [selectedServiceIds, setSelectedServiceIds] = useState<Set<string>>(new Set());
+  // Map of bundleId -> chosen base system serviceId (for Growth: required pick; for Enterprise: primary)
+  const [pickedSystemByBundle, setPickedSystemByBundle] = useState<Record<string, string>>({});
+  // Map of bundleId -> set of additional system serviceIds (Enterprise only — extra add-ons)
+  const [extraSystemsByBundle, setExtraSystemsByBundle] = useState<Record<string, Set<string>>>({});
 
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [triggerService, setTriggerService] = useState<BundleService | null>(null);
