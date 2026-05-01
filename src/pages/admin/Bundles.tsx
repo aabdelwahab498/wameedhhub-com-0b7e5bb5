@@ -517,27 +517,72 @@ const PriceRow = ({
   maxC,
   monthlyC,
   onSave,
+  isEditable = true,
+  isDerived = false,
 }: {
   marketName: string;
   minC: number;
   maxC: number;
   monthlyC: number;
   onSave: (min: number, max: number, mo: number) => void;
+  isEditable?: boolean;
+  isDerived?: boolean;
 }) => {
   const [min, setMin] = useState(minC);
   const [max, setMax] = useState(maxC);
   const [mo, setMo] = useState(monthlyC);
+
+  // Derived rows are read-only — they always reflect the current Egypt baseline.
+  const displayMin = isDerived ? minC : min;
+  const displayMax = isDerived ? maxC : max;
+  const displayMo = isDerived ? monthlyC : mo;
+
   return (
-    <div className="flex flex-wrap items-end gap-3 border border-border rounded-lg p-3">
-      <div className="font-semibold min-w-[140px]">{marketName}</div>
-      <div className="grid grid-cols-3 gap-2 flex-1 min-w-[300px]">
-        <NumField label="Min (cents)" value={min} onChange={setMin} />
-        <NumField label="Max (cents)" value={max} onChange={setMax} />
-        <NumField label="Monthly (cents)" value={mo} onChange={setMo} />
+    <div
+      className={`flex flex-wrap items-end gap-3 border rounded-lg p-3 ${
+        isDerived ? "border-dashed border-border/60 bg-muted/30" : "border-border"
+      }`}
+    >
+      <div className="min-w-[160px]">
+        <div className="font-semibold flex items-center gap-1.5">
+          {marketName}
+          {isDerived && (
+            <Badge variant="outline" className="text-[9px] gap-1 font-normal">
+              <Calculator className="h-2.5 w-2.5" /> auto
+            </Badge>
+          )}
+        </div>
+        {isDerived && (
+          <div className="text-[10px] text-muted-foreground mt-0.5">
+            Calculated from Egypt × multiplier
+          </div>
+        )}
       </div>
-      <Button size="sm" onClick={() => onSave(min, max, mo)}>
-        <Save className="h-4 w-4 me-1" /> Save
-      </Button>
+      <div className="grid grid-cols-3 gap-2 flex-1 min-w-[300px]">
+        <NumField
+          label="Min (cents)"
+          value={displayMin}
+          onChange={setMin}
+          disabled={!isEditable}
+        />
+        <NumField
+          label="Max (cents)"
+          value={displayMax}
+          onChange={setMax}
+          disabled={!isEditable}
+        />
+        <NumField
+          label="Monthly (cents)"
+          value={displayMo}
+          onChange={setMo}
+          disabled={!isEditable}
+        />
+      </div>
+      {isEditable && (
+        <Button size="sm" onClick={() => onSave(min, max, mo)}>
+          <Save className="h-4 w-4 me-1" /> Save
+        </Button>
+      )}
     </div>
   );
 };
