@@ -1319,27 +1319,43 @@ export const ServiceRequestWizard = () => {
             title: { en: "Integrations", ar: "التكاملات" },
             icon: Sparkles,
             fields: [
-              { id: "needsWhatsapp", label: { en: "WhatsApp integration?", ar: "تكامل مع واتساب؟" }, type: "select", options: [
-                { en: "Yes, WhatsApp Business API", ar: "نعم، WhatsApp Business API" },
-                { en: "Just notifications via WhatsApp", ar: "إشعارات عبر واتساب فقط" },
+              { id: "needsWhatsapp", label: { en: "WhatsApp / SMS integration?", ar: "تكامل واتساب / SMS؟" }, type: "select", options: [
+                { en: "Email notifications only", ar: "إشعارات بالإيميل فقط", minTier: "starter" },
+                { en: "Just notifications via WhatsApp", ar: "إشعارات عبر واتساب فقط", minTier: "growth" },
+                { en: "SMS notifications", ar: "إشعارات SMS", minTier: "growth" },
+                { en: "Yes, WhatsApp Business API", ar: "نعم، WhatsApp Business API", minTier: "growth" },
                 { en: "No", ar: "لا" },
               ], required: true },
               { id: "needsPayment", label: { en: "Payment gateway?", ar: "بوابة دفع؟" }, type: "select", options: [
-                { en: "Yes, online payment (Stripe/Paymob/Fawry)", ar: "نعم، دفع أونلاين (Stripe/Paymob/فوري)" },
-                { en: "Cash & manual only", ar: "كاش ويدوي فقط" },
+                { en: "Cash & manual only", ar: "كاش ويدوي فقط", minTier: "starter" },
+                { en: "Yes, online payment (Stripe/Paymob/Fawry)", ar: "نعم، دفع أونلاين (Stripe/Paymob/فوري)", minTier: "enterprise" },
                 { en: "No, not needed", ar: "لا، غير مطلوب" },
               ], required: true },
               { id: "needsExternalApi", label: { en: "External APIs?", ar: "ربط مع APIs خارجية؟" }, type: "select", options: [
-                { en: "Yes, I have specific APIs to integrate", ar: "نعم، لدي APIs محددة للتكامل" },
+                { en: "Yes, I have specific APIs to integrate", ar: "نعم، لدي APIs محددة للتكامل", minTier: "growth" },
+                { en: "ERP integrations (SAP, Oracle, Odoo…)", ar: "تكاملات ERP (SAP, Oracle, Odoo…)", minTier: "enterprise" },
                 { en: "Maybe later", ar: "ربما لاحقاً" },
                 { en: "No", ar: "لا" },
               ], required: true },
               { id: "externalApiDetails", label: { en: "Which APIs?", ar: "ما هي الـ APIs؟" }, type: "text", placeholder: { en: "e.g. Shipping, accounting software, ERP, Google Maps", ar: "مثلاً شحن، برنامج محاسبة، ERP، خرائط Google" }, required: false, showIf: { field: "needsExternalApi", equals: "Yes, I have specific APIs to integrate" } },
-              { id: "needsAuth", label: { en: "Authentication method", ar: "طريقة تسجيل الدخول" }, type: "select", options: [
-                { en: "Email + password", ar: "إيميل + كلمة سر" },
-                { en: "Google / Social login", ar: "Google / تسجيل اجتماعي" },
-                { en: "Phone OTP", ar: "OTP عبر الموبايل" },
-                { en: "All of the above", ar: "كل ما سبق" },
+              { id: "needsAuth", label: { en: "Authentication / security level", ar: "مستوى الأمان / تسجيل الدخول" }, type: "select", options: [
+                { en: "Basic auth (Email + password)", ar: "أمان أساسي (إيميل + كلمة سر)", minTier: "starter" },
+                { en: "Role-based security", ar: "أمان حسب الصلاحيات", minTier: "growth" },
+                { en: "Google / Social login", ar: "Google / تسجيل اجتماعي", minTier: "growth" },
+                { en: "Phone OTP / 2FA", ar: "OTP / مصادقة ثنائية", minTier: "growth" },
+                { en: "Advanced security + Audit logs", ar: "أمان متقدم + سجلات تدقيق", minTier: "enterprise" },
+                { en: "All of the above (Enterprise grade)", ar: "كل ما سبق (مستوى Enterprise)", minTier: "enterprise" },
+              ], required: true },
+            ],
+          },
+          {
+            title: { en: "Languages", ar: "اللغات" },
+            icon: Globe,
+            fields: [
+              { id: "languages", label: { en: "How many languages do you need?", ar: "كم لغة تحتاج؟" }, type: "select", options: [
+                { en: "One language", ar: "لغة واحدة", minTier: "starter" },
+                { en: "Two languages (e.g. Arabic + English)", ar: "لغتان (مثلاً عربي + إنجليزي)", minTier: "growth" },
+                { en: "Multi-language (3+)", ar: "متعدد اللغات (3+)", minTier: "enterprise" },
               ], required: true },
             ],
           },
