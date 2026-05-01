@@ -67,7 +67,7 @@ interface ServiceDef {
   usesPlanPricing?: boolean;
   // Optional DB pricing_plans.service_type filter so we pick the right Starter/Growth/Enterprise
   // (e.g. website vs web_app vs mobile_app — they all share the same tier codes).
-  planServiceType?: "website" | "web_app" | "mobile_app";
+  planServiceType?: "website" | "web_app" | "mobile_app" | "dashboard_erp";
 }
 
 const SERVICES: ServiceDef[] = [
