@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { X, Send, MessageCircle, Sparkles } from "lucide-react";
+import { MessengerIcon } from "@/components/icons/MessengerIcon";
 import { supabase } from "@/integrations/supabase/client";
 import {
   useGeoMarket,
@@ -681,7 +682,7 @@ export const WamdahAssistant = () => {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 bg-[#0084FF] text-white text-sm font-bold px-4 py-2.5 rounded-full shadow-card hover:scale-105 transition-transform"
                         >
-                          <MessageCircle className="h-4 w-4" />
+                          <MessengerIcon className="h-4 w-4 text-white" />
                           {isAr ? "كمّل على ماسنجر" : "Continue on Messenger"}
                         </a>
                       ) : (
