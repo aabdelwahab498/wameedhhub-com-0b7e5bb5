@@ -28,6 +28,21 @@ export const Services = () => {
       ],
       note: t("support.school.note"),
     },
+    {
+      title: t("support.courses.title"),
+      bg: "bg-pastel-peach",
+      check: "text-orange-700",
+      items: [
+        t("support.courses.f1"),
+        t("support.courses.f2"),
+        t("support.courses.f3"),
+        t("support.courses.f4"),
+        t("support.courses.f5"),
+        t("support.courses.f6"),
+        t("support.courses.f7"),
+      ],
+      note: t("support.courses.note"),
+    },
   ];
 
   return (
