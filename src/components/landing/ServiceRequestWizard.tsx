@@ -513,6 +513,15 @@ export const ServiceRequestWizard = () => {
     finalSvcs.forEach((s) => (tiers[s] = cfg.tier));
     setServiceTiers(tiers as Record<ServiceKey, PackageDef["key"]>);
 
+    // Required services from the bundle — locked, cannot be deselected.
+    const requiredParam = searchParams.get("required");
+    if (requiredParam) {
+      const reqKeys = requiredParam
+        .split(",")
+        .filter((k) => validKeys.includes(k as ServiceKey)) as ServiceKey[];
+      setRequiredServices(new Set(reqKeys));
+    }
+
     const ctx: typeof planContext = { code: cfg.code };
     const featuresParam = searchParams.get("features");
     if (featuresParam) ctx.enterpriseFeatureIds = featuresParam.split(",").filter(Boolean);
