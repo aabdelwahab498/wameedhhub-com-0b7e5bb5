@@ -1040,6 +1040,7 @@ export type Database = {
           name_ar: string
           name_en: string
           position: number
+          service_type: string
           tagline_ar: string | null
           tagline_en: string | null
           updated_at: string
@@ -1058,6 +1059,7 @@ export type Database = {
           name_ar: string
           name_en: string
           position?: number
+          service_type?: string
           tagline_ar?: string | null
           tagline_en?: string | null
           updated_at?: string
@@ -1076,6 +1078,7 @@ export type Database = {
           name_ar?: string
           name_en?: string
           position?: number
+          service_type?: string
           tagline_ar?: string | null
           tagline_en?: string | null
           updated_at?: string
