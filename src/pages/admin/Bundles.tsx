@@ -24,7 +24,8 @@ import { useBundlesData, getLink, getBundlePrice, type Bundle, type BundleServic
 import { usePricingData } from "@/hooks/use-pricing-data";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { Plus, Save, Trash2, Lock, Check, Plus as PlusIcon } from "lucide-react";
+import { Plus, Save, Trash2, Lock, Check, Plus as PlusIcon, Calculator } from "lucide-react";
+import { deriveRegionPrice } from "@/lib/region-pricing";
 
 const AdminBundles = () => {
   const { loading, bundles, services, links, prices, refresh } = useBundlesData(true);
