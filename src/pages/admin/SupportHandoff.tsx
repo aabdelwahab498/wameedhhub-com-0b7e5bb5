@@ -286,6 +286,101 @@ export default function SupportHandoffPage() {
                     </div>
                   )}
 
+                  {/* === Assignment block === */}
+                  <div className="rounded-xl border-2 border-primary/20 bg-primary/5 p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 text-sm font-bold text-primary">
+                        <UserCheck className="h-4 w-4" />
+                        {isAr ? "إسناد للفريق" : "Assign to team"}
+                      </div>
+                      {item.assigned_to && (
+                        <Badge variant="outline" className="bg-emerald-100 text-emerald-800 border-emerald-300">
+                          {isAr ? "مُسند إلى:" : "Assigned to:"} {memberLabel(item.assigned_to)}
+                        </Badge>
+                      )}
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-2">
+                      <select
+                        value={assignDraft[item.id]?.user_id ?? item.assigned_to ?? ""}
+                        onChange={(e) =>
+                          setAssignDraft({
+                            ...assignDraft,
+                            [item.id]: {
+                              user_id: e.target.value,
+                              channel: assignDraft[item.id]?.channel ?? (item.assigned_channel ?? (item.preferred_channel as Channel) ?? "whatsapp"),
+                              note: assignDraft[item.id]?.note ?? item.assignment_note ?? "",
+                            },
+                          })
+                        }
+                        className="text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
+                      >
+                        <option value="">{isAr ? "— اختر عضو الفريق —" : "— Select team member —"}</option>
+                        {team.map((m) => (
+                          <option key={m.user_id} value={m.user_id}>
+                            {m.full_name?.trim() || m.email}
+                          </option>
+                        ))}
+                      </select>
+
+                      <select
+                        value={assignDraft[item.id]?.channel ?? item.assigned_channel ?? item.preferred_channel ?? "whatsapp"}
+                        onChange={(e) =>
+                          setAssignDraft({
+                            ...assignDraft,
+                            [item.id]: {
+                              user_id: assignDraft[item.id]?.user_id ?? item.assigned_to ?? "",
+                              channel: e.target.value as Channel,
+                              note: assignDraft[item.id]?.note ?? item.assignment_note ?? "",
+                            },
+                          })
+                        }
+                        className="text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
+                      >
+                        <option value="whatsapp">📱 {isAr ? "ابعت رسالة واتساب" : "Send WhatsApp"}</option>
+                        <option value="phone">📞 {isAr ? "اتصال هاتفي" : "Phone call"}</option>
+                        <option value="email">✉️ {isAr ? "ابعت إيميل" : "Send email"}</option>
+                        <option value="messenger">💌 {isAr ? "ابعت ماسنجر" : "Send Messenger"}</option>
+                      </select>
+                    </div>
+
+                    <Textarea
+                      defaultValue={item.assignment_note ?? ""}
+                      placeholder={isAr ? "تعليمات للعضو (اختياري)…" : "Instructions for the member (optional)…"}
+                      rows={2}
+                      onChange={(e) =>
+                        setAssignDraft({
+                          ...assignDraft,
+                          [item.id]: {
+                            user_id: assignDraft[item.id]?.user_id ?? item.assigned_to ?? "",
+                            channel: assignDraft[item.id]?.channel ?? (item.assigned_channel ?? (item.preferred_channel as Channel) ?? "whatsapp"),
+                            note: e.target.value,
+                          },
+                        })
+                      }
+                    />
+
+                    <div className="flex flex-wrap gap-2">
+                      <Button size="sm" onClick={() => assignToMember(item.id)} disabled={savingId === item.id}>
+                        <UserCheck className="h-4 w-4 me-1" />
+                        {item.assigned_to
+                          ? (isAr ? "تحديث الإسناد" : "Update assignment")
+                          : (isAr ? "إسناد للعضو" : "Assign member")}
+                      </Button>
+                      {item.assigned_to && (
+                        <Button size="sm" variant="ghost" onClick={() => unassign(item.id)} disabled={savingId === item.id}>
+                          {isAr ? "إلغاء الإسناد" : "Unassign"}
+                        </Button>
+                      )}
+                    </div>
+
+                    {item.assigned_at && (
+                      <div className="text-[11px] text-muted-foreground">
+                        {isAr ? "تم الإسناد في" : "Assigned at"} {new Date(item.assigned_at).toLocaleString(isAr ? "ar-EG" : "en-US")}
+                      </div>
+                    )}
+                  </div>
+
                   <div className="space-y-2">
                     <label className="text-xs text-muted-foreground font-semibold">
                       {isAr ? "ملاحظات داخلية" : "Internal notes"}
