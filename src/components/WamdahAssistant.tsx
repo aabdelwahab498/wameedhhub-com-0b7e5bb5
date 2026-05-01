@@ -733,23 +733,53 @@ export const WamdahAssistant = () => {
                               maxLength={100}
                               className="w-full text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
                             />
-                            <div className="grid grid-cols-2 gap-2">
+                            <div className="flex gap-1.5">
+                              <select
+                                value={handoffForm.country_code}
+                                onChange={(e) => setHandoffForm((f) => ({ ...f, country_code: e.target.value }))}
+                                className="text-xs px-2 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary shrink-0 max-w-[110px]"
+                                aria-label={isAr ? "كود الدولة" : "Country code"}
+                              >
+                                {COUNTRY_CODES.map((c) => (
+                                  <option key={`p-${c.code}`} value={c.code}>
+                                    {c.flag} {c.code}
+                                  </option>
+                                ))}
+                              </select>
                               <input
                                 value={handoffForm.phone}
-                                onChange={(e) => setHandoffForm((f) => ({ ...f, phone: e.target.value }))}
-                                placeholder={isAr ? "📞 تليفون" : "📞 Phone"}
-                                maxLength={30}
+                                onChange={(e) => setHandoffForm((f) => ({ ...f, phone: e.target.value.replace(/[^\d\s]/g, "") }))}
+                                placeholder={isAr ? "📞 رقم التليفون" : "📞 Phone number"}
+                                maxLength={20}
                                 inputMode="tel"
-                                className="text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
+                                dir="ltr"
+                                className="flex-1 min-w-0 text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
                               />
+                            </div>
+                            <div className="flex gap-1.5">
+                              <select
+                                value={handoffForm.whatsapp_country_code}
+                                onChange={(e) => setHandoffForm((f) => ({ ...f, whatsapp_country_code: e.target.value }))}
+                                className="text-xs px-2 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary shrink-0 max-w-[110px]"
+                                aria-label={isAr ? "كود دولة الواتساب" : "WhatsApp country code"}
+                              >
+                                {COUNTRY_CODES.map((c) => (
+                                  <option key={`w-${c.code}`} value={c.code}>
+                                    {c.flag} {c.code}
+                                  </option>
+                                ))}
+                              </select>
                               <input
                                 value={handoffForm.whatsapp}
-                                onChange={(e) => setHandoffForm((f) => ({ ...f, whatsapp: e.target.value }))}
-                                placeholder={isAr ? "💬 واتساب" : "💬 WhatsApp"}
-                                maxLength={30}
+                                onChange={(e) => setHandoffForm((f) => ({ ...f, whatsapp: e.target.value.replace(/[^\d\s]/g, "") }))}
+                                placeholder={isAr ? "💬 رقم الواتساب" : "💬 WhatsApp number"}
+                                maxLength={20}
                                 inputMode="tel"
-                                className="text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
+                                dir="ltr"
+                                className="flex-1 min-w-0 text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
                               />
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
                               <input
                                 value={handoffForm.email}
                                 onChange={(e) => setHandoffForm((f) => ({ ...f, email: e.target.value }))}
