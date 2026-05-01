@@ -732,11 +732,72 @@ export const ServiceRequestWizard = () => {
             title: { en: "Project scope", ar: "نطاق المشروع" },
             icon: PackageIcon,
             fields: [
-              { id: "pages", label: { en: "Number of pages", ar: "عدد الصفحات" }, type: "number", placeholder: { en: "e.g. 5", ar: "مثلاً 5" }, required: true },
+              { id: "pages", label: { en: "Number of pages", ar: "عدد الصفحات" }, type: "select", options: [
+                { en: "1 - 5 pages", ar: "1 - 5 صفحات", minTier: "starter" },
+                { en: "5 - 10 pages", ar: "5 - 10 صفحات", minTier: "growth" },
+                { en: "10 - 20 pages", ar: "10 - 20 صفحة", minTier: "enterprise" },
+                { en: "20+ pages", ar: "أكثر من 20 صفحة", minTier: "enterprise" },
+              ], required: true },
               { id: "contentReady", label: { en: "Do you have content ready? (texts / images)", ar: "هل عندك محتوى جاهز؟ (نصوص / صور)" }, type: "select", options: [
                 { en: "Yes, fully ready", ar: "نعم، جاهز بالكامل" },
                 { en: "Partially ready", ar: "جزء منه جاهز" },
                 { en: "No, I need help", ar: "لا، محتاج مساعدة" },
+              ], required: true },
+            ],
+          },
+          {
+            title: { en: "Website features (plan-based)", ar: "ميزات الموقع (حسب الباقة)" },
+            icon: Sparkles,
+            fields: [
+              { id: "designLevel", label: { en: "Design level", ar: "مستوى التصميم" }, type: "select", options: [
+                { en: "Basic template design", ar: "تصميم قالب أساسي", minTier: "starter" },
+                { en: "Customized design", ar: "تصميم مخصص", minTier: "growth" },
+                { en: "Fully custom UI/UX", ar: "تصميم UI/UX مخصص بالكامل", minTier: "enterprise" },
+              ], required: true },
+              { id: "cmsLevel", label: { en: "Content Management (CMS)", ar: "نظام إدارة المحتوى (CMS)" }, type: "select", options: [
+                { en: "No CMS (static site)", ar: "بدون CMS (موقع ثابت)", minTier: "starter" },
+                { en: "Basic CMS (edit content)", ar: "CMS أساسي (تعديل المحتوى)", minTier: "growth" },
+                { en: "Advanced CMS (blog / dynamic sections)", ar: "CMS متقدم (مدونة / أقسام ديناميكية)", minTier: "growth" },
+                { en: "Headless / Custom CMS", ar: "Headless / CMS مخصص", minTier: "enterprise" },
+              ], required: true },
+              { id: "seoLevel", label: { en: "SEO level", ar: "مستوى SEO" }, type: "select", options: [
+                { en: "Basic SEO", ar: "SEO أساسي", minTier: "starter" },
+                { en: "On-page SEO optimization", ar: "تحسين SEO داخلي للصفحات", minTier: "growth" },
+                { en: "Advanced SEO (Schema / Performance / Structure)", ar: "SEO متقدم (Schema / أداء / هيكلة)", minTier: "enterprise" },
+              ], required: true },
+              { id: "performanceLevel", label: { en: "Performance level", ar: "مستوى الأداء" }, type: "select", options: [
+                { en: "Standard speed", ar: "سرعة عادية", minTier: "starter" },
+                { en: "Optimized performance", ar: "أداء محسّن", minTier: "growth" },
+                { en: "High performance + Core Web Vitals", ar: "أداء عالي + Core Web Vitals", minTier: "enterprise" },
+              ], required: true },
+              { id: "siteIntegrations", label: { en: "Integrations needed", ar: "التكاملات المطلوبة" }, type: "select", options: [
+                { en: "Social media links", ar: "روابط السوشيال ميديا", minTier: "starter" },
+                { en: "Contact forms", ar: "نماذج تواصل", minTier: "starter" },
+                { en: "Email integration", ar: "تكامل الإيميل", minTier: "starter" },
+                { en: "WhatsApp chat", ar: "دردشة واتساب", minTier: "growth" },
+                { en: "External APIs", ar: "ربط APIs خارجية", minTier: "growth" },
+                { en: "Payment gateway", ar: "بوابة دفع", minTier: "enterprise" },
+                { en: "CRM integration", ar: "تكامل مع CRM", minTier: "enterprise" },
+              ], required: true },
+              { id: "siteLanguages", label: { en: "Languages", ar: "اللغات" }, type: "select", options: [
+                { en: "Single language", ar: "لغة واحدة", minTier: "starter" },
+                { en: "Two languages", ar: "لغتان", minTier: "growth" },
+                { en: "Multi-language (3+)", ar: "متعدد اللغات (3+)", minTier: "enterprise" },
+              ], required: true },
+              { id: "blogLevel", label: { en: "Blog / content", ar: "المدونة / المحتوى" }, type: "select", options: [
+                { en: "No blog", ar: "بدون مدونة", minTier: "starter" },
+                { en: "Basic blog", ar: "مدونة أساسية", minTier: "growth" },
+                { en: "Advanced blog (categories / SEO structure)", ar: "مدونة متقدمة (تصنيفات / هيكل SEO)", minTier: "enterprise" },
+              ], required: true },
+              { id: "securityLevel", label: { en: "Security level", ar: "مستوى الأمان" }, type: "select", options: [
+                { en: "Basic security (SSL)", ar: "أمان أساسي (SSL)", minTier: "starter" },
+                { en: "Enhanced security", ar: "أمان معزّز", minTier: "growth" },
+                { en: "Advanced security (WAF / protection layers)", ar: "أمان متقدم (WAF / طبقات حماية)", minTier: "enterprise" },
+              ], required: true },
+              { id: "hostingLevel", label: { en: "Hosting & deployment", ar: "الاستضافة والنشر" }, type: "select", options: [
+                { en: "Basic deployment", ar: "نشر أساسي", minTier: "starter" },
+                { en: "Managed hosting support", ar: "دعم استضافة مُدارة", minTier: "growth" },
+                { en: "Scalable hosting / cloud setup", ar: "استضافة قابلة للتوسع / إعداد سحابي", minTier: "enterprise" },
               ], required: true },
             ],
           },
