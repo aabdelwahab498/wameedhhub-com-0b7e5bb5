@@ -2136,19 +2136,49 @@ export const ServiceRequestWizard = () => {
                             {tr(f.label)} {f.required && <span className="text-destructive">*</span>}
                           </Label>
                           {f.type === "select" ? (
-                            <select
-                              id={f.id}
-                              value={answers[f.id] || ""}
-                              onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
-                              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            >
-                              <option value="">{ui.selectOption}</option>
-                              {f.options?.map((o) => (
-                                <option key={o.en} value={o.en}>
-                                  {tr(o)}
-                                </option>
-                              ))}
-                            </select>
+                            <>
+                              <select
+                                id={f.id}
+                                value={answers[f.id] || ""}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  if (!val) { setAnswers({ ...answers, [f.id]: "" }); return; }
+                                  const opt = f.options?.find((o) => o.en === val);
+                                  // Block selection of locked options
+                                  if (supportsLocking && opt && !isOptionUnlocked(currentTier, opt.minTier)) {
+                                    toast.error(
+                                      isAr
+                                        ? `هذا الخيار متاح في باقة ${tr(PLAN_LABEL[opt.minTier!])}. ارجع وحدّث باقتك.`
+                                        : `This option is available in ${tr(PLAN_LABEL[opt.minTier!])}. Upgrade your plan to unlock.`,
+                                    );
+                                    return;
+                                  }
+                                  setAnswers({ ...answers, [f.id]: val });
+                                }}
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              >
+                                <option value="">{ui.selectOption}</option>
+                                {f.options?.map((o) => {
+                                  const locked = supportsLocking && !isOptionUnlocked(currentTier, o.minTier);
+                                  const lockSuffix = locked
+                                    ? ` 🔒 ${isAr ? `(متاح في ${tr(PLAN_LABEL[o.minTier!])})` : `(Available in ${tr(PLAN_LABEL[o.minTier!])})`}`
+                                    : "";
+                                  return (
+                                    <option key={o.en} value={o.en} disabled={locked}>
+                                      {tr(o)}{lockSuffix}
+                                    </option>
+                                  );
+                                })}
+                              </select>
+                              {supportsLocking && f.options?.some((o) => !isOptionUnlocked(currentTier, o.minTier)) && (
+                                <p className="text-[11px] text-foreground/55 flex items-center gap-1.5 mt-1">
+                                  <Lock className="h-3 w-3" />
+                                  {isAr
+                                    ? "بعض الاختيارات مقفلة — تحتاج باقة أعلى لتفعيلها."
+                                    : "Some options are locked — upgrade your plan to unlock them."}
+                                </p>
+                              )}
+                            </>
                           ) : f.type === "textarea" ? (
                             <Textarea
                               id={f.id}
