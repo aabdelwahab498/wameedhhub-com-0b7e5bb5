@@ -421,9 +421,13 @@ export const ServiceRequestWizard = () => {
   const dbMarketCodeMap: Record<MarketCode, string> = { egypt: "eg", gcc: "gcc", international: "intl" };
 
   // Returns the live local-currency setup amount for a plan in the active market, if known.
+  // Optional `serviceType` narrows the lookup to plans of that DB service_type
+  // (website / web_app / mobile_app) so Starter/Growth/Enterprise resolve to the right row.
   const livePlanSetup = React.useCallback(
-    (planCode: PlanCode): number | null => {
-      const plan = dbPlans.find((p) => p.code === planCode);
+    (planCode: PlanCode, serviceType?: "website" | "web_app" | "mobile_app"): number | null => {
+      const plan = dbPlans.find(
+        (p) => p.code === planCode && (!serviceType || (p.service_type ?? "website") === serviceType),
+      );
       const dbMarket = dbMarkets.find((m) => m.code === dbMarketCodeMap[market.code]);
       if (!plan || !dbMarket) return null;
       const price = findPrice(dbPrices, plan.id, dbMarket.id);
