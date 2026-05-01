@@ -42,7 +42,7 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 
-type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "mobileapp" | "dashboard" | "custom" | "courses";
+type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "mobileapp" | "custom" | "courses";
 type Lang = "en" | "ar";
 type TierKey = "basic" | "pro" | "premium";
 
