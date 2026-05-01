@@ -93,24 +93,22 @@ export default function SupportHandoffPage() {
   });
 
   return (
-    <AdminLayout>
+    <AdminLayout
+      title={isAr ? "🆘 طلبات خدمة العملاء" : "🆘 Customer Support Handoff"}
+      description={isAr
+        ? "العملاء اللي طلبوا التحويل لممثل خدمة عملاء بشري من خلال ومضة"
+        : "Clients requesting to speak with a human support agent via Wamdah"}
+      actions={
+        <Button variant="outline" size="sm" onClick={load} disabled={loading}>
+          {loading && <Loader2 className="h-4 w-4 me-1 animate-spin" />}
+          {isAr ? "تحديث" : "Refresh"}
+        </Button>
+      }
+    >
       <div className="space-y-6">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Headphones className="h-6 w-6 text-primary" />
-              {isAr ? "طلبات التحدّث مع خدمة العملاء" : "Customer Support Handoff"}
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              {isAr
-                ? "العملاء اللي طلبوا التحويل لممثل خدمة عملاء بشري من خلال ومضة"
-                : "Clients requesting to speak with a human support agent via Wamdah"}
-            </p>
-          </div>
-          <Button variant="outline" size="sm" onClick={load} disabled={loading}>
-            {loading && <Loader2 className="h-4 w-4 me-1 animate-spin" />}
-            {isAr ? "تحديث" : "Refresh"}
-          </Button>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Headphones className="h-4 w-4 text-primary" />
+          {isAr ? "كل طلب جديد بيظهر هنا فوراً مع تنبيه في الإشعارات." : "Every new request appears here instantly with a notification."}
         </div>
 
         <div className="flex flex-wrap gap-2">
