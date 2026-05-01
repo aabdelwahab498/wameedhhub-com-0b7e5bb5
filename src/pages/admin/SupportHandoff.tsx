@@ -54,6 +54,20 @@ export default function SupportHandoffPage() {
   const [filter, setFilter] = useState<Status | "all">("pending");
   const [savingId, setSavingId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState<Record<string, string>>({});
+  const [team, setTeam] = useState<TeamMember[]>([]);
+  const [assignDraft, setAssignDraft] = useState<Record<string, { user_id: string; channel: Channel; note: string }>>({});
+
+  const loadTeam = async () => {
+    const { data, error } = await supabase.rpc("admin_list_team_members");
+    if (error) return;
+    setTeam((data ?? []).map((m: any) => ({ user_id: m.user_id, email: m.email, full_name: m.full_name })));
+  };
+
+  const memberLabel = (id: string | null) => {
+    if (!id) return null;
+    const m = team.find((x) => x.user_id === id);
+    return m ? (m.full_name?.trim() || m.email) : (isAr ? "عضو محذوف" : "Removed member");
+  };
 
   const load = async () => {
     setLoading(true);
