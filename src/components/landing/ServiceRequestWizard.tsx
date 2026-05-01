@@ -266,15 +266,34 @@ function ColorPaletteField({ value, onChange, lang }: { value: string; onChange:
 }
 
 
+interface DynamicFieldOption {
+  en: string;
+  ar: string;
+  /** Minimum required plan (starter < growth < enterprise) to enable this option. */
+  minTier?: PlanCode;
+}
+
 interface DynamicField {
   id: string;
   label: { en: string; ar: string };
   type: "text" | "number" | "email" | "tel" | "select" | "textarea" | "colorPalette" | "notice";
   placeholder?: { en: string; ar: string };
-  options?: { en: string; ar: string }[];
+  options?: DynamicFieldOption[];
   required?: boolean;
   showIf?: { field: string; equals: string };
+  /** When set, this whole field requires the given plan tier to be enabled. */
+  minTier?: PlanCode;
 }
+
+// Plan tier ranking — used to determine which options/features are unlocked.
+const PLAN_RANK: Record<PlanCode, number> = { starter: 0, growth: 1, enterprise: 2 };
+const PLAN_LABEL: Record<PlanCode, { en: string; ar: string }> = {
+  starter: { en: "Starter", ar: "Starter" },
+  growth: { en: "Growth", ar: "Growth" },
+  enterprise: { en: "Enterprise", ar: "Enterprise" },
+};
+const isOptionUnlocked = (currentTier: PlanCode, minTier?: PlanCode) =>
+  !minTier || PLAN_RANK[currentTier] >= PLAN_RANK[minTier];
 
 interface FieldSection {
   title: { en: string; ar: string };
