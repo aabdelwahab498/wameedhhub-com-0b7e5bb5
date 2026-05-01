@@ -599,7 +599,17 @@ export const ServiceRequestWizard = () => {
 
   const toggleService = (key: ServiceKey) => {
     setSelectedServices((prev) => {
-      if (prev.includes(key)) return prev.filter((k) => k !== key);
+      if (prev.includes(key)) {
+        if (requiredServices.has(key)) {
+          toast.error(
+            isAr
+              ? "هذه الخدمة مضمنة في باقتك ولا يمكن إلغاؤها."
+              : "This service is included in your bundle and can't be removed.",
+          );
+          return prev;
+        }
+        return prev.filter((k) => k !== key);
+      }
       return [...prev, key];
     });
     setServiceTiers((prev) => (prev[key] ? prev : { ...prev, [key]: "pro" }));
