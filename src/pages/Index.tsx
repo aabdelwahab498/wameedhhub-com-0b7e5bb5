@@ -7,7 +7,6 @@ import { Testimonials } from "@/components/landing/Testimonials";
 import { AboutSection } from "@/components/landing/AboutSection";
 import { Philosophy } from "@/components/landing/Philosophy";
 import { Workshops } from "@/components/landing/Workshops";
-import { Pricing } from "@/components/landing/Pricing";
 import { BundlesSection } from "@/components/landing/BundlesSection";
 import { ContactSection } from "@/components/landing/ContactSection";
 import { ServiceRequestWizard } from "@/components/landing/ServiceRequestWizard";
@@ -30,7 +29,6 @@ const Index = () => {
         <AboutSection />
         <Philosophy />
         <Workshops />
-        <Pricing />
         <BundlesSection />
         <ServiceRequestWizard />
         <ContactSection />
