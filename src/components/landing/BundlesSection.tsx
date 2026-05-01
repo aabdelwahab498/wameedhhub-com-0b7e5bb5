@@ -152,6 +152,26 @@ export const BundlesSection = () => {
     if (stored) setStoredMarket(stored);
   };
 
+  // Adjusted prices for the active market — used by the upgrade dialog so its
+  // comparison reflects the same regional multipliers as the main cards.
+  const adjustedPrices = useMemo(() => {
+    if (!market) return prices;
+    return bundles
+      .map((b) => {
+        const d = derivePrice(b.id);
+        if (!d) return null;
+        return {
+          id: `derived-${b.id}-${market.id}`,
+          bundle_id: b.id,
+          market_id: market.id,
+          ...d,
+        };
+      })
+      .filter(Boolean) as typeof prices;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bundles, prices, markets, market?.id]);
+
+
 
   const handleServiceClick = (svc: BundleService) => {
     if (!activeBundle) return;
