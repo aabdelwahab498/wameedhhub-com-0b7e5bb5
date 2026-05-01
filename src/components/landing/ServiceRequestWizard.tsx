@@ -393,6 +393,8 @@ export const ServiceRequestWizard = () => {
   const [submitted, setSubmitted] = useState(false);
   // Sub-step within the "details" step: which selected service we're filling now (0-based)
   const [detailsSubIndex, setDetailsSubIndex] = useState(0);
+  // Services that came from a Bundle as "included" — user CANNOT deselect them.
+  const [requiredServices, setRequiredServices] = useState<Set<ServiceKey>>(new Set());
 
   // Pre-fill from URL params (e.g. arriving from Pricing or EnterpriseCalculator)
   const [searchParams] = useSearchParams();
@@ -511,6 +513,15 @@ export const ServiceRequestWizard = () => {
     finalSvcs.forEach((s) => (tiers[s] = cfg.tier));
     setServiceTiers(tiers as Record<ServiceKey, PackageDef["key"]>);
 
+    // Required services from the bundle — locked, cannot be deselected.
+    const requiredParam = searchParams.get("required");
+    if (requiredParam) {
+      const reqKeys = requiredParam
+        .split(",")
+        .filter((k) => validKeys.includes(k as ServiceKey)) as ServiceKey[];
+      setRequiredServices(new Set(reqKeys));
+    }
+
     const ctx: typeof planContext = { code: cfg.code };
     const featuresParam = searchParams.get("features");
     if (featuresParam) ctx.enterpriseFeatureIds = featuresParam.split(",").filter(Boolean);
@@ -588,7 +599,17 @@ export const ServiceRequestWizard = () => {
 
   const toggleService = (key: ServiceKey) => {
     setSelectedServices((prev) => {
-      if (prev.includes(key)) return prev.filter((k) => k !== key);
+      if (prev.includes(key)) {
+        if (requiredServices.has(key)) {
+          toast.error(
+            isAr
+              ? "هذه الخدمة مضمنة في باقتك ولا يمكن إلغاؤها."
+              : "This service is included in your bundle and can't be removed.",
+          );
+          return prev;
+        }
+        return prev.filter((k) => k !== key);
+      }
       return [...prev, key];
     });
     setServiceTiers((prev) => (prev[key] ? prev : { ...prev, [key]: "pro" }));
@@ -2186,6 +2207,7 @@ export const ServiceRequestWizard = () => {
                 {SERVICES.map((s) => {
                   const Icon = s.icon;
                   const active = selectedServices.includes(s.key);
+                  const isRequired = requiredServices.has(s.key);
                   const currentTier = tierOf(s.key);
                   const linePrice = localTierPrice(s, currentTier);
                   return (
@@ -2193,14 +2215,17 @@ export const ServiceRequestWizard = () => {
                       key={s.key}
                       className={`text-left rounded-2xl border p-4 transition-all ${
                         active
-                          ? "border-primary bg-primary/5 shadow-card"
+                          ? isRequired
+                            ? "border-primary bg-primary/10 shadow-card ring-1 ring-primary/30"
+                            : "border-primary bg-primary/5 shadow-card"
                           : "border-border bg-background hover:border-primary/50"
                       }`}
                     >
                       <button
                         type="button"
                         onClick={() => toggleService(s.key)}
-                        className="w-full text-left"
+                        className={`w-full text-left ${isRequired ? "cursor-not-allowed" : ""}`}
+                        aria-disabled={isRequired}
                       >
                         <div className="flex items-start gap-3">
                           <div
@@ -2211,7 +2236,15 @@ export const ServiceRequestWizard = () => {
                             <Icon className="h-5 w-5" />
                           </div>
                           <div className="flex-1">
-                            <div className="font-semibold">{tr(s.title)}</div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-semibold">{tr(s.title)}</span>
+                              {isRequired && (
+                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-primary bg-primary/15 rounded px-1.5 py-0.5">
+                                  <Lock className="h-3 w-3" />
+                                  {isAr ? "مضمن في الباقة" : "Included"}
+                                </span>
+                              )}
+                            </div>
                             <div className="text-sm text-foreground/60 mt-0.5">{tr(s.desc)}</div>
                             {!active && (
                               <div className="text-xs text-primary mt-2 font-medium">
@@ -2224,7 +2257,11 @@ export const ServiceRequestWizard = () => {
                               active ? "bg-primary border-primary" : "border-border"
                             }`}
                           >
-                            {active && <Check className="h-3.5 w-3.5 text-primary-foreground" />}
+                            {isRequired ? (
+                              <Lock className="h-3 w-3 text-primary-foreground" />
+                            ) : (
+                              active && <Check className="h-3.5 w-3.5 text-primary-foreground" />
+                            )}
                           </div>
                         </div>
                       </button>

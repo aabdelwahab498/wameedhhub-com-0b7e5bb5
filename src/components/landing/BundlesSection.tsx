@@ -225,12 +225,17 @@ export const BundlesSection = () => {
       new Set(allCodes.map((c) => SERVICE_CODE_TO_WIZARD[c]).filter(Boolean)),
     );
 
+    const requiredWizardKeys = Array.from(
+      new Set(includedSvcCodes.map((c) => SERVICE_CODE_TO_WIZARD[c]).filter(Boolean)),
+    );
+
     const params = new URLSearchParams({
       plan: planCode,
       market: marketCode,
       bundle: activeBundle.code,
     });
     if (wizardKeys.length) params.set("services", wizardKeys.join(","));
+    if (requiredWizardKeys.length) params.set("required", requiredWizardKeys.join(","));
     navigate(`/request?${params.toString()}`);
   };
 
