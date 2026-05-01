@@ -42,7 +42,7 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 
-type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "mobileapp" | "dashboard" | "custom" | "courses";
+type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "mobileapp" | "custom" | "courses";
 type Lang = "en" | "ar";
 type TierKey = "basic" | "pro" | "premium";
 
@@ -114,20 +114,13 @@ const SERVICES: ServiceDef[] = [
     planServiceType: "mobile_app",
   },
   {
-    key: "dashboard",
-    title: { en: "Dashboard / ERP System", ar: "نظام داشبورد / ERP" },
-    desc: { en: "Internal dashboards & ERP systems for HR, sales & finance.", ar: "لوحات تحكم داخلية وأنظمة ERP لإدارة الموارد والمبيعات والمالية." },
-    icon: LayoutDashboard,
+    key: "custom",
+    title: { en: "Custom Systems / Dashboard / ERP", ar: "أنظمة مخصصة / داشبورد / ERP" },
+    desc: { en: "Internal dashboards, ERP & tailored tools for HR, sales & finance.", ar: "لوحات تحكم داخلية وأنظمة ERP وأدوات مخصصة لإدارة الموارد والمبيعات والمالية." },
+    icon: Cog,
     basePrice: 1500,
     usesPlanPricing: true,
     planServiceType: "dashboard_erp",
-  },
-  {
-    key: "custom",
-    title: { en: "Custom Systems", ar: "أنظمة مخصصة" },
-    desc: { en: "Tailored internal tools, dashboards & automations.", ar: "أدوات داخلية ولوحات تحكم وأتمتة على مقاسك." },
-    icon: Cog,
-    basePrice: 1200,
   },
   {
     key: "courses",
