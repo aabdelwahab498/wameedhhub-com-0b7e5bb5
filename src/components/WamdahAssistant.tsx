@@ -289,6 +289,14 @@ export const WamdahAssistant = () => {
   const [messengerUrl, setMessengerUrl] = useState<string>("");
   const [handoffSent, setHandoffSent] = useState<Record<number, boolean>>({});
   const [handoffSending, setHandoffSending] = useState(false);
+  const [handoffForm, setHandoffForm] = useState({
+    name: "",
+    phone: "",
+    whatsapp: "",
+    email: "",
+    messenger: "",
+    preferred_channel: "whatsapp" as "phone" | "whatsapp" | "email" | "messenger",
+  });
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const isAr = lang === "ar";
@@ -469,11 +477,22 @@ export const WamdahAssistant = () => {
 
   const submitHandoff = async (msgIndex: number) => {
     if (handoffSending) return;
+    // Require at least one contact channel
+    const hasContact = !!(handoffForm.phone || handoffForm.whatsapp || handoffForm.email || handoffForm.messenger);
+    if (!hasContact) {
+      setMessages((m) => [...m, { from: "wamdah", text: isAr ? "محتاج وسيلة تواصل واحدة على الأقل (تليفون / واتساب / إيميل / ماسنجر) 🙏" : "Please provide at least one contact (phone / WhatsApp / email / messenger) 🙏" }]);
+      return;
+    }
     setHandoffSending(true);
-    // Pull last user messages as context
     const userMsgs = messages.filter((m) => m.from === "user").map((m) => m.text);
     const contextMessage = userMsgs.slice(-5).join(" | ");
     const { error } = await supabase.from("support_handoff_requests").insert({
+      name: handoffForm.name || null,
+      phone: handoffForm.phone || null,
+      whatsapp: handoffForm.whatsapp || null,
+      email: handoffForm.email || null,
+      messenger: handoffForm.messenger || null,
+      preferred_channel: handoffForm.preferred_channel,
       business_type: businessType || null,
       market,
       lang: isAr ? "ar" : "en",
@@ -661,15 +680,81 @@ export const WamdahAssistant = () => {
                             ✅ {isAr ? "تم تسجيل طلبك" : "Request registered"}
                           </div>
                         ) : (
-                          <button
-                            onClick={() => submitHandoff(i)}
-                            disabled={handoffSending}
-                            className="w-full inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground text-sm font-bold px-4 py-2.5 rounded-full shadow-card hover:scale-[1.02] transition-transform disabled:opacity-50"
-                          >
-                            {handoffSending
-                              ? (isAr ? "جاري الإرسال…" : "Sending…")
-                              : (isAr ? "نعم، حوّلني لخدمة العملاء 🙋" : "Yes, connect me to support 🙋")}
-                          </button>
+                          <div className="space-y-2">
+                            <input
+                              value={handoffForm.name}
+                              onChange={(e) => setHandoffForm((f) => ({ ...f, name: e.target.value }))}
+                              placeholder={isAr ? "الاسم (اختياري)" : "Name (optional)"}
+                              maxLength={100}
+                              className="w-full text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
+                            />
+                            <div className="grid grid-cols-2 gap-2">
+                              <input
+                                value={handoffForm.phone}
+                                onChange={(e) => setHandoffForm((f) => ({ ...f, phone: e.target.value }))}
+                                placeholder={isAr ? "📞 تليفون" : "📞 Phone"}
+                                maxLength={30}
+                                inputMode="tel"
+                                className="text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
+                              />
+                              <input
+                                value={handoffForm.whatsapp}
+                                onChange={(e) => setHandoffForm((f) => ({ ...f, whatsapp: e.target.value }))}
+                                placeholder={isAr ? "💬 واتساب" : "💬 WhatsApp"}
+                                maxLength={30}
+                                inputMode="tel"
+                                className="text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
+                              />
+                              <input
+                                value={handoffForm.email}
+                                onChange={(e) => setHandoffForm((f) => ({ ...f, email: e.target.value }))}
+                                placeholder={isAr ? "✉️ إيميل" : "✉️ Email"}
+                                maxLength={150}
+                                inputMode="email"
+                                className="text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
+                              />
+                              <input
+                                value={handoffForm.messenger}
+                                onChange={(e) => setHandoffForm((f) => ({ ...f, messenger: e.target.value }))}
+                                placeholder={isAr ? "💌 ماسنجر" : "💌 Messenger"}
+                                maxLength={100}
+                                className="text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
+                              />
+                            </div>
+                            <div>
+                              <div className="text-[10px] text-muted-foreground mb-1 px-1">
+                                {isAr ? "وسيلة التواصل المفضّلة:" : "Preferred contact channel:"}
+                              </div>
+                              <div className="flex flex-wrap gap-1.5">
+                                {(["whatsapp", "phone", "email", "messenger"] as const).map((ch) => (
+                                  <button
+                                    key={ch}
+                                    type="button"
+                                    onClick={() => setHandoffForm((f) => ({ ...f, preferred_channel: ch }))}
+                                    className={`text-[11px] px-2.5 py-1 rounded-full border transition ${
+                                      handoffForm.preferred_channel === ch
+                                        ? "bg-primary text-primary-foreground border-primary"
+                                        : "bg-background text-muted-foreground border-border hover:border-primary/50"
+                                    }`}
+                                  >
+                                    {ch === "whatsapp" && (isAr ? "واتساب" : "WhatsApp")}
+                                    {ch === "phone" && (isAr ? "تليفون" : "Phone")}
+                                    {ch === "email" && (isAr ? "إيميل" : "Email")}
+                                    {ch === "messenger" && (isAr ? "ماسنجر" : "Messenger")}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <button
+                              onClick={() => submitHandoff(i)}
+                              disabled={handoffSending}
+                              className="w-full inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground text-sm font-bold px-4 py-2.5 rounded-full shadow-card hover:scale-[1.02] transition-transform disabled:opacity-50"
+                            >
+                              {handoffSending
+                                ? (isAr ? "جاري الإرسال…" : "Sending…")
+                                : (isAr ? "نعم، حوّلني لخدمة العملاء 🙋" : "Yes, connect me to support 🙋")}
+                            </button>
+                          </div>
                         )}
                       </div>
                     </div>

@@ -17,6 +17,8 @@ interface HandoffRequest {
   email: string | null;
   phone: string | null;
   whatsapp: string | null;
+  messenger: string | null;
+  preferred_channel: string | null;
   business_type: string | null;
   market: string | null;
   lang: string | null;
@@ -187,6 +189,22 @@ export default function SupportHandoffPage() {
                       <a href={`mailto:${item.email}`} className="flex items-center gap-2 text-foreground/80 hover:underline">
                         <Mail className="h-4 w-4" /> {item.email}
                       </a>
+                    )}
+                    {item.messenger && (
+                      <a
+                        href={item.messenger.startsWith("http") ? item.messenger : `https://m.me/${item.messenger}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex items-center gap-2 text-blue-600 hover:underline"
+                      >
+                        <MessageCircle className="h-4 w-4" /> Messenger: {item.messenger}
+                      </a>
+                    )}
+                    {item.preferred_channel && (
+                      <div className="text-foreground/80">
+                        <span className="text-muted-foreground">{isAr ? "الوسيلة المفضلة:" : "Preferred:"}</span>{" "}
+                        <span className="font-semibold text-primary">{item.preferred_channel}</span>
+                      </div>
                     )}
                     {item.business_type && (
                       <div className="text-foreground/80">
