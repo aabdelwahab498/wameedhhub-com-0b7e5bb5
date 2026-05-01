@@ -289,6 +289,14 @@ export const WamdahAssistant = () => {
   const [messengerUrl, setMessengerUrl] = useState<string>("");
   const [handoffSent, setHandoffSent] = useState<Record<number, boolean>>({});
   const [handoffSending, setHandoffSending] = useState(false);
+  const [handoffForm, setHandoffForm] = useState({
+    name: "",
+    phone: "",
+    whatsapp: "",
+    email: "",
+    messenger: "",
+    preferred_channel: "whatsapp" as "phone" | "whatsapp" | "email" | "messenger",
+  });
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const isAr = lang === "ar";
