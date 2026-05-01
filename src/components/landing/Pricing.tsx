@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import { Check, Sparkles, Globe, X, Star } from "lucide-react";
+import { Check, Sparkles, Globe, X, Star, Globe2, LayoutDashboard, Smartphone } from "lucide-react";
 import { usePricingData, findPrice, planFeatures } from "@/hooks/use-pricing-data";
 import { EnterpriseCalculator } from "./EnterpriseCalculator";
 import {
