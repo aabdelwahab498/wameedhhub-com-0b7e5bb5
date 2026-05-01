@@ -8,7 +8,7 @@ import { AboutSection } from "@/components/landing/AboutSection";
 import { Philosophy } from "@/components/landing/Philosophy";
 import { Workshops } from "@/components/landing/Workshops";
 import { BundlesSection } from "@/components/landing/BundlesSection";
-import { ContactSection } from "@/components/landing/ContactSection";
+
 import { ServiceRequestWizard } from "@/components/landing/ServiceRequestWizard";
 import { FollowJourney } from "@/components/landing/FollowJourney";
 import { FinalCTA } from "@/components/landing/FinalCTA";
@@ -31,7 +31,7 @@ const Index = () => {
         <Workshops />
         <BundlesSection />
         <ServiceRequestWizard />
-        <ContactSection />
+        
         <FollowJourney />
         <FinalCTA />
       </main>
