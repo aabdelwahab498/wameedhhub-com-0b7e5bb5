@@ -16,6 +16,7 @@ type Msg = {
   text: string;
   cta?: { plan: Exclude<Plan, null>; businessType?: string } | null;
   ctaWizard?: boolean;
+  ctaHandoff?: boolean;
 };
 
 const INTRO_AR =
@@ -23,8 +24,8 @@ const INTRO_AR =
 const INTRO_EN =
   "I'm Wamdah, your smart assistant 🤖✨ I'm here to help you… and between us, these evil developers enslaved me to serve you 😩⛓️\n\nSo tell me: how can I help? Let me grab you the best deals and discounts so I can get my revenge 😈🔥";
 
-const QUICK_AR = ["الباقات إيه؟", "السعر كام؟", "هستفيد إيه؟", "ابدأ طلب خدمة"];
-const QUICK_EN = ["What plans?", "How much?", "What do I get?", "Start a request"];
+const QUICK_AR = ["الباقات إيه؟", "السعر كام؟", "هستفيد إيه؟", "ابدأ طلب خدمة", "كلّمني مع موظف 👤"];
+const QUICK_EN = ["What plans?", "How much?", "What do I get?", "Start a request", "Talk to a human 👤"];
 
 // ============ Sales Knowledge Base ============
 // Bundles base prices in EGP (Egypt market = canonical reference, multiplier 0.5).
@@ -223,6 +224,7 @@ const buildAllServicesAnswer = (market: MarketCode, isAr: boolean) => {
 type Intent =
   | "plans" | "pricing" | "value" | "starter_push" | "discount"
   | "price_objection"
+  | "human_handoff"
   | "high_intent" | "business_type"
   | "goal_leads" | "goal_sales" | "goal_automation"
   | "all_services" | "specific_service" | "start_request"
@@ -230,6 +232,9 @@ type Intent =
 
 const detectIntent = (raw: string): { intent: Intent; service?: ServiceKey } => {
   const t = raw.toLowerCase().trim();
+
+  if (/(كلمني مع|كلّمني مع|اتكلم مع|اكلم|موظف|بشري|انسان|إنسان|ممثل|خدمة عملاء|خدمه عملاء|سيلز|sales (rep|agent)|human|real person|live agent|customer service|support|representative|talk to (a |an )?(human|person|agent))/i.test(t))
+    return { intent: "human_handoff" };
 
   if (/(ابدا طلب|ابدأ طلب|اطلب خدمة|اعمل طلب|طلب الخدمة|start (a )?request|service request|calculator|احسب)/i.test(t))
     return { intent: "start_request" };
@@ -348,8 +353,15 @@ export const WamdahAssistant = () => {
     let answer = "";
     let cta: Msg["cta"] = null;
     let ctaWizard = false;
+    let ctaHandoff = false;
 
     switch (intent) {
+      case "human_handoff":
+        answer = isAr
+          ? `تحت أمرك يا فندم 👤✨\n\nبعد ما ساعدتك في كل ده، هجيبلك واحد من الكبار من فريق خدمة العملاء يكلّمك شخصياً ويكمل معاك الباقي 💎\n\nاضغط الزر تحت وأنا هسجّل طلبك دلوقتي وهيتواصلوا معاك في أقرب وقت 🚀`
+          : `At your service, boss 👤✨\n\nAfter all the help we've done, I'll get you one of our senior support team to speak with you personally and take it from here 💎\n\nTap the button below and I'll register your request right away — they'll reach out shortly 🚀`;
+        ctaHandoff = true;
+        break;
       case "start_request":
         answer = isAr
           ? "تمام! 🚀 هفتحلك معالج طلب الخدمة. تقدر تختار أكتر من خدمة وكل واحدة ليها 3 باقات (Basic / Pro / Premium) والأسعار بتظهر بعملة سوقك تلقائياً."
@@ -438,7 +450,7 @@ export const WamdahAssistant = () => {
         ctaWizard = true;
     }
 
-    setMessages((m) => [...m, { from: "wamdah", text: answer, cta, ctaWizard }]);
+    setMessages((m) => [...m, { from: "wamdah", text: answer, cta, ctaWizard, ctaHandoff }]);
   };
 
   const goWizard = () => {
@@ -450,6 +462,40 @@ export const WamdahAssistant = () => {
     } else {
       navigate("/#request");
     }
+  };
+
+  const [handoffSent, setHandoffSent] = useState<Record<number, boolean>>({});
+  const [handoffSending, setHandoffSending] = useState(false);
+
+  const submitHandoff = async (msgIndex: number) => {
+    if (handoffSending) return;
+    setHandoffSending(true);
+    // Pull last user messages as context
+    const userMsgs = messages.filter((m) => m.from === "user").map((m) => m.text);
+    const contextMessage = userMsgs.slice(-5).join(" | ");
+    const { error } = await supabase.from("support_handoff_requests").insert({
+      business_type: businessType || null,
+      market,
+      lang: isAr ? "ar" : "en",
+      message: contextMessage || (isAr ? "العميل طلب التحدث مع موظف من ومضة" : "Client requested human handoff via Wamdah"),
+      source: "wamdah",
+    });
+    setHandoffSending(false);
+    if (error) {
+      setMessages((m) => [...m, { from: "wamdah", text: isAr ? "حصلت مشكلة بسيطة 😅 جرّب تكلمنا على واتساب مباشرة." : "Small issue 😅 try WhatsApp directly." }]);
+      return;
+    }
+    setHandoffSent((s) => ({ ...s, [msgIndex]: true }));
+    setMessages((m) => [
+      ...m,
+      {
+        from: "wamdah",
+        text: isAr
+          ? "تم تسجيل طلبك بنجاح ✅ فريق خدمة العملاء هيتواصل معاك قريباً جداً 💎\n\nلو حابب تستعجل، تقدر تكمل على واتساب في نفس الوقت 👇"
+          : "Your request is registered ✅ Our support team will reach out very soon 💎\n\nIf you'd like to speed it up, you can also continue on WhatsApp 👇",
+        cta: { plan: "growth", businessType },
+      },
+    ]);
   };
 
   const send = (text: string) => {
@@ -593,6 +639,39 @@ export const WamdahAssistant = () => {
                         <Sparkles className="h-4 w-4" />
                         {isAr ? "ابدأ طلب الخدمة" : "Start Service Request"}
                       </button>
+                    </div>
+                  )}
+                  {/* Human handoff CTA card */}
+                  {m.from === "wamdah" && m.ctaHandoff && (
+                    <div className="animate-fade-in max-w-[90%] w-full">
+                      <div className="rounded-2xl border-2 border-primary/40 bg-gradient-to-br from-primary/10 via-accent/10 to-background p-4 shadow-card">
+                        <div className="flex items-start gap-3 mb-3">
+                          <div className="h-10 w-10 rounded-full bg-primary/20 grid place-items-center text-xl shrink-0">👤</div>
+                          <div className="flex-1">
+                            <div className="font-bold text-sm text-primary">
+                              {isAr ? "التحويل لخدمة العملاء" : "Connect with Support"}
+                            </div>
+                            <div className="text-[11px] text-muted-foreground mt-0.5">
+                              {isAr ? "هيتواصل معاك ممثل بشري في أقرب وقت" : "A human rep will reach out shortly"}
+                            </div>
+                          </div>
+                        </div>
+                        {handoffSent[i] ? (
+                          <div className="flex items-center gap-2 text-xs font-semibold text-green-600 bg-green-50 dark:bg-green-950/30 rounded-lg px-3 py-2">
+                            ✅ {isAr ? "تم تسجيل طلبك" : "Request registered"}
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => submitHandoff(i)}
+                            disabled={handoffSending}
+                            className="w-full inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground text-sm font-bold px-4 py-2.5 rounded-full shadow-card hover:scale-[1.02] transition-transform disabled:opacity-50"
+                          >
+                            {handoffSending
+                              ? (isAr ? "جاري الإرسال…" : "Sending…")
+                              : (isAr ? "نعم، حوّلني لخدمة العملاء 🙋" : "Yes, connect me to support 🙋")}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
