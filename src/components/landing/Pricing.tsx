@@ -33,6 +33,7 @@ export const Pricing = () => {
   const { loading: pricingLoading, markets, plans, prices, features } = usePricingData();
   const [marketId, setMarketId] = useState<string>("");
   const [billing, setBilling] = useState<Billing>("monthly");
+  const [serviceType, setServiceType] = useState<"website" | "web_app" | "mobile_app">("website");
   const [calcOpen, setCalcOpen] = useState(false);
   const geo = useGeoMarket();
 
