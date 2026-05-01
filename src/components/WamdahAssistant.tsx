@@ -477,11 +477,22 @@ export const WamdahAssistant = () => {
 
   const submitHandoff = async (msgIndex: number) => {
     if (handoffSending) return;
+    // Require at least one contact channel
+    const hasContact = !!(handoffForm.phone || handoffForm.whatsapp || handoffForm.email || handoffForm.messenger);
+    if (!hasContact) {
+      setMessages((m) => [...m, { from: "wamdah", text: isAr ? "محتاج وسيلة تواصل واحدة على الأقل (تليفون / واتساب / إيميل / ماسنجر) 🙏" : "Please provide at least one contact (phone / WhatsApp / email / messenger) 🙏" }]);
+      return;
+    }
     setHandoffSending(true);
-    // Pull last user messages as context
     const userMsgs = messages.filter((m) => m.from === "user").map((m) => m.text);
     const contextMessage = userMsgs.slice(-5).join(" | ");
     const { error } = await supabase.from("support_handoff_requests").insert({
+      name: handoffForm.name || null,
+      phone: handoffForm.phone || null,
+      whatsapp: handoffForm.whatsapp || null,
+      email: handoffForm.email || null,
+      messenger: handoffForm.messenger || null,
+      preferred_channel: handoffForm.preferred_channel,
       business_type: businessType || null,
       market,
       lang: isAr ? "ar" : "en",
