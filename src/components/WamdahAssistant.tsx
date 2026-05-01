@@ -353,8 +353,15 @@ export const WamdahAssistant = () => {
     let answer = "";
     let cta: Msg["cta"] = null;
     let ctaWizard = false;
+    let ctaHandoff = false;
 
     switch (intent) {
+      case "human_handoff":
+        answer = isAr
+          ? `تحت أمرك يا فندم 👤✨\n\nبعد ما ساعدتك في كل ده، هجيبلك واحد من الكبار من فريق خدمة العملاء يكلّمك شخصياً ويكمل معاك الباقي 💎\n\nاضغط الزر تحت وأنا هسجّل طلبك دلوقتي وهيتواصلوا معاك في أقرب وقت 🚀`
+          : `At your service, boss 👤✨\n\nAfter all the help we've done, I'll get you one of our senior support team to speak with you personally and take it from here 💎\n\nTap the button below and I'll register your request right away — they'll reach out shortly 🚀`;
+        ctaHandoff = true;
+        break;
       case "start_request":
         answer = isAr
           ? "تمام! 🚀 هفتحلك معالج طلب الخدمة. تقدر تختار أكتر من خدمة وكل واحدة ليها 3 باقات (Basic / Pro / Premium) والأسعار بتظهر بعملة سوقك تلقائياً."
