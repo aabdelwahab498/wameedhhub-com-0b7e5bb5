@@ -44,7 +44,7 @@ const en: Dict = {
   "support.courses.f5": "Kids Stories Publishing (AI)",
   "support.courses.f6": "Marketing",
   "support.courses.f7": "Time Management",
-  "support.courses.note": "Want to learn and take control? Check out our courses.",
+  "support.courses.note": "Invest in yourself — master in-demand skills with hands-on courses designed to launch real careers and real income.",
   "support.school.title": "School",
   "support.school.f1": "Learning",
   "support.school.f2": "Consulting",
