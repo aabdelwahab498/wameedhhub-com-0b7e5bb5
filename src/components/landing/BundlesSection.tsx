@@ -43,6 +43,9 @@ const MARKET_CODE_MAP: Record<MarketCode, string> = {
   international: "intl",
 };
 
+// Service codes considered "core systems" — user picks ONE in Growth (and a base in Enterprise).
+const SYSTEM_CODES = new Set(["mobile_app", "web_app", "erp"]);
+
 export const BundlesSection = () => {
   const { lang } = useI18n();
   const isAr = lang === "ar";
