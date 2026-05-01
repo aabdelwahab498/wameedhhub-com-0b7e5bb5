@@ -1701,7 +1701,11 @@ export type Database = {
       }
       support_handoff_requests: {
         Row: {
+          assigned_at: string | null
+          assigned_by: string | null
+          assigned_channel: string | null
           assigned_to: string | null
+          assignment_note: string | null
           business_type: string | null
           contacted_at: string | null
           created_at: string
@@ -1721,7 +1725,11 @@ export type Database = {
           whatsapp: string | null
         }
         Insert: {
+          assigned_at?: string | null
+          assigned_by?: string | null
+          assigned_channel?: string | null
           assigned_to?: string | null
+          assignment_note?: string | null
           business_type?: string | null
           contacted_at?: string | null
           created_at?: string
@@ -1741,7 +1749,11 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
+          assigned_at?: string | null
+          assigned_by?: string | null
+          assigned_channel?: string | null
           assigned_to?: string | null
+          assignment_note?: string | null
           business_type?: string | null
           contacted_at?: string | null
           created_at?: string
