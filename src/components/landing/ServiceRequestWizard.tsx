@@ -40,6 +40,8 @@ import {
   Gift,
   Briefcase,
   LayoutDashboard,
+  Lock,
+  ArrowUpCircle,
 } from "lucide-react";
 
 type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "mobileapp" | "custom" | "courses";
@@ -266,15 +268,34 @@ function ColorPaletteField({ value, onChange, lang }: { value: string; onChange:
 }
 
 
+interface DynamicFieldOption {
+  en: string;
+  ar: string;
+  /** Minimum required plan (starter < growth < enterprise) to enable this option. */
+  minTier?: PlanCode;
+}
+
 interface DynamicField {
   id: string;
   label: { en: string; ar: string };
   type: "text" | "number" | "email" | "tel" | "select" | "textarea" | "colorPalette" | "notice";
   placeholder?: { en: string; ar: string };
-  options?: { en: string; ar: string }[];
+  options?: DynamicFieldOption[];
   required?: boolean;
   showIf?: { field: string; equals: string };
+  /** When set, this whole field requires the given plan tier to be enabled. */
+  minTier?: PlanCode;
 }
+
+// Plan tier ranking — used to determine which options/features are unlocked.
+const PLAN_RANK: Record<PlanCode, number> = { starter: 0, growth: 1, enterprise: 2 };
+const PLAN_LABEL: Record<PlanCode, { en: string; ar: string }> = {
+  starter: { en: "Starter", ar: "Starter" },
+  growth: { en: "Growth", ar: "Growth" },
+  enterprise: { en: "Enterprise", ar: "Enterprise" },
+};
+const isOptionUnlocked = (currentTier: PlanCode, minTier?: PlanCode) =>
+  !minTier || PLAN_RANK[currentTier] >= PLAN_RANK[minTier];
 
 interface FieldSection {
   title: { en: string; ar: string };
@@ -1197,15 +1218,18 @@ export const ServiceRequestWizard = () => {
             icon: Cog,
             fields: [
               { id: "systemType", label: { en: "What type of system do you need?", ar: "ما نوع النظام الذي تحتاجه؟" }, type: "select", options: [
-                { en: "CRM (Customer Relationship Management)", ar: "CRM - إدارة علاقات العملاء" },
-                { en: "ERP (Enterprise Resource Planning)", ar: "ERP - تخطيط موارد المؤسسة" },
-                { en: "Dashboard / Internal Admin Panel", ar: "لوحة تحكم / Dashboard داخلية" },
-                { en: "Booking / Reservation System", ar: "نظام حجوزات" },
-                { en: "Inventory / Warehouse Management", ar: "نظام مخزون / مستودعات" },
-                { en: "POS (Point of Sale)", ar: "نظام نقاط بيع POS" },
-                { en: "HR / Employees Management", ar: "نظام موارد بشرية / موظفين" },
-                { en: "Marketplace / Multi-vendor Platform", ar: "منصة Marketplace متعددة البائعين" },
-                { en: "Custom System (other)", ar: "نظام مخصص (آخر)" },
+                { en: "Dashboard / Internal Admin Panel", ar: "لوحة تحكم / Dashboard داخلية", minTier: "starter" },
+                { en: "Booking / Reservation System", ar: "نظام حجوزات", minTier: "starter" },
+                { en: "POS (Point of Sale)", ar: "نظام نقاط بيع POS", minTier: "starter" },
+                { en: "CRM (Customer Relationship Management)", ar: "CRM - إدارة علاقات العملاء", minTier: "growth" },
+                { en: "Inventory / Warehouse Management", ar: "نظام مخزون / مستودعات", minTier: "growth" },
+                { en: "HR / Employees Management", ar: "نظام موارد بشرية / موظفين", minTier: "growth" },
+                { en: "Website + Dashboard", ar: "موقع + لوحة تحكم", minTier: "growth" },
+                { en: "ERP (Enterprise Resource Planning)", ar: "ERP - تخطيط موارد المؤسسة", minTier: "enterprise" },
+                { en: "Marketplace / Multi-vendor Platform", ar: "منصة Marketplace متعددة البائعين", minTier: "enterprise" },
+                { en: "Mobile App System", ar: "نظام بتطبيق موبايل", minTier: "enterprise" },
+                { en: "Multi-system (Web + Mobile + ERP)", ar: "أنظمة متعددة (ويب + موبايل + ERP)", minTier: "enterprise" },
+                { en: "Custom System (other)", ar: "نظام مخصص (آخر)", minTier: "enterprise" },
               ], required: true },
               { id: "systemTypeOther", label: { en: "Tell us more about it", ar: "أخبرنا أكثر عنه" }, type: "text", placeholder: { en: "Describe your custom system…", ar: "اشرح نظامك المخصص…" }, required: false, showIf: { field: "systemType", equals: "Custom System (other)" } },
             ],
@@ -1215,13 +1239,16 @@ export const ServiceRequestWizard = () => {
             icon: Target,
             fields: [
               { id: "mainGoal", label: { en: "What's the primary goal of this system?", ar: "ما الهدف الأساسي من هذا النظام؟" }, type: "select", options: [
-                { en: "Manage customers & sales", ar: "إدارة العملاء والمبيعات" },
-                { en: "Manage inventory & products", ar: "إدارة المخزون والمنتجات" },
-                { en: "Manage employees & tasks", ar: "إدارة الموظفين والمهام" },
-                { en: "Reports & analytics", ar: "تقارير وتحليلات" },
-                { en: "Automate daily operations", ar: "أتمتة العمليات اليومية" },
-                { en: "Track finances & invoices", ar: "متابعة الحسابات والفواتير" },
-                { en: "Multiple goals (full ERP)", ar: "أهداف متعددة (ERP متكامل)" },
+                { en: "View data", ar: "عرض البيانات", minTier: "starter" },
+                { en: "Manage data (CRUD)", ar: "إدارة البيانات (CRUD)", minTier: "starter" },
+                { en: "Manage customers & sales", ar: "إدارة العملاء والمبيعات", minTier: "starter" },
+                { en: "Manage inventory & products", ar: "إدارة المخزون والمنتجات", minTier: "starter" },
+                { en: "Manage employees & tasks", ar: "إدارة الموظفين والمهام", minTier: "growth" },
+                { en: "Reports", ar: "تقارير", minTier: "growth" },
+                { en: "Track finances & invoices", ar: "متابعة الحسابات والفواتير", minTier: "growth" },
+                { en: "Advanced analytics", ar: "تحليلات متقدمة", minTier: "enterprise" },
+                { en: "Automation", ar: "أتمتة العمليات", minTier: "enterprise" },
+                { en: "Multiple goals (full ERP)", ar: "أهداف متعددة (ERP متكامل)", minTier: "enterprise" },
               ], required: true },
               { id: "businessType", label: { en: "Your business / industry", ar: "مجال نشاطك" }, type: "text", placeholder: { en: "e.g. Restaurant, Clinic, E-commerce, Real Estate", ar: "مثلاً مطعم، عيادة، متجر إلكتروني، عقارات" }, required: true },
             ],
@@ -1250,9 +1277,11 @@ export const ServiceRequestWizard = () => {
             icon: Briefcase,
             fields: [
               { id: "hasMultipleRoles", label: { en: "Do you need different roles & permissions?", ar: "هل تحتاج أدوار وصلاحيات مختلفة؟" }, type: "select", options: [
-                { en: "Yes, multiple roles needed", ar: "نعم، أدوار متعددة" },
-                { en: "Just admin & employee", ar: "مدير وموظف فقط" },
-                { en: "Single role for everyone", ar: "صلاحية واحدة للجميع" },
+                { en: "Single admin only", ar: "أدمن واحد فقط", minTier: "starter" },
+                { en: "Just admin & employee", ar: "مدير وموظف فقط", minTier: "starter" },
+                { en: "Multiple users (no roles)", ar: "مستخدمون متعددون (بدون أدوار)", minTier: "growth" },
+                { en: "Yes, multiple roles needed", ar: "نعم، أدوار متعددة", minTier: "growth" },
+                { en: "Multi-branch / multi-location", ar: "فروع متعددة / مواقع متعددة", minTier: "enterprise" },
                 { en: "Not sure, need advice", ar: "غير متأكد، أحتاج استشارة" },
               ], required: true },
               { id: "rolesList", label: { en: "List the roles you need", ar: "اذكر الأدوار التي تحتاجها" }, type: "text", placeholder: { en: "e.g. Admin, Manager, Sales, Accountant, Employee", ar: "مثلاً مدير، مشرف، مبيعات، محاسب، موظف" }, required: false, showIf: { field: "hasMultipleRoles", equals: "Yes, multiple roles needed" } },
@@ -1292,27 +1321,43 @@ export const ServiceRequestWizard = () => {
             title: { en: "Integrations", ar: "التكاملات" },
             icon: Sparkles,
             fields: [
-              { id: "needsWhatsapp", label: { en: "WhatsApp integration?", ar: "تكامل مع واتساب؟" }, type: "select", options: [
-                { en: "Yes, WhatsApp Business API", ar: "نعم، WhatsApp Business API" },
-                { en: "Just notifications via WhatsApp", ar: "إشعارات عبر واتساب فقط" },
+              { id: "needsWhatsapp", label: { en: "WhatsApp / SMS integration?", ar: "تكامل واتساب / SMS؟" }, type: "select", options: [
+                { en: "Email notifications only", ar: "إشعارات بالإيميل فقط", minTier: "starter" },
+                { en: "Just notifications via WhatsApp", ar: "إشعارات عبر واتساب فقط", minTier: "growth" },
+                { en: "SMS notifications", ar: "إشعارات SMS", minTier: "growth" },
+                { en: "Yes, WhatsApp Business API", ar: "نعم، WhatsApp Business API", minTier: "growth" },
                 { en: "No", ar: "لا" },
               ], required: true },
               { id: "needsPayment", label: { en: "Payment gateway?", ar: "بوابة دفع؟" }, type: "select", options: [
-                { en: "Yes, online payment (Stripe/Paymob/Fawry)", ar: "نعم، دفع أونلاين (Stripe/Paymob/فوري)" },
-                { en: "Cash & manual only", ar: "كاش ويدوي فقط" },
+                { en: "Cash & manual only", ar: "كاش ويدوي فقط", minTier: "starter" },
+                { en: "Yes, online payment (Stripe/Paymob/Fawry)", ar: "نعم، دفع أونلاين (Stripe/Paymob/فوري)", minTier: "enterprise" },
                 { en: "No, not needed", ar: "لا، غير مطلوب" },
               ], required: true },
               { id: "needsExternalApi", label: { en: "External APIs?", ar: "ربط مع APIs خارجية؟" }, type: "select", options: [
-                { en: "Yes, I have specific APIs to integrate", ar: "نعم، لدي APIs محددة للتكامل" },
+                { en: "Yes, I have specific APIs to integrate", ar: "نعم، لدي APIs محددة للتكامل", minTier: "growth" },
+                { en: "ERP integrations (SAP, Oracle, Odoo…)", ar: "تكاملات ERP (SAP, Oracle, Odoo…)", minTier: "enterprise" },
                 { en: "Maybe later", ar: "ربما لاحقاً" },
                 { en: "No", ar: "لا" },
               ], required: true },
               { id: "externalApiDetails", label: { en: "Which APIs?", ar: "ما هي الـ APIs؟" }, type: "text", placeholder: { en: "e.g. Shipping, accounting software, ERP, Google Maps", ar: "مثلاً شحن، برنامج محاسبة، ERP، خرائط Google" }, required: false, showIf: { field: "needsExternalApi", equals: "Yes, I have specific APIs to integrate" } },
-              { id: "needsAuth", label: { en: "Authentication method", ar: "طريقة تسجيل الدخول" }, type: "select", options: [
-                { en: "Email + password", ar: "إيميل + كلمة سر" },
-                { en: "Google / Social login", ar: "Google / تسجيل اجتماعي" },
-                { en: "Phone OTP", ar: "OTP عبر الموبايل" },
-                { en: "All of the above", ar: "كل ما سبق" },
+              { id: "needsAuth", label: { en: "Authentication / security level", ar: "مستوى الأمان / تسجيل الدخول" }, type: "select", options: [
+                { en: "Basic auth (Email + password)", ar: "أمان أساسي (إيميل + كلمة سر)", minTier: "starter" },
+                { en: "Role-based security", ar: "أمان حسب الصلاحيات", minTier: "growth" },
+                { en: "Google / Social login", ar: "Google / تسجيل اجتماعي", minTier: "growth" },
+                { en: "Phone OTP / 2FA", ar: "OTP / مصادقة ثنائية", minTier: "growth" },
+                { en: "Advanced security + Audit logs", ar: "أمان متقدم + سجلات تدقيق", minTier: "enterprise" },
+                { en: "All of the above (Enterprise grade)", ar: "كل ما سبق (مستوى Enterprise)", minTier: "enterprise" },
+              ], required: true },
+            ],
+          },
+          {
+            title: { en: "Languages", ar: "اللغات" },
+            icon: Globe,
+            fields: [
+              { id: "languages", label: { en: "How many languages do you need?", ar: "كم لغة تحتاج؟" }, type: "select", options: [
+                { en: "One language", ar: "لغة واحدة", minTier: "starter" },
+                { en: "Two languages (e.g. Arabic + English)", ar: "لغتان (مثلاً عربي + إنجليزي)", minTier: "growth" },
+                { en: "Multi-language (3+)", ar: "متعدد اللغات (3+)", minTier: "enterprise" },
               ], required: true },
             ],
           },
@@ -1321,11 +1366,11 @@ export const ServiceRequestWizard = () => {
             icon: Globe,
             fields: [
               { id: "platforms", label: { en: "Which platforms do you need?", ar: "ما المنصات التي تحتاجها؟" }, type: "select", options: [
-                { en: "Web only (browser-based)", ar: "ويب فقط (متصفح)" },
-                { en: "Web + Mobile App (iOS & Android)", ar: "ويب + تطبيق موبايل (iOS و Android)" },
-                { en: "Web + Mobile responsive (no app)", ar: "ويب + متجاوب للموبايل (بدون تطبيق)" },
-                { en: "Mobile App only", ar: "تطبيق موبايل فقط" },
-                { en: "Desktop App", ar: "تطبيق ديسكتوب" },
+                { en: "Web only (browser-based)", ar: "ويب فقط (متصفح)", minTier: "starter" },
+                { en: "Web + Mobile responsive (no app)", ar: "ويب + متجاوب للموبايل (بدون تطبيق)", minTier: "growth" },
+                { en: "Web + Mobile App (iOS & Android)", ar: "ويب + تطبيق موبايل (iOS و Android)", minTier: "enterprise" },
+                { en: "Mobile App only", ar: "تطبيق موبايل فقط", minTier: "enterprise" },
+                { en: "Desktop App", ar: "تطبيق ديسكتوب", minTier: "enterprise" },
               ], required: true },
               { id: "needsOffline", label: { en: "Need offline mode?", ar: "هل تحتاج وضع Offline؟" }, type: "select", options: [
                 { en: "Yes, must work offline", ar: "نعم، يجب أن يعمل أوفلاين" },
@@ -1918,6 +1963,26 @@ export const ServiceRequestWizard = () => {
             const currentSvc = SERVICES.find((s) => s.key === currentSvcKey)!;
             const SvcIcon = currentSvc.icon;
             const hasMultiple = selectedServices.length > 1;
+            const currentTier: PlanCode = TIER_TO_PLAN_CODE[tierOf(currentSvcKey)];
+            const supportsLocking = !!currentSvc.usesPlanPricing;
+            // Compute the highest required tier across all *visible* options the user has touched
+            // for this service — used to surface an upsell suggestion.
+            const recommendedTier: PlanCode = (() => {
+              if (!supportsLocking || !currentGroup) return currentTier;
+              let max: PlanCode = currentTier;
+              for (const sec of currentGroup.sections) {
+                for (const f of sec.fields) {
+                  if (f.type !== "select" || !f.options) continue;
+                  if (f.showIf && answers[f.showIf.field] !== f.showIf.equals) continue;
+                  const chosen = answers[f.id];
+                  if (!chosen) continue;
+                  const opt = f.options.find((o) => o.en === chosen);
+                  if (opt?.minTier && PLAN_RANK[opt.minTier] > PLAN_RANK[max]) max = opt.minTier;
+                }
+              }
+              return max;
+            })();
+            const needsUpgrade = PLAN_RANK[recommendedTier] > PLAN_RANK[currentTier];
             return (
               <div className="space-y-7">
                 <div>
@@ -1956,6 +2021,43 @@ export const ServiceRequestWizard = () => {
                   </div>
                   <p className="text-sm text-foreground/60">{ui.detailsDesc}</p>
                 </div>
+
+                {supportsLocking && (
+                  <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4 flex items-start gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                      <Sparkles className="h-4 w-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="text-sm font-semibold">
+                          {isAr ? "باقتك الحالية:" : "Your current plan:"}{" "}
+                          <span className="text-primary">{tr(PLAN_LABEL[currentTier])}</span>
+                        </p>
+                        <span className="text-[10px] uppercase tracking-wider opacity-60">
+                          {isAr ? "الميزات الأعلى مقفلة 🔒" : "Higher-tier features locked 🔒"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-foreground/70 mt-1 leading-relaxed">
+                        {isAr
+                          ? "بعض الاختيارات هتظهر مقفلة لو ما تنفعش مع الباقة الحالية. ارجع وحدّث الباقة لو عايز تفعّلها."
+                          : "Options above your tier appear locked. Go back to the package step to upgrade and unlock them."}
+                      </p>
+                      {needsUpgrade && (
+                        <div className="mt-3 rounded-xl border border-primary/40 bg-background/60 p-3 flex items-start gap-2">
+                          <ArrowUpCircle className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                          <div className="text-xs">
+                            <span className="font-semibold">
+                              {isAr ? "اقتراح ترقية: " : "Upgrade suggestion: "}
+                            </span>
+                            {isAr
+                              ? `بناءً على اختياراتك، باقة ${tr(PLAN_LABEL[recommendedTier])} هي الأنسب.`
+                              : `Based on your selections, the ${tr(PLAN_LABEL[recommendedTier])} plan is recommended.`}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {currentGroup && currentGroup.sections.map((section) => {
                 const SecIcon = section.icon;
@@ -2034,19 +2136,49 @@ export const ServiceRequestWizard = () => {
                             {tr(f.label)} {f.required && <span className="text-destructive">*</span>}
                           </Label>
                           {f.type === "select" ? (
-                            <select
-                              id={f.id}
-                              value={answers[f.id] || ""}
-                              onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })}
-                              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            >
-                              <option value="">{ui.selectOption}</option>
-                              {f.options?.map((o) => (
-                                <option key={o.en} value={o.en}>
-                                  {tr(o)}
-                                </option>
-                              ))}
-                            </select>
+                            <>
+                              <select
+                                id={f.id}
+                                value={answers[f.id] || ""}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  if (!val) { setAnswers({ ...answers, [f.id]: "" }); return; }
+                                  const opt = f.options?.find((o) => o.en === val);
+                                  // Block selection of locked options
+                                  if (supportsLocking && opt && !isOptionUnlocked(currentTier, opt.minTier)) {
+                                    toast.error(
+                                      isAr
+                                        ? `هذا الخيار متاح في باقة ${tr(PLAN_LABEL[opt.minTier!])}. ارجع وحدّث باقتك.`
+                                        : `This option is available in ${tr(PLAN_LABEL[opt.minTier!])}. Upgrade your plan to unlock.`,
+                                    );
+                                    return;
+                                  }
+                                  setAnswers({ ...answers, [f.id]: val });
+                                }}
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              >
+                                <option value="">{ui.selectOption}</option>
+                                {f.options?.map((o) => {
+                                  const locked = supportsLocking && !isOptionUnlocked(currentTier, o.minTier);
+                                  const lockSuffix = locked
+                                    ? ` 🔒 ${isAr ? `(متاح في ${tr(PLAN_LABEL[o.minTier!])})` : `(Available in ${tr(PLAN_LABEL[o.minTier!])})`}`
+                                    : "";
+                                  return (
+                                    <option key={o.en} value={o.en} disabled={locked}>
+                                      {tr(o)}{lockSuffix}
+                                    </option>
+                                  );
+                                })}
+                              </select>
+                              {supportsLocking && f.options?.some((o) => !isOptionUnlocked(currentTier, o.minTier)) && (
+                                <p className="text-[11px] text-foreground/55 flex items-center gap-1.5 mt-1">
+                                  <Lock className="h-3 w-3" />
+                                  {isAr
+                                    ? "بعض الاختيارات مقفلة — تحتاج باقة أعلى لتفعيلها."
+                                    : "Some options are locked — upgrade your plan to unlock them."}
+                                </p>
+                              )}
+                            </>
                           ) : f.type === "textarea" ? (
                             <Textarea
                               id={f.id}
