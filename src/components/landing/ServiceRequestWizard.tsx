@@ -497,9 +497,18 @@ export const ServiceRequestWizard = () => {
     const cfg = planMap[plan.toLowerCase()];
     if (!cfg) return;
 
-    setSelectedServices(cfg.services);
+    // If a `services` param was provided (from the Bundles section), it overrides
+    // the plan-based default service list so the wizard reflects what the user picked.
+    const servicesParam = searchParams.get("services");
+    const validKeys: ServiceKey[] = ["ads", "chatbot", "website", "webapp", "mobileapp", "custom", "courses"];
+    const overrideSvcs = servicesParam
+      ? (servicesParam.split(",").filter((k) => validKeys.includes(k as ServiceKey)) as ServiceKey[])
+      : null;
+    const finalSvcs = overrideSvcs && overrideSvcs.length ? overrideSvcs : cfg.services;
+
+    setSelectedServices(finalSvcs);
     const tiers: Record<string, PackageDef["key"]> = {};
-    cfg.services.forEach((s) => (tiers[s] = cfg.tier));
+    finalSvcs.forEach((s) => (tiers[s] = cfg.tier));
     setServiceTiers(tiers as Record<ServiceKey, PackageDef["key"]>);
 
     const ctx: typeof planContext = { code: cfg.code };

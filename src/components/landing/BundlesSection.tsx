@@ -176,9 +176,19 @@ export const BundlesSection = () => {
     });
   };
 
+  // Map bundle service code → wizard ServiceKey
+  const SERVICE_CODE_TO_WIZARD: Record<string, string> = {
+    website: "website",
+    chatbot: "chatbot",
+    ads: "ads",
+    mobile_app: "mobileapp",
+    web_app: "webapp",
+    erp: "custom",
+    courses: "courses",
+  };
+
   const handleProceed = () => {
     if (!activeBundle) return;
-    // Map bundle code to existing plan param so Request page works
     const planMap: Record<string, string> = {
       starter: "starter",
       growth: "growth",
@@ -186,7 +196,42 @@ export const BundlesSection = () => {
     };
     const planCode = planMap[activeBundle.code] ?? "growth";
     const marketCode = market?.code ?? "eg";
-    navigate(`/request?plan=${planCode}&market=${marketCode}&bundle=${activeBundle.code}`);
+
+    // Build the services list from what the user actually configured in this bundle.
+    const includedSvcCodes = links
+      .filter((l) => l.bundle_id === activeBundle.id && l.inclusion_type === "included")
+      .map((l) => services.find((s) => s.id === l.service_id)?.code)
+      .filter(Boolean) as string[];
+
+    const pickedSysId = pickedSystemByBundle[activeBundle.id];
+    const pickedSysCode = pickedSysId ? services.find((s) => s.id === pickedSysId)?.code : undefined;
+
+    const extras = extraSystemsByBundle[activeBundle.id] ?? new Set<string>();
+    const extraCodes = Array.from(extras)
+      .map((id) => services.find((s) => s.id === id)?.code)
+      .filter(Boolean) as string[];
+
+    const optionalCodes = Array.from(selectedServiceIds)
+      .map((id) => services.find((s) => s.id === id)?.code)
+      .filter(Boolean) as string[];
+
+    const allCodes = [
+      ...includedSvcCodes,
+      ...(pickedSysCode ? [pickedSysCode] : []),
+      ...extraCodes,
+      ...optionalCodes,
+    ];
+    const wizardKeys = Array.from(
+      new Set(allCodes.map((c) => SERVICE_CODE_TO_WIZARD[c]).filter(Boolean)),
+    );
+
+    const params = new URLSearchParams({
+      plan: planCode,
+      market: marketCode,
+      bundle: activeBundle.code,
+    });
+    if (wizardKeys.length) params.set("services", wizardKeys.join(","));
+    navigate(`/request?${params.toString()}`);
   };
 
   if (loading) {
