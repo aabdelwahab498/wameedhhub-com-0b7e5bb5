@@ -24,8 +24,16 @@ import { useI18n } from "@/lib/i18n";
 import { toast } from "@/hooks/use-toast";
 import { useBundlesData, getLink, getBundlePrice, type Bundle, type BundleService } from "@/hooks/use-bundles-data";
 import { usePricingData } from "@/hooks/use-pricing-data";
-import { useGeoMarket, getStoredMarket, type MarketCode } from "@/hooks/use-geo-market";
+import { useGeoMarket, getStoredMarket, setStoredMarket, type MarketCode } from "@/hooks/use-geo-market";
 import { BundleUpgradeDialog } from "./BundleUpgradeDialog";
+
+// 🌍 Regional pricing multipliers — applied on top of a single canonical base price.
+// Egypt = 0.5x, GCC = 1.5x, Global = 2.0x. Egypt's stored DB price is treated as the
+// reference (i.e. base = EG_price / 0.5), which keeps EG numbers visually unchanged
+// while scaling GCC and International proportionally.
+const REGION_MULTIPLIER: Record<string, number> = { eg: 0.5, gcc: 1.5, intl: 2 };
+const EG_BASE_MULTIPLIER = 0.5;
+const EGP_PER_USD = 50; // matches the wizard's display rate
 
 const ICONS: Record<string, LucideIcon> = {
   Globe,
@@ -107,6 +115,63 @@ export const BundlesSection = () => {
     const v = Math.round(cents / 100).toLocaleString();
     return isAr ? `${v} ${currencySymbol}` : `${currencySymbol} ${v}`;
   };
+
+  // Derive a region-adjusted price by treating Egypt's DB row as the canonical reference.
+  // base_cents (in EGP cents) = EG_cents / 0.5. Then for the active market we apply
+  // its multiplier and convert to USD when needed.
+  const derivePrice = (bundleId: string) => {
+    const egMarket = markets.find((m) => m.code === "eg");
+    if (!egMarket || !market) return null;
+    const egPrice = getBundlePrice(prices, bundleId, egMarket.id);
+    if (!egPrice) return null;
+    const mult = REGION_MULTIPLIER[market.code] ?? 1;
+    const inEgp = (egpCents: number) => Math.round((egpCents / EG_BASE_MULTIPLIER) * mult);
+    const inMarketCurrency = (egpCents: number) => {
+      const adjustedEgp = inEgp(egpCents);
+      // Egypt stays in EGP; GCC + International display in USD.
+      if (market.currency === "EGP") return adjustedEgp;
+      return Math.round(adjustedEgp / EGP_PER_USD);
+    };
+    return {
+      min_price_cents: inMarketCurrency(egPrice.min_price_cents),
+      max_price_cents: inMarketCurrency(egPrice.max_price_cents),
+      monthly_price_cents: inMarketCurrency(egPrice.monthly_price_cents),
+    };
+  };
+
+  // Region selector chips — Egypt / Gulf / Global with currency badge.
+  const REGION_LABELS: Record<string, { ar: string; en: string; flag: string; storedAs: MarketCode }> = {
+    eg: { ar: "مصر", en: "Egypt", flag: "🇪🇬", storedAs: "egypt" },
+    gcc: { ar: "الخليج", en: "Gulf", flag: "🌙", storedAs: "gcc" },
+    intl: { ar: "دولي", en: "Global", flag: "🌍", storedAs: "international" },
+  };
+
+  const handleMarketSelect = (m: typeof markets[number]) => {
+    setMarketId(m.id);
+    const stored = REGION_LABELS[m.code]?.storedAs;
+    if (stored) setStoredMarket(stored);
+  };
+
+  // Adjusted prices for the active market — used by the upgrade dialog so its
+  // comparison reflects the same regional multipliers as the main cards.
+  const adjustedPrices = useMemo(() => {
+    if (!market) return prices;
+    return bundles
+      .map((b) => {
+        const d = derivePrice(b.id);
+        if (!d) return null;
+        return {
+          id: `derived-${b.id}-${market.id}`,
+          bundle_id: b.id,
+          market_id: market.id,
+          ...d,
+        };
+      })
+      .filter(Boolean) as typeof prices;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bundles, prices, markets, market?.id]);
+
+
 
   const handleServiceClick = (svc: BundleService) => {
     if (!activeBundle) return;
@@ -270,7 +335,44 @@ export const BundlesSection = () => {
           </p>
         </div>
 
-        {/* Bundle tabs */}
+        {/* 🌍 Region/market selector — matches the wizard chip design */}
+        <div className="mb-6 sm:mb-8 mx-auto max-w-3xl flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-border bg-card/60 px-4 py-3">
+          <div className="inline-flex items-center gap-1 rounded-full border border-border bg-background p-1 order-2 sm:order-1">
+            {markets
+              .filter((m) => REGION_LABELS[m.code])
+              .map((m) => {
+                const active = m.id === marketId;
+                const label = REGION_LABELS[m.code];
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => handleMarketSelect(m)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                      active
+                        ? "bg-primary text-primary-foreground shadow-glow"
+                        : "text-foreground/70 hover:text-foreground"
+                    }`}
+                  >
+                    <span>{label.flag}</span>
+                    <span>{isAr ? label.ar : label.en}</span>
+                    <span className={`text-[10px] ${active ? "opacity-90" : "opacity-60"}`}>
+                      {m.currency}
+                    </span>
+                  </button>
+                );
+              })}
+          </div>
+          <div className="text-xs text-foreground/70 flex items-center gap-2 order-1 sm:order-2">
+            <span>🌍</span>
+            <span>
+              {isAr
+                ? "اختر سوقك لعرض الأسعار بعملتك:"
+                : "Pick your region to see prices in your currency:"}
+            </span>
+          </div>
+        </div>
+
         <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8">
           {bundles.map((b) => {
             const active = b.id === activeBundleId;
@@ -298,7 +400,7 @@ export const BundlesSection = () => {
         {/* Bundle cards grid */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {bundles.map((bundle) => {
-            const price = getBundlePrice(prices, bundle.id, marketId);
+            const price = derivePrice(bundle.id);
             const isActive = bundle.id === activeBundleId;
             const bundleLinks = links
               .filter((l) => l.bundle_id === bundle.id)
@@ -543,7 +645,7 @@ export const BundlesSection = () => {
         bundles={bundles}
         services={services}
         links={links}
-        prices={prices}
+        prices={adjustedPrices}
         marketId={marketId}
         currencySymbol={currencySymbol}
         onUpgrade={(b) => {
