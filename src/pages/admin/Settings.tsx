@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { MessageCircle, Mail, Webhook, CreditCard, Share2 } from "lucide-react";
+import { MessengerIcon } from "@/components/icons/MessengerIcon";
 import { toast } from "sonner";
 import { AdminMfaCard } from "@/components/admin/AdminMfaCard";
 import { useUserRole } from "@/hooks/use-user-role";
@@ -64,15 +65,23 @@ export default function AdminSettings() {
         <Section icon={MessageCircle} title={t("admin.settings.whatsapp")} description={t("admin.settings.whatsappDesc")}>
           <Label>{t("admin.settings.whatsappLabel")}</Label>
           <Input value={s.whatsapp_number ?? ""} onChange={(e) => setS({ ...s, whatsapp_number: e.target.value })} placeholder="+20…" />
-          <div className="pt-3">
-            <Label>Facebook Messenger Link (fallback)</Label>
+          <div className="pt-4 border-t border-border/60 mt-4">
+            <Label className="flex items-center gap-2">
+              <MessengerIcon filled className="h-4 w-4" />
+              رابط ماسنجر صفحة فيسبوك / Facebook Messenger Link
+            </Label>
             <Input
               value={s.messenger_url ?? ""}
               onChange={(e) => setS({ ...s, messenger_url: e.target.value })}
-              placeholder="https://m.me/yourpage"
+              placeholder="https://m.me/YourFacebookPage"
+              dir="ltr"
             />
-            <p className="text-xs text-muted-foreground mt-1">
-              Used by the Wamdah assistant when WhatsApp is not configured.
+            <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+              📌 ده الرابط اللي ومضة هتستخدمه في زر <strong>"كمّل على ماسنجر"</strong> لما العميل يطلب تواصل مباشر.
+              <br />
+              اعمل نسخ للرابط من صفحة الفيسبوك بتاعتكم — الشكل بيكون كده: <code className="bg-muted px-1 rounded">https://m.me/YourPageUsername</code>
+              <br />
+              <span className="text-foreground/70">يُستخدم كبديل ذكي لو رقم الواتساب مش متوفر في الإعدادات.</span>
             </p>
           </div>
         </Section>
