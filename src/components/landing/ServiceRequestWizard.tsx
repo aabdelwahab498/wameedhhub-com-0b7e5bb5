@@ -2188,6 +2188,30 @@ export const ServiceRequestWizard = () => {
                           );
                         })}
                       </div>
+
+                      {/* Live plan summary — shown for services backed by DB plan pricing */}
+                      {svc.usesPlanPricing && svc.planServiceType && (
+                        <div className="mt-4">
+                          <PlanFeaturesSummary
+                            serviceType={svc.planServiceType}
+                            tier={
+                              currentTier === "basic"
+                                ? "starter"
+                                : currentTier === "pro"
+                                  ? "growth"
+                                  : "enterprise"
+                            }
+                            marketCode={
+                              market.code === "egypt"
+                                ? "eg"
+                                : market.code === "gcc"
+                                  ? "gcc"
+                                  : "intl"
+                            }
+                            variant="compact"
+                          />
+                        </div>
+                      )}
                     </div>
                   );
                 })}
