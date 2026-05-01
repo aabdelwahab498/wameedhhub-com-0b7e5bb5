@@ -662,7 +662,7 @@ const ar: Dict = {
   "support.courses.f5": "نشر قصص الأطفال (AI)",
   "support.courses.f6": "التسويق",
   "support.courses.f7": "إدارة الوقت",
-  "support.courses.note": "تحب تتعلم وتمسك زمام الأمور؟ اطّلع على كورساتنا.",
+  "support.courses.note": "استثمر في نفسك — كورسات عملية بتأهلك لمهارات السوق الحقيقية وتفتحلك أبواب دخل جديدة وفرص مهنية مميزة.",
   "support.school.title": "الأكاديمية",
   "support.school.f1": "التعلم",
   "support.school.f2": "الاستشارات",
