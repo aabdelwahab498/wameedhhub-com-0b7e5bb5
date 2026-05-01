@@ -1710,9 +1710,11 @@ export type Database = {
           lang: string | null
           market: string | null
           message: string | null
+          messenger: string | null
           name: string | null
           notes: string | null
           phone: string | null
+          preferred_channel: string | null
           source: string | null
           status: Database["public"]["Enums"]["support_handoff_status"]
           updated_at: string
@@ -1728,9 +1730,11 @@ export type Database = {
           lang?: string | null
           market?: string | null
           message?: string | null
+          messenger?: string | null
           name?: string | null
           notes?: string | null
           phone?: string | null
+          preferred_channel?: string | null
           source?: string | null
           status?: Database["public"]["Enums"]["support_handoff_status"]
           updated_at?: string
@@ -1746,9 +1750,11 @@ export type Database = {
           lang?: string | null
           market?: string | null
           message?: string | null
+          messenger?: string | null
           name?: string | null
           notes?: string | null
           phone?: string | null
+          preferred_channel?: string | null
           source?: string | null
           status?: Database["public"]["Enums"]["support_handoff_status"]
           updated_at?: string
