@@ -93,8 +93,11 @@ export const Pricing = () => {
   };
 
   const orderedPlans = useMemo(
-    () => [...plans].sort((a, b) => a.position - b.position),
-    [plans],
+    () =>
+      [...plans]
+        .filter((p) => (p.service_type ?? "website") === serviceType)
+        .sort((a, b) => a.position - b.position),
+    [plans, serviceType],
   );
 
   const handleCheckout = (
