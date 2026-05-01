@@ -109,41 +109,28 @@ export const BundlesSection = () => {
     return isAr ? `${v} ${currencySymbol}` : `${currencySymbol} ${v}`;
   };
 
-  // Derive a region-adjusted price by treating Egypt's DB row as the canonical reference.
-  // base_cents (in EGP cents) = EG_cents / 0.5. Then for the active market we apply
-  // its multiplier and convert to USD when needed.
+  // Derive a region-adjusted price using the shared helper (single source of truth).
   const derivePrice = (bundleId: string) => {
     const egMarket = markets.find((m) => m.code === "eg");
     if (!egMarket || !market) return null;
     const egPrice = getBundlePrice(prices, bundleId, egMarket.id);
-    if (!egPrice) return null;
-    const mult = REGION_MULTIPLIER[market.code] ?? 1;
-    const inEgp = (egpCents: number) => Math.round((egpCents / EG_BASE_MULTIPLIER) * mult);
-    const inMarketCurrency = (egpCents: number) => {
-      const adjustedEgp = inEgp(egpCents);
-      // Egypt stays in EGP; GCC + International display in USD.
-      if (market.currency === "EGP") return adjustedEgp;
-      return Math.round(adjustedEgp / EGP_PER_USD);
-    };
-    return {
-      min_price_cents: inMarketCurrency(egPrice.min_price_cents),
-      max_price_cents: inMarketCurrency(egPrice.max_price_cents),
-      monthly_price_cents: inMarketCurrency(egPrice.monthly_price_cents),
-    };
+    return deriveRegionPrice(egPrice ?? null, market);
   };
 
-  // Region selector chips — Egypt / Gulf / Global with currency badge.
-  const REGION_LABELS: Record<string, { ar: string; en: string; flag: string; storedAs: MarketCode }> = {
-    eg: { ar: "مصر", en: "Egypt", flag: "🇪🇬", storedAs: "egypt" },
-    gcc: { ar: "الخليج", en: "Gulf", flag: "🌙", storedAs: "gcc" },
-    intl: { ar: "دولي", en: "Global", flag: "🌍", storedAs: "international" },
+  // Region selector chips — Egypt / Gulf / Global. Maps each market code to the
+  // localStorage key used by useGeoMarket so the choice persists across pages.
+  const REGION_STORED_AS: Record<string, MarketCode> = {
+    eg: "egypt",
+    gcc: "gcc",
+    intl: "international",
   };
 
   const handleMarketSelect = (m: typeof markets[number]) => {
     setMarketId(m.id);
-    const stored = REGION_LABELS[m.code]?.storedAs;
+    const stored = REGION_STORED_AS[m.code];
     if (stored) setStoredMarket(stored);
   };
+
 
   // Adjusted prices for the active market — used by the upgrade dialog so its
   // comparison reflects the same regional multipliers as the main cards.
