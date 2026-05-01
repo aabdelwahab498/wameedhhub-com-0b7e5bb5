@@ -328,18 +328,41 @@ const AdminBundles = () => {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-base">Market prices for {activeBundle.name_en}</CardTitle>
+                    <CardTitle className="text-base flex items-center gap-2 flex-wrap">
+                      <span>Market prices for {activeBundle.name_en}</span>
+                      <Badge variant="outline" className="text-[10px] gap-1 font-normal">
+                        🌍 EG ×0.5 · GCC ×1.5 · Global ×2
+                      </Badge>
+                    </CardTitle>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Enter the Egypt price below — Gulf and Global prices are calculated
+                      automatically using the regional multiplier system.
+                    </p>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {markets.map((m) => {
-                      const p = getBundlePrice(prices, activeBundle.id, m.id);
+                      const isEgypt = m.code === "eg";
+                      const stored = getBundlePrice(prices, activeBundle.id, m.id);
+                      const derived = !isEgypt
+                        ? deriveRegionPrice(
+                            getBundlePrice(
+                              prices,
+                              activeBundle.id,
+                              markets.find((x) => x.code === "eg")?.id ?? "",
+                            ) ?? null,
+                            { id: m.id, code: m.code, currency: m.currency },
+                          )
+                        : null;
+                      const display = isEgypt ? stored : derived;
                       return (
                         <PriceRow
                           key={m.id}
                           marketName={`${m.name_en} (${m.currency})`}
-                          minC={p?.min_price_cents ?? 0}
-                          maxC={p?.max_price_cents ?? 0}
-                          monthlyC={p?.monthly_price_cents ?? 0}
+                          isEditable={isEgypt}
+                          isDerived={!isEgypt}
+                          minC={display?.min_price_cents ?? 0}
+                          maxC={display?.max_price_cents ?? 0}
+                          monthlyC={display?.monthly_price_cents ?? 0}
                           onSave={(min, max, mo) => upsertPrice(activeBundle.id, m.id, min, max, mo)}
                         />
                       );
