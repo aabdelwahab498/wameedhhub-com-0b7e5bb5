@@ -27,22 +27,81 @@ const QUICK_AR = ["الباقات إيه؟", "السعر كام؟", "هستفي�
 const QUICK_EN = ["What plans?", "How much?", "What do I get?", "Start a request"];
 
 // ============ Sales Knowledge Base ============
-const PLANS_AR = `عندنا 3 باقات 👇
+// Bundles base prices in EGP (Egypt market = canonical reference, multiplier 0.5).
+// Other markets are derived dynamically below to stay in sync with BundlesSection.
+const BUNDLE_BASE_EGP = {
+  starter:    { min: 15000, max: 35000, monthly: 1500 },
+  growth:     { min: 35000, max: 90000, monthly: 3000 },
+  enterprise: { min: 90000, max: 300000, monthly: 8000 },
+} as const;
 
-🟢 **Starter** — لاندنج بيدج + إعلانات بسيطة + أتمتة محدودة. مناسبة للبداية والتجربة.
+const REGION_MULT: Record<MarketCode, number> = { egypt: 0.5, gcc: 1.5, international: 2 };
+const EGP_PER_USD = 50;
 
-🟡 **Growth** ⭐ (الأكتر طلباً) — موقع/تطبيق كامل + شات بوت AI + أتمتة متقدمة + إدارة إعلانات + نظام محتوى. مثالية لو هدفك تكبّر وتجيب عملاء فعليين.
+const formatBundlePrice = (egpValue: number, m: MarketCode) => {
+  // egpValue is the EG-displayed value (already × 0.5). Convert to base then to target.
+  const base = egpValue / 0.5;
+  const adjusted = Math.round(base * REGION_MULT[m]);
+  if (m === "egypt") return `${adjusted.toLocaleString()} ج.م`;
+  const usd = Math.round(adjusted / EGP_PER_USD);
+  return `$${usd.toLocaleString()}`;
+};
 
-🔵 **Enterprise** — نظام مخصص + AI متقدم + أتمتة شاملة. للشركات الكبيرة.
+const formatBundleMonthly = (egpValue: number, m: MarketCode) => {
+  const base = egpValue / 0.5;
+  const adjusted = Math.round(base * REGION_MULT[m]);
+  if (m === "egypt") return `${adjusted.toLocaleString()} ج.م/شهر`;
+  const usd = Math.round(adjusted / EGP_PER_USD);
+  return `$${usd.toLocaleString()}/mo`;
+};
 
-هدفك الأساسي إيه دلوقتي؟ (عملاء جدد / مبيعات أكتر / أتمتة شغل)`;
+const buildPlansAnswer = (m: MarketCode, isAr: boolean) => {
+  const s = BUNDLE_BASE_EGP.starter;
+  const g = BUNDLE_BASE_EGP.growth;
+  const e = BUNDLE_BASE_EGP.enterprise;
+  const marketLabel = isAr
+    ? (m === "egypt" ? "مصر 🇪🇬" : m === "gcc" ? "الخليج 🌙" : "دولي 🌍")
+    : (m === "egypt" ? "Egypt 🇪🇬" : m === "gcc" ? "Gulf 🌙" : "Global 🌍");
 
-const PRICING_AR = `الأسعار بتختلف حسب السوق (مصر / الخليج / دولي) وحجم الشغل، بس عموماً الباقة بتتكوّن من:
+  if (isAr) {
+    return `عندنا 3 باقات (أسعار سوق **${marketLabel}**) 👇
 
-💰 **Setup مرة واحدة** — تجهيز النظام والإطلاق
-🔁 **اشتراك شهري** — إدارة وتطوير مستمر
+🟢 **الباقة المبدئية (Starter)**
+• Setup: من ${formatBundlePrice(s.min, m)} لـ ${formatBundlePrice(s.max, m)}
+• اشتراك شهري: ${formatBundleMonthly(s.monthly, m)}
+• هتستفيد: لاندنج صفحة احترافية + إعلانات بسيطة + أتمتة أساسية. مناسبة للبداية والتجربة.
 
-الأسعار **تبدأ من** مبلغ مناسب جداً مقارنة بالعائد. عشان أديك سعر دقيق محتاج أعرف نوع البيزنس وهدفك. تحب أحوّلك على المختص يحسبهالك بالظبط؟ 📲`;
+🟡 **باقة النمو (Growth)** ⭐ الأكتر طلباً
+• Setup: من ${formatBundlePrice(g.min, m)} لـ ${formatBundlePrice(g.max, m)}
+• اشتراك شهري: ${formatBundleMonthly(g.monthly, m)}
+• هتستفيد: موقع/تطبيق كامل + شات بوت AI بيرد 24/7 + إدارة إعلانات + أتمتة متقدمة + نظام محتوى. الخيار الأمثل لو هدفك تجيب عملاء فعليين وتكبّر.
+
+🔵 **باقة المؤسسات (Enterprise)**
+• Setup: من ${formatBundlePrice(e.min, m)} لـ ${formatBundlePrice(e.max, m)}
+• اشتراك شهري: ${formatBundleMonthly(e.monthly, m)}
+• هتستفيد: نظام مخصص بالكامل + AI متقدم + أتمتة شاملة + فريق دعم خاص. للشركات الكبيرة.
+
+تحب نبدأ طلب الخدمة دلوقتي؟ 👇`;
+  }
+  return `We have 3 bundles (**${marketLabel}** pricing) 👇
+
+🟢 **Starter**
+• Setup: from ${formatBundlePrice(s.min, m)} to ${formatBundlePrice(s.max, m)}
+• Monthly: ${formatBundleMonthly(s.monthly, m)}
+• You get: pro landing page + basic ads + light automation. Great to test the waters.
+
+🟡 **Growth** ⭐ Most popular
+• Setup: from ${formatBundlePrice(g.min, m)} to ${formatBundlePrice(g.max, m)}
+• Monthly: ${formatBundleMonthly(g.monthly, m)}
+• You get: full website/app + 24/7 AI chatbot + ads management + advanced automation + content system. Best for real growth.
+
+🔵 **Enterprise**
+• Setup: from ${formatBundlePrice(e.min, m)} to ${formatBundlePrice(e.max, m)}
+• Monthly: ${formatBundleMonthly(e.monthly, m)}
+• You get: fully custom system + advanced AI + end-to-end automation + dedicated team. For large companies.
+
+Want to start a service request now? 👇`;
+};
 
 const VALUE_AR = `هتستفيد 3 حاجات أساسية 💪
 
