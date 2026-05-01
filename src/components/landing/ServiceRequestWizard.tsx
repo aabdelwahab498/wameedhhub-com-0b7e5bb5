@@ -932,6 +932,155 @@ export const ServiceRequestWizard = () => {
           },
         ];
       case "webapp":
+        return [
+          {
+            title: { en: "System basics", ar: "أساسيات النظام" },
+            icon: Target,
+            fields: [
+              { id: "systemType", label: { en: "System type", ar: "نوع النظام" }, type: "select", options: [
+                { en: "Simple Admin Dashboard", ar: "لوحة تحكم بسيطة", minTier: "starter" },
+                { en: "Dashboard + Backend API", ar: "لوحة تحكم + Backend API", minTier: "starter" },
+                { en: "Multi-module System", ar: "نظام متعدد الوحدات", minTier: "growth" },
+                { en: "Full Business System", ar: "نظام أعمال كامل", minTier: "growth" },
+                { en: "ERP System", ar: "نظام ERP", minTier: "enterprise" },
+                { en: "SaaS Platform", ar: "منصة SaaS", minTier: "enterprise" },
+              ], required: true },
+              { id: "appIdea", label: { en: "Describe your system idea", ar: "اشرح فكرة النظام" }, type: "textarea", required: true, placeholder: { en: "What does the system do? Who will use it?", ar: "النظام بيعمل إيه؟ مين هيستخدمه؟" } },
+              { id: "userCount", label: { en: "Expected users in first 6 months", ar: "عدد المستخدمين المتوقع في 6 شهور" }, type: "select", options: [
+                { en: "Under 1,000", ar: "أقل من 1,000" },
+                { en: "1,000 - 10,000", ar: "1,000 - 10,000" },
+                { en: "10,000 - 100,000", ar: "10,000 - 100,000" },
+                { en: "100,000+", ar: "أكتر من 100,000" },
+              ] },
+            ],
+          },
+          {
+            title: { en: "Users & Roles", ar: "المستخدمون والصلاحيات" },
+            icon: Settings2,
+            fields: [
+              { id: "userModel", label: { en: "Users model", ar: "نموذج المستخدمين" }, type: "select", options: [
+                { en: "Single Admin", ar: "أدمن واحد", minTier: "starter" },
+                { en: "Multi Users", ar: "متعدد المستخدمين", minTier: "growth" },
+                { en: "Roles & Permissions", ar: "أدوار وصلاحيات", minTier: "growth" },
+                { en: "Multi-branch / Multi-department", ar: "متعدد الفروع / الأقسام", minTier: "enterprise" },
+                { en: "Multi-tenant", ar: "Multi-tenant" , minTier: "enterprise" },
+              ], required: true },
+            ],
+          },
+          {
+            title: { en: "Modules & Features", ar: "الوحدات والمميزات" },
+            icon: Settings2,
+            fields: [
+              { id: "modules", label: { en: "Core modules", ar: "الوحدات الأساسية" }, type: "select", options: [
+                { en: "Basic CRUD", ar: "CRUD أساسي", minTier: "starter" },
+                { en: "Multiple Modules", ar: "وحدات متعددة", minTier: "growth" },
+                { en: "Advanced Modules (HR / Sales / Inventory)", ar: "وحدات متقدمة (HR / مبيعات / مخزون)", minTier: "growth" },
+                { en: "Fully Custom Modules", ar: "وحدات مخصصة بالكامل", minTier: "enterprise" },
+              ], required: true },
+              { id: "extraFeatures", label: { en: "Other features you need", ar: "ميزات إضافية تحتاجها" }, type: "textarea", placeholder: { en: "List any additional features...", ar: "اكتب أي ميزات إضافية..." } },
+            ],
+          },
+          {
+            title: { en: "Reports & Analytics", ar: "التقارير والتحليلات" },
+            icon: Settings2,
+            fields: [
+              { id: "reports", label: { en: "Reports level", ar: "مستوى التقارير" }, type: "select", options: [
+                { en: "Basic Tables", ar: "جداول أساسية", minTier: "starter" },
+                { en: "Charts & Reports", ar: "رسوم بيانية وتقارير", minTier: "growth" },
+                { en: "Export (PDF / Excel)", ar: "تصدير (PDF / Excel)", minTier: "growth" },
+                { en: "Advanced Analytics", ar: "تحليلات متقدمة", minTier: "enterprise" },
+                { en: "Real-time Data", ar: "بيانات لحظية", minTier: "enterprise" },
+              ], required: true },
+            ],
+          },
+          {
+            title: { en: "Integrations", ar: "التكاملات" },
+            icon: Settings2,
+            fields: [
+              { id: "integrations", label: { en: "Integrations needed", ar: "التكاملات المطلوبة" }, type: "select", options: [
+                { en: "Email Notifications", ar: "إشعارات إيميل", minTier: "starter" },
+                { en: "SMS Notifications", ar: "إشعارات SMS", minTier: "growth" },
+                { en: "External APIs", ar: "ربط APIs خارجية", minTier: "growth" },
+                { en: "Payment Gateway", ar: "بوابة دفع", minTier: "enterprise" },
+                { en: "Third-party Systems Integration", ar: "ربط أنظمة خارجية", minTier: "enterprise" },
+              ], required: true },
+            ],
+          },
+          {
+            title: { en: "Automation", ar: "الأتمتة" },
+            icon: Settings2,
+            fields: [
+              { id: "automation", label: { en: "Automation level", ar: "مستوى الأتمتة" }, type: "select", options: [
+                { en: "Manual Actions", ar: "إجراءات يدوية", minTier: "starter" },
+                { en: "Basic Automation (Triggers)", ar: "أتمتة أساسية (Triggers)", minTier: "growth" },
+                { en: "Workflow Automation", ar: "أتمتة سير العمل", minTier: "enterprise" },
+                { en: "AI-powered Automation", ar: "أتمتة بالذكاء الاصطناعي", minTier: "enterprise" },
+              ] },
+            ],
+          },
+          {
+            title: { en: "Notifications", ar: "الإشعارات" },
+            icon: Settings2,
+            fields: [
+              { id: "notifications", label: { en: "Notifications type", ar: "نوع الإشعارات" }, type: "select", options: [
+                { en: "Email Notifications", ar: "إشعارات إيميل", minTier: "starter" },
+                { en: "In-app Notifications", ar: "إشعارات داخل التطبيق", minTier: "growth" },
+                { en: "Push Notifications", ar: "إشعارات Push", minTier: "growth" },
+                { en: "Real-time Notifications", ar: "إشعارات لحظية", minTier: "enterprise" },
+              ] },
+            ],
+          },
+          {
+            title: { en: "Security", ar: "الأمان" },
+            icon: Settings2,
+            fields: [
+              { id: "security", label: { en: "Security level", ar: "مستوى الأمان" }, type: "select", options: [
+                { en: "Basic Authentication", ar: "تسجيل دخول أساسي", minTier: "starter" },
+                { en: "Role-based Security", ar: "حماية حسب الدور", minTier: "growth" },
+                { en: "Advanced Security (JWT / Protection Layers)", ar: "حماية متقدمة (JWT / طبقات حماية)", minTier: "growth" },
+                { en: "Audit Logs", ar: "سجلات التدقيق", minTier: "enterprise" },
+                { en: "Compliance / Enterprise-grade Security", ar: "حماية على مستوى المؤسسات", minTier: "enterprise" },
+              ], required: true },
+            ],
+          },
+          {
+            title: { en: "Performance & Scalability", ar: "الأداء والتوسع" },
+            icon: Settings2,
+            fields: [
+              { id: "performance", label: { en: "Performance level", ar: "مستوى الأداء" }, type: "select", options: [
+                { en: "Standard Performance", ar: "أداء عادي", minTier: "starter" },
+                { en: "Optimized Performance", ar: "أداء محسّن", minTier: "growth" },
+                { en: "High Performance (Caching / Optimization)", ar: "أداء عالي (Caching / تحسين)", minTier: "growth" },
+                { en: "Scalable Architecture (Cloud / Load balancing)", ar: "بنية قابلة للتوسع (Cloud / Load balancing)", minTier: "enterprise" },
+              ] },
+            ],
+          },
+          {
+            title: { en: "API & Architecture", ar: "الـ API والمعمارية" },
+            icon: Settings2,
+            fields: [
+              { id: "apiArchitecture", label: { en: "API & architecture", ar: "الـ API والمعمارية" }, type: "select", options: [
+                { en: "Basic API", ar: "API أساسي", minTier: "starter" },
+                { en: "REST API Full", ar: "REST API كامل", minTier: "growth" },
+                { en: "API Documentation", ar: "توثيق API", minTier: "growth" },
+                { en: "Microservices Architecture", ar: "معمارية Microservices", minTier: "enterprise" },
+                { en: "API Gateway / Advanced Architecture", ar: "API Gateway / معمارية متقدمة", minTier: "enterprise" },
+              ] },
+            ],
+          },
+          {
+            title: { en: "Timeline", ar: "الموعد" },
+            icon: Clock,
+            fields: [
+              { id: "deadline", label: { en: "When do you want it launched?", ar: "متى تريد الإطلاق؟" }, type: "select", options: [
+                { en: "ASAP (within 1 month)", ar: "في أسرع وقت (خلال شهر)" },
+                { en: "2-3 months", ar: "2-3 شهور" },
+                { en: "3-6 months", ar: "3-6 شهور" },
+                { en: "Flexible", ar: "مرن" },
+              ], required: true },
+            ],
+          },
+        ];
       case "mobileapp":
         return [
           {
