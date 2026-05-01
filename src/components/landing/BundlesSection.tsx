@@ -146,7 +146,7 @@ export const BundlesSection = () => {
           if (first) {
             setExtraSystemsByBundle((prev) => {
               const next = { ...prev };
-              const s = new Set(next[activeBundle.id] ?? new Set());
+              const s = new Set<string>(next[activeBundle.id] ?? []);
               s.delete(first);
               next[activeBundle.id] = s;
               return next;
@@ -157,7 +157,7 @@ export const BundlesSection = () => {
         // Toggle extra
         setExtraSystemsByBundle((prev) => {
           const next = { ...prev };
-          const s = new Set(next[activeBundle.id] ?? new Set());
+          const s = new Set<string>(next[activeBundle.id] ?? []);
           if (s.has(svc.id)) s.delete(svc.id);
           else s.add(svc.id);
           next[activeBundle.id] = s;
