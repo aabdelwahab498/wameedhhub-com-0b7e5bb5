@@ -291,7 +291,9 @@ export const WamdahAssistant = () => {
   const [handoffSending, setHandoffSending] = useState(false);
   const [handoffForm, setHandoffForm] = useState({
     name: "",
+    country_code: "+20",
     phone: "",
+    whatsapp_country_code: "+20",
     whatsapp: "",
     email: "",
     messenger: "",
