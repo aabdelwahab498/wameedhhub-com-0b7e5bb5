@@ -287,6 +287,8 @@ export const WamdahAssistant = () => {
   const [businessType, setBusinessType] = useState<string>("");
   const [whatsappNumber, setWhatsappNumber] = useState<string>("");
   const [messengerUrl, setMessengerUrl] = useState<string>("");
+  const [handoffSent, setHandoffSent] = useState<Record<number, boolean>>({});
+  const [handoffSending, setHandoffSending] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const isAr = lang === "ar";
@@ -464,8 +466,6 @@ export const WamdahAssistant = () => {
     }
   };
 
-  const [handoffSent, setHandoffSent] = useState<Record<number, boolean>>({});
-  const [handoffSending, setHandoffSending] = useState(false);
 
   const submitHandoff = async (msgIndex: number) => {
     if (handoffSending) return;
