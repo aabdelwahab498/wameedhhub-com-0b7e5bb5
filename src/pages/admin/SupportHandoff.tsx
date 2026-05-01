@@ -17,6 +17,8 @@ interface HandoffRequest {
   email: string | null;
   phone: string | null;
   whatsapp: string | null;
+  messenger: string | null;
+  preferred_channel: string | null;
   business_type: string | null;
   market: string | null;
   lang: string | null;
