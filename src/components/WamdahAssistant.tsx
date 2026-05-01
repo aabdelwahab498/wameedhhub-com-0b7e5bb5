@@ -222,6 +222,7 @@ const buildAllServicesAnswer = (market: MarketCode, isAr: boolean) => {
 // ============ Intent Detection ============
 type Intent =
   | "plans" | "pricing" | "value" | "starter_push" | "discount"
+  | "price_objection"
   | "high_intent" | "business_type"
   | "goal_leads" | "goal_sales" | "goal_automation"
   | "all_services" | "specific_service" | "start_request"
