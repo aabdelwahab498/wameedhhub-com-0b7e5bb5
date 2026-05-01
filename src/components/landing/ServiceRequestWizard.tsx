@@ -847,6 +847,7 @@ export const ServiceRequestWizard = () => {
           },
         ];
       case "webapp":
+      case "mobileapp":
         return [
           {
             title: { en: "App basics", ar: "أساسيات التطبيق" },
