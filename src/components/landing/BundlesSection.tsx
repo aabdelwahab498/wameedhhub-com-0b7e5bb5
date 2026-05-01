@@ -315,7 +315,44 @@ export const BundlesSection = () => {
           </p>
         </div>
 
-        {/* Bundle tabs */}
+        {/* 🌍 Region/market selector — matches the wizard chip design */}
+        <div className="mb-6 sm:mb-8 mx-auto max-w-3xl flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-border bg-card/60 px-4 py-3">
+          <div className="inline-flex items-center gap-1 rounded-full border border-border bg-background p-1 order-2 sm:order-1">
+            {markets
+              .filter((m) => REGION_LABELS[m.code])
+              .map((m) => {
+                const active = m.id === marketId;
+                const label = REGION_LABELS[m.code];
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => handleMarketSelect(m)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                      active
+                        ? "bg-primary text-primary-foreground shadow-glow"
+                        : "text-foreground/70 hover:text-foreground"
+                    }`}
+                  >
+                    <span>{label.flag}</span>
+                    <span>{isAr ? label.ar : label.en}</span>
+                    <span className={`text-[10px] ${active ? "opacity-90" : "opacity-60"}`}>
+                      {m.currency}
+                    </span>
+                  </button>
+                );
+              })}
+          </div>
+          <div className="text-xs text-foreground/70 flex items-center gap-2 order-1 sm:order-2">
+            <span>🌍</span>
+            <span>
+              {isAr
+                ? "اختر سوقك لعرض الأسعار بعملتك:"
+                : "Pick your region to see prices in your currency:"}
+            </span>
+          </div>
+        </div>
+
         <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8">
           {bundles.map((b) => {
             const active = b.id === activeBundleId;
