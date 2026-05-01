@@ -514,7 +514,7 @@ export const ServiceRequestWizard = () => {
   // For ad-hoc services → applies basePrice × tier multiplier × effective FX rate.
   const localTierPrice = (svc: ServiceDef, tier: TierKey): number => {
     if (svc.usesPlanPricing) {
-      const live = livePlanSetup(TIER_TO_PLAN_CODE[tier]);
+      const live = livePlanSetup(TIER_TO_PLAN_CODE[tier], svc.planServiceType);
       if (live !== null) return live;
     }
     const p = PACKAGES.find((x) => x.key === tier);
