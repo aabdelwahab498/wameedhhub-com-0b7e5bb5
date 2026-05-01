@@ -64,6 +64,9 @@ interface ServiceDef {
   // When true, this service uses the live plan pricing from the DB
   // (Starter / Growth / Enterprise) instead of the basePrice × multiplier formula.
   usesPlanPricing?: boolean;
+  // Optional DB pricing_plans.service_type filter so we pick the right Starter/Growth/Enterprise
+  // (e.g. website vs web_app vs mobile_app — they all share the same tier codes).
+  planServiceType?: "website" | "web_app" | "mobile_app";
 }
 
 const SERVICES: ServiceDef[] = [
@@ -88,13 +91,25 @@ const SERVICES: ServiceDef[] = [
     icon: Globe,
     basePrice: 800,
     usesPlanPricing: true,
+    planServiceType: "website",
   },
   {
     key: "webapp",
-    title: { en: "Web App / Mobile App", ar: "تطبيق ويب / موبايل" },
-    desc: { en: "Cross-platform web & mobile apps built to scale.", ar: "تطبيقات ويب وموبايل احترافية بتكبر مع نشاطك." },
-    icon: Smartphone,
+    title: { en: "Web Application", ar: "تطبيق ويب" },
+    desc: { en: "Dashboards, SaaS & internal tools that scale with you.", ar: "أنظمة ويب ولوحات تحكم وSaaS بتكبر مع نشاطك." },
+    icon: LayoutDashboard,
     basePrice: 1500,
+    usesPlanPricing: true,
+    planServiceType: "web_app",
+  },
+  {
+    key: "mobileapp",
+    title: { en: "Mobile Application", ar: "تطبيق موبايل" },
+    desc: { en: "Native-quality iOS & Android apps built for growth.", ar: "تطبيقات iOS و Android باحترافية عالية ومُعدّة للنمو." },
+    icon: Smartphone,
+    basePrice: 2000,
+    usesPlanPricing: true,
+    planServiceType: "mobile_app",
   },
   {
     key: "custom",
