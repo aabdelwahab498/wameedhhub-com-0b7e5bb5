@@ -40,7 +40,7 @@ import {
   Briefcase,
 } from "lucide-react";
 
-type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "custom" | "courses";
+type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "mobileapp" | "custom" | "courses";
 type Lang = "en" | "ar";
 type TierKey = "basic" | "pro" | "premium";
 
