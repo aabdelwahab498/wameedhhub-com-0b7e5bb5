@@ -138,9 +138,37 @@ export const Pricing = () => {
           </h2>
           <p className="text-base sm:text-lg text-foreground/70">
             {isAr
-              ? "إعداد لمرة واحدة + اشتراك شهري للإدارة والتحسين."
-              : "One-time setup + monthly subscription for management and optimization."}
+              ? "اختر نوع الخدمة، ثم سوقك وطريقة الدفع."
+              : "Pick your service type, then your market and billing."}
           </p>
+        </div>
+
+        {/* Service type tabs */}
+        <div className="flex justify-center mb-6 sm:mb-8">
+          <div className="inline-flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-card flex-wrap justify-center">
+            {([
+              { key: "website", icon: Globe2, ar: "مواقع", en: "Websites" },
+              { key: "web_app", icon: LayoutDashboard, ar: "أنظمة ويب", en: "Web Apps" },
+              { key: "mobile_app", icon: Smartphone, ar: "تطبيقات موبايل", en: "Mobile Apps" },
+            ] as const).map((s) => {
+              const Icon = s.icon;
+              const active = serviceType === s.key;
+              return (
+                <button
+                  key={s.key}
+                  onClick={() => setServiceType(s.key)}
+                  className={`px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-glow"
+                      : "text-foreground/70 hover:text-foreground"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {isAr ? s.ar : s.en}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Market + Billing toggles */}
