@@ -27,6 +27,32 @@ const INTRO_EN =
 const QUICK_AR = ["الباقات إيه؟", "السعر كام؟", "هستفيد إيه؟", "ابدأ طلب خدمة", "كلّمني مع موظف 👤"];
 const QUICK_EN = ["What plans?", "How much?", "What do I get?", "Start a request", "Talk to a human 👤"];
 
+// Common country codes for the MENA region + worldwide popular
+const COUNTRY_CODES: { code: string; flag: string; name_ar: string; name_en: string }[] = [
+  { code: "+20",  flag: "🇪🇬", name_ar: "مصر",        name_en: "Egypt" },
+  { code: "+966", flag: "🇸🇦", name_ar: "السعودية",   name_en: "Saudi Arabia" },
+  { code: "+971", flag: "🇦🇪", name_ar: "الإمارات",   name_en: "UAE" },
+  { code: "+965", flag: "🇰🇼", name_ar: "الكويت",     name_en: "Kuwait" },
+  { code: "+974", flag: "🇶🇦", name_ar: "قطر",        name_en: "Qatar" },
+  { code: "+973", flag: "🇧🇭", name_ar: "البحرين",    name_en: "Bahrain" },
+  { code: "+968", flag: "🇴🇲", name_ar: "عُمان",      name_en: "Oman" },
+  { code: "+962", flag: "🇯🇴", name_ar: "الأردن",     name_en: "Jordan" },
+  { code: "+961", flag: "🇱🇧", name_ar: "لبنان",      name_en: "Lebanon" },
+  { code: "+963", flag: "🇸🇾", name_ar: "سوريا",      name_en: "Syria" },
+  { code: "+964", flag: "🇮🇶", name_ar: "العراق",     name_en: "Iraq" },
+  { code: "+970", flag: "🇵🇸", name_ar: "فلسطين",     name_en: "Palestine" },
+  { code: "+212", flag: "🇲🇦", name_ar: "المغرب",     name_en: "Morocco" },
+  { code: "+213", flag: "🇩🇿", name_ar: "الجزائر",    name_en: "Algeria" },
+  { code: "+216", flag: "🇹🇳", name_ar: "تونس",       name_en: "Tunisia" },
+  { code: "+218", flag: "🇱🇾", name_ar: "ليبيا",      name_en: "Libya" },
+  { code: "+249", flag: "🇸🇩", name_ar: "السودان",    name_en: "Sudan" },
+  { code: "+1",   flag: "🇺🇸", name_ar: "أمريكا/كندا", name_en: "USA/Canada" },
+  { code: "+44",  flag: "🇬🇧", name_ar: "بريطانيا",   name_en: "UK" },
+  { code: "+49",  flag: "🇩🇪", name_ar: "ألمانيا",    name_en: "Germany" },
+  { code: "+33",  flag: "🇫🇷", name_ar: "فرنسا",      name_en: "France" },
+  { code: "+90",  flag: "🇹🇷", name_ar: "تركيا",      name_en: "Turkey" },
+];
+
 // ============ Sales Knowledge Base ============
 // Bundles base prices in EGP (Egypt market = canonical reference, multiplier 0.5).
 // Other markets are derived dynamically below to stay in sync with BundlesSection.
@@ -291,7 +317,9 @@ export const WamdahAssistant = () => {
   const [handoffSending, setHandoffSending] = useState(false);
   const [handoffForm, setHandoffForm] = useState({
     name: "",
+    country_code: "+20",
     phone: "",
+    whatsapp_country_code: "+20",
     whatsapp: "",
     email: "",
     messenger: "",
@@ -477,8 +505,25 @@ export const WamdahAssistant = () => {
 
   const submitHandoff = async (msgIndex: number) => {
     if (handoffSending) return;
-    // Require at least one contact channel
-    const hasContact = !!(handoffForm.phone || handoffForm.whatsapp || handoffForm.email || handoffForm.messenger);
+    // Build full international numbers
+    const cleanPhone = handoffForm.phone.replace(/[^\d]/g, "");
+    const cleanWa = handoffForm.whatsapp.replace(/[^\d]/g, "");
+    const fullPhone = cleanPhone ? `${handoffForm.country_code}${cleanPhone.replace(/^0+/, "")}` : "";
+    const fullWa = cleanWa ? `${handoffForm.whatsapp_country_code}${cleanWa.replace(/^0+/, "")}` : "";
+    // Validations
+    if (cleanPhone && cleanPhone.length < 6) {
+      setMessages((m) => [...m, { from: "wamdah", text: isAr ? "رقم التليفون قصير 😅 تأكد منه لو سمحت." : "Phone number is too short 😅 please double-check." }]);
+      return;
+    }
+    if (cleanWa && cleanWa.length < 6) {
+      setMessages((m) => [...m, { from: "wamdah", text: isAr ? "رقم الواتساب قصير 😅 تأكد منه لو سمحت." : "WhatsApp number is too short 😅 please double-check." }]);
+      return;
+    }
+    if (handoffForm.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(handoffForm.email)) {
+      setMessages((m) => [...m, { from: "wamdah", text: isAr ? "الإيميل شكله مش مظبوط 😅" : "Email looks invalid 😅" }]);
+      return;
+    }
+    const hasContact = !!(fullPhone || fullWa || handoffForm.email || handoffForm.messenger);
     if (!hasContact) {
       setMessages((m) => [...m, { from: "wamdah", text: isAr ? "محتاج وسيلة تواصل واحدة على الأقل (تليفون / واتساب / إيميل / ماسنجر) 🙏" : "Please provide at least one contact (phone / WhatsApp / email / messenger) 🙏" }]);
       return;
@@ -488,8 +533,8 @@ export const WamdahAssistant = () => {
     const contextMessage = userMsgs.slice(-5).join(" | ");
     const { error } = await supabase.from("support_handoff_requests").insert({
       name: handoffForm.name || null,
-      phone: handoffForm.phone || null,
-      whatsapp: handoffForm.whatsapp || null,
+      phone: fullPhone || null,
+      whatsapp: fullWa || null,
       email: handoffForm.email || null,
       messenger: handoffForm.messenger || null,
       preferred_channel: handoffForm.preferred_channel,
@@ -688,23 +733,53 @@ export const WamdahAssistant = () => {
                               maxLength={100}
                               className="w-full text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
                             />
-                            <div className="grid grid-cols-2 gap-2">
+                            <div className="flex gap-1.5">
+                              <select
+                                value={handoffForm.country_code}
+                                onChange={(e) => setHandoffForm((f) => ({ ...f, country_code: e.target.value }))}
+                                className="text-xs px-2 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary shrink-0 max-w-[110px]"
+                                aria-label={isAr ? "كود الدولة" : "Country code"}
+                              >
+                                {COUNTRY_CODES.map((c) => (
+                                  <option key={`p-${c.code}`} value={c.code}>
+                                    {c.flag} {c.code}
+                                  </option>
+                                ))}
+                              </select>
                               <input
                                 value={handoffForm.phone}
-                                onChange={(e) => setHandoffForm((f) => ({ ...f, phone: e.target.value }))}
-                                placeholder={isAr ? "📞 تليفون" : "📞 Phone"}
-                                maxLength={30}
+                                onChange={(e) => setHandoffForm((f) => ({ ...f, phone: e.target.value.replace(/[^\d\s]/g, "") }))}
+                                placeholder={isAr ? "📞 رقم التليفون" : "📞 Phone number"}
+                                maxLength={20}
                                 inputMode="tel"
-                                className="text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
+                                dir="ltr"
+                                className="flex-1 min-w-0 text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
                               />
+                            </div>
+                            <div className="flex gap-1.5">
+                              <select
+                                value={handoffForm.whatsapp_country_code}
+                                onChange={(e) => setHandoffForm((f) => ({ ...f, whatsapp_country_code: e.target.value }))}
+                                className="text-xs px-2 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary shrink-0 max-w-[110px]"
+                                aria-label={isAr ? "كود دولة الواتساب" : "WhatsApp country code"}
+                              >
+                                {COUNTRY_CODES.map((c) => (
+                                  <option key={`w-${c.code}`} value={c.code}>
+                                    {c.flag} {c.code}
+                                  </option>
+                                ))}
+                              </select>
                               <input
                                 value={handoffForm.whatsapp}
-                                onChange={(e) => setHandoffForm((f) => ({ ...f, whatsapp: e.target.value }))}
-                                placeholder={isAr ? "💬 واتساب" : "💬 WhatsApp"}
-                                maxLength={30}
+                                onChange={(e) => setHandoffForm((f) => ({ ...f, whatsapp: e.target.value.replace(/[^\d\s]/g, "") }))}
+                                placeholder={isAr ? "💬 رقم الواتساب" : "💬 WhatsApp number"}
+                                maxLength={20}
                                 inputMode="tel"
-                                className="text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
+                                dir="ltr"
+                                className="flex-1 min-w-0 text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
                               />
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
                               <input
                                 value={handoffForm.email}
                                 onChange={(e) => setHandoffForm((f) => ({ ...f, email: e.target.value }))}
