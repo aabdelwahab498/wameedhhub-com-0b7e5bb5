@@ -319,10 +319,10 @@ export const BundlesSection = () => {
         <div className="mb-6 sm:mb-8 mx-auto max-w-3xl flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-border bg-card/60 px-4 py-3">
           <div className="inline-flex items-center gap-1 rounded-full border border-border bg-background p-1 order-2 sm:order-1">
             {markets
-              .filter((m) => REGION_LABELS[m.code])
+              .filter((m) => REGION_LABELS_BASE[m.code])
               .map((m) => {
                 const active = m.id === marketId;
-                const label = REGION_LABELS[m.code];
+                const label = REGION_LABELS_BASE[m.code];
                 return (
                   <button
                     key={m.id}
