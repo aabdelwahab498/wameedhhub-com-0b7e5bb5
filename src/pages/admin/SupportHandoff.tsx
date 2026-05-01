@@ -7,8 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Phone, Mail, MessageCircle, Clock, CheckCircle2, XCircle, Headphones, Loader2 } from "lucide-react";
+import { Phone, Mail, MessageCircle, Clock, CheckCircle2, XCircle, Headphones, Loader2, UserCheck } from "lucide-react";
 import { MessengerIcon } from "@/components/icons/MessengerIcon";
+
+type Channel = "whatsapp" | "phone" | "email" | "messenger";
+interface TeamMember { user_id: string; email: string; full_name: string | null; }
 
 type Status = "pending" | "contacted" | "in_progress" | "closed";
 
@@ -29,6 +32,11 @@ interface HandoffRequest {
   contacted_at: string | null;
   notes: string | null;
   created_at: string;
+  assigned_to: string | null;
+  assigned_by: string | null;
+  assigned_at: string | null;
+  assigned_channel: Channel | null;
+  assignment_note: string | null;
 }
 
 const STATUS_META: Record<Status, { ar: string; en: string; color: string; icon: typeof Clock }> = {
@@ -60,12 +68,52 @@ export default function SupportHandoffPage() {
 
   useEffect(() => {
     load();
+    loadTeam();
     const ch = supabase
       .channel("support_handoff_realtime")
       .on("postgres_changes", { event: "*", schema: "public", table: "support_handoff_requests" }, () => load())
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, []);
+
+  const assignToMember = async (id: string) => {
+    const draft = assignDraft[id];
+    const item = items.find((i) => i.id === id);
+    const userId = draft?.user_id ?? item?.assigned_to ?? "";
+    const channel = draft?.channel ?? item?.assigned_channel ?? item?.preferred_channel ?? "whatsapp";
+    const note = draft?.note ?? item?.assignment_note ?? "";
+    if (!userId) {
+      toast.error(isAr ? "اختر عضو من الفريق" : "Pick a team member");
+      return;
+    }
+    setSavingId(id);
+    const { data: { user } } = await supabase.auth.getUser();
+    const { error } = await supabase
+      .from("support_handoff_requests")
+      .update({
+        assigned_to: userId,
+        assigned_channel: channel,
+        assignment_note: note || null,
+        assigned_at: new Date().toISOString(),
+        assigned_by: user?.id ?? null,
+        status: item?.status === "pending" ? "in_progress" : item?.status,
+      })
+      .eq("id", id);
+    setSavingId(null);
+    if (error) toast.error(error.message);
+    else toast.success(isAr ? "تم إسناد الطلب للعضو ✅" : "Assigned ✅");
+  };
+
+  const unassign = async (id: string) => {
+    setSavingId(id);
+    const { error } = await supabase
+      .from("support_handoff_requests")
+      .update({ assigned_to: null, assigned_at: null, assigned_by: null, assigned_channel: null, assignment_note: null })
+      .eq("id", id);
+    setSavingId(null);
+    if (error) toast.error(error.message);
+    else toast.success(isAr ? "تم إلغاء التعيين" : "Unassigned");
+  };
 
   const updateStatus = async (id: string, status: Status) => {
     setSavingId(id);
