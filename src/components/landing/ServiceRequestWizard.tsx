@@ -42,6 +42,7 @@ import {
   LayoutDashboard,
   Lock,
   ArrowUpCircle,
+  Users,
 } from "lucide-react";
 
 type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "mobileapp" | "custom" | "courses";
@@ -1087,37 +1088,96 @@ export const ServiceRequestWizard = () => {
             title: { en: "App basics", ar: "أساسيات التطبيق" },
             icon: Target,
             fields: [
-              { id: "appType", label: { en: "App type", ar: "نوع التطبيق" }, type: "select", options: [
-                { en: "Web app only", ar: "تطبيق ويب فقط" },
-                { en: "Mobile app only (iOS + Android)", ar: "موبايل فقط (iOS + Android)" },
-                { en: "Both web + mobile", ar: "ويب + موبايل" },
-                { en: "Not sure yet", ar: "لسة مش متأكد" },
-              ], required: true },
-              { id: "platforms", label: { en: "Primary target platform", ar: "المنصة الأساسية المستهدفة" }, type: "select", options: [
-                { en: "iOS first", ar: "iOS أولاً" },
-                { en: "Android first", ar: "Android أولاً" },
-                { en: "iOS + Android together", ar: "iOS و Android معاً" },
-                { en: "Web (desktop + mobile responsive)", ar: "ويب (ديسكتوب + موبايل)" },
-                { en: "All platforms", ar: "كل المنصات" },
-              ], required: true },
               { id: "appIdea", label: { en: "Describe your app idea", ar: "اشرح فكرة التطبيق" }, type: "textarea", required: true, placeholder: { en: "What does the app do? Who is it for?", ar: "التطبيق بيعمل إيه؟ مين جمهوره؟" } },
+              { id: "appType", label: { en: "App type", ar: "نوع التطبيق" }, type: "select", required: true, options: [
+                { en: "Simple App (Static / Content-based)", ar: "تطبيق بسيط (محتوى ثابت)", minTier: "starter" },
+                { en: "App with Backend API", ar: "تطبيق مع Backend API", minTier: "starter" },
+                { en: "Business App (Users + Features)", ar: "تطبيق أعمال (مستخدمين + ميزات)", minTier: "growth" },
+                { en: "Marketplace / Booking App", ar: "تطبيق ماركت بليس / حجوزات", minTier: "growth" },
+                { en: "Advanced Platform App", ar: "منصة متقدمة", minTier: "enterprise" },
+              ] },
+              { id: "platforms", label: { en: "Target platforms", ar: "المنصات المستهدفة" }, type: "select", required: true, options: [
+                { en: "Android only", ar: "أندرويد فقط", minTier: "starter" },
+                { en: "iOS only", ar: "iOS فقط", minTier: "starter" },
+                { en: "Android + iOS", ar: "أندرويد + iOS", minTier: "growth" },
+                { en: "Cross-platform optimized", ar: "Cross-platform مُحسّن", minTier: "growth" },
+                { en: "Multi-platform (Mobile + Tablet + Web)", ar: "متعدد المنصات (موبايل + تابلت + ويب)", minTier: "enterprise" },
+              ] },
             ],
           },
           {
-            title: { en: "Features needed", ar: "المميزات المطلوبة" },
+            title: { en: "Users & accounts", ar: "المستخدمون والحسابات" },
+            icon: Users,
+            fields: [
+              { id: "auth", label: { en: "Authentication", ar: "تسجيل الدخول" }, type: "select", required: true, options: [
+                { en: "No login", ar: "بدون تسجيل دخول", minTier: "starter" },
+                { en: "Basic login (Email / Password)", ar: "تسجيل دخول أساسي (إيميل / كلمة سر)", minTier: "starter" },
+                { en: "Social login", ar: "تسجيل دخول اجتماعي", minTier: "growth" },
+                { en: "Multi-user system", ar: "نظام متعدد المستخدمين", minTier: "growth" },
+                { en: "Role-based system", ar: "نظام أدوار وصلاحيات", minTier: "enterprise" },
+              ] },
+            ],
+          },
+          {
+            title: { en: "Core features", ar: "الميزات الأساسية" },
             icon: Settings2,
             fields: [
-              { id: "features", label: { en: "Most important feature", ar: "أهم ميزة في التطبيق" }, type: "select", options: [
-                { en: "User authentication / accounts", ar: "تسجيل دخول وحسابات" },
-                { en: "Payments / subscriptions", ar: "مدفوعات / اشتراكات" },
-                { en: "Push notifications", ar: "إشعارات Push" },
-                { en: "Chat / messaging", ar: "شات / مراسلات" },
-                { en: "Maps / geolocation", ar: "خرائط / تحديد موقع" },
-                { en: "Admin dashboard", ar: "لوحة تحكم أدمن" },
-                { en: "AI / automation", ar: "ذكاء اصطناعي / أتمتة" },
-                { en: "Offline mode", ar: "العمل أوفلاين" },
-              ], required: true },
+              { id: "coreFeatures", label: { en: "Core features", ar: "الميزات الأساسية" }, type: "select", required: true, options: [
+                { en: "Static content", ar: "محتوى ثابت", minTier: "starter" },
+                { en: "CRUD via API", ar: "CRUD عبر API", minTier: "starter" },
+                { en: "Advanced features (Search / Filters)", ar: "ميزات متقدمة (بحث / فلاتر)", minTier: "growth" },
+                { en: "Complex features (Booking / Orders / Tracking)", ar: "ميزات معقدة (حجوزات / طلبات / تتبع)", minTier: "growth" },
+                { en: "Fully custom features", ar: "ميزات مخصصة بالكامل", minTier: "enterprise" },
+              ] },
               { id: "extraFeatures", label: { en: "Other features you need", ar: "ميزات إضافية تحتاجها" }, type: "textarea", placeholder: { en: "List any additional features...", ar: "اكتب أي ميزات إضافية..." } },
+            ],
+          },
+          {
+            title: { en: "Notifications", ar: "الإشعارات" },
+            icon: Sparkles,
+            fields: [
+              { id: "notifications", label: { en: "Notifications", ar: "الإشعارات" }, type: "select", required: true, options: [
+                { en: "No notifications", ar: "بدون إشعارات", minTier: "starter" },
+                { en: "Push notifications (Basic)", ar: "إشعارات Push أساسية", minTier: "growth" },
+                { en: "Scheduled notifications", ar: "إشعارات مجدولة", minTier: "growth" },
+                { en: "Real-time notifications", ar: "إشعارات لحظية (Real-time)", minTier: "enterprise" },
+              ] },
+            ],
+          },
+          {
+            title: { en: "Integrations", ar: "التكاملات" },
+            icon: Settings2,
+            fields: [
+              { id: "integrations", label: { en: "Integrations", ar: "التكاملات" }, type: "select", required: true, options: [
+                { en: "Contact / Email", ar: "تواصل / إيميل", minTier: "starter" },
+                { en: "Maps integration", ar: "تكامل الخرائط", minTier: "growth" },
+                { en: "Payment gateway", ar: "بوابة دفع", minTier: "growth" },
+                { en: "External APIs", ar: "ربط APIs خارجية", minTier: "growth" },
+                { en: "Advanced integrations (ERP / CRM / AI)", ar: "تكاملات متقدمة (ERP / CRM / AI)", minTier: "enterprise" },
+              ] },
+            ],
+          },
+          {
+            title: { en: "UI/UX design", ar: "تصميم UI/UX" },
+            icon: Palette,
+            fields: [
+              { id: "uiux", label: { en: "UI/UX design", ar: "تصميم UI/UX" }, type: "select", required: true, options: [
+                { en: "Basic UI (Template-based)", ar: "تصميم أساسي (قوالب)", minTier: "starter" },
+                { en: "Custom UI", ar: "تصميم مخصص", minTier: "growth" },
+                { en: "Advanced UX (Animations / Experience design)", ar: "UX متقدم (أنيميشن / تجربة مصممة)", minTier: "enterprise" },
+              ] },
+            ],
+          },
+          {
+            title: { en: "Performance", ar: "الأداء" },
+            icon: Sparkles,
+            fields: [
+              { id: "performance", label: { en: "Performance", ar: "مستوى الأداء" }, type: "select", required: true, options: [
+                { en: "Standard performance", ar: "أداء عادي", minTier: "starter" },
+                { en: "Optimized performance", ar: "أداء مُحسّن", minTier: "growth" },
+                { en: "High performance (Caching / Smooth UX)", ar: "أداء عالي (Caching / تجربة سلسة)", minTier: "growth" },
+                { en: "Scalable performance (High load / Millions of users)", ar: "أداء قابل للتوسع (ملايين المستخدمين)", minTier: "enterprise" },
+              ] },
               { id: "userCount", label: { en: "Expected users in first 6 months", ar: "عدد المستخدمين المتوقع في 6 شهور" }, type: "select", options: [
                 { en: "Under 1,000", ar: "أقل من 1,000" },
                 { en: "1,000 - 10,000", ar: "1,000 - 10,000" },
@@ -1127,15 +1187,50 @@ export const ServiceRequestWizard = () => {
             ],
           },
           {
+            title: { en: "Security", ar: "الأمان" },
+            icon: Settings2,
+            fields: [
+              { id: "security", label: { en: "Security level", ar: "مستوى الأمان" }, type: "select", required: true, options: [
+                { en: "Basic security", ar: "أمان أساسي", minTier: "starter" },
+                { en: "Secure authentication", ar: "مصادقة آمنة", minTier: "growth" },
+                { en: "Advanced security (Token / Encryption)", ar: "أمان متقدم (Token / تشفير)", minTier: "growth" },
+                { en: "Enterprise-grade security", ar: "أمان بمستوى Enterprise", minTier: "enterprise" },
+              ] },
+            ],
+          },
+          {
+            title: { en: "Admin dashboard", ar: "لوحة تحكم الأدمن" },
+            icon: Settings2,
+            fields: [
+              { id: "adminDashboard", label: { en: "Admin dashboard (optional)", ar: "لوحة تحكم الأدمن (اختياري)" }, type: "select", options: [
+                { en: "No dashboard", ar: "بدون لوحة تحكم", minTier: "starter" },
+                { en: "Basic dashboard", ar: "لوحة تحكم أساسية", minTier: "growth" },
+                { en: "Advanced dashboard", ar: "لوحة تحكم متقدمة", minTier: "enterprise" },
+              ] },
+            ],
+          },
+          {
+            title: { en: "Deployment & stores", ar: "النشر والمتاجر" },
+            icon: PackageIcon,
+            fields: [
+              { id: "deployment", label: { en: "Deployment & stores", ar: "النشر والمتاجر" }, type: "select", required: true, options: [
+                { en: "APK delivery only", ar: "تسليم APK فقط", minTier: "starter" },
+                { en: "App Store / Google Play submission", ar: "نشر على App Store / Google Play", minTier: "growth" },
+                { en: "Store Optimization (ASO)", ar: "تحسين المتجر (ASO)", minTier: "growth" },
+                { en: "Full publishing + monitoring", ar: "نشر كامل + مراقبة", minTier: "enterprise" },
+              ] },
+            ],
+          },
+          {
             title: { en: "Timeline", ar: "الموعد" },
             icon: Clock,
             fields: [
-              { id: "deadline", label: { en: "When do you want it launched?", ar: "متى تريد الإطلاق؟" }, type: "select", options: [
+              { id: "deadline", label: { en: "When do you want it launched?", ar: "متى تريد الإطلاق؟" }, type: "select", required: true, options: [
                 { en: "ASAP (within 1 month)", ar: "في أسرع وقت (خلال شهر)" },
                 { en: "2-3 months", ar: "2-3 شهور" },
                 { en: "3-6 months", ar: "3-6 شهور" },
                 { en: "Flexible", ar: "مرن" },
-              ], required: true },
+              ] },
             ],
           },
         ];
