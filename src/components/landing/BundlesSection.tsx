@@ -26,14 +26,7 @@ import { useBundlesData, getLink, getBundlePrice, type Bundle, type BundleServic
 import { usePricingData } from "@/hooks/use-pricing-data";
 import { useGeoMarket, getStoredMarket, setStoredMarket, type MarketCode } from "@/hooks/use-geo-market";
 import { BundleUpgradeDialog } from "./BundleUpgradeDialog";
-
-// 🌍 Regional pricing multipliers — applied on top of a single canonical base price.
-// Egypt = 0.5x, GCC = 1.5x, Global = 2.0x. Egypt's stored DB price is treated as the
-// reference (i.e. base = EG_price / 0.5), which keeps EG numbers visually unchanged
-// while scaling GCC and International proportionally.
-const REGION_MULTIPLIER: Record<string, number> = { eg: 0.5, gcc: 1.5, intl: 2 };
-const EG_BASE_MULTIPLIER = 0.5;
-const EGP_PER_USD = 50; // matches the wizard's display rate
+import { deriveRegionPrice, REGION_LABELS as REGION_LABELS_BASE } from "@/lib/region-pricing";
 
 const ICONS: Record<string, LucideIcon> = {
   Globe,
