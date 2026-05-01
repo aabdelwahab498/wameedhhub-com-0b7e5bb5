@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import { Check, Sparkles, Globe, X, Star, Globe2, LayoutDashboard, Smartphone } from "lucide-react";
+import { Check, Sparkles, Globe, X, Star, Globe2, LayoutDashboard, Smartphone, Database } from "lucide-react";
 import { usePricingData, findPrice, planFeatures } from "@/hooks/use-pricing-data";
 import { EnterpriseCalculator } from "./EnterpriseCalculator";
 import {
@@ -33,7 +33,7 @@ export const Pricing = () => {
   const { loading: pricingLoading, markets, plans, prices, features } = usePricingData();
   const [marketId, setMarketId] = useState<string>("");
   const [billing, setBilling] = useState<Billing>("monthly");
-  const [serviceType, setServiceType] = useState<"website" | "web_app" | "mobile_app">("website");
+  const [serviceType, setServiceType] = useState<"website" | "web_app" | "mobile_app" | "dashboard_erp">("website");
   const [calcOpen, setCalcOpen] = useState(false);
   const geo = useGeoMarket();
 
@@ -150,6 +150,7 @@ export const Pricing = () => {
               { key: "website", icon: Globe2, ar: "مواقع", en: "Websites" },
               { key: "web_app", icon: LayoutDashboard, ar: "أنظمة ويب", en: "Web Apps" },
               { key: "mobile_app", icon: Smartphone, ar: "تطبيقات موبايل", en: "Mobile Apps" },
+              { key: "dashboard_erp", icon: Database, ar: "Dashboard / ERP", en: "Dashboard / ERP" },
             ] as const).map((s) => {
               const Icon = s.icon;
               const active = serviceType === s.key;

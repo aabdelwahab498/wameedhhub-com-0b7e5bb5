@@ -17,6 +17,7 @@ import {
   type MarketCode,
 } from "@/hooks/use-geo-market";
 import { usePricingData, findPrice } from "@/hooks/use-pricing-data";
+import { PlanFeaturesSummary } from "@/components/landing/PlanFeaturesSummary";
 import {
   Megaphone,
   Bot,
@@ -41,7 +42,7 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 
-type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "mobileapp" | "custom" | "courses";
+type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "mobileapp" | "dashboard" | "custom" | "courses";
 type Lang = "en" | "ar";
 type TierKey = "basic" | "pro" | "premium";
 
@@ -67,7 +68,7 @@ interface ServiceDef {
   usesPlanPricing?: boolean;
   // Optional DB pricing_plans.service_type filter so we pick the right Starter/Growth/Enterprise
   // (e.g. website vs web_app vs mobile_app — they all share the same tier codes).
-  planServiceType?: "website" | "web_app" | "mobile_app";
+  planServiceType?: "website" | "web_app" | "mobile_app" | "dashboard_erp";
 }
 
 const SERVICES: ServiceDef[] = [
@@ -111,6 +112,15 @@ const SERVICES: ServiceDef[] = [
     basePrice: 2000,
     usesPlanPricing: true,
     planServiceType: "mobile_app",
+  },
+  {
+    key: "dashboard",
+    title: { en: "Dashboard / ERP System", ar: "نظام داشبورد / ERP" },
+    desc: { en: "Internal dashboards & ERP systems for HR, sales & finance.", ar: "لوحات تحكم داخلية وأنظمة ERP لإدارة الموارد والمبيعات والمالية." },
+    icon: LayoutDashboard,
+    basePrice: 1500,
+    usesPlanPricing: true,
+    planServiceType: "dashboard_erp",
   },
   {
     key: "custom",
@@ -424,7 +434,7 @@ export const ServiceRequestWizard = () => {
   // Optional `serviceType` narrows the lookup to plans of that DB service_type
   // (website / web_app / mobile_app) so Starter/Growth/Enterprise resolve to the right row.
   const livePlanSetup = React.useCallback(
-    (planCode: PlanCode, serviceType?: "website" | "web_app" | "mobile_app"): number | null => {
+    (planCode: PlanCode, serviceType?: "website" | "web_app" | "mobile_app" | "dashboard_erp"): number | null => {
       const plan = dbPlans.find(
         (p) => p.code === planCode && (!serviceType || (p.service_type ?? "website") === serviceType),
       );
@@ -2178,6 +2188,30 @@ export const ServiceRequestWizard = () => {
                           );
                         })}
                       </div>
+
+                      {/* Live plan summary — shown for services backed by DB plan pricing */}
+                      {svc.usesPlanPricing && svc.planServiceType && (
+                        <div className="mt-4">
+                          <PlanFeaturesSummary
+                            serviceType={svc.planServiceType}
+                            tier={
+                              currentTier === "basic"
+                                ? "starter"
+                                : currentTier === "pro"
+                                  ? "growth"
+                                  : "enterprise"
+                            }
+                            marketCode={
+                              market.code === "egypt"
+                                ? "eg"
+                                : market.code === "gcc"
+                                  ? "gcc"
+                                  : "intl"
+                            }
+                            variant="compact"
+                          />
+                        </div>
+                      )}
                     </div>
                   );
                 })}
