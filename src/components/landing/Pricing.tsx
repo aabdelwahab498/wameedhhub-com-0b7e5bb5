@@ -273,25 +273,27 @@ export const Pricing = () => {
                       </div>
                     </div>
 
-                    {/* Monthly */}
-                    <div className={`rounded-2xl p-4 mb-5 border ${isPopular ? "bg-primary/10 border-primary/30" : "bg-secondary/40 border-border/50"}`}>
-                      <div className="text-[11px] font-bold uppercase tracking-wider opacity-60 mb-1">
-                        {isAr ? "الإدارة الشهرية" : "Monthly Management"}
+                    {/* Monthly (hidden when monthly is 0 and not custom) */}
+                    {(isCustom || monthlyCents > 0) && (
+                      <div className={`rounded-2xl p-4 mb-5 border ${isPopular ? "bg-primary/10 border-primary/30" : "bg-secondary/40 border-border/50"}`}>
+                        <div className="text-[11px] font-bold uppercase tracking-wider opacity-60 mb-1">
+                          {isAr ? "الإدارة الشهرية" : "Monthly Management"}
+                        </div>
+                        <div className="flex items-baseline gap-1">
+                          {isCustom ? (
+                            <span className="text-3xl sm:text-4xl font-bold">{isAr ? "حسب الطلب" : "Custom"}</span>
+                          ) : (
+                            <>
+                              <span className="text-3xl sm:text-4xl font-bold">{formatAmount(monthlyCents, true)}</span>
+                              <span className="opacity-70 text-sm">{isAr ? "/شهر" : "/month"}</span>
+                            </>
+                          )}
+                        </div>
+                        <div className="text-[11px] opacity-60 mt-1">
+                          {isAr ? "تشغيل + تحسين + دعم" : "Operation + optimization + support"}
+                        </div>
                       </div>
-                      <div className="flex items-baseline gap-1">
-                        {isCustom ? (
-                          <span className="text-3xl sm:text-4xl font-bold">{isAr ? "حسب الطلب" : "Custom"}</span>
-                        ) : (
-                          <>
-                            <span className="text-3xl sm:text-4xl font-bold">{formatAmount(monthlyCents, true)}</span>
-                            <span className="opacity-70 text-sm">{isAr ? "/شهر" : "/month"}</span>
-                          </>
-                        )}
-                      </div>
-                      <div className="text-[11px] opacity-60 mt-1">
-                        {isAr ? "تشغيل + تحسين + دعم" : "Operation + optimization + support"}
-                      </div>
-                    </div>
+                    )}
 
                     {/* Features */}
                     <ul className="space-y-2 mb-6 flex-1">
