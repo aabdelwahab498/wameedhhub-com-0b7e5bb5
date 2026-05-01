@@ -249,6 +249,8 @@ const detectIntent = (raw: string): { intent: Intent; service?: ServiceKey } => 
   if (/(starter كفاية|starter enough|الستارتر يكفي|ابدأ بالستارتر|هبدأ ستارتر|just starter)/i.test(t))
     return { intent: "starter_push" };
 
+  if (/(غالي|غاليه|غالية|مكلف|كتير اوي|كثير|expensive|too much|pricey|overpriced|ليه السعر|ليه كده|مبرر|justif|why so|why is it)/i.test(t))
+    return { intent: "price_objection" };
   if (/(خصم|discount|offer|عرض|تخفيض|deal)/i.test(t)) return { intent: "discount" };
   if (/(باق|plan|خطة|اشتراك|packages?)/i.test(t)) return { intent: "plans" };
   if (/(سعر|كام|بكام|price|cost|how much|تكلفة)/i.test(t)) return { intent: "pricing" };
