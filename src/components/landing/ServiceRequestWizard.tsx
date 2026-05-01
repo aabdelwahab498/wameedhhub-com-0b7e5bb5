@@ -424,7 +424,7 @@ export const ServiceRequestWizard = () => {
   // Optional `serviceType` narrows the lookup to plans of that DB service_type
   // (website / web_app / mobile_app) so Starter/Growth/Enterprise resolve to the right row.
   const livePlanSetup = React.useCallback(
-    (planCode: PlanCode, serviceType?: "website" | "web_app" | "mobile_app"): number | null => {
+    (planCode: PlanCode, serviceType?: "website" | "web_app" | "mobile_app" | "dashboard_erp"): number | null => {
       const plan = dbPlans.find(
         (p) => p.code === planCode && (!serviceType || (p.service_type ?? "website") === serviceType),
       );
