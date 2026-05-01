@@ -387,6 +387,13 @@ export const WamdahAssistant = () => {
         answer = isAr ? DISCOUNT_AR : DISCOUNT_EN;
         cta = { plan: "growth", businessType };
         break;
+      case "price_objection":
+        answer = isAr
+          ? `سؤال محترم وأنا هرد عليك بصراحة 💎\n\nالأسعار دي مش "غالية"… دي **استثمار** بيرجّعلك أضعافه. تعالى أوريك بتدفع في إيه بالظبط:\n\n🧠 **فريق متكامل** — مش فريلانسر واحد. مصمم + مطوّر + كاتب محتوى + مختص إعلانات + مهندس أتمتة + مدير مشروع. لو جبتهم منفصلين هيكلفوك 3-5 أضعاف.\n\n⚡ **تكنولوجيا premium** — استضافة سريعة، AI مدفوع (مش مجاني)، أدوات أتمتة احترافية، أنظمة حماية. كله مدفوع من جيبنا شهرياً.\n\n🎯 **نتائج مضمونة** — مش بنبيعك "موقع" وبس. بنبيعك **نظام بيجيبلك عملاء**. متوسط عملائنا بيرجّعوا تكلفة الباقة في **30-60 يوم** من أول مبيعات.\n\n🛡️ **متابعة ودعم مستمر** — مش بنسلّمك ونمشي. فيه فريق دعم، تحديثات، تطوير، وتعديلات شهرية.\n\n📈 **مقارنة بسيطة:**\n• وكالة إعلانات عادية: 8-15 ألف/شهر — وبتعملك إعلانات بس\n• مطور فريلانسر: 20-50 ألف — وبيمشي بعد التسليم\n• إحنا: نظام كامل + متابعة + ضمان نتيجة بنفس السعر تقريباً\n\n💡 وكمان عندنا **خطط دفع مرنة** ونقدر نبدأ معاك بـ Starter ونكبّر مع نمو شغلك.\n\nتحب نحسبلك العائد المتوقع لبيزنسك بالظبط؟ 📊`
+          : `Fair question, and I'll be honest with you 💎\n\nThese prices aren't "expensive"… they're an **investment** that pays you back many times over. Here's exactly what you're paying for:\n\n🧠 **A full team** — not one freelancer. Designer + developer + copywriter + ads specialist + automation engineer + PM. Hiring them separately costs 3-5× more.\n\n⚡ **Premium tech** — fast hosting, paid AI models, pro automation tools, security systems. All paid monthly from our pocket.\n\n🎯 **Guaranteed outcomes** — we don't sell you a "website". We sell you a **lead-generating system**. Average clients recover the bundle cost in **30-60 days** from first sales.\n\n🛡️ **Ongoing support** — we don't ship and disappear. Dedicated support team, updates, iteration, monthly tweaks.\n\n📈 **Quick comparison:**\n• Regular ads agency: $200-400/mo — ads only\n• Freelance developer: $500-1,500 — gone after delivery\n• Us: full system + ongoing management + outcome guarantee at roughly the same range\n\n💡 We also offer **flexible payment plans** and you can start with Starter and scale up as you grow.\n\nWant me to calculate the expected ROI for your specific business? 📊`;
+        cta = { plan: "growth", businessType };
+        ctaWizard = true;
+        break;
       case "high_intent": {
         const plan = recommendPlan(intent);
         answer = isAr
