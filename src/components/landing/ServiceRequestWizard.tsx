@@ -38,9 +38,10 @@ import {
   MessageCircle,
   Gift,
   Briefcase,
+  LayoutDashboard,
 } from "lucide-react";
 
-type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "custom" | "courses";
+type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "mobileapp" | "custom" | "courses";
 type Lang = "en" | "ar";
 type TierKey = "basic" | "pro" | "premium";
 
@@ -64,6 +65,9 @@ interface ServiceDef {
   // When true, this service uses the live plan pricing from the DB
   // (Starter / Growth / Enterprise) instead of the basePrice × multiplier formula.
   usesPlanPricing?: boolean;
+  // Optional DB pricing_plans.service_type filter so we pick the right Starter/Growth/Enterprise
+  // (e.g. website vs web_app vs mobile_app — they all share the same tier codes).
+  planServiceType?: "website" | "web_app" | "mobile_app";
 }
 
 const SERVICES: ServiceDef[] = [
@@ -88,13 +92,25 @@ const SERVICES: ServiceDef[] = [
     icon: Globe,
     basePrice: 800,
     usesPlanPricing: true,
+    planServiceType: "website",
   },
   {
     key: "webapp",
-    title: { en: "Web App / Mobile App", ar: "تطبيق ويب / موبايل" },
-    desc: { en: "Cross-platform web & mobile apps built to scale.", ar: "تطبيقات ويب وموبايل احترافية بتكبر مع نشاطك." },
-    icon: Smartphone,
+    title: { en: "Web Application", ar: "تطبيق ويب" },
+    desc: { en: "Dashboards, SaaS & internal tools that scale with you.", ar: "أنظمة ويب ولوحات تحكم وSaaS بتكبر مع نشاطك." },
+    icon: LayoutDashboard,
     basePrice: 1500,
+    usesPlanPricing: true,
+    planServiceType: "web_app",
+  },
+  {
+    key: "mobileapp",
+    title: { en: "Mobile Application", ar: "تطبيق موبايل" },
+    desc: { en: "Native-quality iOS & Android apps built for growth.", ar: "تطبيقات iOS و Android باحترافية عالية ومُعدّة للنمو." },
+    icon: Smartphone,
+    basePrice: 2000,
+    usesPlanPricing: true,
+    planServiceType: "mobile_app",
   },
   {
     key: "custom",
@@ -405,9 +421,13 @@ export const ServiceRequestWizard = () => {
   const dbMarketCodeMap: Record<MarketCode, string> = { egypt: "eg", gcc: "gcc", international: "intl" };
 
   // Returns the live local-currency setup amount for a plan in the active market, if known.
+  // Optional `serviceType` narrows the lookup to plans of that DB service_type
+  // (website / web_app / mobile_app) so Starter/Growth/Enterprise resolve to the right row.
   const livePlanSetup = React.useCallback(
-    (planCode: PlanCode): number | null => {
-      const plan = dbPlans.find((p) => p.code === planCode);
+    (planCode: PlanCode, serviceType?: "website" | "web_app" | "mobile_app"): number | null => {
+      const plan = dbPlans.find(
+        (p) => p.code === planCode && (!serviceType || (p.service_type ?? "website") === serviceType),
+      );
       const dbMarket = dbMarkets.find((m) => m.code === dbMarketCodeMap[market.code]);
       if (!plan || !dbMarket) return null;
       const price = findPrice(dbPrices, plan.id, dbMarket.id);
@@ -494,7 +514,7 @@ export const ServiceRequestWizard = () => {
   // For ad-hoc services → applies basePrice × tier multiplier × effective FX rate.
   const localTierPrice = (svc: ServiceDef, tier: TierKey): number => {
     if (svc.usesPlanPricing) {
-      const live = livePlanSetup(TIER_TO_PLAN_CODE[tier]);
+      const live = livePlanSetup(TIER_TO_PLAN_CODE[tier], svc.planServiceType);
       if (live !== null) return live;
     }
     const p = PACKAGES.find((x) => x.key === tier);
@@ -827,6 +847,7 @@ export const ServiceRequestWizard = () => {
           },
         ];
       case "webapp":
+      case "mobileapp":
         return [
           {
             title: { en: "App basics", ar: "أساسيات التطبيق" },
