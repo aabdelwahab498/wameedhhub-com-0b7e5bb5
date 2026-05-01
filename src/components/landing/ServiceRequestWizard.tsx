@@ -40,6 +40,8 @@ import {
   Gift,
   Briefcase,
   LayoutDashboard,
+  Lock,
+  ArrowUpCircle,
 } from "lucide-react";
 
 type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "mobileapp" | "custom" | "courses";
