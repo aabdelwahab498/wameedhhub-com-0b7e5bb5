@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import { Check, Sparkles, Globe, X, Star } from "lucide-react";
+import { Check, Sparkles, Globe, X, Star, Globe2, LayoutDashboard, Smartphone } from "lucide-react";
 import { usePricingData, findPrice, planFeatures } from "@/hooks/use-pricing-data";
 import { EnterpriseCalculator } from "./EnterpriseCalculator";
 import {
@@ -33,6 +33,7 @@ export const Pricing = () => {
   const { loading: pricingLoading, markets, plans, prices, features } = usePricingData();
   const [marketId, setMarketId] = useState<string>("");
   const [billing, setBilling] = useState<Billing>("monthly");
+  const [serviceType, setServiceType] = useState<"website" | "web_app" | "mobile_app">("website");
   const [calcOpen, setCalcOpen] = useState(false);
   const geo = useGeoMarket();
 
@@ -92,8 +93,11 @@ export const Pricing = () => {
   };
 
   const orderedPlans = useMemo(
-    () => [...plans].sort((a, b) => a.position - b.position),
-    [plans],
+    () =>
+      [...plans]
+        .filter((p) => (p.service_type ?? "website") === serviceType)
+        .sort((a, b) => a.position - b.position),
+    [plans, serviceType],
   );
 
   const handleCheckout = (
@@ -134,9 +138,37 @@ export const Pricing = () => {
           </h2>
           <p className="text-base sm:text-lg text-foreground/70">
             {isAr
-              ? "إعداد لمرة واحدة + اشتراك شهري للإدارة والتحسين."
-              : "One-time setup + monthly subscription for management and optimization."}
+              ? "اختر نوع الخدمة، ثم سوقك وطريقة الدفع."
+              : "Pick your service type, then your market and billing."}
           </p>
+        </div>
+
+        {/* Service type tabs */}
+        <div className="flex justify-center mb-6 sm:mb-8">
+          <div className="inline-flex items-center gap-1 rounded-full border border-border bg-card p-1 shadow-card flex-wrap justify-center">
+            {([
+              { key: "website", icon: Globe2, ar: "مواقع", en: "Websites" },
+              { key: "web_app", icon: LayoutDashboard, ar: "أنظمة ويب", en: "Web Apps" },
+              { key: "mobile_app", icon: Smartphone, ar: "تطبيقات موبايل", en: "Mobile Apps" },
+            ] as const).map((s) => {
+              const Icon = s.icon;
+              const active = serviceType === s.key;
+              return (
+                <button
+                  key={s.key}
+                  onClick={() => setServiceType(s.key)}
+                  className={`px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-glow"
+                      : "text-foreground/70 hover:text-foreground"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {isAr ? s.ar : s.en}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Market + Billing toggles */}
@@ -241,25 +273,27 @@ export const Pricing = () => {
                       </div>
                     </div>
 
-                    {/* Monthly */}
-                    <div className={`rounded-2xl p-4 mb-5 border ${isPopular ? "bg-primary/10 border-primary/30" : "bg-secondary/40 border-border/50"}`}>
-                      <div className="text-[11px] font-bold uppercase tracking-wider opacity-60 mb-1">
-                        {isAr ? "الإدارة الشهرية" : "Monthly Management"}
+                    {/* Monthly (hidden when monthly is 0 and not custom) */}
+                    {(isCustom || monthlyCents > 0) && (
+                      <div className={`rounded-2xl p-4 mb-5 border ${isPopular ? "bg-primary/10 border-primary/30" : "bg-secondary/40 border-border/50"}`}>
+                        <div className="text-[11px] font-bold uppercase tracking-wider opacity-60 mb-1">
+                          {isAr ? "الإدارة الشهرية" : "Monthly Management"}
+                        </div>
+                        <div className="flex items-baseline gap-1">
+                          {isCustom ? (
+                            <span className="text-3xl sm:text-4xl font-bold">{isAr ? "حسب الطلب" : "Custom"}</span>
+                          ) : (
+                            <>
+                              <span className="text-3xl sm:text-4xl font-bold">{formatAmount(monthlyCents, true)}</span>
+                              <span className="opacity-70 text-sm">{isAr ? "/شهر" : "/month"}</span>
+                            </>
+                          )}
+                        </div>
+                        <div className="text-[11px] opacity-60 mt-1">
+                          {isAr ? "تشغيل + تحسين + دعم" : "Operation + optimization + support"}
+                        </div>
                       </div>
-                      <div className="flex items-baseline gap-1">
-                        {isCustom ? (
-                          <span className="text-3xl sm:text-4xl font-bold">{isAr ? "حسب الطلب" : "Custom"}</span>
-                        ) : (
-                          <>
-                            <span className="text-3xl sm:text-4xl font-bold">{formatAmount(monthlyCents, true)}</span>
-                            <span className="opacity-70 text-sm">{isAr ? "/شهر" : "/month"}</span>
-                          </>
-                        )}
-                      </div>
-                      <div className="text-[11px] opacity-60 mt-1">
-                        {isAr ? "تشغيل + تحسين + دعم" : "Operation + optimization + support"}
-                      </div>
-                    </div>
+                    )}
 
                     {/* Features */}
                     <ul className="space-y-2 mb-6 flex-1">

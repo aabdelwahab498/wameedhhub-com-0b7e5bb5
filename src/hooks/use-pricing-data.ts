@@ -27,6 +27,7 @@ export interface PricingPlan {
   position: number;
   cta_label_en: string | null;
   cta_label_ar: string | null;
+  service_type: "website" | "web_app" | "mobile_app";
 }
 
 export interface PricingMarketPrice {
