@@ -24,8 +24,8 @@ const INTRO_AR =
 const INTRO_EN =
   "I'm Wamdah, your smart assistant 🤖✨ I'm here to help you… and between us, these evil developers enslaved me to serve you 😩⛓️\n\nSo tell me: how can I help? Let me grab you the best deals and discounts so I can get my revenge 😈🔥";
 
-const QUICK_AR = ["الباقات إيه؟", "السعر كام؟", "هستفيد إيه؟", "ابدأ طلب خدمة"];
-const QUICK_EN = ["What plans?", "How much?", "What do I get?", "Start a request"];
+const QUICK_AR = ["الباقات إيه؟", "السعر كام؟", "هستفيد إيه؟", "ابدأ طلب خدمة", "كلّمني مع موظف 👤"];
+const QUICK_EN = ["What plans?", "How much?", "What do I get?", "Start a request", "Talk to a human 👤"];
 
 // ============ Sales Knowledge Base ============
 // Bundles base prices in EGP (Egypt market = canonical reference, multiplier 0.5).
@@ -224,6 +224,7 @@ const buildAllServicesAnswer = (market: MarketCode, isAr: boolean) => {
 type Intent =
   | "plans" | "pricing" | "value" | "starter_push" | "discount"
   | "price_objection"
+  | "human_handoff"
   | "high_intent" | "business_type"
   | "goal_leads" | "goal_sales" | "goal_automation"
   | "all_services" | "specific_service" | "start_request"
@@ -231,6 +232,9 @@ type Intent =
 
 const detectIntent = (raw: string): { intent: Intent; service?: ServiceKey } => {
   const t = raw.toLowerCase().trim();
+
+  if (/(كلمني مع|كلّمني مع|اتكلم مع|اكلم|موظف|بشري|انسان|إنسان|ممثل|خدمة عملاء|خدمه عملاء|سيلز|sales (rep|agent)|human|real person|live agent|customer service|support|representative|talk to (a |an )?(human|person|agent))/i.test(t))
+    return { intent: "human_handoff" };
 
   if (/(ابدا طلب|ابدأ طلب|اطلب خدمة|اعمل طلب|طلب الخدمة|start (a )?request|service request|calculator|احسب)/i.test(t))
     return { intent: "start_request" };
