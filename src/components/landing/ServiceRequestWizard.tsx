@@ -17,6 +17,7 @@ import {
   type MarketCode,
 } from "@/hooks/use-geo-market";
 import { usePricingData, findPrice } from "@/hooks/use-pricing-data";
+import { PlanFeaturesSummary } from "@/components/landing/PlanFeaturesSummary";
 import {
   Megaphone,
   Bot,
