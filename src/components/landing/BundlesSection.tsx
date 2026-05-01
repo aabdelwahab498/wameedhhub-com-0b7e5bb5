@@ -317,8 +317,45 @@ export const BundlesSection = () => {
                     const Icon = ICONS[svc.icon ?? "Globe"] ?? Globe;
                     const isLocked = link.inclusion_type === "locked";
                     const isOptional = link.inclusion_type === "optional";
-                    const isSelected = isActive && selectedServiceIds.has(svc.id);
-                    const clickable = isActive;
+                    const isIncluded = link.inclusion_type === "included";
+                    const isSystem = SYSTEM_CODES.has(svc.code);
+                    const pickedSystem = pickedSystemByBundle[bundle.id];
+                    const extras = extraSystemsByBundle[bundle.id] ?? new Set<string>();
+
+                    // Determine selection state for visual feedback
+                    let isSelected = false;
+                    let systemBadge: "base" | "extra" | null = null;
+                    if (isActive) {
+                      if (isSystem) {
+                        if (pickedSystem === svc.id) {
+                          isSelected = true;
+                          systemBadge = "base";
+                        } else if (extras.has(svc.id)) {
+                          isSelected = true;
+                          systemBadge = "extra";
+                        }
+                      } else if (selectedServiceIds.has(svc.id)) {
+                        isSelected = true;
+                      }
+                    }
+
+                    const clickable = isActive && !isIncluded;
+
+                    // Choose left-icon
+                    let leftIcon: JSX.Element;
+                    if (isLocked) {
+                      leftIcon = <Lock className="h-4 w-4 text-foreground/40" />;
+                    } else if (isOptional && isSystem) {
+                      leftIcon = isSelected ? (
+                        <CircleDot className="h-4 w-4 text-primary" />
+                      ) : (
+                        <Circle className="h-4 w-4 text-foreground/40" />
+                      );
+                    } else if (isOptional) {
+                      leftIcon = <Plus className="h-4 w-4 text-amber-600" />;
+                    } else {
+                      leftIcon = <Check className="h-4 w-4 text-primary" />;
+                    }
 
                     return (
                       <li
@@ -331,25 +368,32 @@ export const BundlesSection = () => {
                             ? "opacity-60 hover:bg-destructive/5"
                             : isOptional
                               ? "hover:bg-amber-500/5"
-                              : "hover:bg-primary/5"
+                              : ""
                         } ${isSelected ? "bg-primary/10 ring-1 ring-primary/40" : ""}`}
                       >
-                        <span className="shrink-0 mt-0.5">
-                          {isLocked ? (
-                            <Lock className="h-4 w-4 text-foreground/40" />
-                          ) : isOptional ? (
-                            <Plus className="h-4 w-4 text-amber-600" />
-                          ) : (
-                            <Check className="h-4 w-4 text-primary" />
-                          )}
-                        </span>
+                        <span className="shrink-0 mt-0.5">{leftIcon}</span>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <Icon className="h-3.5 w-3.5 opacity-60" />
                             <span className={`font-semibold ${isLocked ? "line-through" : ""}`}>
                               {isAr ? svc.name_ar : svc.name_en}
                             </span>
-                            {isOptional && (
+                            {isOptional && isSystem && bundle.code === "growth" && !isSelected && (
+                              <span className="text-[10px] font-bold text-primary bg-primary/10 rounded px-1.5 py-0.5">
+                                {isAr ? "اختر واحد" : "Pick one"}
+                              </span>
+                            )}
+                            {systemBadge === "base" && (
+                              <span className="text-[10px] font-bold text-primary bg-primary/15 rounded px-1.5 py-0.5">
+                                {isAr ? "أساسي" : "Base"}
+                              </span>
+                            )}
+                            {systemBadge === "extra" && (
+                              <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 rounded px-1.5 py-0.5">
+                                {isAr ? "إضافة" : "Add-on"}
+                              </span>
+                            )}
+                            {isOptional && !isSystem && !isSelected && (
                               <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 rounded px-1.5 py-0.5">
                                 {isAr ? "اختياري" : "Optional"}
                               </span>
@@ -371,12 +415,37 @@ export const BundlesSection = () => {
                   })}
                 </ul>
 
+                {/* Starter upsell hint */}
+                {isActive && bundle.code === "starter" && (
+                  <div className="mt-3 rounded-lg bg-amber-500/10 border border-amber-500/30 p-2.5 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                    <Sparkles className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                    <span>
+                      {isAr
+                        ? "محتاج تطبيق موبايل أو ويب أو داشبورد؟ شوف الباقة الاحترافية."
+                        : "Need a Mobile App, Web App, or Dashboard? Check out the Pro bundle."}
+                    </span>
+                  </div>
+                )}
+
+                {/* Growth required-pick hint */}
+                {isActive && bundle.code === "growth" && !pickedSystemByBundle[bundle.id] && (
+                  <div className="mt-3 rounded-lg bg-primary/10 border border-primary/30 p-2.5 text-xs text-primary flex items-start gap-2">
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                    <span>
+                      {isAr
+                        ? "اختر نظامك الأساسي: تطبيق موبايل، تطبيق ويب، أو داشبورد."
+                        : "Pick your core system: Mobile App, Web App, or Dashboard."}
+                    </span>
+                  </div>
+                )}
+
                 {/* CTA */}
                 <Button
                   onClick={() => {
                     setActiveBundleId(bundle.id);
                     if (isActive) handleProceed();
                   }}
+                  disabled={isActive && bundle.code === "growth" && !pickedSystemByBundle[bundle.id]}
                   className="mt-5 w-full"
                   variant={isActive ? "default" : "outline"}
                 >
