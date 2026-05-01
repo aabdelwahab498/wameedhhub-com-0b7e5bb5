@@ -1275,9 +1275,11 @@ export const ServiceRequestWizard = () => {
             icon: Briefcase,
             fields: [
               { id: "hasMultipleRoles", label: { en: "Do you need different roles & permissions?", ar: "هل تحتاج أدوار وصلاحيات مختلفة؟" }, type: "select", options: [
-                { en: "Yes, multiple roles needed", ar: "نعم، أدوار متعددة" },
-                { en: "Just admin & employee", ar: "مدير وموظف فقط" },
-                { en: "Single role for everyone", ar: "صلاحية واحدة للجميع" },
+                { en: "Single admin only", ar: "أدمن واحد فقط", minTier: "starter" },
+                { en: "Just admin & employee", ar: "مدير وموظف فقط", minTier: "starter" },
+                { en: "Multiple users (no roles)", ar: "مستخدمون متعددون (بدون أدوار)", minTier: "growth" },
+                { en: "Yes, multiple roles needed", ar: "نعم، أدوار متعددة", minTier: "growth" },
+                { en: "Multi-branch / multi-location", ar: "فروع متعددة / مواقع متعددة", minTier: "enterprise" },
                 { en: "Not sure, need advice", ar: "غير متأكد، أحتاج استشارة" },
               ], required: true },
               { id: "rolesList", label: { en: "List the roles you need", ar: "اذكر الأدوار التي تحتاجها" }, type: "text", placeholder: { en: "e.g. Admin, Manager, Sales, Accountant, Employee", ar: "مثلاً مدير، مشرف، مبيعات، محاسب، موظف" }, required: false, showIf: { field: "hasMultipleRoles", equals: "Yes, multiple roles needed" } },
