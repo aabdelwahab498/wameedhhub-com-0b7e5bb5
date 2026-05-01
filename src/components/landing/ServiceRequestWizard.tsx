@@ -38,6 +38,7 @@ import {
   MessageCircle,
   Gift,
   Briefcase,
+  LayoutDashboard,
 } from "lucide-react";
 
 type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "mobileapp" | "custom" | "courses";
