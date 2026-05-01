@@ -45,7 +45,7 @@ import {
   Users,
 } from "lucide-react";
 
-type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "mobileapp" | "custom" | "courses";
+type ServiceKey = "ads" | "chatbot" | "website" | "webapp" | "mobileapp" | "custom";
 type Lang = "en" | "ar";
 type TierKey = "basic" | "pro" | "premium";
 
