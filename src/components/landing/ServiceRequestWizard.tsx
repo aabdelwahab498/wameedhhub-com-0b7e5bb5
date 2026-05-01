@@ -495,7 +495,7 @@ export const ServiceRequestWizard = () => {
     // If a `services` param was provided (from the Bundles section), it overrides
     // the plan-based default service list so the wizard reflects what the user picked.
     const servicesParam = searchParams.get("services");
-    const validKeys: ServiceKey[] = ["ads", "chatbot", "website", "webapp", "mobileapp", "custom", "courses"];
+    const validKeys: ServiceKey[] = ["ads", "chatbot", "website", "webapp", "mobileapp", "custom"];
     const overrideSvcs = servicesParam
       ? (servicesParam.split(",").filter((k) => validKeys.includes(k as ServiceKey)) as ServiceKey[])
       : null;
