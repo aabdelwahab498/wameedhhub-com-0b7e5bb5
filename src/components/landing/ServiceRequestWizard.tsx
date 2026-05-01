@@ -125,13 +125,6 @@ const SERVICES: ServiceDef[] = [
     usesPlanPricing: true,
     planServiceType: "dashboard_erp",
   },
-  {
-    key: "courses",
-    title: { en: "Courses", ar: "كورسات" },
-    desc: { en: "Structured learning to master a skill end-to-end.", ar: "تعلّم منظّم يخليك تتقن مهارة من الصفر للاحتراف." },
-    icon: GraduationCap,
-    basePrice: 199,
-  },
 ];
 
 interface PackageDef {
