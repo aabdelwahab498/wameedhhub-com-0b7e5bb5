@@ -343,7 +343,7 @@ export const BundlesSection = () => {
         {/* Bundle cards grid */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {bundles.map((bundle) => {
-            const price = getBundlePrice(prices, bundle.id, marketId);
+            const price = derivePrice(bundle.id);
             const isActive = bundle.id === activeBundleId;
             const bundleLinks = links
               .filter((l) => l.bundle_id === bundle.id)
