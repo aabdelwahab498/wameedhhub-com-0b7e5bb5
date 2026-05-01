@@ -393,6 +393,8 @@ export const ServiceRequestWizard = () => {
   const [submitted, setSubmitted] = useState(false);
   // Sub-step within the "details" step: which selected service we're filling now (0-based)
   const [detailsSubIndex, setDetailsSubIndex] = useState(0);
+  // Services that came from a Bundle as "included" — user CANNOT deselect them.
+  const [requiredServices, setRequiredServices] = useState<Set<ServiceKey>>(new Set());
 
   // Pre-fill from URL params (e.g. arriving from Pricing or EnterpriseCalculator)
   const [searchParams] = useSearchParams();
