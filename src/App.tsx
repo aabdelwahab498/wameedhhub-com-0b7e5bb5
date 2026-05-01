@@ -31,6 +31,7 @@ import AdminBundles from "./pages/admin/Bundles.tsx";
 import AdminSubscriptions from "./pages/admin/Subscriptions.tsx";
 import AdminCoupons from "./pages/admin/Coupons.tsx";
 import AdminInvoices from "./pages/admin/Invoices.tsx";
+import AdminSupportHandoff from "./pages/admin/SupportHandoff.tsx";
 import Checkout from "./pages/Checkout.tsx";
 import TeamDashboard from "./pages/team/TeamDashboard.tsx";
 import TeamProjects from "./pages/team/TeamProjects.tsx";
@@ -77,6 +78,7 @@ const App = () => (
               <Route path="/admin/subscriptions" element={<AdminSubscriptions />} />
               <Route path="/admin/coupons" element={<AdminCoupons />} />
               <Route path="/admin/invoices" element={<AdminInvoices />} />
+              <Route path="/admin/support-handoff" element={<AdminSupportHandoff />} />
               <Route path="/checkout/:planCode" element={<Checkout />} />
               <Route path="/team" element={<TeamDashboard />} />
               <Route path="/team/projects" element={<TeamProjects />} />
