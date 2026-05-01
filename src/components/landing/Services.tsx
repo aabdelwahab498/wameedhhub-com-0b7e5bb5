@@ -18,21 +18,6 @@ export const Services = () => {
       note: t("support.service.note"),
     },
     {
-      title: t("support.courses.title"),
-      bg: "bg-pastel-yellow",
-      check: "text-amber-600",
-      items: [
-        t("support.courses.f1"),
-        t("support.courses.f2"),
-        t("support.courses.f3"),
-        t("support.courses.f4"),
-        t("support.courses.f5"),
-        t("support.courses.f6"),
-        t("support.courses.f7"),
-      ],
-      note: t("support.courses.note"),
-    },
-    {
       title: t("support.school.title"),
       bg: "bg-pastel-blue",
       check: "text-sky-700",
