@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Phone, Mail, MessageCircle, Clock, CheckCircle2, XCircle, Headphones, Loader2 } from "lucide-react";
+import { MessengerIcon } from "@/components/icons/MessengerIcon";
 
 type Status = "pending" | "contacted" | "in_progress" | "closed";
 
@@ -195,9 +196,9 @@ export default function SupportHandoffPage() {
                         href={item.messenger.startsWith("http") ? item.messenger : `https://m.me/${item.messenger}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex items-center gap-2 text-blue-600 hover:underline"
+                        className="flex items-center gap-2 text-[#0084FF] hover:underline font-semibold"
                       >
-                        <MessageCircle className="h-4 w-4" /> Messenger: {item.messenger}
+                        <MessengerIcon filled className="h-4 w-4" /> Messenger: {item.messenger}
                       </a>
                     )}
                     {item.preferred_channel && (

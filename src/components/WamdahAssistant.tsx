@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { X, Send, MessageCircle, Sparkles } from "lucide-react";
+import { MessengerIcon } from "@/components/icons/MessengerIcon";
 import { supabase } from "@/integrations/supabase/client";
 import {
   useGeoMarket,
@@ -681,7 +682,7 @@ export const WamdahAssistant = () => {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 bg-[#0084FF] text-white text-sm font-bold px-4 py-2.5 rounded-full shadow-card hover:scale-105 transition-transform"
                         >
-                          <MessageCircle className="h-4 w-4" />
+                          <MessengerIcon className="h-4 w-4 text-white" />
                           {isAr ? "كمّل على ماسنجر" : "Continue on Messenger"}
                         </a>
                       ) : (
@@ -788,13 +789,19 @@ export const WamdahAssistant = () => {
                                 inputMode="email"
                                 className="text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
                               />
-                              <input
-                                value={handoffForm.messenger}
-                                onChange={(e) => setHandoffForm((f) => ({ ...f, messenger: e.target.value }))}
-                                placeholder={isAr ? "💌 ماسنجر" : "💌 Messenger"}
-                                maxLength={100}
-                                className="text-xs px-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
-                              />
+                              <div className="relative">
+                                <MessengerIcon
+                                  filled
+                                  className="absolute start-2 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none"
+                                />
+                                <input
+                                  value={handoffForm.messenger}
+                                  onChange={(e) => setHandoffForm((f) => ({ ...f, messenger: e.target.value }))}
+                                  placeholder={isAr ? "ماسنجر (يوزر / رابط)" : "Messenger (user / link)"}
+                                  maxLength={100}
+                                  className="w-full text-xs ps-8 pe-3 py-2 rounded-lg bg-background border border-border outline-none focus:border-primary"
+                                />
+                              </div>
                             </div>
                             <div>
                               <div className="text-[10px] text-muted-foreground mb-1 px-1">
@@ -806,7 +813,7 @@ export const WamdahAssistant = () => {
                                     key={ch}
                                     type="button"
                                     onClick={() => setHandoffForm((f) => ({ ...f, preferred_channel: ch }))}
-                                    className={`text-[11px] px-2.5 py-1 rounded-full border transition ${
+                                    className={`text-[11px] px-2.5 py-1 rounded-full border transition inline-flex items-center gap-1 ${
                                       handoffForm.preferred_channel === ch
                                         ? "bg-primary text-primary-foreground border-primary"
                                         : "bg-background text-muted-foreground border-border hover:border-primary/50"
@@ -815,7 +822,12 @@ export const WamdahAssistant = () => {
                                     {ch === "whatsapp" && (isAr ? "واتساب" : "WhatsApp")}
                                     {ch === "phone" && (isAr ? "تليفون" : "Phone")}
                                     {ch === "email" && (isAr ? "إيميل" : "Email")}
-                                    {ch === "messenger" && (isAr ? "ماسنجر" : "Messenger")}
+                                    {ch === "messenger" && (
+                                      <>
+                                        <MessengerIcon filled className="h-3.5 w-3.5" />
+                                        {isAr ? "ماسنجر" : "Messenger"}
+                                      </>
+                                    )}
                                   </button>
                                 ))}
                               </div>
