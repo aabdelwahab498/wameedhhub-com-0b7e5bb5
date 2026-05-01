@@ -30,8 +30,8 @@ export const Services = () => {
     },
     {
       title: t("support.courses.title"),
-      bg: "bg-pastel-peach",
-      check: "text-orange-700",
+      bg: "bg-pastel-yellow",
+      check: "text-amber-700",
       items: [
         t("support.courses.f1"),
         t("support.courses.f2"),
