@@ -24,7 +24,8 @@ import { useBundlesData, getLink, getBundlePrice, type Bundle, type BundleServic
 import { usePricingData } from "@/hooks/use-pricing-data";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { Plus, Save, Trash2, Lock, Check, Plus as PlusIcon } from "lucide-react";
+import { Plus, Save, Trash2, Lock, Check, Plus as PlusIcon, Calculator } from "lucide-react";
+import { deriveRegionPrice } from "@/lib/region-pricing";
 
 const AdminBundles = () => {
   const { loading, bundles, services, links, prices, refresh } = useBundlesData(true);
@@ -328,18 +329,41 @@ const AdminBundles = () => {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-base">Market prices for {activeBundle.name_en}</CardTitle>
+                    <CardTitle className="text-base flex items-center gap-2 flex-wrap">
+                      <span>Market prices for {activeBundle.name_en}</span>
+                      <Badge variant="outline" className="text-[10px] gap-1 font-normal">
+                        🌍 EG ×0.5 · GCC ×1.5 · Global ×2
+                      </Badge>
+                    </CardTitle>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Enter the Egypt price below — Gulf and Global prices are calculated
+                      automatically using the regional multiplier system.
+                    </p>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {markets.map((m) => {
-                      const p = getBundlePrice(prices, activeBundle.id, m.id);
+                      const isEgypt = m.code === "eg";
+                      const stored = getBundlePrice(prices, activeBundle.id, m.id);
+                      const derived = !isEgypt
+                        ? deriveRegionPrice(
+                            getBundlePrice(
+                              prices,
+                              activeBundle.id,
+                              markets.find((x) => x.code === "eg")?.id ?? "",
+                            ) ?? null,
+                            { id: m.id, code: m.code, currency: m.currency },
+                          )
+                        : null;
+                      const display = isEgypt ? stored : derived;
                       return (
                         <PriceRow
                           key={m.id}
                           marketName={`${m.name_en} (${m.currency})`}
-                          minC={p?.min_price_cents ?? 0}
-                          maxC={p?.max_price_cents ?? 0}
-                          monthlyC={p?.monthly_price_cents ?? 0}
+                          isEditable={isEgypt}
+                          isDerived={!isEgypt}
+                          minC={display?.min_price_cents ?? 0}
+                          maxC={display?.max_price_cents ?? 0}
+                          monthlyC={display?.monthly_price_cents ?? 0}
                           onSave={(min, max, mo) => upsertPrice(activeBundle.id, m.id, min, max, mo)}
                         />
                       );
@@ -493,27 +517,72 @@ const PriceRow = ({
   maxC,
   monthlyC,
   onSave,
+  isEditable = true,
+  isDerived = false,
 }: {
   marketName: string;
   minC: number;
   maxC: number;
   monthlyC: number;
   onSave: (min: number, max: number, mo: number) => void;
+  isEditable?: boolean;
+  isDerived?: boolean;
 }) => {
   const [min, setMin] = useState(minC);
   const [max, setMax] = useState(maxC);
   const [mo, setMo] = useState(monthlyC);
+
+  // Derived rows are read-only — they always reflect the current Egypt baseline.
+  const displayMin = isDerived ? minC : min;
+  const displayMax = isDerived ? maxC : max;
+  const displayMo = isDerived ? monthlyC : mo;
+
   return (
-    <div className="flex flex-wrap items-end gap-3 border border-border rounded-lg p-3">
-      <div className="font-semibold min-w-[140px]">{marketName}</div>
-      <div className="grid grid-cols-3 gap-2 flex-1 min-w-[300px]">
-        <NumField label="Min (cents)" value={min} onChange={setMin} />
-        <NumField label="Max (cents)" value={max} onChange={setMax} />
-        <NumField label="Monthly (cents)" value={mo} onChange={setMo} />
+    <div
+      className={`flex flex-wrap items-end gap-3 border rounded-lg p-3 ${
+        isDerived ? "border-dashed border-border/60 bg-muted/30" : "border-border"
+      }`}
+    >
+      <div className="min-w-[160px]">
+        <div className="font-semibold flex items-center gap-1.5">
+          {marketName}
+          {isDerived && (
+            <Badge variant="outline" className="text-[9px] gap-1 font-normal">
+              <Calculator className="h-2.5 w-2.5" /> auto
+            </Badge>
+          )}
+        </div>
+        {isDerived && (
+          <div className="text-[10px] text-muted-foreground mt-0.5">
+            Calculated from Egypt × multiplier
+          </div>
+        )}
       </div>
-      <Button size="sm" onClick={() => onSave(min, max, mo)}>
-        <Save className="h-4 w-4 me-1" /> Save
-      </Button>
+      <div className="grid grid-cols-3 gap-2 flex-1 min-w-[300px]">
+        <NumField
+          label="Min (cents)"
+          value={displayMin}
+          onChange={setMin}
+          disabled={!isEditable}
+        />
+        <NumField
+          label="Max (cents)"
+          value={displayMax}
+          onChange={setMax}
+          disabled={!isEditable}
+        />
+        <NumField
+          label="Monthly (cents)"
+          value={displayMo}
+          onChange={setMo}
+          disabled={!isEditable}
+        />
+      </div>
+      {isEditable && (
+        <Button size="sm" onClick={() => onSave(min, max, mo)}>
+          <Save className="h-4 w-4 me-1" /> Save
+        </Button>
+      )}
     </div>
   );
 };
@@ -539,10 +608,12 @@ const NumField = ({
   label,
   value,
   onChange,
+  disabled = false,
 }: {
   label: string;
   value: number;
   onChange: (v: number) => void;
+  disabled?: boolean;
 }) => (
   <div>
     <Label className="text-xs">{label}</Label>
@@ -550,6 +621,7 @@ const NumField = ({
       type="number"
       value={value}
       onChange={(e) => onChange(Number(e.target.value) || 0)}
+      disabled={disabled}
       className="h-9"
     />
   </div>
