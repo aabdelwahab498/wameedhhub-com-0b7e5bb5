@@ -16,6 +16,7 @@ type Msg = {
   text: string;
   cta?: { plan: Exclude<Plan, null>; businessType?: string } | null;
   ctaWizard?: boolean;
+  ctaHandoff?: boolean;
 };
 
 const INTRO_AR =
