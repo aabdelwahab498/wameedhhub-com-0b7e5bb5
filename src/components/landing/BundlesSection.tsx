@@ -117,7 +117,57 @@ export const BundlesSection = () => {
       setUpgradeOpen(true);
       return;
     }
-    // Toggle selection
+    if (link.inclusion_type === "included") return; // included-by-default, not toggleable
+
+    const isSystem = SYSTEM_CODES.has(svc.code);
+    const bundleCode = activeBundle.code;
+
+    if (isSystem) {
+      const currentPicked = pickedSystemByBundle[activeBundle.id];
+      if (bundleCode === "growth") {
+        // Growth = exactly ONE system. Click toggles or replaces.
+        setPickedSystemByBundle((prev) => ({
+          ...prev,
+          [activeBundle.id]: prev[activeBundle.id] === svc.id ? "" : svc.id,
+        }));
+        return;
+      }
+      if (bundleCode === "enterprise") {
+        // Enterprise: first system click = base; further system clicks toggle as extras.
+        if (!currentPicked) {
+          setPickedSystemByBundle((prev) => ({ ...prev, [activeBundle.id]: svc.id }));
+          return;
+        }
+        if (currentPicked === svc.id) {
+          // Unpicking the base — promote first extra to base if any
+          const extras = extraSystemsByBundle[activeBundle.id] ?? new Set<string>();
+          const first = extras.values().next().value as string | undefined;
+          setPickedSystemByBundle((prev) => ({ ...prev, [activeBundle.id]: first ?? "" }));
+          if (first) {
+            setExtraSystemsByBundle((prev) => {
+              const next = { ...prev };
+              const s = new Set(next[activeBundle.id] ?? new Set());
+              s.delete(first);
+              next[activeBundle.id] = s;
+              return next;
+            });
+          }
+          return;
+        }
+        // Toggle extra
+        setExtraSystemsByBundle((prev) => {
+          const next = { ...prev };
+          const s = new Set(next[activeBundle.id] ?? new Set());
+          if (s.has(svc.id)) s.delete(svc.id);
+          else s.add(svc.id);
+          next[activeBundle.id] = s;
+          return next;
+        });
+        return;
+      }
+    }
+
+    // Non-system optional (e.g., courses) — simple multi-select
     setSelectedServiceIds((prev) => {
       const next = new Set(prev);
       if (next.has(svc.id)) next.delete(svc.id);
