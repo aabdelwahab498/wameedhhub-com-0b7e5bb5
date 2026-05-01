@@ -2022,6 +2022,43 @@ export const ServiceRequestWizard = () => {
                   <p className="text-sm text-foreground/60">{ui.detailsDesc}</p>
                 </div>
 
+                {supportsLocking && (
+                  <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4 flex items-start gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                      <Sparkles className="h-4 w-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="text-sm font-semibold">
+                          {isAr ? "باقتك الحالية:" : "Your current plan:"}{" "}
+                          <span className="text-primary">{tr(PLAN_LABEL[currentTier])}</span>
+                        </p>
+                        <span className="text-[10px] uppercase tracking-wider opacity-60">
+                          {isAr ? "الميزات الأعلى مقفلة 🔒" : "Higher-tier features locked 🔒"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-foreground/70 mt-1 leading-relaxed">
+                        {isAr
+                          ? "بعض الاختيارات هتظهر مقفلة لو ما تنفعش مع الباقة الحالية. ارجع وحدّث الباقة لو عايز تفعّلها."
+                          : "Options above your tier appear locked. Go back to the package step to upgrade and unlock them."}
+                      </p>
+                      {needsUpgrade && (
+                        <div className="mt-3 rounded-xl border border-primary/40 bg-background/60 p-3 flex items-start gap-2">
+                          <ArrowUpCircle className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                          <div className="text-xs">
+                            <span className="font-semibold">
+                              {isAr ? "اقتراح ترقية: " : "Upgrade suggestion: "}
+                            </span>
+                            {isAr
+                              ? `بناءً على اختياراتك، باقة ${tr(PLAN_LABEL[recommendedTier])} هي الأنسب.`
+                              : `Based on your selections, the ${tr(PLAN_LABEL[recommendedTier])} plan is recommended.`}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 {currentGroup && currentGroup.sections.map((section) => {
                 const SecIcon = section.icon;
                 return (
