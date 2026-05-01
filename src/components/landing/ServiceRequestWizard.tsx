@@ -1961,6 +1961,26 @@ export const ServiceRequestWizard = () => {
             const currentSvc = SERVICES.find((s) => s.key === currentSvcKey)!;
             const SvcIcon = currentSvc.icon;
             const hasMultiple = selectedServices.length > 1;
+            const currentTier: PlanCode = TIER_TO_PLAN_CODE[tierOf(currentSvcKey)];
+            const supportsLocking = !!currentSvc.usesPlanPricing;
+            // Compute the highest required tier across all *visible* options the user has touched
+            // for this service — used to surface an upsell suggestion.
+            const recommendedTier: PlanCode = (() => {
+              if (!supportsLocking || !currentGroup) return currentTier;
+              let max: PlanCode = currentTier;
+              for (const sec of currentGroup.sections) {
+                for (const f of sec.fields) {
+                  if (f.type !== "select" || !f.options) continue;
+                  if (f.showIf && answers[f.showIf.field] !== f.showIf.equals) continue;
+                  const chosen = answers[f.id];
+                  if (!chosen) continue;
+                  const opt = f.options.find((o) => o.en === chosen);
+                  if (opt?.minTier && PLAN_RANK[opt.minTier] > PLAN_RANK[max]) max = opt.minTier;
+                }
+              }
+              return max;
+            })();
+            const needsUpgrade = PLAN_RANK[recommendedTier] > PLAN_RANK[currentTier];
             return (
               <div className="space-y-7">
                 <div>
