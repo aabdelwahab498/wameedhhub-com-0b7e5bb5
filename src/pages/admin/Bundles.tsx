@@ -608,10 +608,12 @@ const NumField = ({
   label,
   value,
   onChange,
+  disabled = false,
 }: {
   label: string;
   value: number;
   onChange: (v: number) => void;
+  disabled?: boolean;
 }) => (
   <div>
     <Label className="text-xs">{label}</Label>
@@ -619,6 +621,7 @@ const NumField = ({
       type="number"
       value={value}
       onChange={(e) => onChange(Number(e.target.value) || 0)}
+      disabled={disabled}
       className="h-9"
     />
   </div>
