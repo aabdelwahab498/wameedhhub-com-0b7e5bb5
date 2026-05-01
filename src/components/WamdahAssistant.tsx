@@ -27,6 +27,32 @@ const INTRO_EN =
 const QUICK_AR = ["الباقات إيه؟", "السعر كام؟", "هستفيد إيه؟", "ابدأ طلب خدمة", "كلّمني مع موظف 👤"];
 const QUICK_EN = ["What plans?", "How much?", "What do I get?", "Start a request", "Talk to a human 👤"];
 
+// Common country codes for the MENA region + worldwide popular
+const COUNTRY_CODES: { code: string; flag: string; name_ar: string; name_en: string }[] = [
+  { code: "+20",  flag: "🇪🇬", name_ar: "مصر",        name_en: "Egypt" },
+  { code: "+966", flag: "🇸🇦", name_ar: "السعودية",   name_en: "Saudi Arabia" },
+  { code: "+971", flag: "🇦🇪", name_ar: "الإمارات",   name_en: "UAE" },
+  { code: "+965", flag: "🇰🇼", name_ar: "الكويت",     name_en: "Kuwait" },
+  { code: "+974", flag: "🇶🇦", name_ar: "قطر",        name_en: "Qatar" },
+  { code: "+973", flag: "🇧🇭", name_ar: "البحرين",    name_en: "Bahrain" },
+  { code: "+968", flag: "🇴🇲", name_ar: "عُمان",      name_en: "Oman" },
+  { code: "+962", flag: "🇯🇴", name_ar: "الأردن",     name_en: "Jordan" },
+  { code: "+961", flag: "🇱🇧", name_ar: "لبنان",      name_en: "Lebanon" },
+  { code: "+963", flag: "🇸🇾", name_ar: "سوريا",      name_en: "Syria" },
+  { code: "+964", flag: "🇮🇶", name_ar: "العراق",     name_en: "Iraq" },
+  { code: "+970", flag: "🇵🇸", name_ar: "فلسطين",     name_en: "Palestine" },
+  { code: "+212", flag: "🇲🇦", name_ar: "المغرب",     name_en: "Morocco" },
+  { code: "+213", flag: "🇩🇿", name_ar: "الجزائر",    name_en: "Algeria" },
+  { code: "+216", flag: "🇹🇳", name_ar: "تونس",       name_en: "Tunisia" },
+  { code: "+218", flag: "🇱🇾", name_ar: "ليبيا",      name_en: "Libya" },
+  { code: "+249", flag: "🇸🇩", name_ar: "السودان",    name_en: "Sudan" },
+  { code: "+1",   flag: "🇺🇸", name_ar: "أمريكا/كندا", name_en: "USA/Canada" },
+  { code: "+44",  flag: "🇬🇧", name_ar: "بريطانيا",   name_en: "UK" },
+  { code: "+49",  flag: "🇩🇪", name_ar: "ألمانيا",    name_en: "Germany" },
+  { code: "+33",  flag: "🇫🇷", name_ar: "فرنسا",      name_en: "France" },
+  { code: "+90",  flag: "🇹🇷", name_ar: "تركيا",      name_en: "Turkey" },
+];
+
 // ============ Sales Knowledge Base ============
 // Bundles base prices in EGP (Egypt market = canonical reference, multiplier 0.5).
 // Other markets are derived dynamically below to stay in sync with BundlesSection.
