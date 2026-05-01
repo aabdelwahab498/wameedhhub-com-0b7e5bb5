@@ -1699,6 +1699,63 @@ export type Database = {
           },
         ]
       }
+      support_handoff_requests: {
+        Row: {
+          assigned_to: string | null
+          business_type: string | null
+          contacted_at: string | null
+          created_at: string
+          email: string | null
+          id: string
+          lang: string | null
+          market: string | null
+          message: string | null
+          name: string | null
+          notes: string | null
+          phone: string | null
+          source: string | null
+          status: Database["public"]["Enums"]["support_handoff_status"]
+          updated_at: string
+          whatsapp: string | null
+        }
+        Insert: {
+          assigned_to?: string | null
+          business_type?: string | null
+          contacted_at?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          lang?: string | null
+          market?: string | null
+          message?: string | null
+          name?: string | null
+          notes?: string | null
+          phone?: string | null
+          source?: string | null
+          status?: Database["public"]["Enums"]["support_handoff_status"]
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          business_type?: string | null
+          contacted_at?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          lang?: string | null
+          market?: string | null
+          message?: string | null
+          name?: string | null
+          notes?: string | null
+          phone?: string | null
+          source?: string | null
+          status?: Database["public"]["Enums"]["support_handoff_status"]
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
       tasks: {
         Row: {
           assigned_to: string | null
@@ -2177,6 +2234,7 @@ export type Database = {
         | "active"
         | "cancelled"
         | "expired"
+      support_handoff_status: "pending" | "contacted" | "in_progress" | "closed"
       task_priority: "low" | "medium" | "high" | "urgent"
       task_status: "todo" | "in_progress" | "in_review" | "done" | "blocked"
       team_type:
@@ -2428,6 +2486,7 @@ export const Constants = {
         "cancelled",
         "expired",
       ],
+      support_handoff_status: ["pending", "contacted", "in_progress", "closed"],
       task_priority: ["low", "medium", "high", "urgent"],
       task_status: ["todo", "in_progress", "in_review", "done", "blocked"],
       team_type: [
