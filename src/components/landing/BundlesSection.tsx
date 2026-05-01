@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  ArrowRight,
   Bot,
   Check,
+  Circle,
+  CircleDot,
   Cog,
   Globe,
   GraduationCap,
