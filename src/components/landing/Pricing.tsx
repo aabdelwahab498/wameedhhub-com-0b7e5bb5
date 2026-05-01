@@ -150,6 +150,7 @@ export const Pricing = () => {
               { key: "website", icon: Globe2, ar: "مواقع", en: "Websites" },
               { key: "web_app", icon: LayoutDashboard, ar: "أنظمة ويب", en: "Web Apps" },
               { key: "mobile_app", icon: Smartphone, ar: "تطبيقات موبايل", en: "Mobile Apps" },
+              { key: "dashboard_erp", icon: Database, ar: "Dashboard / ERP", en: "Dashboard / ERP" },
             ] as const).map((s) => {
               const Icon = s.icon;
               const active = serviceType === s.key;
