@@ -27,6 +27,7 @@ import AdminProjectDetail from "./pages/admin/ProjectDetail.tsx";
 import AdminCampaigns from "./pages/admin/Campaigns.tsx";
 import AdminLearning from "./pages/admin/Learning.tsx";
 import AdminPricing from "./pages/admin/Pricing.tsx";
+import AdminBundles from "./pages/admin/Bundles.tsx";
 import AdminSubscriptions from "./pages/admin/Subscriptions.tsx";
 import AdminCoupons from "./pages/admin/Coupons.tsx";
 import AdminInvoices from "./pages/admin/Invoices.tsx";
@@ -72,6 +73,7 @@ const App = () => (
               <Route path="/admin/projects/:id" element={<AdminProjectDetail />} />
               <Route path="/admin/learning" element={<AdminLearning />} />
               <Route path="/admin/pricing" element={<AdminPricing />} />
+              <Route path="/admin/bundles" element={<AdminBundles />} />
               <Route path="/admin/subscriptions" element={<AdminSubscriptions />} />
               <Route path="/admin/coupons" element={<AdminCoupons />} />
               <Route path="/admin/invoices" element={<AdminInvoices />} />

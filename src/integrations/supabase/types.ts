@@ -128,6 +128,210 @@ export type Database = {
         }
         Relationships: []
       }
+      bundle_market_prices: {
+        Row: {
+          bundle_id: string
+          created_at: string
+          id: string
+          market_id: string
+          max_price_cents: number
+          min_price_cents: number
+          monthly_price_cents: number
+          updated_at: string
+        }
+        Insert: {
+          bundle_id: string
+          created_at?: string
+          id?: string
+          market_id: string
+          max_price_cents?: number
+          min_price_cents?: number
+          monthly_price_cents?: number
+          updated_at?: string
+        }
+        Update: {
+          bundle_id?: string
+          created_at?: string
+          id?: string
+          market_id?: string
+          max_price_cents?: number
+          min_price_cents?: number
+          monthly_price_cents?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bundle_market_prices_bundle_id_fkey"
+            columns: ["bundle_id"]
+            isOneToOne: false
+            referencedRelation: "bundles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bundle_market_prices_market_id_fkey"
+            columns: ["market_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_markets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bundle_service_links: {
+        Row: {
+          bundle_id: string
+          created_at: string
+          discount_percent: number
+          id: string
+          inclusion_type: string
+          notes_ar: string | null
+          notes_en: string | null
+          position: number
+          service_id: string
+          updated_at: string
+        }
+        Insert: {
+          bundle_id: string
+          created_at?: string
+          discount_percent?: number
+          id?: string
+          inclusion_type?: string
+          notes_ar?: string | null
+          notes_en?: string | null
+          position?: number
+          service_id: string
+          updated_at?: string
+        }
+        Update: {
+          bundle_id?: string
+          created_at?: string
+          discount_percent?: number
+          id?: string
+          inclusion_type?: string
+          notes_ar?: string | null
+          notes_en?: string | null
+          position?: number
+          service_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bundle_service_links_bundle_id_fkey"
+            columns: ["bundle_id"]
+            isOneToOne: false
+            referencedRelation: "bundles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bundle_service_links_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "bundle_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bundle_services: {
+        Row: {
+          active: boolean
+          base_price_cents: number
+          code: string
+          created_at: string
+          description_ar: string | null
+          description_en: string | null
+          icon: string | null
+          id: string
+          name_ar: string
+          name_en: string
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          base_price_cents?: number
+          code: string
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          icon?: string | null
+          id?: string
+          name_ar: string
+          name_en: string
+          position?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          base_price_cents?: number
+          code?: string
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          icon?: string | null
+          id?: string
+          name_ar?: string
+          name_en?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bundles: {
+        Row: {
+          active: boolean
+          badge_ar: string | null
+          badge_en: string | null
+          code: string
+          created_at: string
+          description_ar: string | null
+          description_en: string | null
+          id: string
+          is_recommended: boolean
+          name_ar: string
+          name_en: string
+          position: number
+          tagline_ar: string | null
+          tagline_en: string | null
+          tier_rank: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          badge_ar?: string | null
+          badge_en?: string | null
+          code: string
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          id?: string
+          is_recommended?: boolean
+          name_ar: string
+          name_en: string
+          position?: number
+          tagline_ar?: string | null
+          tagline_en?: string | null
+          tier_rank?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          badge_ar?: string | null
+          badge_en?: string | null
+          code?: string
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          id?: string
+          is_recommended?: boolean
+          name_ar?: string
+          name_en?: string
+          position?: number
+          tagline_ar?: string | null
+          tagline_en?: string | null
+          tier_rank?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       campaign_expenses: {
         Row: {
           amount_cents: number
