@@ -75,14 +75,14 @@ const Courses = () => {
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center lg:justify-start overflow-visible"
                 >
-                  <div className="relative flex items-center justify-center lg:justify-start w-full h-full">
-                    <div className="absolute h-56 w-56 sm:h-72 sm:w-72 lg:h-96 lg:w-96 rounded-full bg-secondary/20 blur-3xl" />
+                  <div className="relative flex items-center justify-center w-full h-full">
+                    <div className="absolute h-48 w-48 sm:h-64 sm:w-64 lg:h-80 lg:w-80 rounded-full bg-secondary/20 blur-3xl" />
                     <img
                       src={wameedhFlame}
                       alt=""
-                      className="w-40 sm:w-52 lg:w-72 max-w-none select-none opacity-20 sm:opacity-25 dark:opacity-35 lg:-translate-x-6 rtl:lg:translate-x-6 scale-[1.35] sm:scale-[1.5] lg:scale-[1.65]"
+                      className="w-36 sm:w-44 lg:w-56 max-w-none select-none opacity-20 sm:opacity-25 dark:opacity-35 scale-100"
                       style={{
-                        filter: "drop-shadow(0 0 36px hsl(var(--primary) / 0.28))",
+                        filter: "drop-shadow(0 0 32px hsl(var(--primary) / 0.28))",
                       }}
                     />
                   </div>
