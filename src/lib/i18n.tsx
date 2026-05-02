@@ -247,6 +247,7 @@ const en: Dict = {
   "admin.nav.courses": "Courses",
   "admin.nav.course_payments": "Course Payments",
   "admin.nav.profile": "My Profile",
+  "admin.nav.portfolio": "Portfolio",
 
   // Admin — workflow
   "admin.workflow.title": "Team Workflow",
@@ -897,6 +898,7 @@ const ar: Dict = {
   "admin.nav.courses": "الكورسات",
   "admin.nav.course_payments": "دفعات الكورسات",
   "admin.nav.profile": "ملفي الشخصي",
+  "admin.nav.portfolio": "أعمالنا",
 
   // Admin — workflow
   "admin.workflow.title": "سير عمل الفريق",
