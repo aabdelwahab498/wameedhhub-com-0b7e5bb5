@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, GitBranch, Package, CreditCard, Shield, BarChart3, Bell, Settings, Sparkles, Workflow, Briefcase, Megaphone, Home, LogOut, GraduationCap, DollarSign, ShoppingCart, Tag, FileText, Boxes, Headphones, BookOpen, Receipt, Activity } from "lucide-react";
+import { LayoutDashboard, Users, GitBranch, Package, CreditCard, Shield, BarChart3, Bell, Settings, Sparkles, Workflow, Briefcase, Megaphone, Home, LogOut, GraduationCap, DollarSign, ShoppingCart, Tag, FileText, Boxes, Headphones, BookOpen, Receipt, Activity, Image as ImageIcon } from "lucide-react";
 import wameedhFlame from "@/assets/wameedh-flame.png";
 import { NavLink } from "@/components/NavLink";
 import { Link, useNavigate } from "react-router-dom";
@@ -58,6 +58,7 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
     { key: "coupons", url: "/admin/coupons", icon: Tag },
     { key: "invoices", url: "/admin/invoices", icon: FileText },
     { key: "payments", url: "/admin/payments", icon: CreditCard },
+    { key: "portfolio", url: "/admin/portfolio", icon: ImageIcon },
   ];
 
   const mainItems = isAdmin

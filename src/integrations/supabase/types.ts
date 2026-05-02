@@ -1778,6 +1778,75 @@ export type Database = {
           },
         ]
       }
+      portfolio_projects: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          image_url: string | null
+          is_client_live: boolean
+          live_url: string
+          overview_ar: string | null
+          overview_en: string
+          position: number
+          problem_ar: string | null
+          problem_en: string
+          short_description_ar: string | null
+          short_description_en: string
+          slug: string
+          solution_ar: string | null
+          solution_en: string
+          technologies: string[]
+          title_ar: string | null
+          title_en: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          is_client_live?: boolean
+          live_url?: string
+          overview_ar?: string | null
+          overview_en?: string
+          position?: number
+          problem_ar?: string | null
+          problem_en?: string
+          short_description_ar?: string | null
+          short_description_en?: string
+          slug: string
+          solution_ar?: string | null
+          solution_en?: string
+          technologies?: string[]
+          title_ar?: string | null
+          title_en: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          is_client_live?: boolean
+          live_url?: string
+          overview_ar?: string | null
+          overview_en?: string
+          position?: number
+          problem_ar?: string | null
+          problem_en?: string
+          short_description_ar?: string | null
+          short_description_en?: string
+          slug?: string
+          solution_ar?: string | null
+          solution_en?: string
+          technologies?: string[]
+          title_ar?: string | null
+          title_en?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       pricing_features: {
         Row: {
           created_at: string

@@ -1,13 +1,43 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ExternalLink, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { portfolioProjects } from "@/data/portfolio";
 import { useI18n } from "@/lib/i18n";
+import { supabase } from "@/integrations/supabase/client";
+
+interface PortfolioRow {
+  id: string;
+  slug: string;
+  title_en: string;
+  title_ar: string | null;
+  short_description_en: string;
+  short_description_ar: string | null;
+  image_url: string | null;
+  live_url: string;
+  is_client_live: boolean;
+}
 
 export const Portfolio = () => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const isAr = lang === "ar";
+  const [items, setItems] = useState<PortfolioRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    supabase
+      .from("portfolio_projects")
+      .select("id, slug, title_en, title_ar, short_description_en, short_description_ar, image_url, live_url, is_client_live")
+      .eq("active", true)
+      .order("position", { ascending: true })
+      .then(({ data }) => {
+        setItems((data as PortfolioRow[]) ?? []);
+        setLoading(false);
+      });
+  }, []);
+
+  if (!loading && items.length === 0) return null;
 
   return (
     <section id="portfolio" className="relative py-12 sm:py-20 lg:py-28">
@@ -19,43 +49,36 @@ export const Portfolio = () => {
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-4">
             {t("portfolio.title")}
           </h2>
-          <p className="text-muted-foreground text-base sm:text-lg">
-            {t("portfolio.subtitle")}
-          </p>
+          <p className="text-muted-foreground text-base sm:text-lg">{t("portfolio.subtitle")}</p>
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2 xl:gap-8 mb-10">
-          {portfolioProjects.map((p) => {
-            const title = t(`${p.i18nKey}.title`);
+          {items.map((p) => {
+            const title = isAr ? p.title_ar || p.title_en : p.title_en;
+            const desc = isAr ? p.short_description_ar || p.short_description_en : p.short_description_en;
             return (
               <Card
-                key={p.slug}
+                key={p.id}
                 className="group overflow-hidden border-border/60 bg-card hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
               >
                 <div className="relative aspect-[16/10] overflow-hidden bg-muted">
-                  <img
-                    src={p.image}
-                    alt={`${title} screenshot`}
-                    loading="lazy"
-                    width={1280}
-                    height={832}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  {p.isClientLive && (
+                  {p.image_url && (
+                    <img
+                      src={p.image_url}
+                      alt={`${title} screenshot`}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  )}
+                  {p.is_client_live && (
                     <Badge className="absolute top-3 end-3 bg-background/90 text-foreground border border-border backdrop-blur-sm">
                       {t("portfolio.liveBadge")}
                     </Badge>
                   )}
                 </div>
-
                 <div className="p-6">
-                  <h3 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors">
-                    {title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-5 line-clamp-2">
-                    {t(`${p.i18nKey}.short`)}
-                  </p>
-
+                  <h3 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors">{title}</h3>
+                  <p className="text-sm text-muted-foreground mb-5 line-clamp-2">{desc}</p>
                   <div className="flex flex-wrap gap-2">
                     <Button asChild size="sm">
                       <Link to={`/portfolio/${p.slug}`}>
@@ -63,17 +86,19 @@ export const Portfolio = () => {
                         <ArrowRight className="h-4 w-4" />
                       </Link>
                     </Button>
-                    <Button asChild size="sm" variant="outline">
-                      <a
-                        href={p.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${title} – ${t("portfolio.liveDemo")}`}
-                      >
-                        {t("portfolio.liveDemo")}
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
-                    </Button>
+                    {p.live_url && (
+                      <Button asChild size="sm" variant="outline">
+                        <a
+                          href={p.live_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${title} – ${t("portfolio.liveDemo")}`}
+                        >
+                          {t("portfolio.liveDemo")}
+                          <ExternalLink className="h-4 w-4" />
+                        </a>
+                      </Button>
+                    )}
                   </div>
                 </div>
               </Card>
