@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import coursesHeroBg from "@/assets/courses-hero-bg.png";
-import wameedhWatermark from "@/assets/wameedh-logo-watermark.svg";
+import wameedhFlame from "@/assets/wameedh-flame.png";
 
 type Category = { id: string; code: string; name_en: string; name_ar: string; position: number };
 type Tutor = { id: string; full_name: string; avatar_url: string | null; title_en: string | null; title_ar: string | null };
@@ -69,30 +69,33 @@ const Courses = () => {
           <div className="container">
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center mb-12 sm:mb-14">
               {/* Text */}
-              <div className="relative text-center lg:text-start max-w-xl mx-auto lg:mx-0 order-2 lg:order-1">
+              <div className="relative isolate text-center lg:text-start max-w-xl mx-auto lg:mx-0 order-2 lg:order-1">
                 {/* Watermark logo behind text */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 flex items-center justify-center lg:justify-start -z-10 overflow-visible"
+                  className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center lg:justify-start overflow-visible"
                 >
-                  <img
-                    src={wameedhWatermark}
-                    alt=""
-                    className="w-[26rem] sm:w-[34rem] lg:w-[42rem] max-w-none select-none opacity-25 dark:opacity-40 lg:-translate-x-16 rtl:lg:translate-x-16 mix-blend-screen dark:mix-blend-screen"
-                    style={{
-                      filter: "drop-shadow(0 0 40px hsl(var(--primary) / 0.35))",
-                    }}
-                  />
+                  <div className="relative flex items-center justify-center lg:justify-start w-full h-full">
+                    <div className="absolute h-56 w-56 sm:h-72 sm:w-72 lg:h-96 lg:w-96 rounded-full bg-secondary/20 blur-3xl" />
+                    <img
+                      src={wameedhFlame}
+                      alt=""
+                      className="w-40 sm:w-52 lg:w-72 max-w-none select-none opacity-20 sm:opacity-25 dark:opacity-35 lg:-translate-x-6 rtl:lg:translate-x-6 scale-[1.35] sm:scale-[1.5] lg:scale-[1.65]"
+                      style={{
+                        filter: "drop-shadow(0 0 36px hsl(var(--primary) / 0.28))",
+                      }}
+                    />
+                  </div>
                 </div>
 
-                <div className="relative inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs sm:text-sm font-semibold text-primary mb-4">
+                <div className="relative z-10 inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs sm:text-sm font-semibold text-primary mb-4">
                   <GraduationCap className="h-4 w-4" />
                   {isAr ? "كورساتنا" : "Our Courses"}
                 </div>
-                <h1 className="relative text-3xl sm:text-4xl lg:text-5xl xl:text-6xl mb-4 leading-[1.1]">
+                <h1 className="relative z-10 text-3xl sm:text-4xl lg:text-5xl xl:text-6xl mb-4 leading-[1.1]">
                   {isAr ? "اختر تخصصك وابدأ رحلتك" : "Pick your track. Start your journey."}
                 </h1>
-                <p className="relative text-base sm:text-lg text-foreground/70 leading-relaxed">
+                <p className="relative z-10 text-base sm:text-lg text-foreground/70 leading-relaxed">
                   {isAr ? "كورسات عملية مقسمة حسب التخصص توصّلك من الصفر للاحتراف." : "Practical courses organized by track — from zero to pro."}
                 </p>
               </div>
