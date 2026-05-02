@@ -34,6 +34,7 @@ import AdminCoupons from "./pages/admin/Coupons.tsx";
 import AdminInvoices from "./pages/admin/Invoices.tsx";
 import AdminSupportHandoff from "./pages/admin/SupportHandoff.tsx";
 import AdminCourses from "./pages/admin/Courses.tsx";
+import AdminCoursePayments from "./pages/admin/CoursePayments.tsx";
 import Checkout from "./pages/Checkout.tsx";
 import TeamDashboard from "./pages/team/TeamDashboard.tsx";
 import TeamProjects from "./pages/team/TeamProjects.tsx";
