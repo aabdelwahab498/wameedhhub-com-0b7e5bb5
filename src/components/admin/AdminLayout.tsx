@@ -8,6 +8,7 @@ import { useTheme } from "@/lib/theme";
 import { useI18n } from "@/lib/i18n";
 import { Moon, Sun, LogOut, Bell, ShieldAlert, Globe } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import wameedhFlame from "@/assets/wameedh-flame.png";
 
 interface AdminLayoutProps {
   children: ReactNode;
