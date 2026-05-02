@@ -145,14 +145,15 @@ export const Header = () => {
               </Link>
             </>
           )}
-          <Button variant="ghost" size="icon" className="md:hidden rounded-full" onClick={() => setOpen(!open)} aria-label="Menu">
+          <Button variant="ghost" size="icon" className="lg:hidden rounded-full" onClick={() => setOpen(!open)} aria-label="Menu">
             <Menu className="h-5 w-5" />
           </Button>
         </div>
         </div>
       </div>
       {open && (
-        <nav className="md:hidden border-t border-border bg-background animate-in slide-in-from-top-2">
+        <nav className="lg:hidden border-t border-border bg-background animate-in slide-in-from-top-2">
+
           <div className="container py-4 flex flex-col gap-1 text-sm font-medium">
             <div className="flex flex-col gap-1 mb-2">
               <a href="/#home" onClick={() => setOpen(false)} className="px-2 py-3 rounded-lg hover:bg-muted active:bg-muted/70 transition-colors text-foreground/80 hover:text-foreground">{t("nav.home")}</a>
