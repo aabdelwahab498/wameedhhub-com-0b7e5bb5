@@ -501,6 +501,380 @@ export type Database = {
           },
         ]
       }
+      course_categories: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          description_ar: string | null
+          description_en: string | null
+          icon: string | null
+          id: string
+          name_ar: string
+          name_en: string
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          icon?: string | null
+          id?: string
+          name_ar: string
+          name_en: string
+          position?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          icon?: string | null
+          id?: string
+          name_ar?: string
+          name_en?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      course_enrollments: {
+        Row: {
+          activated_at: string | null
+          added_by: string | null
+          amount_paid_cents: number
+          completed_at: string | null
+          course_id: string
+          created_at: string
+          currency: string
+          enrolled_at: string
+          id: string
+          notes: string | null
+          payment_method: string | null
+          payment_proof_url: string | null
+          payment_reference: string | null
+          status: Database["public"]["Enums"]["enrollment_status"]
+          student_email: string
+          student_name: string
+          student_phone: string | null
+          student_user_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          activated_at?: string | null
+          added_by?: string | null
+          amount_paid_cents?: number
+          completed_at?: string | null
+          course_id: string
+          created_at?: string
+          currency?: string
+          enrolled_at?: string
+          id?: string
+          notes?: string | null
+          payment_method?: string | null
+          payment_proof_url?: string | null
+          payment_reference?: string | null
+          status?: Database["public"]["Enums"]["enrollment_status"]
+          student_email: string
+          student_name: string
+          student_phone?: string | null
+          student_user_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          activated_at?: string | null
+          added_by?: string | null
+          amount_paid_cents?: number
+          completed_at?: string | null
+          course_id?: string
+          created_at?: string
+          currency?: string
+          enrolled_at?: string
+          id?: string
+          notes?: string | null
+          payment_method?: string | null
+          payment_proof_url?: string | null
+          payment_reference?: string | null
+          status?: Database["public"]["Enums"]["enrollment_status"]
+          student_email?: string
+          student_name?: string
+          student_phone?: string | null
+          student_user_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_enrollments_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      course_reviews: {
+        Row: {
+          comment: string | null
+          course_id: string
+          created_at: string
+          enrollment_id: string | null
+          id: string
+          is_featured: boolean
+          rating: number
+          reviewed_at: string | null
+          reviewed_by: string | null
+          source: Database["public"]["Enums"]["review_source"]
+          source_url: string | null
+          status: Database["public"]["Enums"]["review_status"]
+          student_avatar_url: string | null
+          student_email: string | null
+          student_name: string
+          student_user_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          comment?: string | null
+          course_id: string
+          created_at?: string
+          enrollment_id?: string | null
+          id?: string
+          is_featured?: boolean
+          rating: number
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source?: Database["public"]["Enums"]["review_source"]
+          source_url?: string | null
+          status?: Database["public"]["Enums"]["review_status"]
+          student_avatar_url?: string | null
+          student_email?: string | null
+          student_name: string
+          student_user_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          comment?: string | null
+          course_id?: string
+          created_at?: string
+          enrollment_id?: string | null
+          id?: string
+          is_featured?: boolean
+          rating?: number
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source?: Database["public"]["Enums"]["review_source"]
+          source_url?: string | null
+          status?: Database["public"]["Enums"]["review_status"]
+          student_avatar_url?: string | null
+          student_email?: string | null
+          student_name?: string
+          student_user_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_reviews_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_reviews_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "course_enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      course_tutors: {
+        Row: {
+          active: boolean
+          avatar_url: string | null
+          bio_ar: string | null
+          bio_en: string | null
+          created_at: string
+          email: string | null
+          facebook_url: string | null
+          full_name: string
+          id: string
+          instagram_url: string | null
+          linkedin_url: string | null
+          phone: string | null
+          position: number
+          title_ar: string | null
+          title_en: string | null
+          twitter_url: string | null
+          updated_at: string
+          user_id: string | null
+          website_url: string | null
+          youtube_url: string | null
+        }
+        Insert: {
+          active?: boolean
+          avatar_url?: string | null
+          bio_ar?: string | null
+          bio_en?: string | null
+          created_at?: string
+          email?: string | null
+          facebook_url?: string | null
+          full_name: string
+          id?: string
+          instagram_url?: string | null
+          linkedin_url?: string | null
+          phone?: string | null
+          position?: number
+          title_ar?: string | null
+          title_en?: string | null
+          twitter_url?: string | null
+          updated_at?: string
+          user_id?: string | null
+          website_url?: string | null
+          youtube_url?: string | null
+        }
+        Update: {
+          active?: boolean
+          avatar_url?: string | null
+          bio_ar?: string | null
+          bio_en?: string | null
+          created_at?: string
+          email?: string | null
+          facebook_url?: string | null
+          full_name?: string
+          id?: string
+          instagram_url?: string | null
+          linkedin_url?: string | null
+          phone?: string | null
+          position?: number
+          title_ar?: string | null
+          title_en?: string | null
+          twitter_url?: string | null
+          updated_at?: string
+          user_id?: string | null
+          website_url?: string | null
+          youtube_url?: string | null
+        }
+        Relationships: []
+      }
+      courses: {
+        Row: {
+          average_rating: number
+          category_id: string | null
+          cover_image_url: string | null
+          created_at: string
+          currency: string
+          description_ar: string | null
+          description_en: string | null
+          duration_hours: number | null
+          enrollment_count: number
+          external_enroll_url: string | null
+          facebook_url: string | null
+          id: string
+          instagram_url: string | null
+          is_featured: boolean
+          language: string
+          level: Database["public"]["Enums"]["course_level"]
+          position: number
+          price_cents: number
+          short_description_ar: string | null
+          short_description_en: string | null
+          slug: string | null
+          status: Database["public"]["Enums"]["course_status"]
+          title_ar: string
+          title_en: string
+          total_lessons: number
+          trailer_video_url: string | null
+          tutor_id: string | null
+          updated_at: string
+          whatsapp_group_url: string | null
+          youtube_url: string | null
+        }
+        Insert: {
+          average_rating?: number
+          category_id?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          currency?: string
+          description_ar?: string | null
+          description_en?: string | null
+          duration_hours?: number | null
+          enrollment_count?: number
+          external_enroll_url?: string | null
+          facebook_url?: string | null
+          id?: string
+          instagram_url?: string | null
+          is_featured?: boolean
+          language?: string
+          level?: Database["public"]["Enums"]["course_level"]
+          position?: number
+          price_cents?: number
+          short_description_ar?: string | null
+          short_description_en?: string | null
+          slug?: string | null
+          status?: Database["public"]["Enums"]["course_status"]
+          title_ar: string
+          title_en: string
+          total_lessons?: number
+          trailer_video_url?: string | null
+          tutor_id?: string | null
+          updated_at?: string
+          whatsapp_group_url?: string | null
+          youtube_url?: string | null
+        }
+        Update: {
+          average_rating?: number
+          category_id?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          currency?: string
+          description_ar?: string | null
+          description_en?: string | null
+          duration_hours?: number | null
+          enrollment_count?: number
+          external_enroll_url?: string | null
+          facebook_url?: string | null
+          id?: string
+          instagram_url?: string | null
+          is_featured?: boolean
+          language?: string
+          level?: Database["public"]["Enums"]["course_level"]
+          position?: number
+          price_cents?: number
+          short_description_ar?: string | null
+          short_description_en?: string | null
+          slug?: string | null
+          status?: Database["public"]["Enums"]["course_status"]
+          title_ar?: string
+          title_en?: string
+          total_lessons?: number
+          trailer_video_url?: string | null
+          tutor_id?: string | null
+          updated_at?: string
+          whatsapp_group_url?: string | null
+          youtube_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "courses_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "course_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "courses_tutor_id_fkey"
+            columns: ["tutor_id"]
+            isOneToOne: false
+            referencedRelation: "course_tutors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       discount_coupons: {
         Row: {
           active: boolean
@@ -2131,6 +2505,7 @@ export type Database = {
         Returns: boolean
       }
       process_subscription_renewals: { Args: never; Returns: Json }
+      refresh_course_stats: { Args: { _course_id: string }; Returns: undefined }
       scan_workflow_issues: { Args: never; Returns: Json }
       upsert_team_wallet: {
         Args: {
@@ -2186,6 +2561,8 @@ export type Database = {
       contribution_type: "subscription" | "voluntary"
       coupon_applies_to: "setup" | "monthly" | "both"
       coupon_type: "percentage" | "fixed"
+      course_level: "beginner" | "intermediate" | "advanced" | "all_levels"
+      course_status: "draft" | "published" | "archived"
       deliverable_kind:
         | "link"
         | "file"
@@ -2193,6 +2570,12 @@ export type Database = {
         | "documentation"
         | "training"
         | "other"
+      enrollment_status:
+        | "pending_payment"
+        | "active"
+        | "completed"
+        | "cancelled"
+        | "refunded"
       funnel_status: "draft" | "active" | "archived"
       funnel_step_type: "landing" | "offer" | "checkout" | "thank_you"
       invoice_status: "draft" | "issued" | "paid" | "void"
@@ -2237,6 +2620,15 @@ export type Database = {
         | "other"
       proof_review_status: "pending" | "approved" | "rejected"
       proof_type: "deposit" | "final" | "other"
+      review_source:
+        | "platform"
+        | "facebook"
+        | "instagram"
+        | "google"
+        | "youtube"
+        | "whatsapp"
+        | "other"
+      review_status: "pending" | "approved" | "rejected"
       social_share_platform:
         | "facebook"
         | "instagram"
@@ -2430,6 +2822,8 @@ export const Constants = {
       contribution_type: ["subscription", "voluntary"],
       coupon_applies_to: ["setup", "monthly", "both"],
       coupon_type: ["percentage", "fixed"],
+      course_level: ["beginner", "intermediate", "advanced", "all_levels"],
+      course_status: ["draft", "published", "archived"],
       deliverable_kind: [
         "link",
         "file",
@@ -2437,6 +2831,13 @@ export const Constants = {
         "documentation",
         "training",
         "other",
+      ],
+      enrollment_status: [
+        "pending_payment",
+        "active",
+        "completed",
+        "cancelled",
+        "refunded",
       ],
       funnel_status: ["draft", "active", "archived"],
       funnel_step_type: ["landing", "offer", "checkout", "thank_you"],
@@ -2487,6 +2888,16 @@ export const Constants = {
       ],
       proof_review_status: ["pending", "approved", "rejected"],
       proof_type: ["deposit", "final", "other"],
+      review_source: [
+        "platform",
+        "facebook",
+        "instagram",
+        "google",
+        "youtube",
+        "whatsapp",
+        "other",
+      ],
+      review_status: ["pending", "approved", "rejected"],
       social_share_platform: [
         "facebook",
         "instagram",
