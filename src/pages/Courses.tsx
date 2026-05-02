@@ -80,7 +80,7 @@ const Courses = () => {
                     <img
                       src={wameedhFlame}
                       alt=""
-                      className="w-36 sm:w-44 lg:w-56 max-w-none select-none opacity-20 sm:opacity-25 dark:opacity-35 scale-[3]"
+                      className="w-36 sm:w-44 lg:w-56 max-w-none select-none opacity-20 sm:opacity-25 dark:opacity-35 scale-[2]"
                       style={{
                         filter: "drop-shadow(0 0 32px hsl(var(--primary) / 0.28))",
                       }}
