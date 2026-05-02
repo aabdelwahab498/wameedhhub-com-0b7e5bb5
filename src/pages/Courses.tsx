@@ -76,11 +76,11 @@ const Courses = () => {
                   className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-visible"
                 >
                   <div className="relative flex items-center justify-center w-full h-full">
-                    <div className="absolute h-48 w-48 sm:h-64 sm:w-64 lg:h-80 lg:w-80 rounded-full bg-secondary/20 blur-3xl" />
+                    <div className="absolute h-72 w-72 sm:h-[28rem] sm:w-[28rem] lg:h-[36rem] lg:w-[36rem] rounded-full bg-secondary/20 blur-3xl" />
                     <img
                       src={wameedhFlame}
                       alt=""
-                      className="w-36 sm:w-44 lg:w-56 max-w-none select-none opacity-20 sm:opacity-25 dark:opacity-35 scale-100"
+                      className="w-36 sm:w-44 lg:w-56 max-w-none select-none opacity-20 sm:opacity-25 dark:opacity-35 scale-[3]"
                       style={{
                         filter: "drop-shadow(0 0 32px hsl(var(--primary) / 0.28))",
                       }}
