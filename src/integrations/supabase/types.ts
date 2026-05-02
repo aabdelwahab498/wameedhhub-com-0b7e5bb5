@@ -2619,7 +2619,7 @@ export type Database = {
         | "fawry"
         | "other"
       proof_review_status: "pending" | "approved" | "rejected"
-      proof_type: "deposit" | "final" | "other"
+      proof_type: "deposit" | "final" | "other" | "course_enrollment"
       review_source:
         | "platform"
         | "facebook"
@@ -2887,7 +2887,7 @@ export const Constants = {
         "other",
       ],
       proof_review_status: ["pending", "approved", "rejected"],
-      proof_type: ["deposit", "final", "other"],
+      proof_type: ["deposit", "final", "other", "course_enrollment"],
       review_source: [
         "platform",
         "facebook",
