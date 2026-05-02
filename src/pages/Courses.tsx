@@ -73,7 +73,7 @@ const Courses = () => {
                 {/* Watermark logo behind text */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center lg:justify-start overflow-visible"
+                  className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-visible"
                 >
                   <div className="relative flex items-center justify-center w-full h-full">
                     <div className="absolute h-48 w-48 sm:h-64 sm:w-64 lg:h-80 lg:w-80 rounded-full bg-secondary/20 blur-3xl" />
