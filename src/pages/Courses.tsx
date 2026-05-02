@@ -180,9 +180,9 @@ const Courses = () => {
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-border">
                           <div className="text-base font-bold">{c.price_cents > 0 ? `${(c.price_cents / 100).toFixed(0)} ${c.currency}` : (isAr ? "مجاني" : "Free")}</div>
-                          <a href={c.external_enroll_url || c.whatsapp_group_url || "/#contact"} target={c.external_enroll_url || c.whatsapp_group_url ? "_blank" : undefined} rel="noopener noreferrer">
-                            <Button size="sm">{isAr ? "اشترك الآن" : "Enroll"}</Button>
-                          </a>
+                          <Button size="sm" onClick={() => { setEnrollCourse(c); setEnrollOpen(true); }}>
+                            {isAr ? "اشترك الآن" : "Enroll"}
+                          </Button>
                         </div>
                       </div>
                     </article>
