@@ -1030,6 +1030,299 @@ export type Database = {
         }
         Relationships: []
       }
+      handover_audit_log: {
+        Row: {
+          action: Database["public"]["Enums"]["handover_audit_action"]
+          created_at: string
+          handover_id: string
+          id: string
+          metadata: Json | null
+          performed_by: string | null
+          performed_email: string | null
+          target_id: string | null
+          target_label: string | null
+        }
+        Insert: {
+          action: Database["public"]["Enums"]["handover_audit_action"]
+          created_at?: string
+          handover_id: string
+          id?: string
+          metadata?: Json | null
+          performed_by?: string | null
+          performed_email?: string | null
+          target_id?: string | null
+          target_label?: string | null
+        }
+        Update: {
+          action?: Database["public"]["Enums"]["handover_audit_action"]
+          created_at?: string
+          handover_id?: string
+          id?: string
+          metadata?: Json | null
+          performed_by?: string | null
+          performed_email?: string | null
+          target_id?: string | null
+          target_label?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "handover_audit_log_handover_id_fkey"
+            columns: ["handover_id"]
+            isOneToOne: false
+            referencedRelation: "project_handovers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      handover_credentials: {
+        Row: {
+          created_at: string
+          handover_id: string
+          id: string
+          label: string
+          notes: string | null
+          position: number
+          secret_encrypted: string
+          updated_at: string
+          url: string | null
+          username: string | null
+        }
+        Insert: {
+          created_at?: string
+          handover_id: string
+          id?: string
+          label: string
+          notes?: string | null
+          position?: number
+          secret_encrypted: string
+          updated_at?: string
+          url?: string | null
+          username?: string | null
+        }
+        Update: {
+          created_at?: string
+          handover_id?: string
+          id?: string
+          label?: string
+          notes?: string | null
+          position?: number
+          secret_encrypted?: string
+          updated_at?: string
+          url?: string | null
+          username?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "handover_credentials_handover_id_fkey"
+            columns: ["handover_id"]
+            isOneToOne: false
+            referencedRelation: "project_handovers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      handover_files: {
+        Row: {
+          created_at: string
+          description: string | null
+          file_size_bytes: number | null
+          file_url: string
+          handover_id: string
+          id: string
+          label: string
+          mime_type: string | null
+          position: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          file_size_bytes?: number | null
+          file_url: string
+          handover_id: string
+          id?: string
+          label: string
+          mime_type?: string | null
+          position?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          file_size_bytes?: number | null
+          file_url?: string
+          handover_id?: string
+          id?: string
+          label?: string
+          mime_type?: string | null
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "handover_files_handover_id_fkey"
+            columns: ["handover_id"]
+            isOneToOne: false
+            referencedRelation: "project_handovers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      handover_links: {
+        Row: {
+          created_at: string
+          description: string | null
+          handover_id: string
+          id: string
+          kind: Database["public"]["Enums"]["handover_link_kind"]
+          label: string
+          position: number
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          handover_id: string
+          id?: string
+          kind?: Database["public"]["Enums"]["handover_link_kind"]
+          label: string
+          position?: number
+          url: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          handover_id?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["handover_link_kind"]
+          label?: string
+          position?: number
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "handover_links_handover_id_fkey"
+            columns: ["handover_id"]
+            isOneToOne: false
+            referencedRelation: "project_handovers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      handover_step_completions: {
+        Row: {
+          completed_at: string
+          id: string
+          step_id: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          id?: string
+          step_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          id?: string
+          step_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "handover_step_completions_step_id_fkey"
+            columns: ["step_id"]
+            isOneToOne: false
+            referencedRelation: "handover_steps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      handover_steps: {
+        Row: {
+          created_at: string
+          description: string | null
+          handover_id: string
+          id: string
+          link_url: string | null
+          position: number
+          title: string
+          video_url: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          handover_id: string
+          id?: string
+          link_url?: string | null
+          position?: number
+          title: string
+          video_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          handover_id?: string
+          id?: string
+          link_url?: string | null
+          position?: number
+          title?: string
+          video_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "handover_steps_handover_id_fkey"
+            columns: ["handover_id"]
+            isOneToOne: false
+            referencedRelation: "project_handovers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      handover_support_requests: {
+        Row: {
+          client_email: string
+          client_user_id: string | null
+          created_at: string
+          handover_id: string
+          id: string
+          kind: Database["public"]["Enums"]["handover_support_kind"]
+          message: string
+          status: Database["public"]["Enums"]["handover_support_status"]
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          client_email: string
+          client_user_id?: string | null
+          created_at?: string
+          handover_id: string
+          id?: string
+          kind?: Database["public"]["Enums"]["handover_support_kind"]
+          message: string
+          status?: Database["public"]["Enums"]["handover_support_status"]
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          client_email?: string
+          client_user_id?: string | null
+          created_at?: string
+          handover_id?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["handover_support_kind"]
+          message?: string
+          status?: Database["public"]["Enums"]["handover_support_status"]
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "handover_support_requests_handover_id_fkey"
+            columns: ["handover_id"]
+            isOneToOne: false
+            referencedRelation: "project_handovers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoices: {
         Row: {
           billing: string | null
@@ -1709,6 +2002,53 @@ export type Database = {
         }
         Relationships: []
       }
+      project_handovers: {
+        Row: {
+          created_at: string
+          delivered_at: string
+          delivered_by_name: string | null
+          id: string
+          is_published: boolean
+          project_id: string
+          updated_at: string
+          version: string | null
+          welcome_message: string | null
+          welcome_title: string
+        }
+        Insert: {
+          created_at?: string
+          delivered_at?: string
+          delivered_by_name?: string | null
+          id?: string
+          is_published?: boolean
+          project_id: string
+          updated_at?: string
+          version?: string | null
+          welcome_message?: string | null
+          welcome_title?: string
+        }
+        Update: {
+          created_at?: string
+          delivered_at?: string
+          delivered_by_name?: string | null
+          id?: string
+          is_published?: boolean
+          project_id?: string
+          updated_at?: string
+          version?: string | null
+          welcome_message?: string | null
+          welcome_title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_handovers_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_status_log: {
         Row: {
           changed_by: string | null
@@ -1774,6 +2114,7 @@ export type Database = {
           production_released_at: string | null
           production_released_by: string | null
           production_url: string | null
+          project_kind: Database["public"]["Enums"]["project_kind"]
           service_id: string | null
           status: Database["public"]["Enums"]["project_status"]
           team_id: string | null
@@ -1807,6 +2148,7 @@ export type Database = {
           production_released_at?: string | null
           production_released_by?: string | null
           production_url?: string | null
+          project_kind?: Database["public"]["Enums"]["project_kind"]
           service_id?: string | null
           status?: Database["public"]["Enums"]["project_status"]
           team_id?: string | null
@@ -1840,6 +2182,7 @@ export type Database = {
           production_released_at?: string | null
           production_released_by?: string | null
           production_url?: string | null
+          project_kind?: Database["public"]["Enums"]["project_kind"]
           service_id?: string | null
           status?: Database["public"]["Enums"]["project_status"]
           team_id?: string | null
@@ -2486,6 +2829,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _get_handover_encryption_key: { Args: never; Returns: string }
       _get_wallet_encryption_key: { Args: never; Returns: string }
       admin_cancel_subscription: {
         Args: { _order_id: string; _reason?: string }
@@ -2535,7 +2879,21 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_upsert_handover_credential: {
+        Args: {
+          _handover_id: string
+          _id: string
+          _label: string
+          _notes: string
+          _position: number
+          _secret: string
+          _url: string
+          _username: string
+        }
+        Returns: string
+      }
       alert_overdue_tasks: { Args: never; Returns: undefined }
+      can_access_handover: { Args: { _handover_id: string }; Returns: boolean }
       generate_invoice_number: { Args: never; Returns: string }
       get_wallet_account_number: {
         Args: { _wallet_id: string }
@@ -2553,8 +2911,22 @@ export type Database = {
         Args: { _team_id: string; _user_id: string }
         Returns: boolean
       }
+      log_handover_action: {
+        Args: {
+          _action: Database["public"]["Enums"]["handover_audit_action"]
+          _handover_id: string
+          _metadata: Json
+          _target_id: string
+          _target_label: string
+        }
+        Returns: undefined
+      }
       process_subscription_renewals: { Args: never; Returns: Json }
       refresh_course_stats: { Args: { _course_id: string }; Returns: undefined }
+      reveal_handover_credential: {
+        Args: { _credential_id: string }
+        Returns: string
+      }
       scan_workflow_issues: { Args: never; Returns: Json }
       upsert_team_wallet: {
         Args: {
@@ -2627,6 +2999,23 @@ export type Database = {
         | "refunded"
       funnel_status: "draft" | "active" | "archived"
       funnel_step_type: "landing" | "offer" | "checkout" | "thank_you"
+      handover_audit_action:
+        | "view_handover"
+        | "reveal_credential"
+        | "download_file"
+        | "open_link"
+        | "complete_step"
+        | "uncomplete_step"
+        | "support_request"
+      handover_link_kind:
+        | "live_url"
+        | "admin_panel"
+        | "app_download"
+        | "staging"
+        | "repo"
+        | "other"
+      handover_support_kind: "support" | "problem" | "training"
+      handover_support_status: "open" | "in_progress" | "resolved" | "closed"
       invoice_status: "draft" | "issued" | "paid" | "void"
       lead_status: "new" | "contacted" | "converted" | "lost"
       learning_category:
@@ -2650,6 +3039,7 @@ export type Database = {
         | "client_message"
       payment_status: "pending" | "succeeded" | "failed" | "refunded"
       payout_status: "pending" | "paid"
+      project_kind: "website" | "web_app" | "mobile_app" | "other"
       project_status:
         | "awaiting_deposit"
         | "pending_assignment"
@@ -2899,6 +3289,25 @@ export const Constants = {
       ],
       funnel_status: ["draft", "active", "archived"],
       funnel_step_type: ["landing", "offer", "checkout", "thank_you"],
+      handover_audit_action: [
+        "view_handover",
+        "reveal_credential",
+        "download_file",
+        "open_link",
+        "complete_step",
+        "uncomplete_step",
+        "support_request",
+      ],
+      handover_link_kind: [
+        "live_url",
+        "admin_panel",
+        "app_download",
+        "staging",
+        "repo",
+        "other",
+      ],
+      handover_support_kind: ["support", "problem", "training"],
+      handover_support_status: ["open", "in_progress", "resolved", "closed"],
       invoice_status: ["draft", "issued", "paid", "void"],
       lead_status: ["new", "contacted", "converted", "lost"],
       learning_category: [
@@ -2925,6 +3334,7 @@ export const Constants = {
       ],
       payment_status: ["pending", "succeeded", "failed", "refunded"],
       payout_status: ["pending", "paid"],
+      project_kind: ["website", "web_app", "mobile_app", "other"],
       project_status: [
         "awaiting_deposit",
         "pending_assignment",
