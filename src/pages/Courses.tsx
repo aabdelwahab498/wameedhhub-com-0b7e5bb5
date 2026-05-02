@@ -7,6 +7,7 @@ import { GraduationCap, Star, Clock, BookOpen, Facebook, Instagram, Youtube } fr
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import coursesHeroBg from "@/assets/courses-hero-bg.png";
 
 type Category = { id: string; code: string; name_en: string; name_ar: string; position: number };
 type Tutor = { id: string; full_name: string; avatar_url: string | null; title_en: string | null; title_ar: string | null };
@@ -62,6 +63,13 @@ const Courses = () => {
       <main>
         <section className="py-12 sm:py-20 lg:py-28 relative overflow-hidden">
           <div className="pointer-events-none absolute inset-0 -z-10">
+            <img
+              src={coursesHeroBg}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover opacity-15 dark:opacity-10"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/70 to-background" />
             <div className="absolute top-1/3 left-1/2 -translate-x-1/2 h-[20rem] sm:h-[28rem] w-[90%] sm:w-[40rem] rounded-full bg-secondary/30 blur-[120px]" />
           </div>
           <div className="container">
