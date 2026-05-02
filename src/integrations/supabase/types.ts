@@ -1354,6 +1354,7 @@ export type Database = {
           client_email: string
           client_name: string | null
           client_user_id: string | null
+          course_enrollment_id: string | null
           created_at: string
           currency: string
           id: string
@@ -1376,6 +1377,7 @@ export type Database = {
           client_email: string
           client_name?: string | null
           client_user_id?: string | null
+          course_enrollment_id?: string | null
           created_at?: string
           currency?: string
           id?: string
@@ -1398,6 +1400,7 @@ export type Database = {
           client_email?: string
           client_name?: string | null
           client_user_id?: string | null
+          course_enrollment_id?: string | null
           created_at?: string
           currency?: string
           id?: string
@@ -1416,6 +1419,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "payment_proofs_course_enrollment_id_fkey"
+            columns: ["course_enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "course_enrollments"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "payment_proofs_project_id_fkey"
             columns: ["project_id"]
@@ -2619,7 +2629,7 @@ export type Database = {
         | "fawry"
         | "other"
       proof_review_status: "pending" | "approved" | "rejected"
-      proof_type: "deposit" | "final" | "other"
+      proof_type: "deposit" | "final" | "other" | "course_enrollment"
       review_source:
         | "platform"
         | "facebook"
@@ -2887,7 +2897,7 @@ export const Constants = {
         "other",
       ],
       proof_review_status: ["pending", "approved", "rejected"],
-      proof_type: ["deposit", "final", "other"],
+      proof_type: ["deposit", "final", "other", "course_enrollment"],
       review_source: [
         "platform",
         "facebook",

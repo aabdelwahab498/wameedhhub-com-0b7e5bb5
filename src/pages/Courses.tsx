@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import coursesHeroBg from "@/assets/courses-hero-bg.png";
 import wameedhFlame from "@/assets/wameedh-flame.png";
+import { CourseEnrollDialog } from "@/components/courses/CourseEnrollDialog";
 
 type Category = { id: string; code: string; name_en: string; name_ar: string; position: number };
 type Tutor = { id: string; full_name: string; avatar_url: string | null; title_en: string | null; title_ar: string | null };
@@ -34,6 +35,8 @@ const Courses = () => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
+  const [enrollOpen, setEnrollOpen] = useState(false);
+  const [enrollCourse, setEnrollCourse] = useState<Course | null>(null);
 
   useEffect(() => {
     document.title = isAr ? "كورساتنا | ومضة" : "Our Courses | WAMEEDH";
@@ -177,9 +180,9 @@ const Courses = () => {
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-border">
                           <div className="text-base font-bold">{c.price_cents > 0 ? `${(c.price_cents / 100).toFixed(0)} ${c.currency}` : (isAr ? "مجاني" : "Free")}</div>
-                          <a href={c.external_enroll_url || c.whatsapp_group_url || "/#contact"} target={c.external_enroll_url || c.whatsapp_group_url ? "_blank" : undefined} rel="noopener noreferrer">
-                            <Button size="sm">{isAr ? "اشترك الآن" : "Enroll"}</Button>
-                          </a>
+                          <Button size="sm" onClick={() => { setEnrollCourse(c); setEnrollOpen(true); }}>
+                            {isAr ? "اشترك الآن" : "Enroll"}
+                          </Button>
                         </div>
                       </div>
                     </article>
@@ -222,6 +225,11 @@ const Courses = () => {
         </section>
       </main>
       <Footer />
+      <CourseEnrollDialog
+        open={enrollOpen}
+        onOpenChange={setEnrollOpen}
+        course={enrollCourse}
+      />
     </div>
   );
 };
