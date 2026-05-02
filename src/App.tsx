@@ -12,6 +12,7 @@ import Auth from "./pages/Auth.tsx";
 import ThankYou from "./pages/ThankYou.tsx";
 import Cancelled from "./pages/Cancelled.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import PortfolioDetail from "./pages/PortfolioDetail.tsx";
 import AdminOverview from "./pages/admin/Overview.tsx";
 import AdminWorkflow from "./pages/admin/Workflow.tsx";
 import AdminLeads from "./pages/admin/Leads.tsx";
@@ -67,6 +68,7 @@ const App = () => (
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/thank-you" element={<ThankYou />} />
                 <Route path="/checkout-cancelled" element={<Cancelled />} />
+                <Route path="/portfolio/:slug" element={<PortfolioDetail />} />
                 <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
                 <Route path="/admin" element={<AdminOverview />} />
                 <Route path="/admin/workflow" element={<AdminWorkflow />} />
