@@ -53,6 +53,7 @@ export const Header = () => {
     <>
       <a href="/#home" onClick={() => setOpen(false)} className="hover:text-foreground transition-colors">{t("nav.home")}</a>
       <a href="/#request" onClick={() => setOpen(false)} className="hover:text-foreground transition-colors">{t("nav.services")}</a>
+      <Link to="/courses" onClick={() => setOpen(false)} className="hover:text-foreground transition-colors">{t("nav.courses")}</Link>
       <a href="/#about" onClick={() => setOpen(false)} className="hover:text-foreground transition-colors">{t("nav.about")}</a>
       <a href="/#contact" onClick={() => setOpen(false)} className="hover:text-foreground transition-colors">{t("nav.contact")}</a>
     </>
@@ -156,6 +157,7 @@ export const Header = () => {
             <div className="flex flex-col gap-1 mb-2">
               <a href="/#home" onClick={() => setOpen(false)} className="px-2 py-3 rounded-lg hover:bg-muted active:bg-muted/70 transition-colors text-foreground/80 hover:text-foreground">{t("nav.home")}</a>
               <a href="/#request" onClick={() => setOpen(false)} className="px-2 py-3 rounded-lg hover:bg-muted active:bg-muted/70 transition-colors text-foreground/80 hover:text-foreground">{t("nav.services")}</a>
+              <Link to="/courses" onClick={() => setOpen(false)} className="px-2 py-3 rounded-lg hover:bg-muted active:bg-muted/70 transition-colors text-foreground/80 hover:text-foreground">{t("nav.courses")}</Link>
               <a href="/#about" onClick={() => setOpen(false)} className="px-2 py-3 rounded-lg hover:bg-muted active:bg-muted/70 transition-colors text-foreground/80 hover:text-foreground">{t("nav.about")}</a>
               <a href="/#contact" onClick={() => setOpen(false)} className="px-2 py-3 rounded-lg hover:bg-muted active:bg-muted/70 transition-colors text-foreground/80 hover:text-foreground">{t("nav.contact")}</a>
             </div>

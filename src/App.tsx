@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { I18nProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
 import Index from "./pages/Index.tsx";
+import Courses from "./pages/Courses.tsx";
 import RequestService from "./pages/RequestService.tsx";
 import Auth from "./pages/Auth.tsx";
 import ThankYou from "./pages/ThankYou.tsx";
@@ -53,6 +54,7 @@ const App = () => (
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/courses" element={<Courses />} />
               <Route path="/request" element={<RequestService />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/thank-you" element={<ThankYou />} />
