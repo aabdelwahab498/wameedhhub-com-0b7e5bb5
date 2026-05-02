@@ -34,6 +34,7 @@ import AdminSubscriptions from "./pages/admin/Subscriptions.tsx";
 import AdminCoupons from "./pages/admin/Coupons.tsx";
 import AdminInvoices from "./pages/admin/Invoices.tsx";
 import AdminSupportHandoff from "./pages/admin/SupportHandoff.tsx";
+import AdminPortfolio from "./pages/admin/Portfolio.tsx";
 import AdminCourses from "./pages/admin/Courses.tsx";
 import AdminCoursePayments from "./pages/admin/CoursePayments.tsx";
 import AdminTracking from "./pages/admin/Tracking.tsx";
