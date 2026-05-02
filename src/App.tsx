@@ -42,6 +42,8 @@ import TeamDashboard from "./pages/team/TeamDashboard.tsx";
 import TeamProjects from "./pages/team/TeamProjects.tsx";
 import TeamProfile from "./pages/team/TeamProfile.tsx";
 import ClientDashboard from "./pages/client/ClientDashboard.tsx";
+import ClientHandover from "./pages/client/ClientHandover.tsx";
+import AdminProjectHandover from "./pages/admin/ProjectHandover.tsx";
 import { Navigate } from "react-router-dom";
 import { WhatsAppFloat } from "./components/WhatsAppFloat";
 import { WamdahAssistant } from "./components/WamdahAssistant";
@@ -94,6 +96,8 @@ const App = () => (
                 <Route path="/team/projects" element={<TeamProjects />} />
                 <Route path="/team/profile" element={<TeamProfile />} />
                 <Route path="/client" element={<ClientDashboard />} />
+                <Route path="/client/handover/:projectId" element={<ClientHandover />} />
+                <Route path="/admin/projects/:id/handover" element={<AdminProjectHandover />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
