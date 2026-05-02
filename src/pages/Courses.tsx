@@ -61,29 +61,42 @@ const Courses = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main>
-        <section className="py-12 sm:py-20 lg:py-28 relative overflow-hidden">
+        <section className="py-12 sm:py-16 lg:py-20 relative overflow-hidden">
           <div className="pointer-events-none absolute inset-0 -z-10">
-            <img
-              src={coursesHeroBg}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover opacity-15 dark:opacity-10"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/70 to-background" />
             <div className="absolute top-1/3 left-1/2 -translate-x-1/2 h-[20rem] sm:h-[28rem] w-[90%] sm:w-[40rem] rounded-full bg-secondary/30 blur-[120px]" />
           </div>
           <div className="container">
-            <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-              <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs sm:text-sm font-semibold text-primary mb-4">
-                <GraduationCap className="h-4 w-4" />
-                {isAr ? "كورساتنا" : "Our Courses"}
+            <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center mb-12 sm:mb-14">
+              {/* Text */}
+              <div className="text-center lg:text-start max-w-xl mx-auto lg:mx-0 order-2 lg:order-1">
+                <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs sm:text-sm font-semibold text-primary mb-4">
+                  <GraduationCap className="h-4 w-4" />
+                  {isAr ? "كورساتنا" : "Our Courses"}
+                </div>
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl mb-4 leading-[1.1]">
+                  {isAr ? "اختر تخصصك وابدأ رحلتك" : "Pick your track. Start your journey."}
+                </h1>
+                <p className="text-base sm:text-lg text-foreground/70 leading-relaxed">
+                  {isAr ? "كورسات عملية مقسمة حسب التخصص توصّلك من الصفر للاحتراف." : "Practical courses organized by track — from zero to pro."}
+                </p>
               </div>
-              <h1 className="text-3xl sm:text-4xl lg:text-6xl mb-4 leading-[1.1]">
-                {isAr ? "اختر تخصصك وابدأ رحلتك" : "Pick your track. Start your journey."}
-              </h1>
-              <p className="text-base sm:text-lg text-foreground/70 leading-relaxed">
-                {isAr ? "كورسات عملية مقسمة حسب التخصص توصّلك من الصفر للاحتراف." : "Practical courses organized by track — from zero to pro."}
-              </p>
+
+              {/* Image card */}
+              <div className="order-1 lg:order-2 relative mx-auto w-full max-w-md lg:max-w-none">
+                <div className="absolute -inset-3 sm:-inset-4 rounded-[2rem] bg-gradient-to-br from-primary/20 via-secondary/40 to-accent/20 blur-2xl opacity-70" aria-hidden="true" />
+                <div className="absolute -top-3 -end-3 h-20 w-20 rounded-full bg-primary/10 blur-2xl" aria-hidden="true" />
+                <div className="relative rounded-3xl overflow-hidden border border-border/60 bg-card shadow-elevate ring-1 ring-foreground/5">
+                  <div className="aspect-square sm:aspect-[4/3] lg:aspect-square w-full">
+                    <img
+                      src={coursesHeroBg}
+                      alt={isAr ? "تخصصات الكورسات" : "Course tracks"}
+                      className="w-full h-full object-cover"
+                      loading="eager"
+                    />
+                  </div>
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/30 via-transparent to-transparent" />
+                </div>
+              </div>
             </div>
 
             {/* Category filter */}
