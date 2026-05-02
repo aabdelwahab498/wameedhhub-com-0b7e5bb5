@@ -590,21 +590,22 @@ export const WamdahAssistant = () => {
         <button
           onClick={() => setOpen(true)}
           aria-label="Open Wamdah sales assistant"
-          className="fixed bottom-[5.5rem] right-4 sm:bottom-24 sm:right-6 z-50 group"
-          style={{ bottom: "calc(max(env(safe-area-inset-bottom), 1rem) + 4.5rem)" }}
+          className="fixed right-3 sm:right-6 z-50 group"
+          style={{ bottom: "calc(max(env(safe-area-inset-bottom), 0.75rem) + 4.5rem)" }}
         >
-          <div className="relative h-16 w-16 animate-float">
+          <div className="relative h-12 w-12 sm:h-16 sm:w-16 animate-float">
             <div className="absolute inset-0 rounded-full bg-primary/20 blur-xl group-hover:bg-primary/40 transition-all" />
             <img
               src={wamdahImg}
               alt="Wamdah"
-              className="relative h-16 w-16 rounded-full object-cover shadow-elevate border-2 border-primary/30 group-hover:scale-110 transition-transform duration-300"
+              className="relative h-12 w-12 sm:h-16 sm:w-16 rounded-full object-cover shadow-elevate border-2 border-primary/30 group-hover:scale-110 transition-transform duration-300"
             />
           </div>
           <span className="absolute -top-8 start-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-bold bg-primary text-primary-foreground px-2 py-1 rounded-full shadow-card opacity-0 group-hover:opacity-100 transition-opacity">
             {isAr ? "ومضة • مستشار المبيعات" : "Wamdah • Sales"}
           </span>
         </button>
+
       )}
 
       {open && (

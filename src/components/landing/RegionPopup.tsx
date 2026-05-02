@@ -63,7 +63,9 @@ export const RegionPopup = ({ onSelect }: Props) => {
   };
 
   return (
-    <div className="fixed inset-x-3 sm:inset-x-auto sm:end-4 sm:max-w-sm z-[60] animate-in fade-in slide-in-from-bottom-4 bottom-[5.5rem] sm:bottom-4">
+    <div
+      className="fixed inset-x-3 sm:inset-x-auto sm:end-4 sm:max-w-sm z-[60] animate-in fade-in slide-in-from-bottom-4 bottom-[calc(env(safe-area-inset-bottom,0px)+9rem)] sm:bottom-4"
+    >
       <Card className="p-4 shadow-elevate border-primary/30 bg-card/95 backdrop-blur">
         <div className="flex items-start gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary shrink-0">

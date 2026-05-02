@@ -61,21 +61,21 @@ export const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl">
-      <div className="container flex min-h-16 sm:min-h-24 items-center justify-between gap-2 sm:gap-4 py-2 sm:py-3">
-        <div className="flex flex-col items-start gap-2 min-w-0">
+      <div className="container flex min-h-16 lg:min-h-24 items-center justify-between gap-2 sm:gap-4 py-2 sm:py-3">
+        <div className="flex flex-col items-start gap-2 min-w-0 flex-shrink">
           <Link to="/" className="flex items-center gap-1 min-w-0">
             <img
               src={wameedhFlame}
               alt="WAMEEDH logo"
               width={56}
               height={56}
-              className="h-10 sm:h-14 w-auto object-contain shrink-0"
+              className="h-10 lg:h-14 w-auto object-contain shrink-0"
             />
-            <span className="font-extrabold text-xs sm:text-base tracking-[0.15em] sm:tracking-[0.2em] text-foreground/80 truncate">
+            <span className="font-extrabold text-xs sm:text-sm lg:text-base tracking-[0.15em] lg:tracking-[0.2em] text-foreground/80 truncate">
               {t("brand.name")}
             </span>
           </Link>
-          <div className="hidden md:flex items-center gap-3 text-foreground/60 ps-1">
+          <div className="hidden lg:flex items-center gap-3 text-foreground/60 ps-1">
             <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="hover:text-foreground transition-colors"><Facebook className="h-4 w-4" /></a>
             <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="hover:text-foreground transition-colors"><Instagram className="h-4 w-4" /></a>
             <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X" className="hover:text-foreground transition-colors">
@@ -92,7 +92,7 @@ export const Header = () => {
           </div>
         </div>
 
-        <nav className="hidden md:flex items-center gap-10 text-sm font-medium text-muted-foreground">
+        <nav className="hidden lg:flex items-center gap-6 xl:gap-10 text-sm font-medium text-muted-foreground">
           {navLinks}
         </nav>
 
@@ -145,14 +145,15 @@ export const Header = () => {
               </Link>
             </>
           )}
-          <Button variant="ghost" size="icon" className="md:hidden rounded-full" onClick={() => setOpen(!open)} aria-label="Menu">
+          <Button variant="ghost" size="icon" className="lg:hidden rounded-full" onClick={() => setOpen(!open)} aria-label="Menu">
             <Menu className="h-5 w-5" />
           </Button>
         </div>
         </div>
       </div>
       {open && (
-        <nav className="md:hidden border-t border-border bg-background animate-in slide-in-from-top-2">
+        <nav className="lg:hidden border-t border-border bg-background animate-in slide-in-from-top-2">
+
           <div className="container py-4 flex flex-col gap-1 text-sm font-medium">
             <div className="flex flex-col gap-1 mb-2">
               <a href="/#home" onClick={() => setOpen(false)} className="px-2 py-3 rounded-lg hover:bg-muted active:bg-muted/70 transition-colors text-foreground/80 hover:text-foreground">{t("nav.home")}</a>
