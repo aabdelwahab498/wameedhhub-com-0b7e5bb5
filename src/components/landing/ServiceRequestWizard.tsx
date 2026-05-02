@@ -1980,7 +1980,7 @@ export const ServiceRequestWizard = () => {
   };
 
   return (
-    <section id="request" className="py-20 lg:py-28 relative">
+    <section id="request" className="py-12 sm:py-20 lg:py-28 relative">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute top-0 left-1/4 h-80 w-80 rounded-full bg-secondary/30 blur-[120px]" />
         <div className="absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-info/30 blur-[120px]" />

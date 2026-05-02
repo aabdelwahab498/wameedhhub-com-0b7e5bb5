@@ -45,6 +45,7 @@ const Index = () => {
           <CountdownBanner />
           <Services />
           <BundlesSection />
+          <ServiceRequestWizard />
           <Courses />
           <AboutSection />
           <Portfolio />
@@ -52,7 +53,6 @@ const Index = () => {
           <Workshops />
           <Testimonials />
           <CareerBanner />
-          <ServiceRequestWizard />
           <FollowJourney />
           <FinalCTA />
         </main>
