@@ -67,6 +67,10 @@ export const Portfolio = () => {
                       src={p.image_url}
                       alt={`${title} screenshot`}
                       loading="lazy"
+                      decoding="async"
+                      width={1600}
+                      height={1000}
+                      sizes="(min-width: 1280px) 560px, (min-width: 640px) 45vw, 100vw"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   )}

@@ -109,8 +109,17 @@ const PortfolioDetail = () => {
           </div>
 
           {project.image_url && (
-            <div className="rounded-2xl overflow-hidden border border-border bg-muted mb-12 shadow-lg">
-              <img src={project.image_url} alt={`${title} screenshot`} className="w-full h-auto" />
+            <div className="rounded-2xl overflow-hidden border border-border bg-muted mb-12 shadow-lg aspect-[16/10]">
+              <img
+                src={project.image_url}
+                alt={`${title} screenshot`}
+                width={1600}
+                height={1000}
+                decoding="async"
+                fetchPriority="high"
+                sizes="(min-width: 1024px) 896px, 100vw"
+                className="w-full h-full object-cover"
+              />
             </div>
           )}
 
@@ -184,6 +193,10 @@ const PortfolioDetail = () => {
                             src={r.image_url}
                             alt={rTitle}
                             loading="lazy"
+                            decoding="async"
+                            width={1600}
+                            height={1000}
+                            sizes="(min-width: 640px) 33vw, 100vw"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         )}
