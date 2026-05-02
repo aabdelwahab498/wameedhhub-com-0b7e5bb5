@@ -40,18 +40,18 @@ const Index = () => {
 
       <div className="relative z-10">
         <Header />
-        <main>
+        <main className="[&>section]:py-10 sm:[&>section]:py-14 lg:[&>section]:py-20">
           <Hero />
           <CountdownBanner />
           <Services />
-          <Portfolio />
-          <CareerBanner />
-          <Testimonials />
-          <AboutSection />
-          <Philosophy />
-          <Courses />
-          <Workshops />
           <BundlesSection />
+          <Courses />
+          <AboutSection />
+          <Portfolio />
+          <Philosophy />
+          <Workshops />
+          <Testimonials />
+          <CareerBanner />
           <ServiceRequestWizard />
           <FollowJourney />
           <FinalCTA />

@@ -10,7 +10,7 @@ export const Portfolio = () => {
   const { t } = useI18n();
 
   return (
-    <section id="portfolio" className="relative py-20 sm:py-28">
+    <section id="portfolio" className="relative py-12 sm:py-20 lg:py-28">
       <div className="container mx-auto px-4">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-3">
