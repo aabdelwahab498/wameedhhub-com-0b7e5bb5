@@ -73,13 +73,15 @@ const Courses = () => {
                 {/* Watermark logo behind text */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 flex items-center justify-center lg:justify-start -z-10"
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center lg:justify-start -z-10 overflow-visible"
                 >
                   <img
                     src={wameedhWatermark}
                     alt=""
-                    className="w-[22rem] sm:w-[28rem] lg:w-[32rem] max-w-none opacity-[0.07] dark:opacity-[0.09] select-none lg:-translate-x-12 rtl:lg:translate-x-12"
-                    style={{ filter: "blur(0.3px)" }}
+                    className="w-[26rem] sm:w-[34rem] lg:w-[42rem] max-w-none select-none opacity-25 dark:opacity-40 lg:-translate-x-16 rtl:lg:translate-x-16 mix-blend-screen dark:mix-blend-screen"
+                    style={{
+                      filter: "drop-shadow(0 0 40px hsl(var(--primary) / 0.35))",
+                    }}
                   />
                 </div>
 
