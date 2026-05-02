@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import coursesHeroBg from "@/assets/courses-hero-bg.png";
+import wameedhWatermark from "@/assets/wameedh-logo-watermark.svg";
 
 type Category = { id: string; code: string; name_en: string; name_ar: string; position: number };
 type Tutor = { id: string; full_name: string; avatar_url: string | null; title_en: string | null; title_ar: string | null };
@@ -68,15 +69,28 @@ const Courses = () => {
           <div className="container">
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center mb-12 sm:mb-14">
               {/* Text */}
-              <div className="text-center lg:text-start max-w-xl mx-auto lg:mx-0 order-2 lg:order-1">
-                <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs sm:text-sm font-semibold text-primary mb-4">
+              <div className="relative text-center lg:text-start max-w-xl mx-auto lg:mx-0 order-2 lg:order-1">
+                {/* Watermark logo behind text */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center lg:justify-start -z-10"
+                >
+                  <img
+                    src={wameedhWatermark}
+                    alt=""
+                    className="w-[22rem] sm:w-[28rem] lg:w-[32rem] max-w-none opacity-[0.07] dark:opacity-[0.09] select-none lg:-translate-x-12 rtl:lg:translate-x-12"
+                    style={{ filter: "blur(0.3px)" }}
+                  />
+                </div>
+
+                <div className="relative inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs sm:text-sm font-semibold text-primary mb-4">
                   <GraduationCap className="h-4 w-4" />
                   {isAr ? "كورساتنا" : "Our Courses"}
                 </div>
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl mb-4 leading-[1.1]">
+                <h1 className="relative text-3xl sm:text-4xl lg:text-5xl xl:text-6xl mb-4 leading-[1.1]">
                   {isAr ? "اختر تخصصك وابدأ رحلتك" : "Pick your track. Start your journey."}
                 </h1>
-                <p className="text-base sm:text-lg text-foreground/70 leading-relaxed">
+                <p className="relative text-base sm:text-lg text-foreground/70 leading-relaxed">
                   {isAr ? "كورسات عملية مقسمة حسب التخصص توصّلك من الصفر للاحتراف." : "Practical courses organized by track — from zero to pro."}
                 </p>
               </div>
