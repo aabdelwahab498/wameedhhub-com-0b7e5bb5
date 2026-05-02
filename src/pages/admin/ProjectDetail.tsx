@@ -211,11 +211,23 @@ export default function AdminProjectDetail() {
       title={project.title}
       description={t("admin.projects.detailSubtitle")}
       actions={
-        <Link to="/admin/projects">
-          <Button variant="outline" size="sm">
-            <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {t("common.back")}
-          </Button>
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link to={`/admin/projects/${project.id}/handover`}>
+            <Button variant="default" size="sm">
+              <PackageCheck className="h-4 w-4" /> {t("admin.projects.manageHandover") !== "admin.projects.manageHandover" ? t("admin.projects.manageHandover") : "Manage handover"}
+            </Button>
+          </Link>
+          <Link to={`/admin/projects/${project.id}/handover/status`}>
+            <Button variant="outline" size="sm">
+              {t("admin.projects.handoverStatus") !== "admin.projects.handoverStatus" ? t("admin.projects.handoverStatus") : "Handover status"}
+            </Button>
+          </Link>
+          <Link to="/admin/projects">
+            <Button variant="outline" size="sm">
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {t("common.back")}
+            </Button>
+          </Link>
+        </div>
       }
     >
       <div className="grid gap-5 lg:grid-cols-3">
