@@ -35,6 +35,8 @@ const Courses = () => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
+  const [enrollOpen, setEnrollOpen] = useState(false);
+  const [enrollCourse, setEnrollCourse] = useState<Course | null>(null);
 
   useEffect(() => {
     document.title = isAr ? "كورساتنا | ومضة" : "Our Courses | WAMEEDH";
