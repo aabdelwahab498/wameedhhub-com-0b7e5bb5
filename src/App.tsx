@@ -44,6 +44,7 @@ import TeamProfile from "./pages/team/TeamProfile.tsx";
 import ClientDashboard from "./pages/client/ClientDashboard.tsx";
 import ClientHandover from "./pages/client/ClientHandover.tsx";
 import AdminProjectHandover from "./pages/admin/ProjectHandover.tsx";
+import AdminProjectHandoverStatus from "./pages/admin/ProjectHandoverStatus.tsx";
 import { Navigate } from "react-router-dom";
 import { WhatsAppFloat } from "./components/WhatsAppFloat";
 import { WamdahAssistant } from "./components/WamdahAssistant";
