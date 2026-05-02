@@ -225,6 +225,11 @@ const Courses = () => {
         </section>
       </main>
       <Footer />
+      <CourseEnrollDialog
+        open={enrollOpen}
+        onOpenChange={setEnrollOpen}
+        course={enrollCourse}
+      />
     </div>
   );
 };
