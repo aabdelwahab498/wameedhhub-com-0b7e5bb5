@@ -455,6 +455,14 @@ export default function ClientDashboard() {
 
                 {/* CTAs */}
                 <div className="mt-4 flex flex-wrap gap-2">
+                  {(p.status === "delivered" || p.delivered_at) && (
+                    <Link to={`/client/handover/${p.id}`}>
+                      <Button variant="default" className="bg-gradient-to-r from-primary to-primary/80">
+                        <PackageCheck className="h-4 w-4" />
+                        {ar ? "افتح حزمة التسليم" : "Open handover"}
+                      </Button>
+                    </Link>
+                  )}
                   {!p.deposit_paid && (
                     <Button
                       onClick={() => openProofDialog(p.id, "deposit", Math.round(p.total_amount_cents * 0.5))}
