@@ -2,111 +2,59 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/landing/Footer";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import {
-  GraduationCap,
-  Megaphone,
-  Code2,
-  Palette,
-  PenTool,
-  Brain,
-  Briefcase,
-  Search,
-  Mail,
-  BarChart3,
-  Globe,
-  Smartphone,
-  Database,
-  Figma,
-  Image as ImageIcon,
-  Video,
-  FileText,
-  Mic,
-  MessageSquare,
-  Users,
-  Clock,
-  Target,
-  TrendingUp,
-  DollarSign,
-  ShoppingBag,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { GraduationCap, Star, Clock, BookOpen, Facebook, Instagram, Youtube } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
-type CategoryKey =
-  | "digital_marketing"
-  | "programming"
-  | "designing"
-  | "content"
-  | "soft_skills"
-  | "business";
-
-type Course = { Icon: typeof GraduationCap; titleAr: string; titleEn: string; descAr: string; descEn: string };
+type Category = { id: string; code: string; name_en: string; name_ar: string; position: number };
+type Tutor = { id: string; full_name: string; avatar_url: string | null; title_en: string | null; title_ar: string | null };
+type Course = {
+  id: string; category_id: string | null; tutor_id: string | null;
+  title_en: string; title_ar: string;
+  short_description_en: string | null; short_description_ar: string | null;
+  cover_image_url: string | null;
+  price_cents: number; currency: string;
+  duration_hours: number | null; total_lessons: number;
+  level: string; average_rating: number; enrollment_count: number;
+  facebook_url: string | null; instagram_url: string | null; youtube_url: string | null;
+  whatsapp_group_url: string | null; external_enroll_url: string | null;
+};
+type Review = { id: string; course_id: string; student_name: string; student_avatar_url: string | null; rating: number; comment: string | null; source: string };
 
 const Courses = () => {
   const { lang } = useI18n();
-  const [active, setActive] = useState<CategoryKey | "all">("all");
+  const isAr = lang === "ar";
+  const [active, setActive] = useState<string>("all");
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [tutors, setTutors] = useState<Tutor[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    document.title = lang === "ar" ? "كورساتنا | ومضة" : "Our Courses | WAMEEDH";
-  }, [lang]);
+    document.title = isAr ? "كورساتنا | ومضة" : "Our Courses | WAMEEDH";
+  }, [isAr]);
 
-  const categories: { key: CategoryKey; ar: string; en: string; Icon: typeof GraduationCap; tone: string; color: string }[] = [
-    { key: "digital_marketing", ar: "التسويق الرقمي", en: "Digital Marketing", Icon: Megaphone, tone: "bg-pastel-violet", color: "text-primary" },
-    { key: "programming", ar: "البرمجة", en: "Programming", Icon: Code2, tone: "bg-pastel-blue", color: "text-sky-700" },
-    { key: "designing", ar: "التصميم", en: "Designing", Icon: Palette, tone: "bg-pastel-yellow", color: "text-amber-600" },
-    { key: "content", ar: "المحتوى", en: "Content", Icon: PenTool, tone: "bg-pastel-violet", color: "text-primary" },
-    { key: "soft_skills", ar: "المهارات الشخصية", en: "Soft Skills", Icon: Brain, tone: "bg-pastel-blue", color: "text-sky-700" },
-    { key: "business", ar: "الأعمال", en: "Business", Icon: Briefcase, tone: "bg-pastel-yellow", color: "text-amber-600" },
-  ];
+  useEffect(() => {
+    (async () => {
+      const [c, t, co, r] = await Promise.all([
+        supabase.from("course_categories").select("id, code, name_en, name_ar, position").eq("active", true).order("position"),
+        supabase.from("course_tutors").select("id, full_name, avatar_url, title_en, title_ar").eq("active", true),
+        supabase.from("courses").select("*").eq("status", "published").order("position"),
+        supabase.from("course_reviews").select("id, course_id, student_name, student_avatar_url, rating, comment, source").eq("status", "approved").order("created_at", { ascending: false }).limit(12),
+      ]);
+      if (c.data) setCategories(c.data as Category[]);
+      if (t.data) setTutors(t.data as Tutor[]);
+      if (co.data) setCourses(co.data as Course[]);
+      if (r.data) setReviews(r.data as Review[]);
+      setLoading(false);
+    })();
+  }, []);
 
-  const data: Record<CategoryKey, Course[]> = {
-    digital_marketing: [
-      { Icon: Target, titleAr: "إعلانات الميديا (Media Buying)", titleEn: "Media Buying", descAr: "إدارة حملات Meta وGoogle Ads باحترافية.", descEn: "Run pro Meta & Google Ads campaigns." },
-      { Icon: Search, titleAr: "تحسين محركات البحث (SEO)", titleEn: "SEO", descAr: "تصدّر نتائج البحث بخطوات عملية.", descEn: "Rank higher with practical SEO." },
-      { Icon: Mail, titleAr: "التسويق بالبريد الإلكتروني", titleEn: "Email Marketing", descAr: "بناء قوائم بريدية وحملات تحويل.", descEn: "Build lists & high-converting flows." },
-      { Icon: BarChart3, titleAr: "تحليل البيانات التسويقية", titleEn: "Marketing Analytics", descAr: "اتخذ قرارات بناءً على بيانات حقيقية.", descEn: "Make data-driven marketing decisions." },
-    ],
-    programming: [
-      { Icon: Globe, titleAr: "تطوير الويب (Frontend)", titleEn: "Frontend Web Development", descAr: "HTML, CSS, JavaScript & React.", descEn: "HTML, CSS, JavaScript & React." },
-      { Icon: Database, titleAr: "تطوير الـ Backend وقواعد البيانات", titleEn: "Backend & Databases", descAr: "Node.js, APIs، وSupabase.", descEn: "Node.js, APIs, and Supabase." },
-      { Icon: Smartphone, titleAr: "تطبيقات الموبايل", titleEn: "Mobile Apps", descAr: "ابنِ تطبيقات حديثة بـ React Native.", descEn: "Build modern apps with React Native." },
-      { Icon: Code2, titleAr: "بناء منتجات SaaS", titleEn: "SaaS Product Building", descAr: "من الفكرة لإطلاق منتج برمجي مربح.", descEn: "Idea to launched SaaS product." },
-    ],
-    designing: [
-      { Icon: Figma, titleAr: "تصميم واجهات وتجربة المستخدم UI/UX", titleEn: "UI/UX Design", descAr: "Figma و أساسيات تجربة المستخدم.", descEn: "Figma and UX fundamentals." },
-      { Icon: Palette, titleAr: "تصميم الجرافيك", titleEn: "Graphic Design", descAr: "هوية بصرية، سوشيال ميديا، وطباعة.", descEn: "Branding, social, and print design." },
-      { Icon: ImageIcon, titleAr: "تصميم بالذكاء الاصطناعي", titleEn: "AI-Powered Design", descAr: "استخدم أدوات AI لتسريع تصميماتك.", descEn: "Use AI tools to accelerate design." },
-    ],
-    content: [
-      { Icon: FileText, titleAr: "كتابة المحتوى التسويقي (Copywriting)", titleEn: "Copywriting", descAr: "اكتب نصوص تبيع وتُقنع.", descEn: "Write copy that sells & persuades." },
-      { Icon: Video, titleAr: "صناعة محتوى الفيديو", titleEn: "Video Content Creation", descAr: "تصوير ومونتاج لمحتوى احترافي.", descEn: "Shoot & edit pro-level content." },
-      { Icon: Mic, titleAr: "البودكاست وصناعة الصوت", titleEn: "Podcasting & Audio", descAr: "أطلق بودكاست من الصفر.", descEn: "Launch a podcast from scratch." },
-      { Icon: MessageSquare, titleAr: "إدارة السوشيال ميديا", titleEn: "Social Media Management", descAr: "خطط محتوى تنمو بحساباتك.", descEn: "Content plans that grow accounts." },
-    ],
-    soft_skills: [
-      { Icon: Clock, titleAr: "إدارة الوقت", titleEn: "Time Management", descAr: "اتقن وقتك وضاعف إنتاجيتك.", descEn: "Master your time, multiply output." },
-      { Icon: Users, titleAr: "التواصل والعمل الجماعي", titleEn: "Communication & Teamwork", descAr: "مهارات تواصل فعّالة في الفِرق.", descEn: "Effective team communication skills." },
-      { Icon: Brain, titleAr: "التفكير النقدي وحل المشكلات", titleEn: "Critical Thinking & Problem Solving", descAr: "اتخذ قرارات أذكى وأسرع.", descEn: "Smarter, faster decision-making." },
-      { Icon: Mic, titleAr: "العرض والإلقاء", titleEn: "Public Speaking", descAr: "قدّم بثقة وأثّر في جمهورك.", descEn: "Present with confidence & impact." },
-    ],
-    business: [
-      { Icon: TrendingUp, titleAr: "ريادة الأعمال", titleEn: "Entrepreneurship", descAr: "من الفكرة لشركة ناشئة قابلة للنمو.", descEn: "Idea to scalable startup." },
-      { Icon: DollarSign, titleAr: "المالية للمبتدئين", titleEn: "Finance for Beginners", descAr: "افهم أرقام عملك واتخذ قرارات أفضل.", descEn: "Understand your numbers, decide better." },
-      { Icon: Briefcase, titleAr: "إدارة المشاريع", titleEn: "Project Management", descAr: "خطط، نفّذ، وسلّم بنجاح.", descEn: "Plan, execute, and ship on time." },
-      { Icon: ShoppingBag, titleAr: "التجارة الإلكترونية", titleEn: "E-Commerce", descAr: "ابنِ متجرك وابدأ البيع.", descEn: "Build your store and start selling." },
-    ],
-  };
-
-  const allCourses = (Object.keys(data) as CategoryKey[]).flatMap((k) =>
-    data[k].map((c) => ({ ...c, cat: k })),
-  );
-  const visible =
-    active === "all" ? allCourses : data[active].map((c) => ({ ...c, cat: active }));
-
-  const catLabel = (key: CategoryKey) => {
-    const c = categories.find((x) => x.key === key)!;
-    return lang === "ar" ? c.ar : c.en;
-  };
+  const visible = useMemo(() => active === "all" ? courses : courses.filter((c) => c.category_id === active), [active, courses]);
+  const tutorById = (id: string | null) => tutors.find((x) => x.id === id);
 
   return (
     <div className="min-h-screen bg-background">
@@ -120,94 +68,115 @@ const Courses = () => {
             <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
               <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs sm:text-sm font-semibold text-primary mb-4">
                 <GraduationCap className="h-4 w-4" />
-                {lang === "ar" ? "كورساتنا" : "Our Courses"}
+                {isAr ? "كورساتنا" : "Our Courses"}
               </div>
               <h1 className="text-3xl sm:text-4xl lg:text-6xl mb-4 leading-[1.1]">
-                {lang === "ar" ? "اختر تخصصك وابدأ رحلتك" : "Pick your track. Start your journey."}
+                {isAr ? "اختر تخصصك وابدأ رحلتك" : "Pick your track. Start your journey."}
               </h1>
               <p className="text-base sm:text-lg text-foreground/70 leading-relaxed">
-                {lang === "ar"
-                  ? "كورسات عملية مقسمة حسب التخصص لتوصّلك من الصفر للاحتراف."
-                  : "Practical courses, organized by track — from zero to pro."}
+                {isAr ? "كورسات عملية مقسمة حسب التخصص توصّلك من الصفر للاحتراف." : "Practical courses organized by track — from zero to pro."}
               </p>
             </div>
 
             {/* Category filter */}
             <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-10">
-              <button
-                onClick={() => setActive("all")}
-                className={cn(
-                  "inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold transition-colors",
-                  active === "all"
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-card hover:bg-muted text-foreground/80",
-                )}
-              >
-                <GraduationCap className="h-4 w-4" />
-                {lang === "ar" ? "الكل" : "All"}
-              </button>
+              <FilterChip active={active === "all"} onClick={() => setActive("all")} label={isAr ? "الكل" : "All"} />
               {categories.map((c) => (
-                <button
-                  key={c.key}
-                  onClick={() => setActive(c.key)}
-                  className={cn(
-                    "inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold transition-colors",
-                    active === c.key
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-card hover:bg-muted text-foreground/80",
-                  )}
-                >
-                  <c.Icon className="h-4 w-4" />
-                  {lang === "ar" ? c.ar : c.en}
-                </button>
+                <FilterChip key={c.id} active={active === c.id} onClick={() => setActive(c.id)} label={isAr ? c.name_ar : c.name_en} />
               ))}
             </div>
 
-            {/* Courses grid */}
-            {active === "all" ? (
-              <div className="space-y-12">
-                {categories.map((cat) => (
-                  <div key={cat.key}>
-                    <div className="flex items-center gap-3 mb-5">
-                      <div className={cn(cat.tone, "grid h-10 w-10 place-items-center rounded-xl")}>
-                        <cat.Icon className={cn("h-5 w-5", cat.color)} />
-                      </div>
-                      <h2 className="text-xl sm:text-2xl font-bold">
-                        {lang === "ar" ? cat.ar : cat.en}
-                      </h2>
-                    </div>
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                      {data[cat.key].map((c, i) => (
-                        <CourseCard key={i} course={c} lang={lang} category={catLabel(cat.key)} tone={cat.tone} color={cat.color} />
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
+            {loading ? (
+              <div className="text-center text-muted-foreground py-12">{isAr ? "جاري التحميل..." : "Loading..."}</div>
+            ) : visible.length === 0 ? (
+              <div className="text-center text-muted-foreground py-12">{isAr ? "لا توجد كورسات حالياً، تابعنا قريباً!" : "No courses yet — check back soon!"}</div>
             ) : (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {visible.map((c, i) => {
-                  const cat = categories.find((x) => x.key === c.cat)!;
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                {visible.map((c) => {
+                  const tutor = tutorById(c.tutor_id);
+                  const cat = categories.find((x) => x.id === c.category_id);
                   return (
-                    <CourseCard
-                      key={i}
-                      course={c}
-                      lang={lang}
-                      category={catLabel(c.cat)}
-                      tone={cat.tone}
-                      color={cat.color}
-                    />
+                    <article key={c.id} className="rounded-2xl bg-card border border-border overflow-hidden shadow-card hover:shadow-elevate transition-shadow flex flex-col">
+                      {c.cover_image_url ? (
+                        <img src={c.cover_image_url} alt={isAr ? c.title_ar : c.title_en} className="w-full h-40 object-cover" loading="lazy" />
+                      ) : (
+                        <div className="w-full h-40 bg-pastel-violet grid place-items-center"><BookOpen className="h-10 w-10 text-primary" /></div>
+                      )}
+                      <div className="p-5 flex flex-col gap-3 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          {cat && <Badge variant="secondary">{isAr ? cat.name_ar : cat.name_en}</Badge>}
+                          {c.average_rating > 0 && (
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold">
+                              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                              {c.average_rating}
+                            </span>
+                          )}
+                        </div>
+                        <h2 className="text-lg font-bold leading-tight">{isAr ? c.title_ar : c.title_en}</h2>
+                        {(c.short_description_en || c.short_description_ar) && (
+                          <p className="text-sm text-foreground/70 line-clamp-2">{isAr ? c.short_description_ar : c.short_description_en}</p>
+                        )}
+                        {tutor && (
+                          <div className="flex items-center gap-2 text-xs text-foreground/70">
+                            {tutor.avatar_url ? (
+                              <img src={tutor.avatar_url} alt={tutor.full_name} className="h-6 w-6 rounded-full object-cover" />
+                            ) : (
+                              <div className="h-6 w-6 rounded-full bg-secondary grid place-items-center"><GraduationCap className="h-3 w-3 text-primary" /></div>
+                            )}
+                            <span>{tutor.full_name}</span>
+                          </div>
+                        )}
+                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                          {c.duration_hours && <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{c.duration_hours}h</span>}
+                          {c.total_lessons > 0 && <span className="inline-flex items-center gap-1"><BookOpen className="h-3.5 w-3.5" />{c.total_lessons}</span>}
+                        </div>
+                        <div className="flex items-center gap-2 mt-auto">
+                          {c.facebook_url && <a href={c.facebook_url} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-foreground/60 hover:text-foreground"><Facebook className="h-4 w-4" /></a>}
+                          {c.instagram_url && <a href={c.instagram_url} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-foreground/60 hover:text-foreground"><Instagram className="h-4 w-4" /></a>}
+                          {c.youtube_url && <a href={c.youtube_url} target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="text-foreground/60 hover:text-foreground"><Youtube className="h-4 w-4" /></a>}
+                        </div>
+                        <div className="flex items-center justify-between pt-2 border-t border-border">
+                          <div className="text-base font-bold">{c.price_cents > 0 ? `${(c.price_cents / 100).toFixed(0)} ${c.currency}` : (isAr ? "مجاني" : "Free")}</div>
+                          <a href={c.external_enroll_url || c.whatsapp_group_url || "/#contact"} target={c.external_enroll_url || c.whatsapp_group_url ? "_blank" : undefined} rel="noopener noreferrer">
+                            <Button size="sm">{isAr ? "اشترك الآن" : "Enroll"}</Button>
+                          </a>
+                        </div>
+                      </div>
+                    </article>
                   );
                 })}
               </div>
             )}
 
+            {/* Reviews */}
+            {reviews.length > 0 && (
+              <div className="mt-20">
+                <h2 className="text-2xl sm:text-3xl font-bold text-center mb-8">{isAr ? "آراء طلابنا" : "What our students say"}</h2>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {reviews.map((r) => (
+                    <article key={r.id} className="rounded-2xl bg-card border border-border p-5 shadow-card">
+                      <div className="flex items-center gap-3 mb-3">
+                        {r.student_avatar_url ? (
+                          <img src={r.student_avatar_url} alt={r.student_name} className="h-10 w-10 rounded-full object-cover" />
+                        ) : (
+                          <div className="h-10 w-10 rounded-full bg-secondary grid place-items-center font-bold text-primary">{r.student_name.charAt(0)}</div>
+                        )}
+                        <div className="flex-1">
+                          <div className="font-semibold text-sm">{r.student_name}</div>
+                          <div className="flex items-center gap-0.5">
+                            {[1,2,3,4,5].map((i) => <Star key={i} className={`h-3 w-3 ${i <= r.rating ? "fill-amber-400 text-amber-400" : "text-muted"}`} />)}
+                          </div>
+                        </div>
+                      </div>
+                      {r.comment && <p className="text-sm text-foreground/80 leading-relaxed">{r.comment}</p>}
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="text-center mt-14">
-              <a href="/#contact">
-                <Button variant="hero" size="lg">
-                  {lang === "ar" ? "تواصل معنا للتسجيل" : "Contact us to enroll"}
-                </Button>
-              </a>
+              <a href="/#contact"><Button variant="hero" size="lg">{isAr ? "تواصل معنا للتسجيل" : "Contact us to enroll"}</Button></a>
             </div>
           </div>
         </section>
@@ -217,42 +186,16 @@ const Courses = () => {
   );
 };
 
-const CourseCard = ({
-  course,
-  lang,
-  category,
-  tone,
-  color,
-}: {
-  course: Course;
-  lang: "en" | "ar";
-  category: string;
-  tone: string;
-  color: string;
-}) => (
-  <article className="rounded-2xl bg-card border border-border p-6 shadow-card hover:shadow-elevate transition-shadow flex flex-col gap-4">
-    <div className="flex items-start justify-between gap-3">
-      <div className={cn(tone, "grid h-12 w-12 place-items-center rounded-xl")}>
-        <course.Icon className={cn("h-6 w-6", color)} />
-      </div>
-      <span className="text-[10px] uppercase tracking-wider font-bold rounded-full bg-secondary text-primary px-2.5 py-1">
-        {category}
-      </span>
-    </div>
-    <div className="flex-1">
-      <h3 className="text-lg sm:text-xl font-bold mb-2">
-        {lang === "ar" ? course.titleAr : course.titleEn}
-      </h3>
-      <p className="text-sm text-foreground/70 leading-relaxed">
-        {lang === "ar" ? course.descAr : course.descEn}
-      </p>
-    </div>
-    <a href="/#contact">
-      <Button variant="outline" className="w-full">
-        {lang === "ar" ? "اعرف المزيد" : "Learn more"}
-      </Button>
-    </a>
-  </article>
+const FilterChip = ({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) => (
+  <button
+    onClick={onClick}
+    className={cn(
+      "inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold transition-colors",
+      active ? "bg-primary text-primary-foreground border-primary" : "bg-card hover:bg-muted text-foreground/80",
+    )}
+  >
+    {label}
+  </button>
 );
 
 export default Courses;
