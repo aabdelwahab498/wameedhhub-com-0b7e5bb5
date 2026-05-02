@@ -628,6 +628,49 @@ const en: Dict = {
   "admin.settings.newLead": "New lead alerts",
   "admin.settings.newPayment": "New payment alerts",
   "admin.settings.saved": "Settings saved",
+
+  // Portfolio
+  "portfolio.eyebrow": "Portfolio",
+  "portfolio.title": "Selected client work",
+  "portfolio.subtitle": "A glimpse of the products, brands, and platforms we've helped bring to life.",
+  "portfolio.viewDetails": "View Details",
+  "portfolio.liveDemo": "Live Demo",
+  "portfolio.liveBadge": "Live client site",
+  "portfolio.note": "Some projects are live client websites.",
+  "portfolio.back": "Back to portfolio",
+  "portfolio.overview": "Project overview",
+  "portfolio.problem": "The problem",
+  "portfolio.solution": "Our solution",
+  "portfolio.tech": "Technologies used",
+  "portfolio.ctaTitle": "See it live",
+  "portfolio.ctaSubtitle": "Explore the live website and experience the final result for yourself.",
+  "portfolio.ctaButton": "Visit Live Website",
+  "portfolio.related": "More projects",
+
+  // Portfolio projects
+  "portfolio.p1.title": "Modern E-Commerce Store",
+  "portfolio.p1.short": "A fast, conversion-optimized online store with seamless checkout and inventory management.",
+  "portfolio.p1.overview": "A complete e-commerce platform built for a fashion brand to scale online sales across multiple regions with multilingual and multi-currency support.",
+  "portfolio.p1.problem": "The client's previous store had a slow checkout, poor mobile experience, and a 2.1% conversion rate — far below industry benchmarks.",
+  "portfolio.p1.solution": "We rebuilt the storefront with a headless architecture, optimized images and Core Web Vitals, and introduced a 1-step checkout. Conversions improved to 4.6% within 60 days.",
+
+  "portfolio.p2.title": "SaaS Analytics Dashboard",
+  "portfolio.p2.short": "Real-time analytics and KPI dashboard for a B2B SaaS platform serving thousands of teams.",
+  "portfolio.p2.overview": "An internal analytics suite that gives product teams real-time visibility into user behavior, revenue, and feature adoption.",
+  "portfolio.p2.problem": "The team relied on multiple disconnected tools, making it hard to answer simple questions about retention and revenue trends.",
+  "portfolio.p2.solution": "We unified data into a single warehouse and built a customizable dashboard with role-based access, exportable reports, and automated alerts.",
+
+  "portfolio.p3.title": "Restaurant Brand Website",
+  "portfolio.p3.short": "An elegant landing page and online reservation system for a fine-dining restaurant.",
+  "portfolio.p3.overview": "A brand-first website designed to showcase the restaurant's story, menu, and atmosphere while driving direct reservations.",
+  "portfolio.p3.problem": "The restaurant relied entirely on third-party booking platforms, paying high commissions and losing direct customer relationships.",
+  "portfolio.p3.solution": "We crafted a cinematic landing page with an integrated reservation system, reducing booking commissions by 70% and growing direct traffic by 3x.",
+
+  "portfolio.p4.title": "Real Estate Marketplace",
+  "portfolio.p4.short": "A property listing marketplace with map search, filters, and agent dashboards.",
+  "portfolio.p4.overview": "A two-sided marketplace connecting property buyers with verified agents through interactive map-based search.",
+  "portfolio.p4.problem": "Existing portals in the region had outdated UX, slow search, and no quality control on listings — eroding buyer trust.",
+  "portfolio.p4.solution": "We delivered a fast, map-driven search with verified agent profiles, saved searches, and lead routing — ranking #1 for several local search terms.",
 };
 
 const ar: Dict = {
@@ -1228,6 +1271,49 @@ const ar: Dict = {
   "admin.settings.newLead": "تنبيهات العملاء الجدد",
   "admin.settings.newPayment": "تنبيهات المدفوعات الجديدة",
   "admin.settings.saved": "تم حفظ الإعدادات",
+
+  // Portfolio
+  "portfolio.eyebrow": "أعمالنا",
+  "portfolio.title": "مختارات من أعمال عملائنا",
+  "portfolio.subtitle": "لمحة عن المنتجات والعلامات والمنصات التي ساعدنا في إطلاقها.",
+  "portfolio.viewDetails": "عرض التفاصيل",
+  "portfolio.liveDemo": "زيارة الموقع",
+  "portfolio.liveBadge": "موقع عميل حقيقي",
+  "portfolio.note": "بعض المشاريع المعروضة هي مواقع عملاء حقيقية.",
+  "portfolio.back": "العودة إلى الأعمال",
+  "portfolio.overview": "نظرة عامة على المشروع",
+  "portfolio.problem": "التحدي",
+  "portfolio.solution": "الحل الذي قدّمناه",
+  "portfolio.tech": "التقنيات المستخدمة",
+  "portfolio.ctaTitle": "شاهد المشروع مباشرة",
+  "portfolio.ctaSubtitle": "تصفّح الموقع المنشور وعِش التجربة بنفسك.",
+  "portfolio.ctaButton": "زيارة الموقع المباشر",
+  "portfolio.related": "مشاريع أخرى",
+
+  // Portfolio projects
+  "portfolio.p1.title": "متجر إلكتروني عصري",
+  "portfolio.p1.short": "متجر سريع ومُحسّن للتحويلات مع تجربة دفع سلسة وإدارة كاملة للمخزون.",
+  "portfolio.p1.overview": "منصة تجارة إلكترونية متكاملة لعلامة أزياء بهدف توسيع المبيعات عبر عدة مناطق مع دعم متعدد اللغات والعملات.",
+  "portfolio.p1.problem": "كان المتجر السابق بطيئًا في الدفع، وتجربة ضعيفة على الموبايل، ومعدل تحويل 2.1% — أقل بكثير من معايير السوق.",
+  "portfolio.p1.solution": "أعدنا بناء الواجهة بمعمارية Headless، وحسّنّا الصور وأداء Core Web Vitals، وأطلقنا عملية دفع من خطوة واحدة. ارتفع معدل التحويل إلى 4.6% خلال 60 يومًا.",
+
+  "portfolio.p2.title": "لوحة تحليلات SaaS",
+  "portfolio.p2.short": "لوحة تحليلات ومؤشرات أداء فورية لمنصة SaaS تخدم آلاف الفرق.",
+  "portfolio.p2.overview": "منظومة تحليلات داخلية تمنح فرق المنتج رؤية لحظية لسلوك المستخدمين والإيرادات وتبنّي الميزات.",
+  "portfolio.p2.problem": "اعتمد الفريق على أدوات متفرّقة وغير متصلة، مما جعل الإجابة على أسئلة بسيطة حول الاحتفاظ والإيرادات أمرًا صعبًا.",
+  "portfolio.p2.solution": "وحّدنا البيانات في مستودع واحد وبنينا لوحة قابلة للتخصيص مع صلاحيات حسب الدور، وتقارير قابلة للتصدير، وتنبيهات تلقائية.",
+
+  "portfolio.p3.title": "موقع مطعم فاخر",
+  "portfolio.p3.short": "صفحة هبوط أنيقة ونظام حجز إلكتروني لمطعم راقٍ.",
+  "portfolio.p3.overview": "موقع مبني على هوية العلامة لعرض قصة المطعم والقائمة والأجواء مع تحفيز الحجوزات المباشرة.",
+  "portfolio.p3.problem": "كان المطعم يعتمد كليًا على منصات الحجز الخارجية، فيدفع عمولات مرتفعة ويفقد علاقته المباشرة بالعملاء.",
+  "portfolio.p3.solution": "صمّمنا صفحة هبوط سينمائية مع نظام حجز مدمج، قلّصنا عمولات الحجوزات بنسبة 70% وضاعفنا الزيارات المباشرة 3 أضعاف.",
+
+  "portfolio.p4.title": "منصة عقارات",
+  "portfolio.p4.short": "منصة لعرض العقارات مع بحث على الخريطة وفلاتر متقدمة ولوحات للوسطاء.",
+  "portfolio.p4.overview": "منصة تجمع بين المشترين والوسطاء الموثّقين من خلال بحث تفاعلي قائم على الخريطة.",
+  "portfolio.p4.problem": "البوابات الحالية في المنطقة كانت تجربتها قديمة، والبحث بطيئًا، وبدون أي رقابة على جودة العروض — مما أفقد المستخدمين الثقة.",
+  "portfolio.p4.solution": "أطلقنا تجربة بحث سريعة قائمة على الخريطة مع وسطاء موثّقين وحفظ عمليات البحث وتوجيه العملاء — وحقّقنا المركز الأول في عدة كلمات بحث محلية.",
 };
 
 const dicts: Record<Lang, Dict> = { en, ar };
