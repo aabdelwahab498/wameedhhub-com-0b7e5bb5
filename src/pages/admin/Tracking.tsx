@@ -125,7 +125,7 @@ export default function AdminTracking() {
       placement: form.placement,
       position: form.position,
       notes: form.notes.trim() || null,
-      config,
+      config: config as never,
     };
     const { error } = form.id
       ? await supabase.from("tracking_integrations").update(payload).eq("id", form.id)
