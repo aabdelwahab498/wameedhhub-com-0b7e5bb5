@@ -113,9 +113,24 @@ export function AdminLayout({ children, title, description, actions }: AdminLayo
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
+      <div className="relative min-h-screen flex w-full bg-background overflow-hidden">
+        {/* Page-wide watermark */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden"
+        >
+          <div className="relative flex items-center justify-center w-full h-full">
+            <div className="absolute h-[28rem] w-[28rem] sm:h-[40rem] sm:w-[40rem] lg:h-[56rem] lg:w-[56rem] rounded-full bg-secondary/20 blur-3xl" />
+            <img
+              src={wameedhFlame}
+              alt=""
+              className="w-44 sm:w-56 lg:w-72 max-w-none select-none opacity-20 sm:opacity-25 dark:opacity-35 scale-[2]"
+              style={{ filter: "drop-shadow(0 0 32px hsl(var(--primary) / 0.28))" }}
+            />
+          </div>
+        </div>
         <AdminSidebar isAdmin={isAdmin} />
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="relative z-10 flex-1 flex flex-col min-w-0">
           <header className="h-14 border-b border-border bg-card/50 backdrop-blur-md flex items-center px-3 sm:px-4 gap-1 sm:gap-2 sticky top-0 z-10">
             <SidebarTrigger />
             <div className="flex-1" />
