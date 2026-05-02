@@ -35,6 +35,8 @@ import AdminInvoices from "./pages/admin/Invoices.tsx";
 import AdminSupportHandoff from "./pages/admin/SupportHandoff.tsx";
 import AdminCourses from "./pages/admin/Courses.tsx";
 import AdminCoursePayments from "./pages/admin/CoursePayments.tsx";
+import AdminTracking from "./pages/admin/Tracking.tsx";
+import { TrackingProvider } from "./lib/tracking/TrackingProvider";
 import Checkout from "./pages/Checkout.tsx";
 import TeamDashboard from "./pages/team/TeamDashboard.tsx";
 import TeamProjects from "./pages/team/TeamProjects.tsx";
@@ -54,47 +56,50 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/courses" element={<Courses />} />
-              <Route path="/request" element={<RequestService />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/thank-you" element={<ThankYou />} />
-              <Route path="/checkout-cancelled" element={<Cancelled />} />
-              <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
-              <Route path="/admin" element={<AdminOverview />} />
-              <Route path="/admin/workflow" element={<AdminWorkflow />} />
-              <Route path="/admin/campaigns" element={<AdminCampaigns />} />
-              <Route path="/admin/leads" element={<AdminLeads />} />
-              <Route path="/admin/leads/:id" element={<AdminLeadDetail />} />
-              <Route path="/admin/funnels" element={<AdminFunnels />} />
-              <Route path="/admin/services" element={<AdminServices />} />
-              <Route path="/admin/payments" element={<AdminPayments />} />
-              <Route path="/admin/users" element={<AdminUsers />} />
-              <Route path="/admin/analytics" element={<AdminAnalytics />} />
-              <Route path="/admin/notifications" element={<AdminNotifications />} />
-              <Route path="/admin/settings" element={<AdminSettings />} />
-              <Route path="/admin/projects" element={<AdminProjects />} />
-              <Route path="/admin/projects/:id" element={<AdminProjectDetail />} />
-              <Route path="/admin/learning" element={<AdminLearning />} />
-              <Route path="/admin/pricing" element={<AdminPricing />} />
-              <Route path="/admin/bundles" element={<AdminBundles />} />
-              <Route path="/admin/subscriptions" element={<AdminSubscriptions />} />
-              <Route path="/admin/coupons" element={<AdminCoupons />} />
-              <Route path="/admin/invoices" element={<AdminInvoices />} />
-              <Route path="/admin/support-handoff" element={<AdminSupportHandoff />} />
-              <Route path="/admin/courses" element={<AdminCourses />} />
-              <Route path="/admin/course-payments" element={<AdminCoursePayments />} />
-              <Route path="/checkout/:planCode" element={<Checkout />} />
-              <Route path="/team" element={<TeamDashboard />} />
-              <Route path="/team/projects" element={<TeamProjects />} />
-              <Route path="/team/profile" element={<TeamProfile />} />
-              <Route path="/client" element={<ClientDashboard />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-            <WhatsAppFloat />
-            <WamdahAssistant />
+            <TrackingProvider>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/courses" element={<Courses />} />
+                <Route path="/request" element={<RequestService />} />
+                <Route path="/auth" element={<Auth />} />
+                <Route path="/thank-you" element={<ThankYou />} />
+                <Route path="/checkout-cancelled" element={<Cancelled />} />
+                <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
+                <Route path="/admin" element={<AdminOverview />} />
+                <Route path="/admin/workflow" element={<AdminWorkflow />} />
+                <Route path="/admin/campaigns" element={<AdminCampaigns />} />
+                <Route path="/admin/leads" element={<AdminLeads />} />
+                <Route path="/admin/leads/:id" element={<AdminLeadDetail />} />
+                <Route path="/admin/funnels" element={<AdminFunnels />} />
+                <Route path="/admin/services" element={<AdminServices />} />
+                <Route path="/admin/payments" element={<AdminPayments />} />
+                <Route path="/admin/users" element={<AdminUsers />} />
+                <Route path="/admin/analytics" element={<AdminAnalytics />} />
+                <Route path="/admin/notifications" element={<AdminNotifications />} />
+                <Route path="/admin/settings" element={<AdminSettings />} />
+                <Route path="/admin/tracking" element={<AdminTracking />} />
+                <Route path="/admin/projects" element={<AdminProjects />} />
+                <Route path="/admin/projects/:id" element={<AdminProjectDetail />} />
+                <Route path="/admin/learning" element={<AdminLearning />} />
+                <Route path="/admin/pricing" element={<AdminPricing />} />
+                <Route path="/admin/bundles" element={<AdminBundles />} />
+                <Route path="/admin/subscriptions" element={<AdminSubscriptions />} />
+                <Route path="/admin/coupons" element={<AdminCoupons />} />
+                <Route path="/admin/invoices" element={<AdminInvoices />} />
+                <Route path="/admin/support-handoff" element={<AdminSupportHandoff />} />
+                <Route path="/admin/courses" element={<AdminCourses />} />
+                <Route path="/admin/course-payments" element={<AdminCoursePayments />} />
+                <Route path="/checkout/:planCode" element={<Checkout />} />
+                <Route path="/team" element={<TeamDashboard />} />
+                <Route path="/team/projects" element={<TeamProjects />} />
+                <Route path="/team/profile" element={<TeamProfile />} />
+                <Route path="/client" element={<ClientDashboard />} />
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+              <WhatsAppFloat />
+              <WamdahAssistant />
+            </TrackingProvider>
           </BrowserRouter>
         </TooltipProvider>
       </I18nProvider>

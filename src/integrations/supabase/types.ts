@@ -2367,6 +2367,45 @@ export type Database = {
         }
         Relationships: []
       }
+      tracking_integrations: {
+        Row: {
+          config: Json
+          created_at: string
+          id: string
+          is_enabled: boolean
+          name: string
+          notes: string | null
+          placement: Database["public"]["Enums"]["tracking_script_placement"]
+          position: number
+          type: Database["public"]["Enums"]["tracking_integration_type"]
+          updated_at: string
+        }
+        Insert: {
+          config?: Json
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          name: string
+          notes?: string | null
+          placement?: Database["public"]["Enums"]["tracking_script_placement"]
+          position?: number
+          type: Database["public"]["Enums"]["tracking_integration_type"]
+          updated_at?: string
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          name?: string
+          notes?: string | null
+          placement?: Database["public"]["Enums"]["tracking_script_placement"]
+          position?: number
+          type?: Database["public"]["Enums"]["tracking_integration_type"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -2664,6 +2703,15 @@ export type Database = {
         | "content"
         | "web"
         | "systems"
+      tracking_integration_type:
+        | "facebook_pixel"
+        | "google_analytics"
+        | "google_tag_manager"
+        | "tiktok_pixel"
+        | "snapchat_pixel"
+        | "linkedin_insight"
+        | "custom_script"
+      tracking_script_placement: "head" | "body_end"
       wallet_type:
         | "instapay"
         | "vodafone_cash"
@@ -2936,6 +2984,16 @@ export const Constants = {
         "web",
         "systems",
       ],
+      tracking_integration_type: [
+        "facebook_pixel",
+        "google_analytics",
+        "google_tag_manager",
+        "tiktok_pixel",
+        "snapchat_pixel",
+        "linkedin_insight",
+        "custom_script",
+      ],
+      tracking_script_placement: ["head", "body_end"],
       wallet_type: [
         "instapay",
         "vodafone_cash",
