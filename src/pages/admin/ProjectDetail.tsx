@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Plus, ArrowLeft, Calendar, Mail, User, DollarSign, Trash2 } from "lucide-react";
+import { Plus, ArrowLeft, Calendar, Mail, User, DollarSign, Trash2, PackageCheck } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import {
