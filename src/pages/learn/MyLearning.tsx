@@ -39,69 +39,99 @@ const MyLearning = () => {
   const isAr = lang === "ar";
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [subs, setSubs] = useState<Sub[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
+  const [certs, setCerts] = useState<Cert[]>([]);
   const [progressByCourse, setProgressByCourse] = useState<Record<string, { completed: number; total: number }>>({});
 
   useEffect(() => {
     document.title = isAr ? "تعلّمي | ومضة" : "My Learning | WAMEEDH";
   }, [isAr]);
 
-  useEffect(() => {
-    (async () => {
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData?.user) {
-        navigate("/auth?redirect=/learn");
-        return;
-      }
-      const uid = userData.user.id;
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData?.user) {
+      navigate("/auth?redirect=/learn");
+      return;
+    }
+    const uid = userData.user.id;
 
-      const [sRes, eRes, lRes, pRes] = await Promise.all([
-        supabase
-          .from("student_subscriptions")
-          .select("id, status, expires_at, billing_period, subscription_plans:plan_id(name_en, name_ar, tier, max_courses)")
-          .eq("student_user_id", uid)
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("course_enrollments")
-          .select("course_id")
-          .eq("student_user_id", uid)
-          .in("status", ["active", "completed"]),
-        supabase.from("courses").select("id, title_en, title_ar, cover_image_url, total_lessons, duration_hours").eq("status", "published"),
-        supabase.from("lesson_progress").select("course_id, completed_at").eq("user_id", uid),
-      ]);
+    const [sRes, eRes, lRes, pRes, cRes] = await Promise.all([
+      supabase
+        .from("student_subscriptions")
+        .select("id, status, expires_at, billing_period, created_at, locked_price_cents, locked_currency, payment_proof_url, subscription_plans:plan_id(name_en, name_ar, tier, max_courses)")
+        .eq("student_user_id", uid)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("course_enrollments")
+        .select("course_id")
+        .eq("student_user_id", uid)
+        .in("status", ["active", "completed"]),
+      supabase.from("courses").select("id, title_en, title_ar, cover_image_url, total_lessons, duration_hours").eq("status", "published"),
+      supabase.from("lesson_progress").select("course_id, completed_at").eq("user_id", uid),
+      supabase.from("course_certificates").select("id, course_id, certificate_number, metadata").eq("user_id", uid),
+    ]);
 
-      const subsList = (sRes.data ?? []) as Sub[];
-      setSubs(subsList);
+    const subsList = (sRes.data ?? []) as Sub[];
+    setSubs(subsList);
+    setCerts((cRes.data ?? []) as Cert[]);
 
-      const activeSub = subsList.find((s) => s.status === "active" && (!s.expires_at || new Date(s.expires_at) > new Date()));
-      const enrolledIds = new Set((eRes.data ?? []).map((e: any) => e.course_id));
-      const allCourses = (lRes.data ?? []) as Course[];
+    const active = subsList.find((s) => s.status === "active" && (!s.expires_at || new Date(s.expires_at) > new Date()));
+    const enrolledIds = new Set((eRes.data ?? []).map((e: any) => e.course_id));
+    const allCourses = (lRes.data ?? []) as Course[];
 
-      // accessible courses: enrolled OR active subscription with unlimited (Pro/VIP)
-      let accessible: Course[] = [];
-      if (activeSub) {
-        const maxCourses = activeSub.subscription_plans?.max_courses;
-        if (maxCourses == null) accessible = allCourses; // pro/vip
-        else accessible = allCourses.filter((c) => enrolledIds.has(c.id));
-      } else {
-        accessible = allCourses.filter((c) => enrolledIds.has(c.id));
-      }
-      setCourses(accessible);
+    let accessible: Course[] = [];
+    if (active) {
+      const maxCourses = active.subscription_plans?.max_courses;
+      if (maxCourses == null) accessible = allCourses;
+      else accessible = allCourses.filter((c) => enrolledIds.has(c.id));
+    } else {
+      accessible = allCourses.filter((c) => enrolledIds.has(c.id));
+    }
+    setCourses(accessible);
 
-      // progress
-      const byCourse: Record<string, { completed: number; total: number }> = {};
-      for (const c of accessible) byCourse[c.id] = { completed: 0, total: c.total_lessons };
-      for (const p of (pRes.data ?? []) as any[]) {
-        if (byCourse[p.course_id] && p.completed_at) byCourse[p.course_id].completed += 1;
-      }
-      setProgressByCourse(byCourse);
+    const byCourse: Record<string, { completed: number; total: number }> = {};
+    for (const c of accessible) byCourse[c.id] = { completed: 0, total: c.total_lessons };
+    for (const p of (pRes.data ?? []) as any[]) {
+      if (byCourse[p.course_id] && p.completed_at) byCourse[p.course_id].completed += 1;
+    }
+    setProgressByCourse(byCourse);
+    setLoading(false);
+  };
 
-      setLoading(false);
-    })();
-  }, [navigate]);
+  useEffect(() => { load(); /* eslint-disable-next-line */ }, [navigate]);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await load(true);
+    setRefreshing(false);
+    toast({ title: isAr ? "تم تحديث الحالة" : "Status refreshed" });
+  };
+
+  const cancelPending = async (subId: string) => {
+    if (!confirm(isAr ? "هل تريد إلغاء طلب الاشتراك؟" : "Cancel this pending subscription?")) return;
+    const { error } = await supabase
+      .from("student_subscriptions")
+      .update({ status: "cancelled", cancelled_at: new Date().toISOString() })
+      .eq("id", subId);
+    if (error) { toast({ title: error.message, variant: "destructive" }); return; }
+    toast({ title: isAr ? "تم الإلغاء" : "Cancelled" });
+    load(true);
+  };
 
   const activeSub = subs.find((s) => s.status === "active" && (!s.expires_at || new Date(s.expires_at) > new Date()));
+  const pendingSubs = subs.filter((s) => s.status === "pending_payment");
+
+  // Auto-redirect to plans page if user has no access at all (no active sub + no enrolled courses)
+  useEffect(() => {
+    if (loading) return;
+    if (!activeSub && pendingSubs.length === 0 && courses.length === 0) {
+      const t = setTimeout(() => navigate("/learn/plans"), 2500);
+      return () => clearTimeout(t);
+    }
+  }, [loading, activeSub, pendingSubs.length, courses.length, navigate]);
 
   return (
     <div className="min-h-screen bg-background">
