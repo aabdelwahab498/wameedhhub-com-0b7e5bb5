@@ -543,6 +543,53 @@ export type Database = {
         }
         Relationships: []
       }
+      course_certificates: {
+        Row: {
+          certificate_number: string
+          course_id: string
+          id: string
+          issued_at: string
+          metadata: Json | null
+          pdf_url: string | null
+          user_email: string
+          user_full_name: string
+          user_id: string
+          verification_code: string
+        }
+        Insert: {
+          certificate_number: string
+          course_id: string
+          id?: string
+          issued_at?: string
+          metadata?: Json | null
+          pdf_url?: string | null
+          user_email: string
+          user_full_name: string
+          user_id: string
+          verification_code: string
+        }
+        Update: {
+          certificate_number?: string
+          course_id?: string
+          id?: string
+          issued_at?: string
+          metadata?: Json | null
+          pdf_url?: string | null
+          user_email?: string
+          user_full_name?: string
+          user_id?: string
+          verification_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_certificates_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       course_enrollments: {
         Row: {
           activated_at: string | null
@@ -610,6 +657,71 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "course_enrollments_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      course_lessons: {
+        Row: {
+          course_id: string
+          created_at: string
+          description_ar: string | null
+          description_en: string | null
+          duration_seconds: number | null
+          id: string
+          is_free_preview: boolean
+          is_published: boolean
+          position: number
+          resources_urls: Json | null
+          thumbnail_url: string | null
+          title_ar: string
+          title_en: string
+          updated_at: string
+          video_provider: string
+          video_url: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          duration_seconds?: number | null
+          id?: string
+          is_free_preview?: boolean
+          is_published?: boolean
+          position?: number
+          resources_urls?: Json | null
+          thumbnail_url?: string | null
+          title_ar: string
+          title_en: string
+          updated_at?: string
+          video_provider?: string
+          video_url: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          duration_seconds?: number | null
+          id?: string
+          is_free_preview?: boolean
+          is_published?: boolean
+          position?: number
+          resources_urls?: Json | null
+          thumbnail_url?: string | null
+          title_ar?: string
+          title_en?: string
+          updated_at?: string
+          video_provider?: string
+          video_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_lessons_course_id_fkey"
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
@@ -1482,6 +1594,120 @@ export type Database = {
         }
         Relationships: []
       }
+      lesson_access_logs: {
+        Row: {
+          course_id: string | null
+          created_at: string
+          device_fingerprint: string | null
+          id: string
+          ip_address: string | null
+          lesson_id: string | null
+          metadata: Json | null
+          referer: string | null
+          result: Database["public"]["Enums"]["lesson_access_result"]
+          user_agent: string | null
+          user_email: string | null
+          user_id: string | null
+        }
+        Insert: {
+          course_id?: string | null
+          created_at?: string
+          device_fingerprint?: string | null
+          id?: string
+          ip_address?: string | null
+          lesson_id?: string | null
+          metadata?: Json | null
+          referer?: string | null
+          result: Database["public"]["Enums"]["lesson_access_result"]
+          user_agent?: string | null
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          course_id?: string | null
+          created_at?: string
+          device_fingerprint?: string | null
+          id?: string
+          ip_address?: string | null
+          lesson_id?: string | null
+          metadata?: Json | null
+          referer?: string | null
+          result?: Database["public"]["Enums"]["lesson_access_result"]
+          user_agent?: string | null
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_access_logs_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_access_logs_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "course_lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lesson_progress: {
+        Row: {
+          completed_at: string | null
+          course_id: string
+          first_watched_at: string
+          id: string
+          last_position_seconds: number
+          last_watched_at: string
+          lesson_id: string
+          user_id: string
+          watch_percentage: number
+          watched_seconds: number
+        }
+        Insert: {
+          completed_at?: string | null
+          course_id: string
+          first_watched_at?: string
+          id?: string
+          last_position_seconds?: number
+          last_watched_at?: string
+          lesson_id: string
+          user_id: string
+          watch_percentage?: number
+          watched_seconds?: number
+        }
+        Update: {
+          completed_at?: string | null
+          course_id?: string
+          first_watched_at?: string
+          id?: string
+          last_position_seconds?: number
+          last_watched_at?: string
+          lesson_id?: string
+          user_id?: string
+          watch_percentage?: number
+          watched_seconds?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_progress_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "course_lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       member_contributions: {
         Row: {
           amount_cents: number
@@ -1774,6 +2000,50 @@ export type Database = {
             columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plan_market_prices: {
+        Row: {
+          created_at: string
+          currency: string
+          id: string
+          market_code: string
+          monthly_price_cents: number
+          plan_id: string
+          updated_at: string
+          yearly_discount_percent: number
+          yearly_price_cents: number
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          id?: string
+          market_code: string
+          monthly_price_cents?: number
+          plan_id: string
+          updated_at?: string
+          yearly_discount_percent?: number
+          yearly_price_cents?: number
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          id?: string
+          market_code?: string
+          monthly_price_cents?: number
+          plan_id?: string
+          updated_at?: string
+          yearly_discount_percent?: number
+          yearly_price_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_market_prices_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
             referencedColumns: ["id"]
           },
         ]
@@ -2351,6 +2621,89 @@ export type Database = {
           },
         ]
       }
+      student_subscriptions: {
+        Row: {
+          activated_by: string | null
+          applied_coupon_code: string | null
+          auto_renew: boolean
+          billing_period: string
+          cancelled_at: string | null
+          created_at: string
+          discount_amount_cents: number | null
+          expires_at: string | null
+          id: string
+          locked_currency: string
+          locked_price_cents: number
+          notes: string | null
+          payment_method: string | null
+          payment_proof_url: string | null
+          payment_reference: string | null
+          plan_id: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["student_subscription_status"]
+          stripe_subscription_id: string | null
+          student_email: string
+          student_user_id: string
+          updated_at: string
+        }
+        Insert: {
+          activated_by?: string | null
+          applied_coupon_code?: string | null
+          auto_renew?: boolean
+          billing_period?: string
+          cancelled_at?: string | null
+          created_at?: string
+          discount_amount_cents?: number | null
+          expires_at?: string | null
+          id?: string
+          locked_currency?: string
+          locked_price_cents: number
+          notes?: string | null
+          payment_method?: string | null
+          payment_proof_url?: string | null
+          payment_reference?: string | null
+          plan_id: string
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["student_subscription_status"]
+          stripe_subscription_id?: string | null
+          student_email: string
+          student_user_id: string
+          updated_at?: string
+        }
+        Update: {
+          activated_by?: string | null
+          applied_coupon_code?: string | null
+          auto_renew?: boolean
+          billing_period?: string
+          cancelled_at?: string | null
+          created_at?: string
+          discount_amount_cents?: number | null
+          expires_at?: string | null
+          id?: string
+          locked_currency?: string
+          locked_price_cents?: number
+          notes?: string | null
+          payment_method?: string | null
+          payment_proof_url?: string | null
+          payment_reference?: string | null
+          plan_id?: string
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["student_subscription_status"]
+          stripe_subscription_id?: string | null
+          student_email?: string
+          student_user_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscription_audit_log: {
         Row: {
           action: string
@@ -2380,6 +2733,53 @@ export type Database = {
           subscription_order_id?: string
         }
         Relationships: []
+      }
+      subscription_devices: {
+        Row: {
+          device_fingerprint: string
+          device_label: string | null
+          first_seen_at: string
+          id: string
+          is_active: boolean
+          last_ip: string | null
+          last_seen_at: string
+          subscription_id: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          device_fingerprint: string
+          device_label?: string | null
+          first_seen_at?: string
+          id?: string
+          is_active?: boolean
+          last_ip?: string | null
+          last_seen_at?: string
+          subscription_id: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          device_fingerprint?: string
+          device_label?: string | null
+          first_seen_at?: string
+          id?: string
+          is_active?: boolean
+          last_ip?: string | null
+          last_seen_at?: string
+          subscription_id?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_devices_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "student_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       subscription_orders: {
         Row: {
@@ -2494,6 +2894,96 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      subscription_plans: {
+        Row: {
+          active: boolean
+          allowed_course_ids: string[] | null
+          badge_ar: string | null
+          badge_en: string | null
+          certificates_enabled: boolean
+          code: string
+          created_at: string
+          description_ar: string | null
+          description_en: string | null
+          direct_support_enabled: boolean
+          early_access_enabled: boolean
+          exclusive_content_enabled: boolean
+          features_ar: Json | null
+          features_en: Json | null
+          id: string
+          is_recommended: boolean
+          max_courses: number | null
+          max_devices: number
+          monthly_session_enabled: boolean
+          name_ar: string
+          name_en: string
+          position: number
+          progress_tracking_enabled: boolean
+          tagline_ar: string | null
+          tagline_en: string | null
+          tier: Database["public"]["Enums"]["subscription_plan_tier"]
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          allowed_course_ids?: string[] | null
+          badge_ar?: string | null
+          badge_en?: string | null
+          certificates_enabled?: boolean
+          code: string
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          direct_support_enabled?: boolean
+          early_access_enabled?: boolean
+          exclusive_content_enabled?: boolean
+          features_ar?: Json | null
+          features_en?: Json | null
+          id?: string
+          is_recommended?: boolean
+          max_courses?: number | null
+          max_devices?: number
+          monthly_session_enabled?: boolean
+          name_ar: string
+          name_en: string
+          position?: number
+          progress_tracking_enabled?: boolean
+          tagline_ar?: string | null
+          tagline_en?: string | null
+          tier: Database["public"]["Enums"]["subscription_plan_tier"]
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          allowed_course_ids?: string[] | null
+          badge_ar?: string | null
+          badge_en?: string | null
+          certificates_enabled?: boolean
+          code?: string
+          created_at?: string
+          description_ar?: string | null
+          description_en?: string | null
+          direct_support_enabled?: boolean
+          early_access_enabled?: boolean
+          exclusive_content_enabled?: boolean
+          features_ar?: Json | null
+          features_en?: Json | null
+          id?: string
+          is_recommended?: boolean
+          max_courses?: number | null
+          max_devices?: number
+          monthly_session_enabled?: boolean
+          name_ar?: string
+          name_en?: string
+          position?: number
+          progress_tracking_enabled?: boolean
+          tagline_ar?: string | null
+          tagline_en?: string | null
+          tier?: Database["public"]["Enums"]["subscription_plan_tier"]
+          updated_at?: string
+        }
+        Relationships: []
       }
       support_handoff_requests: {
         Row: {
@@ -2964,6 +3454,17 @@ export type Database = {
       alert_overdue_tasks: { Args: never; Returns: undefined }
       can_access_handover: { Args: { _handover_id: string }; Returns: boolean }
       generate_invoice_number: { Args: never; Returns: string }
+      get_active_subscription: {
+        Args: { _user_id: string }
+        Returns: {
+          certificates_enabled: boolean
+          expires_at: string
+          max_devices: number
+          plan_id: string
+          plan_tier: Database["public"]["Enums"]["subscription_plan_tier"]
+          subscription_id: string
+        }[]
+      }
       get_wallet_account_number: {
         Args: { _wallet_id: string }
         Returns: string
@@ -3010,6 +3511,10 @@ export type Database = {
           _wallet_type: Database["public"]["Enums"]["wallet_type"]
         }
         Returns: string
+      }
+      user_can_access_course: {
+        Args: { _course_id: string; _user_id: string }
+        Returns: boolean
       }
       user_team_ids: {
         Args: { _user_id: string }
@@ -3101,6 +3606,13 @@ export type Database = {
         | "book"
         | "podcast"
         | "other"
+      lesson_access_result:
+        | "granted"
+        | "denied_no_subscription"
+        | "denied_expired"
+        | "denied_device_limit"
+        | "denied_not_enrolled"
+        | "denied_plan_restriction"
       notification_type:
         | "new_lead"
         | "new_payment"
@@ -3145,6 +3657,12 @@ export type Database = {
         | "tiktok"
         | "other"
       social_share_status: "pending" | "verified" | "rejected"
+      student_subscription_status:
+        | "pending_payment"
+        | "active"
+        | "expired"
+        | "cancelled"
+        | "paused"
       subscription_billing: "monthly" | "yearly"
       subscription_order_status:
         | "pending_payment"
@@ -3152,6 +3670,7 @@ export type Database = {
         | "active"
         | "cancelled"
         | "expired"
+      subscription_plan_tier: "basic" | "pro" | "vip"
       support_handoff_status: "pending" | "contacted" | "in_progress" | "closed"
       task_priority: "low" | "medium" | "high" | "urgent"
       task_status: "todo" | "in_progress" | "in_review" | "done" | "blocked"
@@ -3395,6 +3914,14 @@ export const Constants = {
         "podcast",
         "other",
       ],
+      lesson_access_result: [
+        "granted",
+        "denied_no_subscription",
+        "denied_expired",
+        "denied_device_limit",
+        "denied_not_enrolled",
+        "denied_plan_restriction",
+      ],
       notification_type: [
         "new_lead",
         "new_payment",
@@ -3444,6 +3971,13 @@ export const Constants = {
         "other",
       ],
       social_share_status: ["pending", "verified", "rejected"],
+      student_subscription_status: [
+        "pending_payment",
+        "active",
+        "expired",
+        "cancelled",
+        "paused",
+      ],
       subscription_billing: ["monthly", "yearly"],
       subscription_order_status: [
         "pending_payment",
@@ -3452,6 +3986,7 @@ export const Constants = {
         "cancelled",
         "expired",
       ],
+      subscription_plan_tier: ["basic", "pro", "vip"],
       support_handoff_status: ["pending", "contacted", "in_progress", "closed"],
       task_priority: ["low", "medium", "high", "urgent"],
       task_status: ["todo", "in_progress", "in_review", "done", "blocked"],
