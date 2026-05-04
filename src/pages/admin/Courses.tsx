@@ -344,6 +344,7 @@ const TutorsTab = ({ tutors, isAr, refresh }: { tutors: Tutor[]; isAr: boolean; 
 // ============ COURSES ============
 const CoursesTab = ({ courses, categories, tutors, isAr, refresh }: { courses: Course[]; categories: Category[]; tutors: Tutor[]; isAr: boolean; refresh: () => Promise<void> }) => {
   const [editing, setEditing] = useState<Partial<Course> | null>(null);
+  const [lessonsForCourse, setLessonsForCourse] = useState<Course | null>(null);
 
   const save = async () => {
     if (!editing?.title_en || !editing?.title_ar) return toast.error(isAr ? "العنوان مطلوب" : "Title required");
