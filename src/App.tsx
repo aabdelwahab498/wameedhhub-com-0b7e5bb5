@@ -55,6 +55,8 @@ import { WamdahAssistant } from "./components/WamdahAssistant";
 import LearnPlans from "./pages/learn/Plans.tsx";
 import MyLearning from "./pages/learn/MyLearning.tsx";
 import CoursePlayer from "./pages/learn/CoursePlayer.tsx";
+import Certificate from "./pages/learn/Certificate.tsx";
+import VerifyCertificate from "./pages/VerifyCertificate.tsx";
 
 const queryClient = new QueryClient();
 
@@ -114,6 +116,8 @@ const App = () => (
                 <Route path="/learn" element={<MyLearning />} />
                 <Route path="/learn/plans" element={<LearnPlans />} />
                 <Route path="/learn/courses/:courseId" element={<CoursePlayer />} />
+                <Route path="/learn/certificate/:certId" element={<Certificate />} />
+                <Route path="/verify/:code" element={<VerifyCertificate />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
