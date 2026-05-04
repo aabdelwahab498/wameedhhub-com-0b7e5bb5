@@ -405,6 +405,9 @@ const CoursesTab = ({ courses, categories, tutors, isAr, refresh }: { courses: C
                 </div>
                 <div className="text-sm font-bold">${(c.price_cents / 100).toFixed(2)}</div>
                 <div className="flex justify-end gap-1 pt-2">
+                  <Button size="sm" variant="outline" onClick={() => setLessonsForCourse(c)}>
+                    <PlayCircle className="h-4 w-4 me-1" /> {isAr ? "الدروس" : "Lessons"} ({c.total_lessons})
+                  </Button>
                   <Button size="icon" variant="ghost" onClick={() => setEditing(c)}><Pencil className="h-4 w-4" /></Button>
                   <Button size="icon" variant="ghost" onClick={() => remove(c.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                 </div>
