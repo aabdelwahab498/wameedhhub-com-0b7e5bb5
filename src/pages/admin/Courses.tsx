@@ -49,7 +49,12 @@ type Course = {
   youtube_url: string | null; whatsapp_group_url: string | null;
   external_enroll_url: string | null;
   position: number; enrollment_count: number; average_rating: number;
+  partnership_type?: "normal" | "partner" | "private";
+  instructor_id?: string | null;
+  platform_share_percent?: number | null;
+  platform_flat_fee_cents?: number;
 };
+type InstructorOpt = { id: string; full_name: string; default_platform_share_percent: number };
 type Enrollment = {
   id: string; course_id: string; student_user_id: string | null;
   student_name: string; student_email: string; student_phone: string | null;
