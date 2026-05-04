@@ -166,14 +166,14 @@ Deno.serve(async (req) => {
           user_id: user.id,
           device_fingerprint: body.device_fingerprint,
           user_agent: userAgent,
-          ip_address: ip,
+          last_ip: ip,
           is_active: true,
         });
       } else {
         // Update last seen
         await admin
           .from("subscription_devices")
-          .update({ last_seen_at: new Date().toISOString(), ip_address: ip })
+          .update({ last_seen_at: new Date().toISOString(), last_ip: ip })
           .eq("id", known.id);
       }
     }
