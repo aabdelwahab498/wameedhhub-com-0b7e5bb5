@@ -351,6 +351,12 @@ const TutorsTab = ({ tutors, isAr, refresh }: { tutors: Tutor[]; isAr: boolean; 
 const CoursesTab = ({ courses, categories, tutors, isAr, refresh }: { courses: Course[]; categories: Category[]; tutors: Tutor[]; isAr: boolean; refresh: () => Promise<void> }) => {
   const [editing, setEditing] = useState<Partial<Course> | null>(null);
   const [lessonsForCourse, setLessonsForCourse] = useState<Course | null>(null);
+  const [instructors, setInstructors] = useState<InstructorOpt[]>([]);
+
+  useEffect(() => {
+    supabase.from("instructors" as any).select("id,full_name,default_platform_share_percent").eq("active", true)
+      .then(({ data }) => setInstructors((data as any) ?? []));
+  }, []);
 
   const save = async () => {
     if (!editing?.title_en || !editing?.title_ar) return toast.error(isAr ? "العنوان مطلوب" : "Title required");
@@ -367,6 +373,10 @@ const CoursesTab = ({ courses, categories, tutors, isAr, refresh }: { courses: C
       facebook_url: editing.facebook_url ?? null, instagram_url: editing.instagram_url ?? null,
       youtube_url: editing.youtube_url ?? null, whatsapp_group_url: editing.whatsapp_group_url ?? null,
       external_enroll_url: editing.external_enroll_url ?? null, position: editing.position ?? 0,
+      partnership_type: editing.partnership_type ?? "normal",
+      instructor_id: editing.partnership_type === "partner" ? (editing.instructor_id ?? null) : null,
+      platform_share_percent: editing.platform_share_percent ?? null,
+      platform_flat_fee_cents: editing.platform_flat_fee_cents ?? 0,
     };
     const { error } = editing.id
       ? await supabase.from("courses").update(payload).eq("id", editing.id)
