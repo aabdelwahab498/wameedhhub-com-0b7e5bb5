@@ -490,6 +490,44 @@ const CoursesTab = ({ courses, categories, tutors, isAr, refresh }: { courses: C
               </div>
               <Field label={isAr ? "رابط تسجيل خارجي" : "External enroll URL"}><Input value={editing.external_enroll_url ?? ""} onChange={(e) => setEditing({ ...editing, external_enroll_url: e.target.value })} /></Field>
               <div className="flex items-center justify-between"><Label>{isAr ? "كورس مميز" : "Featured"}</Label><Switch checked={editing.is_featured ?? false} onCheckedChange={(v) => setEditing({ ...editing, is_featured: v })} /></div>
+
+              <div className="border-t pt-3 mt-3 space-y-3">
+                <h4 className="font-semibold text-sm">{isAr ? "🤝 إعدادات الشراكة" : "🤝 Partnership settings"}</h4>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={isAr ? "نوع الكورس" : "Course type"}>
+                    <Select value={editing.partnership_type ?? "normal"} onValueChange={(v) => setEditing({ ...editing, partnership_type: v as any })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="normal">{isAr ? "عادي (كل الأرباح للمنصة)" : "Normal"}</SelectItem>
+                        <SelectItem value="partner">{isAr ? "شراكة (تقاسم أرباح)" : "Partner (revenue share)"}</SelectItem>
+                        <SelectItem value="private">{isAr ? "خاص" : "Private"}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                  {editing.partnership_type === "partner" && (
+                    <Field label={isAr ? "المدرب الشريك" : "Partner instructor"}>
+                      <Select value={editing.instructor_id ?? ""} onValueChange={(v) => setEditing({ ...editing, instructor_id: v || null })}>
+                        <SelectTrigger><SelectValue placeholder={isAr ? "اختر..." : "Select..."} /></SelectTrigger>
+                        <SelectContent>{instructors.map((i) => <SelectItem key={i.id} value={i.id}>{i.full_name} ({i.default_platform_share_percent}%)</SelectItem>)}</SelectContent>
+                      </Select>
+                    </Field>
+                  )}
+                </div>
+                {editing.partnership_type === "partner" && (
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label={isAr ? "نسبة المنصة % (اختياري — تتجاوز الافتراضي)" : "Platform % (override)"}>
+                      <Input type="number" min={0} max={100} step="0.01"
+                        value={editing.platform_share_percent ?? ""}
+                        onChange={(e) => setEditing({ ...editing, platform_share_percent: e.target.value ? Number(e.target.value) : null })} />
+                    </Field>
+                    <Field label={isAr ? "رسم ثابت إضافي (سنت)" : "Flat fee (cents)"}>
+                      <Input type="number" min={0}
+                        value={editing.platform_flat_fee_cents ?? 0}
+                        onChange={(e) => setEditing({ ...editing, platform_flat_fee_cents: Number(e.target.value) })} />
+                    </Field>
+                  </div>
+                )}
+              </div>
             </div>
           )}
           <DialogFooter><Button onClick={save}><Save className="h-4 w-4 me-1" /> {isAr ? "حفظ" : "Save"}</Button></DialogFooter>
