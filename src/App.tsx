@@ -98,6 +98,8 @@ const App = () => (
                 <Route path="/admin/portfolio" element={<AdminPortfolio />} />
                 <Route path="/admin/courses" element={<AdminCourses />} />
                 <Route path="/admin/course-payments" element={<AdminCoursePayments />} />
+                <Route path="/admin/learning-plans" element={<AdminLearningPlans />} />
+                <Route path="/admin/learning-subscriptions" element={<AdminLearningSubscriptions />} />
                 <Route path="/checkout/:planCode" element={<Checkout />} />
                 <Route path="/team" element={<TeamDashboard />} />
                 <Route path="/team/projects" element={<TeamProjects />} />
