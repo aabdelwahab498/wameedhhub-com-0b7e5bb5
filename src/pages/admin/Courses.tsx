@@ -480,6 +480,20 @@ const CoursesTab = ({ courses, categories, tutors, isAr, refresh }: { courses: C
           <DialogFooter><Button onClick={save}><Save className="h-4 w-4 me-1" /> {isAr ? "حفظ" : "Save"}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!lessonsForCourse} onOpenChange={(o) => !o && setLessonsForCourse(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              {isAr ? "إدارة دروس: " : "Manage lessons: "}
+              {lessonsForCourse ? (isAr ? lessonsForCourse.title_ar : lessonsForCourse.title_en) : ""}
+            </DialogTitle>
+          </DialogHeader>
+          {lessonsForCourse && (
+            <LessonsManager courseId={lessonsForCourse.id} isAr={isAr} />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
