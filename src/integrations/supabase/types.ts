@@ -888,9 +888,13 @@ export type Database = {
           facebook_url: string | null
           id: string
           instagram_url: string | null
+          instructor_id: string | null
           is_featured: boolean
           language: string
           level: Database["public"]["Enums"]["course_level"]
+          partnership_type: Database["public"]["Enums"]["course_partnership_type"]
+          platform_flat_fee_cents: number
+          platform_share_percent: number | null
           position: number
           price_cents: number
           short_description_ar: string | null
@@ -920,9 +924,13 @@ export type Database = {
           facebook_url?: string | null
           id?: string
           instagram_url?: string | null
+          instructor_id?: string | null
           is_featured?: boolean
           language?: string
           level?: Database["public"]["Enums"]["course_level"]
+          partnership_type?: Database["public"]["Enums"]["course_partnership_type"]
+          platform_flat_fee_cents?: number
+          platform_share_percent?: number | null
           position?: number
           price_cents?: number
           short_description_ar?: string | null
@@ -952,9 +960,13 @@ export type Database = {
           facebook_url?: string | null
           id?: string
           instagram_url?: string | null
+          instructor_id?: string | null
           is_featured?: boolean
           language?: string
           level?: Database["public"]["Enums"]["course_level"]
+          partnership_type?: Database["public"]["Enums"]["course_partnership_type"]
+          platform_flat_fee_cents?: number
+          platform_share_percent?: number | null
           position?: number
           price_cents?: number
           short_description_ar?: string | null
@@ -976,6 +988,13 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "course_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "courses_instructor_fk"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "instructors"
             referencedColumns: ["id"]
           },
           {
@@ -1434,6 +1453,163 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      instructor_payouts: {
+        Row: {
+          admin_notes: string | null
+          amount_cents: number
+          created_at: string
+          currency: string
+          id: string
+          instructor_id: string
+          method: string | null
+          notes: string | null
+          payout_reference: string | null
+          processed_at: string | null
+          processed_by: string | null
+          receipt_url: string | null
+          requested_at: string
+          status: Database["public"]["Enums"]["payout_status"]
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          amount_cents: number
+          created_at?: string
+          currency?: string
+          id?: string
+          instructor_id: string
+          method?: string | null
+          notes?: string | null
+          payout_reference?: string | null
+          processed_at?: string | null
+          processed_by?: string | null
+          receipt_url?: string | null
+          requested_at?: string
+          status?: Database["public"]["Enums"]["payout_status"]
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          instructor_id?: string
+          method?: string | null
+          notes?: string | null
+          payout_reference?: string | null
+          processed_at?: string | null
+          processed_by?: string | null
+          receipt_url?: string | null
+          requested_at?: string
+          status?: Database["public"]["Enums"]["payout_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "instructor_payouts_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "instructors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      instructor_wallets: {
+        Row: {
+          balance_cents: number
+          created_at: string
+          currency: string
+          id: string
+          instructor_id: string
+          pending_cents: number
+          total_earned_cents: number
+          total_paid_out_cents: number
+          updated_at: string
+        }
+        Insert: {
+          balance_cents?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          instructor_id: string
+          pending_cents?: number
+          total_earned_cents?: number
+          total_paid_out_cents?: number
+          updated_at?: string
+        }
+        Update: {
+          balance_cents?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          instructor_id?: string
+          pending_cents?: number
+          total_earned_cents?: number
+          total_paid_out_cents?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "instructor_wallets_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: true
+            referencedRelation: "instructors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      instructors: {
+        Row: {
+          active: boolean
+          avatar_url: string | null
+          bio_ar: string | null
+          bio_en: string | null
+          created_at: string
+          default_platform_flat_fee_cents: number
+          default_platform_share_percent: number
+          email: string
+          full_name: string
+          id: string
+          notes_admin: string | null
+          phone: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          active?: boolean
+          avatar_url?: string | null
+          bio_ar?: string | null
+          bio_en?: string | null
+          created_at?: string
+          default_platform_flat_fee_cents?: number
+          default_platform_share_percent?: number
+          email: string
+          full_name: string
+          id?: string
+          notes_admin?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          avatar_url?: string | null
+          bio_ar?: string | null
+          bio_en?: string | null
+          created_at?: string
+          default_platform_flat_fee_cents?: number
+          default_platform_share_percent?: number
+          email?: string
+          full_name?: string
+          id?: string
+          notes_admin?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
       }
       invoices: {
         Row: {
@@ -3329,6 +3505,88 @@ export type Database = {
         }
         Relationships: []
       }
+      wallet_transactions: {
+        Row: {
+          course_id: string | null
+          created_at: string
+          currency: string
+          description: string | null
+          enrollment_id: string | null
+          gross_amount_cents: number
+          id: string
+          instructor_amount_cents: number
+          instructor_id: string
+          metadata: Json
+          payout_id: string | null
+          platform_flat_fee_cents: number
+          platform_share_cents: number
+          share_percent_snapshot: number | null
+          status: Database["public"]["Enums"]["wallet_tx_status"]
+          tx_type: Database["public"]["Enums"]["wallet_tx_type"]
+          updated_at: string
+        }
+        Insert: {
+          course_id?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          enrollment_id?: string | null
+          gross_amount_cents?: number
+          id?: string
+          instructor_amount_cents?: number
+          instructor_id: string
+          metadata?: Json
+          payout_id?: string | null
+          platform_flat_fee_cents?: number
+          platform_share_cents?: number
+          share_percent_snapshot?: number | null
+          status?: Database["public"]["Enums"]["wallet_tx_status"]
+          tx_type: Database["public"]["Enums"]["wallet_tx_type"]
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          enrollment_id?: string | null
+          gross_amount_cents?: number
+          id?: string
+          instructor_amount_cents?: number
+          instructor_id?: string
+          metadata?: Json
+          payout_id?: string | null
+          platform_flat_fee_cents?: number
+          platform_share_cents?: number
+          share_percent_snapshot?: number | null
+          status?: Database["public"]["Enums"]["wallet_tx_status"]
+          tx_type?: Database["public"]["Enums"]["wallet_tx_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_transactions_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_transactions_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "course_enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_transactions_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "instructors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workflow_alerts: {
         Row: {
           alert_type: Database["public"]["Enums"]["workflow_alert_type"]
@@ -3453,6 +3711,11 @@ export type Database = {
       }
       alert_overdue_tasks: { Args: never; Returns: undefined }
       can_access_handover: { Args: { _handover_id: string }; Returns: boolean }
+      current_instructor_id: { Args: never; Returns: string }
+      distribute_enrollment_revenue: {
+        Args: { _enrollment_id: string }
+        Returns: string
+      }
       generate_invoice_number: { Args: never; Returns: string }
       get_active_subscription: {
         Args: { _user_id: string }
@@ -3477,6 +3740,10 @@ export type Database = {
         Returns: boolean
       }
       is_any_team_member: { Args: { _user_id: string }; Returns: boolean }
+      is_instructor_owner: {
+        Args: { _instructor_id: string }
+        Returns: boolean
+      }
       is_team_member: {
         Args: { _team_id: string; _user_id: string }
         Returns: boolean
