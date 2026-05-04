@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
     const { data: enrollment } = await admin
       .from("course_enrollments")
       .select("id")
-      .eq("user_id", user.id)
+      .eq("student_user_id", user.id)
       .eq("course_id", body.course_id)
       .in("status", ["active", "completed"])
       .maybeSingle();
@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
       const { data: subs } = await admin
         .from("student_subscriptions")
         .select("id, status, expires_at, subscription_plans:plan_id(certificates_enabled)")
-        .eq("user_id", user.id)
+        .eq("student_user_id", user.id)
         .eq("status", "active");
       const active = (subs ?? []).find((s: any) =>
         (!s.expires_at || new Date(s.expires_at) > new Date()) &&

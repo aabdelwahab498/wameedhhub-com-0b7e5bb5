@@ -37,6 +37,8 @@ import AdminSupportHandoff from "./pages/admin/SupportHandoff.tsx";
 import AdminPortfolio from "./pages/admin/Portfolio.tsx";
 import AdminCourses from "./pages/admin/Courses.tsx";
 import AdminCoursePayments from "./pages/admin/CoursePayments.tsx";
+import AdminLearningPlans from "./pages/admin/LearningPlans.tsx";
+import AdminLearningSubscriptions from "./pages/admin/LearningSubscriptions.tsx";
 import AdminTracking from "./pages/admin/Tracking.tsx";
 import { TrackingProvider } from "./lib/tracking/TrackingProvider";
 import Checkout from "./pages/Checkout.tsx";
@@ -96,6 +98,8 @@ const App = () => (
                 <Route path="/admin/portfolio" element={<AdminPortfolio />} />
                 <Route path="/admin/courses" element={<AdminCourses />} />
                 <Route path="/admin/course-payments" element={<AdminCoursePayments />} />
+                <Route path="/admin/learning-plans" element={<AdminLearningPlans />} />
+                <Route path="/admin/learning-subscriptions" element={<AdminLearningSubscriptions />} />
                 <Route path="/checkout/:planCode" element={<Checkout />} />
                 <Route path="/team" element={<TeamDashboard />} />
                 <Route path="/team/projects" element={<TeamProjects />} />

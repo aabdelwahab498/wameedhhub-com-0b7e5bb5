@@ -15,8 +15,9 @@ import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 import {
   Plus, Save, Trash2, Pencil, Star, CheckCircle2, XCircle, GraduationCap,
-  Users as UsersIcon, BookOpen, MessageSquareQuote, Layers,
+  Users as UsersIcon, BookOpen, MessageSquareQuote, Layers, PlayCircle,
 } from "lucide-react";
+import { LessonsManager } from "@/components/admin/LessonsManager";
 
 type Category = {
   id: string; code: string; name_en: string; name_ar: string;
@@ -344,6 +345,7 @@ const TutorsTab = ({ tutors, isAr, refresh }: { tutors: Tutor[]; isAr: boolean; 
 // ============ COURSES ============
 const CoursesTab = ({ courses, categories, tutors, isAr, refresh }: { courses: Course[]; categories: Category[]; tutors: Tutor[]; isAr: boolean; refresh: () => Promise<void> }) => {
   const [editing, setEditing] = useState<Partial<Course> | null>(null);
+  const [lessonsForCourse, setLessonsForCourse] = useState<Course | null>(null);
 
   const save = async () => {
     if (!editing?.title_en || !editing?.title_ar) return toast.error(isAr ? "العنوان مطلوب" : "Title required");
@@ -404,6 +406,9 @@ const CoursesTab = ({ courses, categories, tutors, isAr, refresh }: { courses: C
                 </div>
                 <div className="text-sm font-bold">${(c.price_cents / 100).toFixed(2)}</div>
                 <div className="flex justify-end gap-1 pt-2">
+                  <Button size="sm" variant="outline" onClick={() => setLessonsForCourse(c)}>
+                    <PlayCircle className="h-4 w-4 me-1" /> {isAr ? "الدروس" : "Lessons"} ({c.total_lessons})
+                  </Button>
                   <Button size="icon" variant="ghost" onClick={() => setEditing(c)}><Pencil className="h-4 w-4" /></Button>
                   <Button size="icon" variant="ghost" onClick={() => remove(c.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                 </div>
@@ -473,6 +478,20 @@ const CoursesTab = ({ courses, categories, tutors, isAr, refresh }: { courses: C
             </div>
           )}
           <DialogFooter><Button onClick={save}><Save className="h-4 w-4 me-1" /> {isAr ? "حفظ" : "Save"}</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!lessonsForCourse} onOpenChange={(o) => !o && setLessonsForCourse(null)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              {isAr ? "إدارة دروس: " : "Manage lessons: "}
+              {lessonsForCourse ? (isAr ? lessonsForCourse.title_ar : lessonsForCourse.title_en) : ""}
+            </DialogTitle>
+          </DialogHeader>
+          {lessonsForCourse && (
+            <LessonsManager courseId={lessonsForCourse.id} isAr={isAr} />
+          )}
         </DialogContent>
       </Dialog>
     </div>

@@ -246,6 +246,8 @@ const en: Dict = {
   "admin.nav.campaigns": "Ad Campaigns",
   "admin.nav.courses": "Courses",
   "admin.nav.course_payments": "Course Payments",
+  "admin.nav.learning_plans": "Subscription Plans",
+  "admin.nav.learning_subscriptions": "Learning Subscriptions",
   "admin.nav.profile": "My Profile",
   "admin.nav.portfolio": "Portfolio",
 
@@ -897,6 +899,8 @@ const ar: Dict = {
   "admin.nav.campaigns": "الحملات الإعلانية",
   "admin.nav.courses": "الكورسات",
   "admin.nav.course_payments": "دفعات الكورسات",
+  "admin.nav.learning_plans": "خطط الاشتراك",
+  "admin.nav.learning_subscriptions": "اشتراكات الطلبة",
   "admin.nav.profile": "ملفي الشخصي",
   "admin.nav.portfolio": "أعمالنا",
 

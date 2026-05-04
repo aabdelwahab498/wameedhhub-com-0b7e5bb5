@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
     const { data: subs } = await admin
       .from("student_subscriptions")
       .select("id, plan_id, status, expires_at, subscription_plans:plan_id(tier, max_courses, max_devices)")
-      .eq("user_id", user.id)
+      .eq("student_user_id", user.id)
       .eq("status", "active")
       .order("expires_at", { ascending: false });
 
