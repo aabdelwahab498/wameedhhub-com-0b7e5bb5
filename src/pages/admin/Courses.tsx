@@ -15,8 +15,9 @@ import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 import {
   Plus, Save, Trash2, Pencil, Star, CheckCircle2, XCircle, GraduationCap,
-  Users as UsersIcon, BookOpen, MessageSquareQuote, Layers,
+  Users as UsersIcon, BookOpen, MessageSquareQuote, Layers, PlayCircle,
 } from "lucide-react";
+import { LessonsManager } from "@/components/admin/LessonsManager";
 
 type Category = {
   id: string; code: string; name_en: string; name_ar: string;
