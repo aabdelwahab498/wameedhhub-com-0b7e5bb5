@@ -54,6 +54,8 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
     { key: "learning_plans", url: "/admin/learning-plans", icon: Tag },
     { key: "learning_subscriptions", url: "/admin/learning-subscriptions", icon: ShoppingCart },
     { key: "course_payments", url: "/admin/course-payments", icon: Receipt },
+    { key: "instructors", url: "/admin/instructors", icon: Users },
+    { key: "payouts", url: "/admin/payouts", icon: Wallet },
     { key: "pricing", url: "/admin/pricing", icon: DollarSign },
     { key: "bundles", url: "/admin/bundles", icon: Boxes },
     { key: "subscriptions", url: "/admin/subscriptions", icon: ShoppingCart },
