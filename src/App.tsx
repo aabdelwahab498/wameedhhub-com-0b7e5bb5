@@ -52,6 +52,9 @@ import AdminProjectHandoverStatus from "./pages/admin/ProjectHandoverStatus.tsx"
 import { Navigate } from "react-router-dom";
 import { WhatsAppFloat } from "./components/WhatsAppFloat";
 import { WamdahAssistant } from "./components/WamdahAssistant";
+import LearnPlans from "./pages/learn/Plans.tsx";
+import MyLearning from "./pages/learn/MyLearning.tsx";
+import CoursePlayer from "./pages/learn/CoursePlayer.tsx";
 
 const queryClient = new QueryClient();
 
@@ -108,6 +111,9 @@ const App = () => (
                 <Route path="/client/handover/:projectId" element={<ClientHandover />} />
                 <Route path="/admin/projects/:id/handover" element={<AdminProjectHandover />} />
                 <Route path="/admin/projects/:id/handover/status" element={<AdminProjectHandoverStatus />} />
+                <Route path="/learn" element={<MyLearning />} />
+                <Route path="/learn/plans" element={<LearnPlans />} />
+                <Route path="/learn/courses/:courseId" element={<CoursePlayer />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>

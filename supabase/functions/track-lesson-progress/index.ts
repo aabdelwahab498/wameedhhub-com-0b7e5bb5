@@ -49,31 +49,36 @@ Deno.serve(async (req) => {
 
     const watched = Math.max(0, Math.floor(body.watched_seconds ?? 0));
     const position = Math.max(0, Math.floor(body.last_position_seconds ?? 0));
-    const pct = Math.min(100, Math.max(0, Number(body.watch_percentage ?? 0)));
+    const totalSec = Math.max(0, Math.floor(body.total_seconds ?? 0));
+    let pct = Math.min(100, Math.max(0, Number(body.watch_percentage ?? 0)));
+    if (!pct && totalSec > 0) {
+      pct = Math.min(100, Math.round((watched / totalSec) * 100));
+    }
     const shouldComplete = body.mark_completed === true || pct >= COMPLETION_THRESHOLD;
 
     // Upsert
     const { data: existing } = await admin
       .from("lesson_progress")
-      .select("id, watched_seconds, watch_percentage, completed_at")
+      .select("id, watched_seconds, last_position_seconds, watch_percentage, completed_at")
       .eq("user_id", user.id)
       .eq("lesson_id", body.lesson_id)
       .maybeSingle();
 
     const now = new Date().toISOString();
+    const finalWatched = Math.max(watched, existing?.watched_seconds ?? 0);
+    const finalPct = Math.max(pct, Number(existing?.watch_percentage ?? 0));
+    const completedAt = existing?.completed_at ?? (shouldComplete ? now : null);
+
     const payload: Record<string, unknown> = {
       user_id: user.id,
       lesson_id: body.lesson_id,
       course_id: lesson.course_id,
-      // Keep max watched_seconds (cumulative high-water mark)
-      watched_seconds: Math.max(watched, existing?.watched_seconds ?? 0),
+      watched_seconds: finalWatched,
       last_position_seconds: position,
-      watch_percentage: Math.max(pct, Number(existing?.watch_percentage ?? 0)),
+      watch_percentage: finalPct,
       last_watched_at: now,
     };
-    if (shouldComplete && !existing?.completed_at) {
-      payload.completed_at = now;
-    }
+    if (completedAt) payload.completed_at = completedAt;
 
     if (existing) {
       const { error } = await admin.from("lesson_progress").update(payload).eq("id", existing.id);
@@ -83,7 +88,16 @@ Deno.serve(async (req) => {
       if (error) throw error;
     }
 
-    return json({ ok: true, completed: shouldComplete || !!existing?.completed_at });
+    return json({
+      ok: true,
+      completed: !!completedAt,
+      progress: {
+        watched_seconds: finalWatched,
+        last_position_seconds: position,
+        watch_percentage: finalPct,
+        completed_at: completedAt,
+      },
+    });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Unknown error";
     return json({ error: msg }, 500);
