@@ -121,6 +121,14 @@ const CoursePlayer = () => {
       const data = res.data as any;
       if (data?.error) {
         setAccessError(data.error);
+        // Auto-redirect to plans page when no active subscription/access
+        if (data.code === "no_access" || data.code === "course_not_in_plan") {
+          toast({
+            title: isAr ? "لا يوجد وصول" : "No access",
+            description: isAr ? "سيتم توجيهك إلى صفحة الخطط..." : "Redirecting to plans...",
+          });
+          setTimeout(() => navigate("/learn/plans"), 1800);
+        }
         return;
       }
       setVideoUrl(data.video_url);
@@ -133,12 +141,13 @@ const CoursePlayer = () => {
     }
   };
 
+  const trackErrorCount = useRef(0);
   const startTracking = (lessonId: string, totalSeconds: number) => {
     if (trackTimer.current) window.clearInterval(trackTimer.current);
     let elapsed = progressMap[lessonId]?.watched_seconds ?? 0;
+    trackErrorCount.current = 0;
     trackTimer.current = window.setInterval(async () => {
       elapsed += 15;
-      const lastPos = elapsed;
       try {
         const { data: sess } = await supabase.auth.getSession();
         const token = sess?.session?.access_token;
@@ -146,12 +155,15 @@ const CoursePlayer = () => {
           body: {
             lesson_id: lessonId,
             watched_seconds: elapsed,
-            last_position_seconds: lastPos,
+            last_position_seconds: elapsed,
             total_seconds: totalSeconds,
           },
           headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         });
+        if (res.error) throw res.error;
         const data = res.data as any;
+        if (data?.error) throw new Error(data.error);
+        trackErrorCount.current = 0;
         if (data?.progress) {
           setProgressMap((prev) => ({
             ...prev,
@@ -164,8 +176,18 @@ const CoursePlayer = () => {
             },
           }));
         }
-      } catch {
-        /* swallow */
+      } catch (err: any) {
+        trackErrorCount.current += 1;
+        if (trackErrorCount.current === 3) {
+          toast({
+            title: isAr ? "تعذّر حفظ التقدم" : "Failed to save progress",
+            description: isAr ? "تحقق من الاتصال — سنحاول لاحقاً." : "Check your connection — will retry.",
+            variant: "destructive",
+          });
+        }
+        if (trackErrorCount.current >= 6) {
+          if (trackTimer.current) window.clearInterval(trackTimer.current);
+        }
       }
     }, 15000) as unknown as number;
   };
@@ -202,8 +224,11 @@ const CoursePlayer = () => {
       }
       toast({
         title: isAr ? "تم إصدار الشهادة 🎉" : "Certificate issued 🎉",
-        description: data?.certificate_number ? `#${data.certificate_number}` : undefined,
+        description: data?.certificate?.certificate_number ? `#${data.certificate.certificate_number}` : undefined,
       });
+      if (data?.certificate?.id) {
+        navigate(`/learn/certificate/${data.certificate.id}`);
+      }
     } catch (e: any) {
       toast({ title: e?.message ?? "Error", variant: "destructive" });
     } finally {
@@ -212,6 +237,7 @@ const CoursePlayer = () => {
   };
 
   const active = lessons.find((l) => l.id === activeId);
+  const activeProgress = activeId ? progressMap[activeId] : undefined;
 
   return (
     <div className="min-h-screen bg-background">
