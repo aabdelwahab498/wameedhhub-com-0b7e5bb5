@@ -37,6 +37,8 @@ import AdminSupportHandoff from "./pages/admin/SupportHandoff.tsx";
 import AdminPortfolio from "./pages/admin/Portfolio.tsx";
 import AdminCourses from "./pages/admin/Courses.tsx";
 import AdminCoursePayments from "./pages/admin/CoursePayments.tsx";
+import AdminLearningPlans from "./pages/admin/LearningPlans.tsx";
+import AdminLearningSubscriptions from "./pages/admin/LearningSubscriptions.tsx";
 import AdminTracking from "./pages/admin/Tracking.tsx";
 import { TrackingProvider } from "./lib/tracking/TrackingProvider";
 import Checkout from "./pages/Checkout.tsx";
