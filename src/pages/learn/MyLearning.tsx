@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { BookOpen, Clock, GraduationCap, PlayCircle } from "lucide-react";
+import { BookOpen, Clock, GraduationCap, PlayCircle, RefreshCw, X, Award, Clock3 } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
 
 type Course = {
   id: string;
@@ -24,8 +25,14 @@ type Sub = {
   status: string;
   expires_at: string | null;
   billing_period: string;
+  created_at?: string;
+  locked_price_cents?: number;
+  locked_currency?: string;
+  payment_proof_url?: string | null;
   subscription_plans: { name_en: string; name_ar: string; tier: string; max_courses: number | null } | null;
 };
+
+type Cert = { id: string; course_id: string; certificate_number: string; metadata: any };
 
 const MyLearning = () => {
   const { lang } = useI18n();
