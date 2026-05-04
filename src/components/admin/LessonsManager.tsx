@@ -81,7 +81,13 @@ export function LessonsManager({ courseId, isAr }: Props) {
     }
     const payload = {
       course_id: courseId,
-      ...parsed.data,
+      title_en: parsed.data.title_en,
+      title_ar: parsed.data.title_ar,
+      video_url: parsed.data.video_url,
+      video_provider: parsed.data.video_provider,
+      duration_seconds: parsed.data.duration_seconds,
+      description_en: parsed.data.description_en,
+      description_ar: parsed.data.description_ar,
       position: editing.position ?? lessons.length,
       is_free_preview: editing.is_free_preview ?? false,
       is_published: editing.is_published ?? true,
@@ -89,7 +95,7 @@ export function LessonsManager({ courseId, isAr }: Props) {
     };
     const { error } = editing.id
       ? await supabase.from("course_lessons").update(payload).eq("id", editing.id)
-      : await supabase.from("course_lessons").insert(payload);
+      : await supabase.from("course_lessons").insert([payload]);
     if (error) return toast.error(error.message);
 
     // Update course total_lessons count
