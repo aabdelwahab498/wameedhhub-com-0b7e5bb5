@@ -5,3 +5,12 @@ verify_jwt = false
 
 [functions.lead-automation]
 verify_jwt = false
+
+[functions.get-lesson-video]
+verify_jwt = false
+
+[functions.track-lesson-progress]
+verify_jwt = false
+
+[functions.issue-certificate]
+verify_jwt = false
