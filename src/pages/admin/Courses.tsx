@@ -49,7 +49,12 @@ type Course = {
   youtube_url: string | null; whatsapp_group_url: string | null;
   external_enroll_url: string | null;
   position: number; enrollment_count: number; average_rating: number;
+  partnership_type?: "normal" | "partner" | "private";
+  instructor_id?: string | null;
+  platform_share_percent?: number | null;
+  platform_flat_fee_cents?: number;
 };
+type InstructorOpt = { id: string; full_name: string; default_platform_share_percent: number };
 type Enrollment = {
   id: string; course_id: string; student_user_id: string | null;
   student_name: string; student_email: string; student_phone: string | null;
@@ -346,6 +351,12 @@ const TutorsTab = ({ tutors, isAr, refresh }: { tutors: Tutor[]; isAr: boolean; 
 const CoursesTab = ({ courses, categories, tutors, isAr, refresh }: { courses: Course[]; categories: Category[]; tutors: Tutor[]; isAr: boolean; refresh: () => Promise<void> }) => {
   const [editing, setEditing] = useState<Partial<Course> | null>(null);
   const [lessonsForCourse, setLessonsForCourse] = useState<Course | null>(null);
+  const [instructors, setInstructors] = useState<InstructorOpt[]>([]);
+
+  useEffect(() => {
+    supabase.from("instructors" as any).select("id,full_name,default_platform_share_percent").eq("active", true)
+      .then(({ data }) => setInstructors((data as any) ?? []));
+  }, []);
 
   const save = async () => {
     if (!editing?.title_en || !editing?.title_ar) return toast.error(isAr ? "العنوان مطلوب" : "Title required");
@@ -362,6 +373,10 @@ const CoursesTab = ({ courses, categories, tutors, isAr, refresh }: { courses: C
       facebook_url: editing.facebook_url ?? null, instagram_url: editing.instagram_url ?? null,
       youtube_url: editing.youtube_url ?? null, whatsapp_group_url: editing.whatsapp_group_url ?? null,
       external_enroll_url: editing.external_enroll_url ?? null, position: editing.position ?? 0,
+      partnership_type: editing.partnership_type ?? "normal",
+      instructor_id: editing.partnership_type === "partner" ? (editing.instructor_id ?? null) : null,
+      platform_share_percent: editing.platform_share_percent ?? null,
+      platform_flat_fee_cents: editing.platform_flat_fee_cents ?? 0,
     };
     const { error } = editing.id
       ? await supabase.from("courses").update(payload).eq("id", editing.id)
@@ -475,6 +490,44 @@ const CoursesTab = ({ courses, categories, tutors, isAr, refresh }: { courses: C
               </div>
               <Field label={isAr ? "رابط تسجيل خارجي" : "External enroll URL"}><Input value={editing.external_enroll_url ?? ""} onChange={(e) => setEditing({ ...editing, external_enroll_url: e.target.value })} /></Field>
               <div className="flex items-center justify-between"><Label>{isAr ? "كورس مميز" : "Featured"}</Label><Switch checked={editing.is_featured ?? false} onCheckedChange={(v) => setEditing({ ...editing, is_featured: v })} /></div>
+
+              <div className="border-t pt-3 mt-3 space-y-3">
+                <h4 className="font-semibold text-sm">{isAr ? "🤝 إعدادات الشراكة" : "🤝 Partnership settings"}</h4>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={isAr ? "نوع الكورس" : "Course type"}>
+                    <Select value={editing.partnership_type ?? "normal"} onValueChange={(v) => setEditing({ ...editing, partnership_type: v as any })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="normal">{isAr ? "عادي (كل الأرباح للمنصة)" : "Normal"}</SelectItem>
+                        <SelectItem value="partner">{isAr ? "شراكة (تقاسم أرباح)" : "Partner (revenue share)"}</SelectItem>
+                        <SelectItem value="private">{isAr ? "خاص" : "Private"}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                  {editing.partnership_type === "partner" && (
+                    <Field label={isAr ? "المدرب الشريك" : "Partner instructor"}>
+                      <Select value={editing.instructor_id ?? ""} onValueChange={(v) => setEditing({ ...editing, instructor_id: v || null })}>
+                        <SelectTrigger><SelectValue placeholder={isAr ? "اختر..." : "Select..."} /></SelectTrigger>
+                        <SelectContent>{instructors.map((i) => <SelectItem key={i.id} value={i.id}>{i.full_name} ({i.default_platform_share_percent}%)</SelectItem>)}</SelectContent>
+                      </Select>
+                    </Field>
+                  )}
+                </div>
+                {editing.partnership_type === "partner" && (
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label={isAr ? "نسبة المنصة % (اختياري — تتجاوز الافتراضي)" : "Platform % (override)"}>
+                      <Input type="number" min={0} max={100} step="0.01"
+                        value={editing.platform_share_percent ?? ""}
+                        onChange={(e) => setEditing({ ...editing, platform_share_percent: e.target.value ? Number(e.target.value) : null })} />
+                    </Field>
+                    <Field label={isAr ? "رسم ثابت إضافي (سنت)" : "Flat fee (cents)"}>
+                      <Input type="number" min={0}
+                        value={editing.platform_flat_fee_cents ?? 0}
+                        onChange={(e) => setEditing({ ...editing, platform_flat_fee_cents: Number(e.target.value) })} />
+                    </Field>
+                  </div>
+                )}
+              </div>
             </div>
           )}
           <DialogFooter><Button onClick={save}><Save className="h-4 w-4 me-1" /> {isAr ? "حفظ" : "Save"}</Button></DialogFooter>

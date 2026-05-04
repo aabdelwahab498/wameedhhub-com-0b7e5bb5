@@ -1,0 +1,227 @@
+import { useEffect, useState } from "react";
+import { AdminLayout } from "@/components/admin/AdminLayout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
+import { Plus, Save, Pencil, Wallet, Users } from "lucide-react";
+
+type Instructor = {
+  id: string; user_id: string | null; full_name: string; email: string;
+  phone: string | null; avatar_url: string | null;
+  bio_en: string | null; bio_ar: string | null;
+  default_platform_share_percent: number;
+  default_platform_flat_fee_cents: number;
+  active: boolean; notes_admin: string | null;
+};
+
+type WalletRow = {
+  instructor_id: string; balance_cents: number; pending_cents: number;
+  total_earned_cents: number; total_paid_out_cents: number; currency: string;
+};
+
+const empty: Partial<Instructor> = {
+  full_name: "", email: "", phone: "", avatar_url: "",
+  bio_en: "", bio_ar: "",
+  default_platform_share_percent: 50, default_platform_flat_fee_cents: 0,
+  active: true, notes_admin: "",
+};
+
+export default function AdminInstructors() {
+  const { lang } = useI18n();
+  const ar = lang === "ar";
+  const [list, setList] = useState<Instructor[]>([]);
+  const [wallets, setWallets] = useState<Record<string, WalletRow>>({});
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<Partial<Instructor>>(empty);
+
+  const load = async () => {
+    setLoading(true);
+    const [{ data: ins }, { data: ws }] = await Promise.all([
+      supabase.from("instructors" as any).select("*").order("created_at", { ascending: false }),
+      supabase.from("instructor_wallets" as any).select("*"),
+    ]);
+    setList((ins as any) ?? []);
+    const map: Record<string, WalletRow> = {};
+    ((ws as any) ?? []).forEach((w: WalletRow) => { map[w.instructor_id] = w; });
+    setWallets(map);
+    setLoading(false);
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const save = async () => {
+    if (!draft.full_name?.trim() || !draft.email?.trim()) {
+      toast.error(ar ? "الاسم والإيميل مطلوبين" : "Name and email required");
+      return;
+    }
+    const payload = {
+      full_name: draft.full_name.trim(),
+      email: draft.email.trim().toLowerCase(),
+      phone: draft.phone || null,
+      avatar_url: draft.avatar_url || null,
+      bio_en: draft.bio_en || null,
+      bio_ar: draft.bio_ar || null,
+      default_platform_share_percent: Number(draft.default_platform_share_percent ?? 50),
+      default_platform_flat_fee_cents: Number(draft.default_platform_flat_fee_cents ?? 0),
+      active: draft.active ?? true,
+      notes_admin: draft.notes_admin || null,
+    };
+    const { error } = draft.id
+      ? await supabase.from("instructors" as any).update(payload).eq("id", draft.id)
+      : await supabase.from("instructors" as any).insert(payload);
+    if (error) { toast.error(error.message); return; }
+    toast.success(ar ? "تم الحفظ" : "Saved");
+    setOpen(false); setDraft(empty); load();
+  };
+
+  const linkUser = async (i: Instructor) => {
+    const email = window.prompt(ar ? "أدخل user_id (UUID) للمستخدم المراد ربطه" : "Enter user_id (UUID) to link", i.user_id ?? "");
+    if (email === null) return;
+    const value = email.trim() || null;
+    const { error } = await supabase.from("instructors" as any).update({ user_id: value }).eq("id", i.id);
+    if (error) { toast.error(error.message); return; }
+    if (value) {
+      // Add instructor role
+      const { error: rErr } = await supabase.from("user_roles" as any)
+        .upsert({ user_id: value, role: "instructor" }, { onConflict: "user_id,role" });
+      if (rErr) toast.error(rErr.message);
+    }
+    toast.success(ar ? "تم الربط" : "Linked");
+    load();
+  };
+
+  const fmt = (c: number, cur: string) => `${(c / 100).toLocaleString()} ${cur}`;
+
+  return (
+    <AdminLayout title={ar ? "المدربون والشراكات" : "Instructors & Partnerships"}>
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm text-muted-foreground">
+          {ar ? "إدارة المدربين الشركاء، نسبة المنصة الافتراضية، وعرض المحافظ." : "Manage partner instructors, default platform share, and view wallets."}
+        </p>
+        <Button onClick={() => { setDraft(empty); setOpen(true); }}>
+          <Plus className="h-4 w-4" /> {ar ? "إضافة مدرب" : "Add instructor"}
+        </Button>
+      </div>
+
+      <Card>
+        <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" /> {ar ? "المدربون" : "Instructors"}</CardTitle></CardHeader>
+        <CardContent>
+          {loading ? (
+            <p className="text-sm text-muted-foreground">{ar ? "جارٍ التحميل..." : "Loading..."}</p>
+          ) : list.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{ar ? "لا يوجد مدربون بعد" : "No instructors yet"}</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{ar ? "الاسم" : "Name"}</TableHead>
+                    <TableHead>{ar ? "البريد" : "Email"}</TableHead>
+                    <TableHead>{ar ? "نسبة المنصة" : "Platform %"}</TableHead>
+                    <TableHead>{ar ? "رسم ثابت" : "Flat fee"}</TableHead>
+                    <TableHead>{ar ? "الرصيد المتاح" : "Wallet balance"}</TableHead>
+                    <TableHead>{ar ? "إجمالي الأرباح" : "Total earned"}</TableHead>
+                    <TableHead>{ar ? "الحالة" : "Status"}</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {list.map((i) => {
+                    const w = wallets[i.id];
+                    return (
+                      <TableRow key={i.id}>
+                        <TableCell className="font-medium">{i.full_name}</TableCell>
+                        <TableCell className="text-xs">{i.email}</TableCell>
+                        <TableCell>{i.default_platform_share_percent}%</TableCell>
+                        <TableCell className="text-xs">{(i.default_platform_flat_fee_cents / 100).toLocaleString()}</TableCell>
+                        <TableCell className="font-mono text-xs">{w ? fmt(w.balance_cents, w.currency) : "—"}</TableCell>
+                        <TableCell className="font-mono text-xs">{w ? fmt(w.total_earned_cents, w.currency) : "—"}</TableCell>
+                        <TableCell>
+                          {i.active ? <Badge>{ar ? "نشط" : "Active"}</Badge> : <Badge variant="secondary">{ar ? "موقوف" : "Inactive"}</Badge>}
+                          {i.user_id ? <Badge variant="outline" className="ms-1">{ar ? "مربوط" : "Linked"}</Badge> : null}
+                        </TableCell>
+                        <TableCell className="flex gap-1">
+                          <Button size="sm" variant="ghost" onClick={() => { setDraft(i); setOpen(true); }}>
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => linkUser(i)}>
+                            <Wallet className="h-3.5 w-3.5" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{draft.id ? (ar ? "تعديل مدرب" : "Edit instructor") : (ar ? "مدرب جديد" : "New instructor")}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>{ar ? "الاسم" : "Full name"} *</Label>
+                <Input value={draft.full_name ?? ""} onChange={(e) => setDraft({ ...draft, full_name: e.target.value })} />
+              </div>
+              <div><Label>{ar ? "البريد" : "Email"} *</Label>
+                <Input type="email" value={draft.email ?? ""} onChange={(e) => setDraft({ ...draft, email: e.target.value })} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>{ar ? "الهاتف" : "Phone"}</Label>
+                <Input value={draft.phone ?? ""} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} />
+              </div>
+              <div><Label>{ar ? "صورة (URL)" : "Avatar URL"}</Label>
+                <Input value={draft.avatar_url ?? ""} onChange={(e) => setDraft({ ...draft, avatar_url: e.target.value })} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>{ar ? "نسبة المنصة الافتراضية %" : "Default platform share %"}</Label>
+                <Input type="number" min={0} max={100} step="0.01"
+                  value={draft.default_platform_share_percent ?? 50}
+                  onChange={(e) => setDraft({ ...draft, default_platform_share_percent: Number(e.target.value) })} />
+              </div>
+              <div><Label>{ar ? "رسم ثابت افتراضي (سنت)" : "Default flat fee (cents)"}</Label>
+                <Input type="number" min={0}
+                  value={draft.default_platform_flat_fee_cents ?? 0}
+                  onChange={(e) => setDraft({ ...draft, default_platform_flat_fee_cents: Number(e.target.value) })} />
+              </div>
+            </div>
+            <div><Label>{ar ? "نبذة (عربي)" : "Bio (AR)"}</Label>
+              <Textarea rows={2} value={draft.bio_ar ?? ""} onChange={(e) => setDraft({ ...draft, bio_ar: e.target.value })} />
+            </div>
+            <div><Label>{ar ? "نبذة (إنجليزي)" : "Bio (EN)"}</Label>
+              <Textarea rows={2} value={draft.bio_en ?? ""} onChange={(e) => setDraft({ ...draft, bio_en: e.target.value })} />
+            </div>
+            <div><Label>{ar ? "ملاحظات (للمدير فقط)" : "Admin notes"}</Label>
+              <Textarea rows={2} value={draft.notes_admin ?? ""} onChange={(e) => setDraft({ ...draft, notes_admin: e.target.value })} />
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch checked={draft.active ?? true} onCheckedChange={(v) => setDraft({ ...draft, active: v })} />
+              <Label>{ar ? "نشط" : "Active"}</Label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>{ar ? "إلغاء" : "Cancel"}</Button>
+            <Button onClick={save}><Save className="h-4 w-4" /> {ar ? "حفظ" : "Save"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </AdminLayout>
+  );
+}
