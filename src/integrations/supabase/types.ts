@@ -3547,7 +3547,7 @@ export type Database = {
         | "twitter"
         | "linkedin"
         | "other"
-      app_role: "admin" | "client" | "team_member"
+      app_role: "admin" | "client" | "team_member" | "instructor"
       client_review_kind:
         | "preview_approval"
         | "preview_revision_request"
@@ -3557,6 +3557,7 @@ export type Database = {
       coupon_applies_to: "setup" | "monthly" | "both"
       coupon_type: "percentage" | "fixed"
       course_level: "beginner" | "intermediate" | "advanced" | "all_levels"
+      course_partnership_type: "normal" | "partner" | "private"
       course_status: "draft" | "published" | "archived"
       deliverable_kind:
         | "link"
@@ -3690,6 +3691,14 @@ export type Database = {
         | "linkedin_insight"
         | "custom_script"
       tracking_script_placement: "head" | "body_end"
+      wallet_tx_status: "pending" | "available" | "paid" | "reversed"
+      wallet_tx_type:
+        | "earning"
+        | "payout"
+        | "adjustment"
+        | "refund"
+        | "hold"
+        | "release"
       wallet_type:
         | "instapay"
         | "vodafone_cash"
@@ -3848,7 +3857,7 @@ export const Constants = {
         "linkedin",
         "other",
       ],
-      app_role: ["admin", "client", "team_member"],
+      app_role: ["admin", "client", "team_member", "instructor"],
       client_review_kind: [
         "preview_approval",
         "preview_revision_request",
@@ -3859,6 +3868,7 @@ export const Constants = {
       coupon_applies_to: ["setup", "monthly", "both"],
       coupon_type: ["percentage", "fixed"],
       course_level: ["beginner", "intermediate", "advanced", "all_levels"],
+      course_partnership_type: ["normal", "partner", "private"],
       course_status: ["draft", "published", "archived"],
       deliverable_kind: [
         "link",
@@ -4008,6 +4018,15 @@ export const Constants = {
         "custom_script",
       ],
       tracking_script_placement: ["head", "body_end"],
+      wallet_tx_status: ["pending", "available", "paid", "reversed"],
+      wallet_tx_type: [
+        "earning",
+        "payout",
+        "adjustment",
+        "refund",
+        "hold",
+        "release",
+      ],
       wallet_type: [
         "instapay",
         "vodafone_cash",
