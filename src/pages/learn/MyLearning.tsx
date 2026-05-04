@@ -151,22 +151,27 @@ const MyLearning = () => {
         </div>
 
         {/* Subscription status */}
-        <Card className="p-5 mb-8">
-          <div className="flex items-center gap-3 mb-3">
-            <GraduationCap className="h-5 w-5 text-primary" />
-            <h2 className="font-bold">{isAr ? "حالة الاشتراك" : "Subscription Status"}</h2>
+        <Card className="p-5 mb-6">
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <div className="flex items-center gap-3">
+              <GraduationCap className="h-5 w-5 text-primary" />
+              <h2 className="font-bold">{isAr ? "حالة الاشتراك" : "Subscription Status"}</h2>
+            </div>
+            <Button size="sm" variant="ghost" onClick={handleRefresh} disabled={refreshing}>
+              <RefreshCw className={`h-4 w-4 me-1 ${refreshing ? "animate-spin" : ""}`} />
+              {isAr ? "تحديث" : "Refresh"}
+            </Button>
           </div>
           {activeSub ? (
             <div className="flex flex-wrap items-center gap-3">
               <Badge>{isAr ? activeSub.subscription_plans?.name_ar : activeSub.subscription_plans?.name_en}</Badge>
               <Badge variant="secondary">{activeSub.subscription_plans?.tier?.toUpperCase()}</Badge>
+              <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
+                {isAr ? "نشط" : "Active"}
+              </Badge>
               <span className="text-sm text-muted-foreground">
-                {isAr ? "ينتهي في" : "Expires"}: {activeSub.expires_at ? new Date(activeSub.expires_at).toLocaleDateString() : "—"}
+                {isAr ? "ينتهي في" : "Expires"}: {activeSub.expires_at ? new Date(activeSub.expires_at).toLocaleDateString(isAr ? "ar-EG" : "en-US") : "—"}
               </span>
-            </div>
-          ) : subs.some((s) => s.status === "pending_payment") ? (
-            <div className="text-sm text-foreground/80">
-              {isAr ? "اشتراكك بانتظار تأكيد الدفع من الإدارة." : "Your subscription is pending payment confirmation."}
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-3">
@@ -175,6 +180,84 @@ const MyLearning = () => {
             </div>
           )}
         </Card>
+
+        {/* Pending payment subscriptions */}
+        {pendingSubs.length > 0 && (
+          <Card className="p-5 mb-6 border-amber-500/40 bg-amber-500/5">
+            <div className="flex items-center gap-3 mb-3">
+              <Clock3 className="h-5 w-5 text-amber-600" />
+              <h2 className="font-bold">{isAr ? "بانتظار تأكيد الدفع" : "Pending Payment Confirmation"}</h2>
+            </div>
+            <div className="space-y-3">
+              {pendingSubs.map((s) => (
+                <div key={s.id} className="rounded-lg border border-border bg-background p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge>{isAr ? s.subscription_plans?.name_ar : s.subscription_plans?.name_en}</Badge>
+                      <Badge variant="outline">{s.billing_period}</Badge>
+                      {s.locked_price_cents != null && (
+                        <span className="text-sm font-semibold">
+                          {(s.locked_price_cents / 100).toFixed(0)} {s.locked_currency}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" onClick={handleRefresh}>
+                        <RefreshCw className={`h-3.5 w-3.5 me-1 ${refreshing ? "animate-spin" : ""}`} />
+                        {isAr ? "تحديث الحالة" : "Refresh"}
+                      </Button>
+                      <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => cancelPending(s.id)}>
+                        <X className="h-3.5 w-3.5 me-1" />
+                        {isAr ? "إلغاء" : "Cancel"}
+                      </Button>
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground mb-2">
+                    {isAr
+                      ? "تم إنشاء الطلب. أرسل إثبات الدفع عبر واتساب أو من خلال صفحة الخطط لتفعيل اشتراكك."
+                      : "Order created. Send your payment proof via WhatsApp or from the plans page to activate your subscription."}
+                  </p>
+                  {s.payment_proof_url ? (
+                    <a href={s.payment_proof_url} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">
+                      {isAr ? "عرض إثبات الدفع المرفق" : "View attached proof"}
+                    </a>
+                  ) : (
+                    <Button size="sm" variant="link" className="px-0 h-auto" asChild>
+                      <Link to="/learn/plans">{isAr ? "متابعة الدفع / إرسال إثبات" : "Continue payment / send proof"}</Link>
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </Card>
+        )}
+
+        {/* Certificates */}
+        {certs.length > 0 && (
+          <Card className="p-5 mb-6">
+            <div className="flex items-center gap-3 mb-3">
+              <Award className="h-5 w-5 text-primary" />
+              <h2 className="font-bold">{isAr ? "شهاداتي" : "My Certificates"}</h2>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {certs.map((c) => (
+                <Link key={c.id} to={`/learn/certificate/${c.id}`} className="rounded-lg border border-border p-3 hover:border-primary transition-colors">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-full bg-primary/10 grid place-items-center">
+                      <Award className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold truncate text-sm">
+                        {isAr ? c.metadata?.course_title_ar : c.metadata?.course_title_en}
+                      </div>
+                      <div className="text-xs font-mono text-muted-foreground">{c.certificate_number}</div>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </Card>
+        )}
 
         {loading ? (
           <div className="text-center text-muted-foreground py-12">{isAr ? "جاري التحميل..." : "Loading..."}</div>
