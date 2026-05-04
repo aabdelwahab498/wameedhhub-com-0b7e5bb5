@@ -3620,7 +3620,14 @@ export type Database = {
         | "system"
         | "client_message"
       payment_status: "pending" | "succeeded" | "failed" | "refunded"
-      payout_status: "pending" | "paid"
+      payout_status:
+        | "pending"
+        | "paid"
+        | "requested"
+        | "approved"
+        | "processing"
+        | "rejected"
+        | "cancelled"
       project_kind: "website" | "web_app" | "mobile_app" | "other"
       project_status:
         | "awaiting_deposit"
@@ -3939,7 +3946,15 @@ export const Constants = {
         "client_message",
       ],
       payment_status: ["pending", "succeeded", "failed", "refunded"],
-      payout_status: ["pending", "paid"],
+      payout_status: [
+        "pending",
+        "paid",
+        "requested",
+        "approved",
+        "processing",
+        "rejected",
+        "cancelled",
+      ],
       project_kind: ["website", "web_app", "mobile_app", "other"],
       project_status: [
         "awaiting_deposit",
