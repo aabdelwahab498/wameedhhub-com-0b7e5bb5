@@ -60,6 +60,9 @@ import MyLearning from "./pages/learn/MyLearning.tsx";
 import CoursePlayer from "./pages/learn/CoursePlayer.tsx";
 import Certificate from "./pages/learn/Certificate.tsx";
 import VerifyCertificate from "./pages/VerifyCertificate.tsx";
+import StudentChat from "./pages/learn/StudentChat.tsx";
+import InstructorChat from "./pages/instructor/InstructorChat.tsx";
+import AdminChatMonitor from "./pages/admin/ChatMonitor.tsx";
 
 const queryClient = new QueryClient();
 
@@ -124,6 +127,9 @@ const App = () => (
                 <Route path="/learn/courses/:courseId" element={<CoursePlayer />} />
                 <Route path="/learn/certificate/:certId" element={<Certificate />} />
                 <Route path="/verify/:code" element={<VerifyCertificate />} />
+                <Route path="/learn/chat" element={<StudentChat />} />
+                <Route path="/instructor/chat" element={<InstructorChat />} />
+                <Route path="/admin/chat-monitor" element={<AdminChatMonitor />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>

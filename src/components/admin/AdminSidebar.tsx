@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, GitBranch, Package, CreditCard, Shield, BarChart3, Bell, Settings, Sparkles, Workflow, Briefcase, Megaphone, Home, LogOut, GraduationCap, DollarSign, ShoppingCart, Tag, FileText, Boxes, Headphones, BookOpen, Receipt, Activity, Wallet, Image as ImageIcon } from "lucide-react";
+import { LayoutDashboard, Users, GitBranch, Package, CreditCard, Shield, BarChart3, Bell, Settings, Sparkles, Workflow, Briefcase, Megaphone, Home, LogOut, GraduationCap, DollarSign, ShoppingCart, Tag, FileText, Boxes, Headphones, BookOpen, Receipt, Activity, Wallet, Image as ImageIcon, MessageSquareWarning } from "lucide-react";
 import wameedhFlame from "@/assets/wameedh-flame.png";
 import { NavLink } from "@/components/NavLink";
 import { Link, useNavigate } from "react-router-dom";
@@ -56,6 +56,7 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
     { key: "course_payments", url: "/admin/course-payments", icon: Receipt },
     { key: "instructors", url: "/admin/instructors", icon: Users },
     { key: "payouts", url: "/admin/payouts", icon: Wallet },
+    { key: "chat_monitor", url: "/admin/chat-monitor", icon: MessageSquareWarning },
     { key: "pricing", url: "/admin/pricing", icon: DollarSign },
     { key: "bundles", url: "/admin/bundles", icon: Boxes },
     { key: "subscriptions", url: "/admin/subscriptions", icon: ShoppingCart },
