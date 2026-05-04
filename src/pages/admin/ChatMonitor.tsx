@@ -49,12 +49,17 @@ export default function AdminChatMonitor() {
     (async () => {
       let query = supabase
         .from("chat_sessions")
-        .select("id, course_id, instructor_id, student_user_id, last_message_at, status, flagged, blocked_count, course:courses(title), instructor:instructors(display_name)")
+        .select("id, course_id, instructor_id, student_user_id, last_message_at, status, flagged, blocked_count, courses(title_ar, title_en), instructors(full_name)")
         .order("last_message_at", { ascending: false, nullsFirst: false })
         .limit(100);
       if (filter === "flagged") query = query.eq("flagged", true);
       const { data } = await query;
-      setSessions((data as SessionRow[]) || []);
+      const mapped: SessionRow[] = (data || []).map((r: any) => ({
+        ...r,
+        course: r.courses ? { title: r.courses.title_ar || r.courses.title_en } : null,
+        instructor: r.instructors ? { display_name: r.instructors.full_name } : null,
+      }));
+      setSessions(mapped);
     })();
   }, [filter]);
 
@@ -76,10 +81,9 @@ export default function AdminChatMonitor() {
   };
 
   return (
-    <AdminLayout>
+    <AdminLayout title="مراقبة المحادثات" description="مراقبة جلسات الشات بين الطلاب والمدربين">
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">مراقبة المحادثات</h1>
+        <div className="flex items-center justify-end">
           <div className="flex gap-2">
             <Button variant={filter === "flagged" ? "default" : "outline"} size="sm" onClick={() => setFilter("flagged")}>
               المُعلَّمة فقط

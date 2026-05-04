@@ -36,11 +36,15 @@ export default function InstructorChat() {
 
       const { data } = await supabase
         .from("chat_sessions")
-        .select("id, course_id, student_user_id, last_message_at, status, flagged, blocked_count, course:courses(title)")
+        .select("id, course_id, student_user_id, last_message_at, status, flagged, blocked_count, courses(title_ar, title_en)")
         .order("last_message_at", { ascending: false, nullsFirst: false });
 
-      setSessions((data as SessionRow[]) || []);
-      if (data && data.length > 0) setActiveId(data[0].id);
+      const mapped: SessionRow[] = (data || []).map((r: any) => ({
+        ...r,
+        course: r.courses ? { title: r.courses.title_ar || r.courses.title_en } : null,
+      }));
+      setSessions(mapped);
+      if (mapped.length > 0) setActiveId(mapped[0].id);
     })();
   }, [navigate]);
 
