@@ -382,6 +382,158 @@ export type Database = {
           },
         ]
       }
+      chat_audit_log: {
+        Row: {
+          created_at: string
+          id: string
+          matched_patterns: string[]
+          original_body: string
+          reason: string
+          sender_role: Database["public"]["Enums"]["chat_sender_role"]
+          sender_user_id: string | null
+          session_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          matched_patterns?: string[]
+          original_body: string
+          reason: string
+          sender_role: Database["public"]["Enums"]["chat_sender_role"]
+          sender_user_id?: string | null
+          session_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          matched_patterns?: string[]
+          original_body?: string
+          reason?: string
+          sender_role?: Database["public"]["Enums"]["chat_sender_role"]
+          sender_user_id?: string | null
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_audit_log_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_messages: {
+        Row: {
+          attachment_mime: string | null
+          attachment_url: string | null
+          body: string
+          created_at: string
+          id: string
+          read_by_other: boolean
+          sender_role: Database["public"]["Enums"]["chat_sender_role"]
+          sender_user_id: string | null
+          session_id: string
+          status: Database["public"]["Enums"]["chat_message_status"]
+        }
+        Insert: {
+          attachment_mime?: string | null
+          attachment_url?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          read_by_other?: boolean
+          sender_role: Database["public"]["Enums"]["chat_sender_role"]
+          sender_user_id?: string | null
+          session_id: string
+          status?: Database["public"]["Enums"]["chat_message_status"]
+        }
+        Update: {
+          attachment_mime?: string | null
+          attachment_url?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          read_by_other?: boolean
+          sender_role?: Database["public"]["Enums"]["chat_sender_role"]
+          sender_user_id?: string | null
+          session_id?: string
+          status?: Database["public"]["Enums"]["chat_message_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_sessions: {
+        Row: {
+          blocked_count: number
+          course_id: string
+          created_at: string
+          enrollment_id: string | null
+          flagged: boolean
+          id: string
+          instructor_id: string
+          last_message_at: string | null
+          status: Database["public"]["Enums"]["chat_session_status"]
+          student_user_id: string
+          updated_at: string
+        }
+        Insert: {
+          blocked_count?: number
+          course_id: string
+          created_at?: string
+          enrollment_id?: string | null
+          flagged?: boolean
+          id?: string
+          instructor_id: string
+          last_message_at?: string | null
+          status?: Database["public"]["Enums"]["chat_session_status"]
+          student_user_id: string
+          updated_at?: string
+        }
+        Update: {
+          blocked_count?: number
+          course_id?: string
+          created_at?: string
+          enrollment_id?: string | null
+          flagged?: boolean
+          id?: string
+          instructor_id?: string
+          last_message_at?: string | null
+          status?: Database["public"]["Enums"]["chat_session_status"]
+          student_user_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_sessions_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_sessions_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: true
+            referencedRelation: "course_enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_sessions_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "instructors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_reviews: {
         Row: {
           client_email: string
@@ -3815,6 +3967,9 @@ export type Database = {
         | "linkedin"
         | "other"
       app_role: "admin" | "client" | "team_member" | "instructor"
+      chat_message_status: "sent" | "blocked" | "masked"
+      chat_sender_role: "student" | "instructor" | "admin" | "system"
+      chat_session_status: "active" | "closed" | "suspended"
       client_review_kind:
         | "preview_approval"
         | "preview_revision_request"
@@ -4132,6 +4287,9 @@ export const Constants = {
         "other",
       ],
       app_role: ["admin", "client", "team_member", "instructor"],
+      chat_message_status: ["sent", "blocked", "masked"],
+      chat_sender_role: ["student", "instructor", "admin", "system"],
+      chat_session_status: ["active", "closed", "suspended"],
       client_review_kind: [
         "preview_approval",
         "preview_revision_request",
