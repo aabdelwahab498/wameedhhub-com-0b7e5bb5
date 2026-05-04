@@ -279,10 +279,25 @@ const CoursePlayer = () => {
                 )}
               </div>
               {active && (
-                <div className="p-5">
-                  <h2 className="font-bold mb-1">{isAr ? active.title_ar : active.title_en}</h2>
+                <div className="p-5 space-y-3">
+                  <h2 className="font-bold">{isAr ? active.title_ar : active.title_en}</h2>
                   {(active.description_en || active.description_ar) && (
                     <p className="text-sm text-foreground/70">{isAr ? active.description_ar : active.description_en}</p>
+                  )}
+                  {!accessError && (
+                    <div>
+                      <div className="flex items-center justify-between text-xs mb-1">
+                        <span className="text-muted-foreground">
+                          {isAr ? "تقدم هذا الدرس" : "Lesson progress"}
+                        </span>
+                        <span className="font-semibold">
+                          {activeProgress?.completed_at
+                            ? (isAr ? "مكتمل ✓" : "Completed ✓")
+                            : `${activeProgress?.watch_percentage ?? 0}%`}
+                        </span>
+                      </div>
+                      <Progress value={activeProgress?.completed_at ? 100 : (activeProgress?.watch_percentage ?? 0)} />
+                    </div>
                   )}
                 </div>
               )}
@@ -294,7 +309,7 @@ const CoursePlayer = () => {
             <div className="mb-4">
               <div className="flex items-center justify-between text-xs mb-1">
                 <span className="font-semibold">{isAr ? "تقدم الكورس" : "Course progress"}</span>
-                <span>{completedCount}/{lessons.length}</span>
+                <span>{completedCount}/{lessons.length} · {totalPct}%</span>
               </div>
               <Progress value={totalPct} />
             </div>
