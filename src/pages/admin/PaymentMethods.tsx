@@ -46,6 +46,7 @@ interface PaymentMethod {
   bank_name: string | null;
   instructions_ar: string | null;
   instructions_en: string | null;
+  currency: string;
   is_active: boolean;
   position: number;
   created_at: string;
@@ -62,6 +63,8 @@ const METHOD_LABELS: Record<MethodType, { ar: string; en: string }> = {
   other: { ar: "أخرى", en: "Other" },
 };
 
+const CURRENCIES = ["EGP", "USD", "EUR", "SAR", "AED", "GBP"];
+
 const empty = (): Partial<PaymentMethod> => ({
   method_type: "instapay",
   display_name_ar: "",
@@ -71,6 +74,7 @@ const empty = (): Partial<PaymentMethod> => ({
   bank_name: "",
   instructions_ar: "",
   instructions_en: "",
+  currency: "EGP",
   is_active: true,
   position: 0,
 });
