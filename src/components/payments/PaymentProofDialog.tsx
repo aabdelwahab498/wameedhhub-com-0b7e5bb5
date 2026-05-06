@@ -74,7 +74,7 @@ export function PaymentProofDialog({
   const [paidAt, setPaidAt] = useState("");
   const [notes, setNotes] = useState("");
   const [accounts, setAccounts] = useState<Array<{
-    id: string; method_type: PaymentMethod; position: number;
+    id: string; method_type: PaymentMethod; position: number; currency: string;
     display_name_ar: string; display_name_en: string;
     account_identifier: string; account_holder_name: string | null;
     bank_name: string | null; instructions_ar: string | null; instructions_en: string | null;
@@ -88,18 +88,20 @@ export function PaymentProofDialog({
     setAccountsError(null);
     supabase
       .from("manual_payment_methods")
-      .select("id, method_type, position, display_name_ar, display_name_en, account_identifier, account_holder_name, bank_name, instructions_ar, instructions_en")
+      .select("id, method_type, position, currency, display_name_ar, display_name_en, account_identifier, account_holder_name, bank_name, instructions_ar, instructions_en")
       .eq("is_active", true)
       .order("position", { ascending: true })
       .order("created_at", { ascending: true })
       .then(({ data, error }) => {
         if (error) setAccountsError(error.message);
-        else setAccounts(data || []);
+        else setAccounts((data as any) || []);
         setAccountsLoading(false);
       });
   }, [open]);
 
-  const matchingAccounts = accounts.filter((a) => a.method_type === method);
+  const matchingAccounts = accounts.filter(
+    (a) => a.method_type === method && a.currency.toUpperCase() === currency.toUpperCase(),
+  );
 
   const copy = (text: string) => {
     navigator.clipboard.writeText(text);
