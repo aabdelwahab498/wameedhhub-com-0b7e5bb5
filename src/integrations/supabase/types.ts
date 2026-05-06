@@ -2042,6 +2042,7 @@ export type Database = {
           account_identifier: string
           bank_name: string | null
           created_at: string
+          currency: string
           display_name_ar: string
           display_name_en: string
           icon_url: string | null
@@ -2058,6 +2059,7 @@ export type Database = {
           account_identifier: string
           bank_name?: string | null
           created_at?: string
+          currency?: string
           display_name_ar: string
           display_name_en: string
           icon_url?: string | null
@@ -2074,6 +2076,7 @@ export type Database = {
           account_identifier?: string
           bank_name?: string | null
           created_at?: string
+          currency?: string
           display_name_ar?: string
           display_name_en?: string
           icon_url?: string | null
