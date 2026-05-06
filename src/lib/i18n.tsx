@@ -890,6 +890,7 @@ const ar: Dict = {
 "admin.nav.coupons": "كوبونات الخصم",
 "admin.nav.invoices": "الفواتير",
 "admin.nav.payments": "المدفوعات",
+  "admin.nav.payment_methods": "وسائل الدفع",
   "admin.nav.paymentProofs": "إثباتات الدفع",
   "admin.nav.analytics": "التحليلات",
   "admin.nav.tracking": "التتبع والبكسلات",
