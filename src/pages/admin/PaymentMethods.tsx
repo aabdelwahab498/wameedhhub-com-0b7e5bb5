@@ -99,8 +99,10 @@ const PaymentMethods = () => {
     const { data, error } = await supabase
       .from("manual_payment_methods" as any)
       .select("*")
+      .order("method_type")
+      .order("currency")
       .order("position")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: true });
     if (error) toast.error(error.message);
     else setMethods((data as any) ?? []);
     setLoading(false);
