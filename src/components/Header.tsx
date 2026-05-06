@@ -15,6 +15,25 @@ export const Header = () => {
   const [session, setSession] = useState<Session | null>(null);
   const [dashboardRoute, setDashboardRoute] = useState<"/admin" | "/team" | "/client">("/client");
   const [open, setOpen] = useState(false);
+  const [social, setSocial] = useState<{ facebook: string; instagram: string; linkedin: string }>({
+    facebook: "#", instagram: "#", linkedin: "#",
+  });
+
+  useEffect(() => {
+    supabase
+      .from("app_settings")
+      .select("facebook_page_url, instagram_page_url, linkedin_page_url")
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!data) return;
+        setSocial({
+          facebook: data.facebook_page_url || "#",
+          instagram: data.instagram_page_url || "#",
+          linkedin: data.linkedin_page_url || "#",
+        });
+      });
+  }, []);
 
   useEffect(() => {
     const syncSession = async (nextSession: Session | null) => {
