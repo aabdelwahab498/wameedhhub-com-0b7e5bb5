@@ -1,0 +1,1 @@
+UPDATE public.app_settings SET whatsapp_number = '+201107081329';
