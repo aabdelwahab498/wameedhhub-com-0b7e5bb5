@@ -2036,6 +2036,57 @@ export type Database = {
           },
         ]
       }
+      manual_payment_methods: {
+        Row: {
+          account_holder_name: string | null
+          account_identifier: string
+          bank_name: string | null
+          created_at: string
+          display_name_ar: string
+          display_name_en: string
+          icon_url: string | null
+          id: string
+          instructions_ar: string | null
+          instructions_en: string | null
+          is_active: boolean
+          method_type: Database["public"]["Enums"]["proof_payment_method"]
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          account_holder_name?: string | null
+          account_identifier: string
+          bank_name?: string | null
+          created_at?: string
+          display_name_ar: string
+          display_name_en: string
+          icon_url?: string | null
+          id?: string
+          instructions_ar?: string | null
+          instructions_en?: string | null
+          is_active?: boolean
+          method_type: Database["public"]["Enums"]["proof_payment_method"]
+          position?: number
+          updated_at?: string
+        }
+        Update: {
+          account_holder_name?: string | null
+          account_identifier?: string
+          bank_name?: string | null
+          created_at?: string
+          display_name_ar?: string
+          display_name_en?: string
+          icon_url?: string | null
+          id?: string
+          instructions_ar?: string | null
+          instructions_en?: string | null
+          is_active?: boolean
+          method_type?: Database["public"]["Enums"]["proof_payment_method"]
+          position?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       member_contributions: {
         Row: {
           amount_cents: number
