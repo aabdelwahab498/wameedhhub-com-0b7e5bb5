@@ -73,6 +73,29 @@ export function PaymentProofDialog({
   const [reference, setReference] = useState("");
   const [paidAt, setPaidAt] = useState("");
   const [notes, setNotes] = useState("");
+  const [accounts, setAccounts] = useState<Array<{
+    id: string; method_type: PaymentMethod;
+    display_name_ar: string; display_name_en: string;
+    account_identifier: string; account_holder_name: string | null;
+    bank_name: string | null; instructions_ar: string | null; instructions_en: string | null;
+  }>>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    supabase
+      .from("manual_payment_methods")
+      .select("id, method_type, display_name_ar, display_name_en, account_identifier, account_holder_name, bank_name, instructions_ar, instructions_en")
+      .eq("is_active", true)
+      .order("position")
+      .then(({ data }) => setAccounts(data || []));
+  }, [open]);
+
+  const matchingAccounts = accounts.filter((a) => a.method_type === method);
+
+  const copy = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast.success(ar ? "تم النسخ" : "Copied");
+  };
 
   const handleFile = (f: File | null) => {
     if (!f) {
