@@ -46,6 +46,7 @@ interface PaymentMethod {
   bank_name: string | null;
   instructions_ar: string | null;
   instructions_en: string | null;
+  currency: string;
   is_active: boolean;
   position: number;
   created_at: string;
@@ -62,6 +63,8 @@ const METHOD_LABELS: Record<MethodType, { ar: string; en: string }> = {
   other: { ar: "أخرى", en: "Other" },
 };
 
+const CURRENCIES = ["EGP", "USD", "EUR", "SAR", "AED", "GBP"];
+
 const empty = (): Partial<PaymentMethod> => ({
   method_type: "instapay",
   display_name_ar: "",
@@ -71,6 +74,7 @@ const empty = (): Partial<PaymentMethod> => ({
   bank_name: "",
   instructions_ar: "",
   instructions_en: "",
+  currency: "EGP",
   is_active: true,
   position: 0,
 });
@@ -95,8 +99,10 @@ const PaymentMethods = () => {
     const { data, error } = await supabase
       .from("manual_payment_methods" as any)
       .select("*")
+      .order("method_type")
+      .order("currency")
       .order("position")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: true });
     if (error) toast.error(error.message);
     else setMethods((data as any) ?? []);
     setLoading(false);
@@ -129,6 +135,7 @@ const PaymentMethods = () => {
       bank_name: form.bank_name || null,
       instructions_ar: form.instructions_ar || null,
       instructions_en: form.instructions_en || null,
+      currency: (form.currency || "EGP").toUpperCase(),
       is_active: form.is_active ?? true,
       position: form.position ?? 0,
     };
@@ -205,6 +212,7 @@ const PaymentMethods = () => {
                     <Badge variant="outline">
                       {isAr ? METHOD_LABELS[m.method_type].ar : METHOD_LABELS[m.method_type].en}
                     </Badge>
+                    <Badge variant="secondary">{m.currency}</Badge>
                   </div>
                   {m.bank_name && (
                     <p className="text-xs text-muted-foreground">{m.bank_name}</p>
@@ -358,7 +366,21 @@ const PaymentMethods = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <Label>{isAr ? "العملة" : "Currency"}</Label>
+                <Select
+                  value={form.currency ?? "EGP"}
+                  onValueChange={(v) => setForm({ ...form, currency: v })}
+                >
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {CURRENCIES.map((c) => (
+                      <SelectItem key={c} value={c}>{c}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               <div>
                 <Label>{isAr ? "ترتيب العرض" : "Display Order"}</Label>
                 <Input
