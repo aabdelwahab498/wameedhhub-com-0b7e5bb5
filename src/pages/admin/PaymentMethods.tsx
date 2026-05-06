@@ -212,6 +212,7 @@ const PaymentMethods = () => {
                     <Badge variant="outline">
                       {isAr ? METHOD_LABELS[m.method_type].ar : METHOD_LABELS[m.method_type].en}
                     </Badge>
+                    <Badge variant="secondary">{m.currency}</Badge>
                   </div>
                   {m.bank_name && (
                     <p className="text-xs text-muted-foreground">{m.bank_name}</p>
