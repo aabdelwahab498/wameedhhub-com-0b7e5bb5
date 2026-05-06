@@ -236,6 +236,7 @@ const en: Dict = {
 "admin.nav.coupons": "Coupons",
 "admin.nav.invoices": "Invoices",
 "admin.nav.payments": "Payments",
+  "admin.nav.payment_methods": "Payment Methods",
   "admin.nav.paymentProofs": "Payment Proofs",
   "admin.nav.analytics": "Analytics",
   "admin.nav.tracking": "Tracking & Pixels",
