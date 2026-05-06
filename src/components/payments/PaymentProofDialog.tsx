@@ -74,20 +74,29 @@ export function PaymentProofDialog({
   const [paidAt, setPaidAt] = useState("");
   const [notes, setNotes] = useState("");
   const [accounts, setAccounts] = useState<Array<{
-    id: string; method_type: PaymentMethod;
+    id: string; method_type: PaymentMethod; position: number;
     display_name_ar: string; display_name_en: string;
     account_identifier: string; account_holder_name: string | null;
     bank_name: string | null; instructions_ar: string | null; instructions_en: string | null;
   }>>([]);
+  const [accountsLoading, setAccountsLoading] = useState(false);
+  const [accountsError, setAccountsError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    setAccountsLoading(true);
+    setAccountsError(null);
     supabase
       .from("manual_payment_methods")
-      .select("id, method_type, display_name_ar, display_name_en, account_identifier, account_holder_name, bank_name, instructions_ar, instructions_en")
+      .select("id, method_type, position, display_name_ar, display_name_en, account_identifier, account_holder_name, bank_name, instructions_ar, instructions_en")
       .eq("is_active", true)
-      .order("position")
-      .then(({ data }) => setAccounts(data || []));
+      .order("position", { ascending: true })
+      .order("created_at", { ascending: true })
+      .then(({ data, error }) => {
+        if (error) setAccountsError(error.message);
+        else setAccounts(data || []);
+        setAccountsLoading(false);
+      });
   }, [open]);
 
   const matchingAccounts = accounts.filter((a) => a.method_type === method);
