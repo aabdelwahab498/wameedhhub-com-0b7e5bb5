@@ -163,7 +163,7 @@ const PaymentMethods = () => {
   };
 
   return (
-    <AdminLayout>
+    <AdminLayout title={isAr ? "وسائل الدفع" : "Payment Methods"}>
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
