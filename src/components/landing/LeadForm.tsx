@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { MessageCircle, Send } from "lucide-react";
 
-const WHATSAPP_NUMBER = "201107081329";
+
 
 const schema = z.object({
   name: z.string().trim().min(1).max(200),
