@@ -366,7 +366,21 @@ const PaymentMethods = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <Label>{isAr ? "العملة" : "Currency"}</Label>
+                <Select
+                  value={form.currency ?? "EGP"}
+                  onValueChange={(v) => setForm({ ...form, currency: v })}
+                >
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {CURRENCIES.map((c) => (
+                      <SelectItem key={c} value={c}>{c}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               <div>
                 <Label>{isAr ? "ترتيب العرض" : "Display Order"}</Label>
                 <Input
