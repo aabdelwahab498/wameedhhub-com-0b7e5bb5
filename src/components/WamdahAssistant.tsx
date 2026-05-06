@@ -346,12 +346,13 @@ export const WamdahAssistant = () => {
   useEffect(() => {
     supabase
       .from("app_settings")
-      .select("whatsapp_number, messenger_url")
+      .select("whatsapp_number, messenger_url, facebook_page_url")
       .limit(1)
       .maybeSingle()
       .then(({ data }) => {
         if (data?.whatsapp_number) setWhatsappNumber(data.whatsapp_number);
         if (data?.messenger_url) setMessengerUrl(data.messenger_url);
+        if (data?.facebook_page_url) setFacebookUrl(data.facebook_page_url);
       });
   }, []);
 
