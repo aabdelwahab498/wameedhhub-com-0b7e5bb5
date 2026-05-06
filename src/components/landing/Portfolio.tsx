@@ -90,19 +90,6 @@ export const Portfolio = () => {
                         <ArrowRight className="h-4 w-4" />
                       </Link>
                     </Button>
-                    {p.live_url && (
-                      <Button asChild size="sm" variant="outline">
-                        <a
-                          href={p.live_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`${title} – ${t("portfolio.liveDemo")}`}
-                        >
-                          {t("portfolio.liveDemo")}
-                          <ExternalLink className="h-4 w-4" />
-                        </a>
-                      </Button>
-                    )}
                   </div>
                 </div>
               </Card>
