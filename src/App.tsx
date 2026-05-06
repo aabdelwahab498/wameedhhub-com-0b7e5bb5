@@ -20,6 +20,7 @@ import AdminLeadDetail from "./pages/admin/LeadDetail.tsx";
 import AdminFunnels from "./pages/admin/Funnels.tsx";
 import AdminServices from "./pages/admin/Services.tsx";
 import AdminPayments from "./pages/admin/Payments.tsx";
+import AdminPaymentMethods from "./pages/admin/PaymentMethods.tsx";
 import AdminUsers from "./pages/admin/Users.tsx";
 import AdminAnalytics from "./pages/admin/Analytics.tsx";
 import AdminNotifications from "./pages/admin/Notifications.tsx";
