@@ -130,6 +130,9 @@ const App = () => (
                 <Route path="/learn/chat" element={<StudentChat />} />
                 <Route path="/instructor/chat" element={<InstructorChat />} />
                 <Route path="/admin/chat-monitor" element={<AdminChatMonitor />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/refund" element={<Refund />} />
+                <Route path="/privacy" element={<Privacy />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
