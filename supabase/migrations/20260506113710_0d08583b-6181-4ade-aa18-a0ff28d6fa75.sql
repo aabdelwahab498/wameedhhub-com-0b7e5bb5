@@ -1,0 +1,1 @@
+UPDATE public.app_settings SET facebook_page_url = 'https://web.facebook.com/profile.php?id=61583587900241&locale=ar_AR';
