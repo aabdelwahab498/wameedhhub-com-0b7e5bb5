@@ -74,20 +74,29 @@ export function PaymentProofDialog({
   const [paidAt, setPaidAt] = useState("");
   const [notes, setNotes] = useState("");
   const [accounts, setAccounts] = useState<Array<{
-    id: string; method_type: PaymentMethod;
+    id: string; method_type: PaymentMethod; position: number;
     display_name_ar: string; display_name_en: string;
     account_identifier: string; account_holder_name: string | null;
     bank_name: string | null; instructions_ar: string | null; instructions_en: string | null;
   }>>([]);
+  const [accountsLoading, setAccountsLoading] = useState(false);
+  const [accountsError, setAccountsError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    setAccountsLoading(true);
+    setAccountsError(null);
     supabase
       .from("manual_payment_methods")
-      .select("id, method_type, display_name_ar, display_name_en, account_identifier, account_holder_name, bank_name, instructions_ar, instructions_en")
+      .select("id, method_type, position, display_name_ar, display_name_en, account_identifier, account_holder_name, bank_name, instructions_ar, instructions_en")
       .eq("is_active", true)
-      .order("position")
-      .then(({ data }) => setAccounts(data || []));
+      .order("position", { ascending: true })
+      .order("created_at", { ascending: true })
+      .then(({ data, error }) => {
+        if (error) setAccountsError(error.message);
+        else setAccounts(data || []);
+        setAccountsLoading(false);
+      });
   }, [open]);
 
   const matchingAccounts = accounts.filter((a) => a.method_type === method);
@@ -252,7 +261,18 @@ export function PaymentProofDialog({
             )}
 
             {/* Active accounts for selected method */}
-            {matchingAccounts.length > 0 && (
+            {accountsLoading && (
+              <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                {ar ? "جارٍ تحميل بيانات الحسابات..." : "Loading account details..."}
+              </div>
+            )}
+            {accountsError && !accountsLoading && (
+              <div className="text-[11px] text-destructive mt-1">
+                {ar ? "تعذّر تحميل الحسابات: " : "Failed to load accounts: "}{accountsError}
+              </div>
+            )}
+            {!accountsLoading && !accountsError && matchingAccounts.length > 0 && (
               <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 space-y-2 mt-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-primary">
                   <Wallet className="h-3.5 w-3.5" />
@@ -286,9 +306,14 @@ export function PaymentProofDialog({
                 ))}
               </div>
             )}
-            {accounts.length > 0 && matchingAccounts.length === 0 && method !== "other" && (
+            {!accountsLoading && !accountsError && accounts.length > 0 && matchingAccounts.length === 0 && method !== "other" && (
               <div className="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
                 {ar ? "⚠️ مفيش حساب مفعّل لهذه الطريقة حالياً، اختار طريقة تانية." : "⚠️ No active account for this method, please pick another."}
+              </div>
+            )}
+            {!accountsLoading && !accountsError && accounts.length === 0 && (
+              <div className="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                {ar ? "⚠️ لم يتم إعداد أي حسابات بعد. تواصل مع الدعم." : "⚠️ No payment accounts are configured yet. Please contact support."}
               </div>
             )}
           </div>
