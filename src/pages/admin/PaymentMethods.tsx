@@ -135,6 +135,7 @@ const PaymentMethods = () => {
       bank_name: form.bank_name || null,
       instructions_ar: form.instructions_ar || null,
       instructions_en: form.instructions_en || null,
+      currency: (form.currency || "EGP").toUpperCase(),
       is_active: form.is_active ?? true,
       position: form.position ?? 0,
     };
