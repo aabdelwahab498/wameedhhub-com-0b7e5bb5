@@ -310,7 +310,9 @@ export function PaymentProofDialog({
             )}
             {!accountsLoading && !accountsError && accounts.length > 0 && matchingAccounts.length === 0 && method !== "other" && (
               <div className="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
-                {ar ? "⚠️ مفيش حساب مفعّل لهذه الطريقة حالياً، اختار طريقة تانية." : "⚠️ No active account for this method, please pick another."}
+                {ar
+                  ? `⚠️ مفيش حساب مفعّل لهذه الطريقة بعملة ${currency}. جرّب عملة تانية أو طريقة دفع تانية.`
+                  : `⚠️ No active account for this method in ${currency}. Try another currency or method.`}
               </div>
             )}
             {!accountsLoading && !accountsError && accounts.length === 0 && (
