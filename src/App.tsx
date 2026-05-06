@@ -63,6 +63,9 @@ import VerifyCertificate from "./pages/VerifyCertificate.tsx";
 import StudentChat from "./pages/learn/StudentChat.tsx";
 import InstructorChat from "./pages/instructor/InstructorChat.tsx";
 import AdminChatMonitor from "./pages/admin/ChatMonitor.tsx";
+import Terms from "./pages/Terms.tsx";
+import Refund from "./pages/Refund.tsx";
+import Privacy from "./pages/Privacy.tsx";
 
 const queryClient = new QueryClient();
 
