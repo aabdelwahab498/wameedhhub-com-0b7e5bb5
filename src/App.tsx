@@ -78,6 +78,7 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
+            <PaymentTestModeBanner />
             <TrackingProvider>
               <Routes>
                 <Route path="/" element={<Index />} />
