@@ -250,6 +250,47 @@ export function PaymentProofDialog({
                 onChange={(e) => setOtherMethod(e.target.value)}
               />
             )}
+
+            {/* Active accounts for selected method */}
+            {matchingAccounts.length > 0 && (
+              <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 space-y-2 mt-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-primary">
+                  <Wallet className="h-3.5 w-3.5" />
+                  {ar ? "حوّل على أحد الحسابات التالية:" : "Send the payment to one of these accounts:"}
+                </div>
+                {matchingAccounts.map((a) => (
+                  <div key={a.id} className="rounded-lg bg-background border border-border p-2.5 space-y-1.5">
+                    <div className="text-sm font-semibold">{ar ? a.display_name_ar : a.display_name_en}</div>
+                    <div className="flex items-center justify-between gap-2 bg-muted/60 rounded-md px-2 py-1.5">
+                      <code className="text-xs font-mono truncate" dir="ltr">{a.account_identifier}</code>
+                      <button type="button" onClick={() => copy(a.account_identifier)} className="text-primary hover:scale-110 transition" aria-label="Copy">
+                        <Copy className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    {a.account_holder_name && (
+                      <div className="text-[11px] text-muted-foreground">
+                        {ar ? "باسم: " : "Holder: "}<span className="font-medium text-foreground/80">{a.account_holder_name}</span>
+                      </div>
+                    )}
+                    {a.bank_name && (
+                      <div className="text-[11px] text-muted-foreground">
+                        {ar ? "البنك: " : "Bank: "}<span className="font-medium text-foreground/80">{a.bank_name}</span>
+                      </div>
+                    )}
+                    {(ar ? a.instructions_ar : a.instructions_en) && (
+                      <div className="text-[11px] text-muted-foreground border-t border-border/60 pt-1.5 mt-1.5 whitespace-pre-wrap">
+                        {ar ? a.instructions_ar : a.instructions_en}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            {accounts.length > 0 && matchingAccounts.length === 0 && method !== "other" && (
+              <div className="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                {ar ? "⚠️ مفيش حساب مفعّل لهذه الطريقة حالياً، اختار طريقة تانية." : "⚠️ No active account for this method, please pick another."}
+              </div>
+            )}
           </div>
 
           {/* Amount + currency */}
