@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
-import { X, Send, MessageCircle, Sparkles } from "lucide-react";
+import { X, Send, MessageCircle, Sparkles, Facebook } from "lucide-react";
 import { MessengerIcon } from "@/components/icons/MessengerIcon";
 import { supabase } from "@/integrations/supabase/client";
 import {
