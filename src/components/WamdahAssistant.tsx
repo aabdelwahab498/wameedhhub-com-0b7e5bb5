@@ -854,6 +854,17 @@ export const WamdahAssistant = () => {
             </div>
 
             <div className="px-3 pb-2 flex flex-wrap gap-1.5">
+              {facebookUrl && (
+                <a
+                  href={facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#1877F2] text-white hover:scale-105 transition shadow-card"
+                >
+                  <Facebook className="h-3.5 w-3.5" fill="currentColor" />
+                  {isAr ? "القي نظرة على صفحتنا وادعمنا 💙" : "Visit our page & support us 💙"}
+                </a>
+              )}
               {quick.map((q) => (
                 <button
                   key={q}
