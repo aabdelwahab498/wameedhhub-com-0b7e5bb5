@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
-import { X, Send, MessageCircle, Sparkles } from "lucide-react";
+import { X, Send, MessageCircle, Sparkles, Facebook } from "lucide-react";
 import { MessengerIcon } from "@/components/icons/MessengerIcon";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -314,6 +314,7 @@ export const WamdahAssistant = () => {
   const [businessType, setBusinessType] = useState<string>("");
   const [whatsappNumber, setWhatsappNumber] = useState<string>("");
   const [messengerUrl, setMessengerUrl] = useState<string>("");
+  const [facebookUrl, setFacebookUrl] = useState<string>("");
   const [handoffSent, setHandoffSent] = useState<Record<number, boolean>>({});
   const [handoffSending, setHandoffSending] = useState(false);
   const [handoffForm, setHandoffForm] = useState({
@@ -345,12 +346,13 @@ export const WamdahAssistant = () => {
   useEffect(() => {
     supabase
       .from("app_settings")
-      .select("whatsapp_number, messenger_url")
+      .select("whatsapp_number, messenger_url, facebook_page_url")
       .limit(1)
       .maybeSingle()
       .then(({ data }) => {
         if (data?.whatsapp_number) setWhatsappNumber(data.whatsapp_number);
         if (data?.messenger_url) setMessengerUrl(data.messenger_url);
+        if (data?.facebook_page_url) setFacebookUrl(data.facebook_page_url);
       });
   }, []);
 
@@ -852,6 +854,17 @@ export const WamdahAssistant = () => {
             </div>
 
             <div className="px-3 pb-2 flex flex-wrap gap-1.5">
+              {facebookUrl && (
+                <a
+                  href={facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#1877F2] text-white hover:scale-105 transition shadow-card"
+                >
+                  <Facebook className="h-3.5 w-3.5" fill="currentColor" />
+                  {isAr ? "القي نظرة على صفحتنا وادعمنا 💙" : "Visit our page & support us 💙"}
+                </a>
+              )}
               {quick.map((q) => (
                 <button
                   key={q}
