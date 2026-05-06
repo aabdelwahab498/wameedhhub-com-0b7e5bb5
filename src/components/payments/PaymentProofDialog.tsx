@@ -21,7 +21,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Upload, Loader2, ImagePlus } from "lucide-react";
+import { Upload, Loader2, ImagePlus, Copy, Wallet } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
 
 type ProofType = Database["public"]["Enums"]["proof_type"];
