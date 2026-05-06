@@ -64,7 +64,8 @@ export const LeadForm = () => {
     const text = encodeURIComponent(
       `Hi! I'm interested in your services.${form.name ? ` My name is ${form.name}.` : ""}`
     );
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+    const cleaned = (whatsappNumber || "").replace(/[^\d]/g, "");
+    return `https://wa.me/${cleaned}?text=${text}`;
   };
 
   return (
