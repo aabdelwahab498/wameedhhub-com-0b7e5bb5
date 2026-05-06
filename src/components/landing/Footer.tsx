@@ -26,8 +26,13 @@ export const Footer = () => {
             </a>
           </div>
         </div>
-        <div className="pt-4 sm:pt-5 text-xs text-muted-foreground text-center">
-          {t("footer.rights")}
+        <div className="pt-4 sm:pt-5 flex flex-col items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-1">
+            <a href="/terms" className="hover:text-foreground transition-colors">Terms & Conditions</a>
+            <a href="/refund" className="hover:text-foreground transition-colors">Refund Policy</a>
+            <a href="/privacy" className="hover:text-foreground transition-colors">Privacy Notice</a>
+          </div>
+          <div>{t("footer.rights")}</div>
         </div>
       </div>
     </footer>
