@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Upload, Loader2, ImagePlus } from "lucide-react";
+import { Upload, Loader2, ImagePlus, Copy, Wallet } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
 
 type ProofType = Database["public"]["Enums"]["proof_type"];
@@ -73,6 +73,29 @@ export function PaymentProofDialog({
   const [reference, setReference] = useState("");
   const [paidAt, setPaidAt] = useState("");
   const [notes, setNotes] = useState("");
+  const [accounts, setAccounts] = useState<Array<{
+    id: string; method_type: PaymentMethod;
+    display_name_ar: string; display_name_en: string;
+    account_identifier: string; account_holder_name: string | null;
+    bank_name: string | null; instructions_ar: string | null; instructions_en: string | null;
+  }>>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    supabase
+      .from("manual_payment_methods")
+      .select("id, method_type, display_name_ar, display_name_en, account_identifier, account_holder_name, bank_name, instructions_ar, instructions_en")
+      .eq("is_active", true)
+      .order("position")
+      .then(({ data }) => setAccounts(data || []));
+  }, [open]);
+
+  const matchingAccounts = accounts.filter((a) => a.method_type === method);
+
+  const copy = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast.success(ar ? "تم النسخ" : "Copied");
+  };
 
   const handleFile = (f: File | null) => {
     if (!f) {
@@ -226,6 +249,47 @@ export function PaymentProofDialog({
                 value={otherMethod}
                 onChange={(e) => setOtherMethod(e.target.value)}
               />
+            )}
+
+            {/* Active accounts for selected method */}
+            {matchingAccounts.length > 0 && (
+              <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 space-y-2 mt-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-primary">
+                  <Wallet className="h-3.5 w-3.5" />
+                  {ar ? "حوّل على أحد الحسابات التالية:" : "Send the payment to one of these accounts:"}
+                </div>
+                {matchingAccounts.map((a) => (
+                  <div key={a.id} className="rounded-lg bg-background border border-border p-2.5 space-y-1.5">
+                    <div className="text-sm font-semibold">{ar ? a.display_name_ar : a.display_name_en}</div>
+                    <div className="flex items-center justify-between gap-2 bg-muted/60 rounded-md px-2 py-1.5">
+                      <code className="text-xs font-mono truncate" dir="ltr">{a.account_identifier}</code>
+                      <button type="button" onClick={() => copy(a.account_identifier)} className="text-primary hover:scale-110 transition" aria-label="Copy">
+                        <Copy className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    {a.account_holder_name && (
+                      <div className="text-[11px] text-muted-foreground">
+                        {ar ? "باسم: " : "Holder: "}<span className="font-medium text-foreground/80">{a.account_holder_name}</span>
+                      </div>
+                    )}
+                    {a.bank_name && (
+                      <div className="text-[11px] text-muted-foreground">
+                        {ar ? "البنك: " : "Bank: "}<span className="font-medium text-foreground/80">{a.bank_name}</span>
+                      </div>
+                    )}
+                    {(ar ? a.instructions_ar : a.instructions_en) && (
+                      <div className="text-[11px] text-muted-foreground border-t border-border/60 pt-1.5 mt-1.5 whitespace-pre-wrap">
+                        {ar ? a.instructions_ar : a.instructions_en}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            {accounts.length > 0 && matchingAccounts.length === 0 && method !== "other" && (
+              <div className="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                {ar ? "⚠️ مفيش حساب مفعّل لهذه الطريقة حالياً، اختار طريقة تانية." : "⚠️ No active account for this method, please pick another."}
+              </div>
             )}
           </div>
 
