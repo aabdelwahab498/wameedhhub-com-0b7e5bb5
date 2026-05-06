@@ -427,11 +427,13 @@ export const BundlesSection = () => {
                 {price && (
                   <div className="my-4 rounded-xl bg-muted/40 border border-border/50 p-3">
                     <div className="text-[10px] font-bold uppercase tracking-wider opacity-60">
-                      {isAr ? "نطاق السعر" : "Price range"}
+                      {isAr ? "السعر" : "Price"}
                     </div>
                     <div className="text-lg sm:text-xl font-bold mt-0.5">
-                      {fmt(price.min_price_cents)}{" "}
-                      <span className="opacity-60 text-sm font-normal">—</span> {fmt(price.max_price_cents)}
+                      <span className="text-xs opacity-60 font-normal me-1">
+                        {isAr ? "يبدأ من" : "Starting from"}
+                      </span>
+                      {fmt(price.min_price_cents)}
                     </div>
                     {price.monthly_price_cents > 0 && (
                       <div className="text-xs opacity-70 mt-0.5">
