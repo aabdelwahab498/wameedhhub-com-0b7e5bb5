@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { MessageCircle, Send } from "lucide-react";
 
-const WHATSAPP_NUMBER = "201107081329";
+
 
 const schema = z.object({
   name: z.string().trim().min(1).max(200),
@@ -22,6 +22,12 @@ export const LeadForm = () => {
   const { t } = useI18n();
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [submitting, setSubmitting] = useState(false);
+  const [whatsappNumber, setWhatsappNumber] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase.from("app_settings").select("whatsapp_number").limit(1).maybeSingle()
+      .then(({ data }) => { if (data?.whatsapp_number) setWhatsappNumber(data.whatsapp_number); });
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +64,8 @@ export const LeadForm = () => {
     const text = encodeURIComponent(
       `Hi! I'm interested in your services.${form.name ? ` My name is ${form.name}.` : ""}`
     );
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+    const cleaned = (whatsappNumber || "").replace(/[^\d]/g, "");
+    return `https://wa.me/${cleaned}?text=${text}`;
   };
 
   return (
