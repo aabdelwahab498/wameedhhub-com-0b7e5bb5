@@ -79,7 +79,10 @@ const MyLearning = () => {
     setCerts((cRes.data ?? []) as Cert[]);
 
     const active = subsList.find((s) => s.status === "active" && (!s.expires_at || new Date(s.expires_at) > new Date()));
-    const enrolledIds = new Set((eRes.data ?? []).map((e: any) => e.course_id));
+    const enrollmentRows = (eRes.data ?? []) as any[];
+    const enrolledIds = new Set(enrollmentRows.filter((e) => e.status === "active" || e.status === "completed").map((e) => e.course_id));
+    const pendingCourseEnrollments = enrollmentRows.filter((e) => e.status === "pending_payment");
+    setPendingEnrollments(pendingCourseEnrollments);
     const allCourses = (lRes.data ?? []) as Course[];
 
     let accessible: Course[] = [];
@@ -90,6 +93,10 @@ const MyLearning = () => {
     } else {
       accessible = allCourses.filter((c) => enrolledIds.has(c.id));
     }
+    // Tag mode for accessible courses
+    const modeByCourse: Record<string, "live" | "recorded"> = {};
+    for (const e of enrollmentRows) if (e.enrollment_mode) modeByCourse[e.course_id] = e.enrollment_mode;
+    setEnrollmentModeByCourse(modeByCourse);
     setCourses(accessible);
 
     const byCourse: Record<string, { completed: number; total: number }> = {};
