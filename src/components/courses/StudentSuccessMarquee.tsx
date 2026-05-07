@@ -65,7 +65,10 @@ export const StudentSuccessMarquee = () => {
       </div>
 
       <div className="overflow-hidden mask-fade">
-        <div className="flex gap-6 w-max animate-marquee-left" style={{ animationDuration: "60s" }}>
+        <div
+          className="flex gap-6 w-max animate-marquee-left"
+          style={{ animationDuration: "50s", animationTimingFunction: "linear", animationIterationCount: "infinite", willChange: "transform" }}
+        >
           {doubled.map((s, i) => (
             <div key={i} className="flex flex-col items-center gap-2 shrink-0 w-28">
               <div className="relative h-24 w-24 rounded-full overflow-hidden ring-2 ring-primary/20 bg-secondary shadow-card">
