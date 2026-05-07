@@ -27,6 +27,7 @@ interface WalletRow {
   bank_name: string | null;
   swift_code: string | null;
   holder_name: string | null;
+  instapay_link: string | null;
   is_primary: boolean;
   created_at: string;
 }
@@ -61,6 +62,7 @@ export function TeamMemberWallets({ userId, isAdmin, lang = "ar" }: Props) {
     bank_name: "",
     swift_code: "",
     holder_name: "",
+    instapay_link: "",
     is_primary: false,
   });
 
@@ -84,7 +86,7 @@ export function TeamMemberWallets({ userId, isAdmin, lang = "ar" }: Props) {
   const resetForm = () => {
     setForm({
       wallet_type: "instapay", label: "", account_number: "",
-      bank_name: "", swift_code: "", holder_name: "", is_primary: false,
+      bank_name: "", swift_code: "", holder_name: "", instapay_link: "", is_primary: false,
     });
     setEditingId(null);
   };
@@ -92,7 +94,6 @@ export function TeamMemberWallets({ userId, isAdmin, lang = "ar" }: Props) {
   const openNew = () => { resetForm(); setOpen(true); };
 
   const openEdit = async (w: WalletRow) => {
-    // Pre-fill but require re-entering account number for security
     setEditingId(w.id);
     setForm({
       wallet_type: w.wallet_type,
@@ -101,6 +102,7 @@ export function TeamMemberWallets({ userId, isAdmin, lang = "ar" }: Props) {
       bank_name: w.bank_name ?? "",
       swift_code: w.swift_code ?? "",
       holder_name: w.holder_name ?? "",
+      instapay_link: w.instapay_link ?? "",
       is_primary: w.is_primary,
     });
     setOpen(true);
@@ -130,6 +132,7 @@ export function TeamMemberWallets({ userId, isAdmin, lang = "ar" }: Props) {
       _swift_code: form.swift_code || null,
       _holder_name: form.holder_name || null,
       _is_primary: form.is_primary,
+      _instapay_link: form.instapay_link?.trim() || null,
     });
     if (error) return toast.error(error.message);
     toast.success(t("تم الحفظ بنجاح", "Saved successfully"));
@@ -197,6 +200,17 @@ export function TeamMemberWallets({ userId, isAdmin, lang = "ar" }: Props) {
                       {[w.holder_name, w.bank_name, w.swift_code].filter(Boolean).join(" • ")}
                     </div>
                   )}
+                  {w.instapay_link && (
+                    <a
+                      href={w.instapay_link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] text-primary hover:underline mt-0.5 block truncate"
+                      dir="ltr"
+                    >
+                      🔗 {w.instapay_link}
+                    </a>
+                  )}
                 </div>
                 <Button size="icon" variant="ghost" onClick={() => handleReveal(w.id)} title={t("عرض/إخفاء", "Show/Hide")}>
                   {revealed[w.id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -253,6 +267,21 @@ export function TeamMemberWallets({ userId, isAdmin, lang = "ar" }: Props) {
               <Label>{t("اسم صاحب الحساب", "Account Holder Name")}</Label>
               <Input value={form.holder_name} onChange={(e) => setForm((f) => ({ ...f, holder_name: e.target.value }))} />
             </div>
+            {form.wallet_type === "instapay" && (
+              <div>
+                <Label>{t("لينك إنستاباي (اختياري)", "InstaPay Link (optional)")}</Label>
+                <Input
+                  type="url"
+                  dir="ltr"
+                  placeholder="https://ipn.eg/S/yourname/instapay/..."
+                  value={form.instapay_link}
+                  onChange={(e) => setForm((f) => ({ ...f, instapay_link: e.target.value }))}
+                />
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  {t("لتسهيل التحويل بضغطة واحدة", "Makes one-tap transfers easier")}
+                </p>
+              </div>
+            )}
             {needsBankFields && (
               <>
                 <div>

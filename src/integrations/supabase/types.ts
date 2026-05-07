@@ -3803,6 +3803,7 @@ export type Database = {
           created_at: string
           holder_name: string | null
           id: string
+          instapay_link: string | null
           is_primary: boolean
           label: string | null
           last_four: string | null
@@ -3817,6 +3818,7 @@ export type Database = {
           created_at?: string
           holder_name?: string | null
           id?: string
+          instapay_link?: string | null
           is_primary?: boolean
           label?: string | null
           last_four?: string | null
@@ -3831,6 +3833,7 @@ export type Database = {
           created_at?: string
           holder_name?: string | null
           id?: string
+          instapay_link?: string | null
           is_primary?: boolean
           label?: string | null
           last_four?: string | null
@@ -4231,20 +4234,36 @@ export type Database = {
         Returns: string
       }
       scan_workflow_issues: { Args: never; Returns: Json }
-      upsert_team_wallet: {
-        Args: {
-          _account_number: string
-          _bank_name?: string
-          _holder_name?: string
-          _is_primary?: boolean
-          _label?: string
-          _swift_code?: string
-          _user_id: string
-          _wallet_id: string
-          _wallet_type: Database["public"]["Enums"]["wallet_type"]
-        }
-        Returns: string
-      }
+      upsert_team_wallet:
+        | {
+            Args: {
+              _account_number: string
+              _bank_name?: string
+              _holder_name?: string
+              _is_primary?: boolean
+              _label?: string
+              _swift_code?: string
+              _user_id: string
+              _wallet_id: string
+              _wallet_type: Database["public"]["Enums"]["wallet_type"]
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _account_number: string
+              _bank_name?: string
+              _holder_name?: string
+              _instapay_link?: string
+              _is_primary?: boolean
+              _label?: string
+              _swift_code?: string
+              _user_id: string
+              _wallet_id: string
+              _wallet_type: Database["public"]["Enums"]["wallet_type"]
+            }
+            Returns: string
+          }
       user_can_access_course: {
         Args: { _course_id: string; _user_id: string }
         Returns: boolean
