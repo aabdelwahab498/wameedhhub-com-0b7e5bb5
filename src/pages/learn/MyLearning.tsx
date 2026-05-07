@@ -241,6 +241,31 @@ const MyLearning = () => {
           </Card>
         )}
 
+        {/* Pending course enrollments (live or recorded awaiting confirmation) */}
+        {pendingEnrollments.length > 0 && (
+          <Card className="p-5 mb-6 border-amber-500/40 bg-amber-500/5">
+            <div className="flex items-center gap-3 mb-3">
+              <Clock3 className="h-5 w-5 text-amber-600" />
+              <h2 className="font-bold">{isAr ? "كورسات بانتظار تأكيد الدفع" : "Courses awaiting payment confirmation"}</h2>
+            </div>
+            <div className="space-y-2">
+              {pendingEnrollments.map((e) => (
+                <div key={e.course_id + e.enrollment_mode} className="rounded-lg border border-border bg-background p-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-sm truncate">{isAr ? e.courses?.title_ar : e.courses?.title_en}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {e.enrollment_mode === "live"
+                        ? (isAr ? "🔴 أونلاين مباشر — هنتواصل معاك بميعاد المحاضرات" : "🔴 Live online — we'll contact you with the schedule")
+                        : (isAr ? "🎬 كورس مسجّل — هيتفعّل بعد تأكيد الدفع" : "🎬 Recorded — activates after payment confirmation")}
+                    </div>
+                  </div>
+                  <Badge variant="outline">{isAr ? "قيد المراجعة" : "Pending"}</Badge>
+                </div>
+              ))}
+            </div>
+          </Card>
+        )}
+
         {/* Certificates */}
         {certs.length > 0 && (
           <Card className="p-5 mb-6">
