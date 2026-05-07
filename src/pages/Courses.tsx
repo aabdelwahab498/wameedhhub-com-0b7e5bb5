@@ -47,6 +47,7 @@ const Courses = () => {
   const [enrollOpen, setEnrollOpen] = useState(false);
   const [enrollCourse, setEnrollCourse] = useState<Course | null>(null);
   const [enrollCurrency, setEnrollCurrency] = useState<string | undefined>(undefined);
+  const [enrollMode, setEnrollMode] = useState<"recorded" | "live">("recorded");
 
   useEffect(() => {
     document.title = isAr ? "كورساتنا | ومضة" : "Our Courses | WAMEEDH";
