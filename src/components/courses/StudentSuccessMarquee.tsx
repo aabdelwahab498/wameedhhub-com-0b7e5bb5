@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Gauge } from "lucide-react";
 
 type Role = "trainer" | "provider" | "entrepreneur" | "designer" | "marketer" | "developer";
 type Student = {
