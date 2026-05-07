@@ -256,6 +256,21 @@ export function TeamMemberWallets({ userId, isAdmin, lang = "ar" }: Props) {
               <Label>{t("اسم صاحب الحساب", "Account Holder Name")}</Label>
               <Input value={form.holder_name} onChange={(e) => setForm((f) => ({ ...f, holder_name: e.target.value }))} />
             </div>
+            {form.wallet_type === "instapay" && (
+              <div>
+                <Label>{t("لينك إنستاباي (اختياري)", "InstaPay Link (optional)")}</Label>
+                <Input
+                  type="url"
+                  dir="ltr"
+                  placeholder="https://ipn.eg/S/yourname/instapay/..."
+                  value={form.instapay_link}
+                  onChange={(e) => setForm((f) => ({ ...f, instapay_link: e.target.value }))}
+                />
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  {t("لتسهيل التحويل بضغطة واحدة", "Makes one-tap transfers easier")}
+                </p>
+              </div>
+            )}
             {needsBankFields && (
               <>
                 <div>
