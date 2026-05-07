@@ -369,6 +369,32 @@ const CoursesPageAdmin = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* FAQ dialog */}
+      <Dialog open={faqDialogOpen} onOpenChange={setFaqDialogOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{editingFaq?.id ? (isAr ? "تعديل سؤال" : "Edit FAQ") : (isAr ? "إضافة سؤال" : "Add FAQ")}</DialogTitle>
+          </DialogHeader>
+          {editingFaq && (
+            <div className="grid gap-3 max-h-[60vh] overflow-y-auto pe-1">
+              <div><Label>{isAr ? "السؤال (عربي)" : "Question (AR)"}</Label><Input value={editingFaq.question_ar} onChange={e => setEditingFaq({ ...editingFaq, question_ar: e.target.value })} /></div>
+              <div><Label>{isAr ? "السؤال (إنجليزي)" : "Question (EN)"}</Label><Input value={editingFaq.question_en} onChange={e => setEditingFaq({ ...editingFaq, question_en: e.target.value })} /></div>
+              <div><Label>{isAr ? "الإجابة (عربي)" : "Answer (AR)"}</Label><Textarea rows={3} value={editingFaq.answer_ar} onChange={e => setEditingFaq({ ...editingFaq, answer_ar: e.target.value })} /></div>
+              <div><Label>{isAr ? "الإجابة (إنجليزي)" : "Answer (EN)"}</Label><Textarea rows={3} value={editingFaq.answer_en} onChange={e => setEditingFaq({ ...editingFaq, answer_en: e.target.value })} /></div>
+              <div><Label>{isAr ? "كلمات مفتاحية (مفصولة بفاصلة)" : "Keywords (comma-separated)"}</Label><Input value={editingFaq.keywords ?? ""} onChange={e => setEditingFaq({ ...editingFaq, keywords: e.target.value })} placeholder="شهادة, certificate, دفع, payment" /></div>
+              <div className="grid grid-cols-2 gap-2">
+                <div><Label>{isAr ? "الترتيب" : "Position"}</Label><Input type="number" value={editingFaq.position} onChange={e => setEditingFaq({ ...editingFaq, position: Number(e.target.value) })} /></div>
+                <div className="flex items-end gap-2"><Switch checked={editingFaq.active} onCheckedChange={(v) => setEditingFaq({ ...editingFaq, active: v })} /><span className="text-sm">{isAr ? "ظاهر" : "Active"}</span></div>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setFaqDialogOpen(false)}>{isAr ? "إلغاء" : "Cancel"}</Button>
+            <Button onClick={saveFaq}><Save className="h-4 w-4 me-2" />{isAr ? "حفظ" : "Save"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 };
