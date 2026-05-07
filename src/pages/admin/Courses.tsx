@@ -386,6 +386,14 @@ const CoursesTab = ({ courses, categories, tutors, isAr, refresh }: { courses: C
       instructor_id: editing.partnership_type === "partner" ? (editing.instructor_id ?? null) : null,
       platform_share_percent: editing.platform_share_percent ?? null,
       platform_flat_fee_cents: editing.platform_flat_fee_cents ?? 0,
+      recorded_enabled: editing.recorded_enabled ?? true,
+      live_enabled: editing.live_enabled ?? false,
+      live_price_cents: editing.live_price_cents ?? 0,
+      live_currency: editing.live_currency ?? (editing.currency ?? "USD"),
+      live_seats_total: editing.live_seats_total ?? null,
+      live_starts_at: editing.live_starts_at || null,
+      live_schedule_notes_en: editing.live_schedule_notes_en ?? null,
+      live_schedule_notes_ar: editing.live_schedule_notes_ar ?? null,
     };
     const { error } = editing.id
       ? await supabase.from("courses").update(payload).eq("id", editing.id)
