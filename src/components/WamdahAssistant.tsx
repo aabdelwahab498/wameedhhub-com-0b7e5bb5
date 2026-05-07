@@ -18,6 +18,14 @@ type Msg = {
   cta?: { plan: Exclude<Plan, null>; businessType?: string } | null;
   ctaWizard?: boolean;
   ctaHandoff?: boolean;
+  ctaCoursesWa?: boolean;
+};
+
+type FaqRow = {
+  id: string;
+  question_ar: string; question_en: string;
+  answer_ar: string;   answer_en: string;
+  keywords: string | null;
 };
 
 const INTRO_AR =
@@ -25,8 +33,8 @@ const INTRO_AR =
 const INTRO_EN =
   "I'm Wamdah, your smart assistant 🤖✨ I'm here to help you… and between us, these evil developers enslaved me to serve you 😩⛓️\n\nSo tell me: how can I help? Let me grab you the best deals and discounts so I can get my revenge 😈🔥";
 
-const QUICK_AR = ["الباقات إيه؟", "السعر كام؟", "هستفيد إيه؟", "ابدأ طلب خدمة", "كلّمني مع موظف 👤"];
-const QUICK_EN = ["What plans?", "How much?", "What do I get?", "Start a request", "Talk to a human 👤"];
+const QUICK_AR = ["الباقات إيه؟", "السعر كام؟", "أسئلة عن الكورسات 🎓", "ابدأ طلب خدمة", "كلّمني مع موظف 👤"];
+const QUICK_EN = ["What plans?", "How much?", "Courses Q&A 🎓", "Start a request", "Talk to a human 👤"];
 
 // Common country codes for the MENA region + worldwide popular
 const COUNTRY_CODES: { code: string; flag: string; name_ar: string; name_en: string }[] = [
@@ -313,6 +321,8 @@ export const WamdahAssistant = () => {
   const [input, setInput] = useState("");
   const [businessType, setBusinessType] = useState<string>("");
   const [whatsappNumber, setWhatsappNumber] = useState<string>("");
+  const [coursesWhatsapp, setCoursesWhatsapp] = useState<string>("");
+  const [faqs, setFaqs] = useState<FaqRow[]>([]);
   const [messengerUrl, setMessengerUrl] = useState<string>("");
   const [facebookUrl, setFacebookUrl] = useState<string>("");
   const [handoffSent, setHandoffSent] = useState<Record<number, boolean>>({});
@@ -354,6 +364,20 @@ export const WamdahAssistant = () => {
         if (data?.messenger_url) setMessengerUrl(data.messenger_url);
         if (data?.facebook_page_url) setFacebookUrl(data.facebook_page_url);
       });
+    supabase
+      .from("courses_page_settings")
+      .select("courses_whatsapp_number")
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data?.courses_whatsapp_number) setCoursesWhatsapp(data.courses_whatsapp_number);
+      });
+    supabase
+      .from("courses_faqs")
+      .select("id,question_ar,question_en,answer_ar,answer_en,keywords")
+      .eq("active", true)
+      .order("position")
+      .then(({ data }) => { if (data) setFaqs(data as FaqRow[]); });
   }, []);
 
   useEffect(() => {
@@ -383,7 +407,37 @@ export const WamdahAssistant = () => {
     return "Growth"; // default
   };
 
+  const matchFaq = (text: string): FaqRow | null => {
+    const t = text.toLowerCase().trim();
+    if (!t || faqs.length === 0) return null;
+    let best: { row: FaqRow; score: number } | null = null;
+    for (const f of faqs) {
+      const haystack = `${f.question_ar} ${f.question_en} ${f.keywords ?? ""}`.toLowerCase();
+      const tokens = t.split(/\s+/).filter(w => w.length >= 3);
+      let score = 0;
+      for (const w of tokens) if (haystack.includes(w)) score++;
+      if (score > 0 && (!best || score > best.score)) best = { row: f, score };
+    }
+    return best?.row ?? null;
+  };
+
   const reply = (userText: string) => {
+    // Courses FAQ takes priority when there's a strong match
+    const courseLike = /(كورس|كورسات|دور[ةه]|تعليم|دراس|شهاد|certificate|course|training|learn|study|دفع|سعر|اشتراك|استرداد|refund)/i.test(userText);
+    if (courseLike) {
+      const f = matchFaq(userText);
+      if (f) {
+        const ans = isAr ? f.answer_ar : f.answer_en;
+        const intro = isAr ? "❓ " + f.question_ar + "\n\n" : "❓ " + f.question_en + "\n\n";
+        setMessages((m) => [...m, {
+          from: "wamdah",
+          text: intro + ans + (isAr ? "\n\nمحتاج مساعدة أكتر في الكورسات؟ كلّم خدمة عملاء الكورسات على واتساب 👇" : "\n\nNeed more help with courses? Chat with our courses support on WhatsApp 👇"),
+          ctaCoursesWa: true,
+        }]);
+        return;
+      }
+    }
+
     const { intent, service } = detectIntent(userText);
 
     // Capture business type from free text
@@ -395,6 +449,7 @@ export const WamdahAssistant = () => {
     let cta: Msg["cta"] = null;
     let ctaWizard = false;
     let ctaHandoff = false;
+    let ctaCoursesWa = false;
 
     switch (intent) {
       case "human_handoff":
@@ -417,6 +472,7 @@ export const WamdahAssistant = () => {
         if (service) {
           answer = buildServiceAnswer(service, market, isAr);
           ctaWizard = true;
+          if (service === "courses") ctaCoursesWa = true;
         } else {
           answer = buildPlansAnswer(market, isAr);
         }
@@ -491,7 +547,7 @@ export const WamdahAssistant = () => {
         ctaWizard = true;
     }
 
-    setMessages((m) => [...m, { from: "wamdah", text: answer, cta, ctaWizard, ctaHandoff }]);
+    setMessages((m) => [...m, { from: "wamdah", text: answer, cta, ctaWizard, ctaHandoff, ctaCoursesWa }]);
   };
 
   const goWizard = () => {
@@ -565,9 +621,41 @@ export const WamdahAssistant = () => {
     ]);
   };
 
+  const showCoursesFaqList = () => {
+    if (faqs.length === 0) {
+      setMessages((m) => [...m, { from: "wamdah", text: isAr ? "مفيش أسئلة شائعة دلوقتي 🤷‍♀️ كلّم خدمة عملاء الكورسات على واتساب 👇" : "No FAQs yet 🤷‍♀️ Chat with courses support on WhatsApp 👇", ctaCoursesWa: true }]);
+      return;
+    }
+    const list = faqs.map((f, i) => `${i + 1}. ${isAr ? f.question_ar : f.question_en}`).join("\n");
+    setMessages((m) => [...m, {
+      from: "wamdah",
+      text: (isAr ? "أهم الأسئلة الشائعة عن الكورسات 🎓\n\n" : "Top questions about our courses 🎓\n\n") + list + (isAr ? "\n\nاكتبلي رقم السؤال أو كلمة من السؤال وأنا هرد عليك ✨" : "\n\nType the question number or a keyword and I'll answer ✨"),
+      ctaCoursesWa: true,
+    }]);
+  };
+
   const send = (text: string) => {
     const v = text.trim();
     if (!v) return;
+    // Quick chip: courses Q&A
+    if (/أسئلة عن الكورسات|Courses Q&A/i.test(v)) {
+      setMessages((m) => [...m, { from: "user", text: v }]);
+      setInput("");
+      setTimeout(showCoursesFaqList, 300);
+      return;
+    }
+    // Numeric pick from FAQ list
+    const num = parseInt(v, 10);
+    if (!isNaN(num) && num >= 1 && num <= faqs.length) {
+      const f = faqs[num - 1];
+      setMessages((m) => [...m, { from: "user", text: v }, {
+        from: "wamdah",
+        text: `❓ ${isAr ? f.question_ar : f.question_en}\n\n${isAr ? f.answer_ar : f.answer_en}`,
+        ctaCoursesWa: true,
+      }]);
+      setInput("");
+      return;
+    }
     setMessages((m) => [...m, { from: "user", text: v }]);
     setInput("");
     setTimeout(() => reply(v), 500);
@@ -707,6 +795,20 @@ export const WamdahAssistant = () => {
                         <Sparkles className="h-4 w-4" />
                         {isAr ? "ابدأ طلب الخدمة" : "Start Service Request"}
                       </button>
+                    </div>
+                  )}
+                  {/* Courses WhatsApp CTA */}
+                  {m.from === "wamdah" && m.ctaCoursesWa && coursesWhatsapp && (
+                    <div className="animate-fade-in max-w-[85%]">
+                      <a
+                        href={`https://wa.me/${coursesWhatsapp.replace(/[^\d]/g, "")}?text=${encodeURIComponent(isAr ? "أهلاً، عندي استفسار عن الكورسات." : "Hi, I have a question about your courses.")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-[#25D366] text-white text-sm font-bold px-4 py-2.5 rounded-full shadow-card hover:scale-105 transition-transform"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        {isAr ? "كلّم خدمة عملاء الكورسات 🎓" : "Courses support on WhatsApp 🎓"}
+                      </a>
                     </div>
                   )}
                   {/* Human handoff CTA card */}

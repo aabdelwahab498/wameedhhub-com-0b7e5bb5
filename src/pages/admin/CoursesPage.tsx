@@ -25,6 +25,16 @@ type Settings = {
   community_facebook_url: string | null;
   community_whatsapp_url: string | null;
   community_telegram_url: string | null;
+  courses_whatsapp_number: string | null;
+};
+
+type Faq = {
+  id: string;
+  question_ar: string; question_en: string;
+  answer_ar: string;   answer_en: string;
+  keywords: string | null;
+  position: number;
+  active: boolean;
 };
 
 type Student = {
@@ -42,6 +52,9 @@ const CoursesPageAdmin = () => {
   const [tab, setTab] = useState("hero");
   const [settings, setSettings] = useState<Settings | null>(null);
   const [students, setStudents] = useState<Student[]>([]);
+  const [faqs, setFaqs] = useState<Faq[]>([]);
+  const [editingFaq, setEditingFaq] = useState<Faq | null>(null);
+  const [faqDialogOpen, setFaqDialogOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<Student | null>(null);
@@ -49,12 +62,14 @@ const CoursesPageAdmin = () => {
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    const [s, st] = await Promise.all([
+    const [s, st, fq] = await Promise.all([
       supabase.from("courses_page_settings").select("*").limit(1).maybeSingle(),
       supabase.from("success_students").select("*").order("position"),
+      supabase.from("courses_faqs").select("*").order("position"),
     ]);
     if (s.data) setSettings(s.data as Settings);
     if (st.data) setStudents(st.data as Student[]);
+    if (fq.data) setFaqs(fq.data as Faq[]);
     setLoading(false);
   }, []);
 
@@ -76,6 +91,7 @@ const CoursesPageAdmin = () => {
         community_facebook_url: settings.community_facebook_url,
         community_whatsapp_url: settings.community_whatsapp_url,
         community_telegram_url: settings.community_telegram_url,
+        courses_whatsapp_number: settings.courses_whatsapp_number,
       })
       .eq("id", settings.id);
     setSaving(false);
@@ -149,6 +165,37 @@ const CoursesPageAdmin = () => {
     refresh();
   };
 
+  const openNewFaq = () => {
+    setEditingFaq({ id: "", question_ar: "", question_en: "", answer_ar: "", answer_en: "", keywords: "", position: faqs.length + 1, active: true });
+    setFaqDialogOpen(true);
+  };
+  const openEditFaq = (f: Faq) => { setEditingFaq({ ...f }); setFaqDialogOpen(true); };
+  const saveFaq = async () => {
+    if (!editingFaq) return;
+    if (!editingFaq.question_ar || !editingFaq.question_en || !editingFaq.answer_ar || !editingFaq.answer_en) {
+      toast.error(isAr ? "املأ السؤال والإجابة بالعربي والإنجليزي" : "Fill question and answer in both languages"); return;
+    }
+    const payload = {
+      question_ar: editingFaq.question_ar, question_en: editingFaq.question_en,
+      answer_ar: editingFaq.answer_ar, answer_en: editingFaq.answer_en,
+      keywords: editingFaq.keywords, position: editingFaq.position, active: editingFaq.active,
+    };
+    const { error } = editingFaq.id
+      ? await supabase.from("courses_faqs").update(payload).eq("id", editingFaq.id)
+      : await supabase.from("courses_faqs").insert(payload);
+    if (error) return toast.error(error.message);
+    setFaqDialogOpen(false);
+    toast.success(isAr ? "تم الحفظ" : "Saved");
+    refresh();
+  };
+  const deleteFaq = async (id: string) => {
+    if (!confirm(isAr ? "حذف هذا السؤال؟" : "Delete this FAQ?")) return;
+    const { error } = await supabase.from("courses_faqs").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success(isAr ? "تم الحذف" : "Deleted");
+    refresh();
+  };
+
   return (
     <AdminLayout
       title={isAr ? "إعدادات صفحة الكورسات" : "Courses page settings"}
@@ -163,6 +210,7 @@ const CoursesPageAdmin = () => {
             <TabsTrigger value="marquee">{isAr ? "قسم النجاحات" : "Success section"}</TabsTrigger>
             <TabsTrigger value="community">{isAr ? "روابط المجتمع" : "Community"}</TabsTrigger>
             <TabsTrigger value="students">{isAr ? "صور الطلبة" : "Students"}</TabsTrigger>
+            <TabsTrigger value="faqs">{isAr ? "أسئلة الكورسات" : "Courses FAQs"}</TabsTrigger>
           </TabsList>
 
           {/* HERO */}
@@ -216,6 +264,11 @@ const CoursesPageAdmin = () => {
                   <Label className="flex items-center gap-2"><Send className="h-4 w-4 text-[#229ED9]" /> {isAr ? "قناة تيليجرام" : "Telegram channel"}</Label>
                   <Input placeholder="https://t.me/..." value={settings.community_telegram_url ?? ""} onChange={e => setS({ community_telegram_url: e.target.value })} />
                 </div>
+                <div className="pt-2 border-t">
+                  <Label className="flex items-center gap-2"><MessageCircle className="h-4 w-4 text-[#25D366]" /> {isAr ? "رقم واتساب خدمة عملاء الكورسات" : "Courses customer-service WhatsApp number"}</Label>
+                  <Input placeholder="+201xxxxxxxxx" dir="ltr" value={settings.courses_whatsapp_number ?? ""} onChange={e => setS({ courses_whatsapp_number: e.target.value })} />
+                  <div className="text-xs text-muted-foreground mt-1">{isAr ? "هيظهر في وميض المساعد عند سؤال أي عميل عن الكورسات." : "Used by Wamdah assistant for course-related questions."}</div>
+                </div>
                 <div><Button onClick={saveSettings} disabled={saving}><Save className="h-4 w-4 me-2" />{isAr ? "حفظ" : "Save"}</Button></div>
               </CardContent>
             </Card>
@@ -245,6 +298,29 @@ const CoursesPageAdmin = () => {
                       <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => openEdit(s)}><Pencil className="h-3.5 w-3.5" /></Button>
                       <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => deleteStudent(s.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
                     </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          {/* FAQS */}
+          <TabsContent value="faqs" className="mt-6">
+            <div className="flex justify-between items-center mb-4">
+              <div className="text-sm text-muted-foreground">{faqs.length} {isAr ? "سؤال" : "FAQs"}</div>
+              <Button onClick={openNewFaq}><Plus className="h-4 w-4 me-2" />{isAr ? "إضافة سؤال" : "Add FAQ"}</Button>
+            </div>
+            <div className="grid gap-3">
+              {faqs.sort((a, b) => a.position - b.position).map((f) => (
+                <Card key={f.id} className={!f.active ? "opacity-50" : ""}>
+                  <CardContent className="p-4 flex items-start gap-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="font-bold text-sm">{isAr ? f.question_ar : f.question_en}</div>
+                      <div className="text-xs text-muted-foreground mt-1 line-clamp-2">{isAr ? f.answer_ar : f.answer_en}</div>
+                      <div className="text-[10px] text-muted-foreground mt-1">#{f.position}{!f.active && (isAr ? " • مخفي" : " • hidden")}{f.keywords ? ` • ${f.keywords}` : ""}</div>
+                    </div>
+                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => openEditFaq(f)}><Pencil className="h-3.5 w-3.5" /></Button>
+                    <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => deleteFaq(f.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
                   </CardContent>
                 </Card>
               ))}
@@ -290,6 +366,32 @@ const CoursesPageAdmin = () => {
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>{isAr ? "إلغاء" : "Cancel"}</Button>
             <Button onClick={saveStudent}><Save className="h-4 w-4 me-2" />{isAr ? "حفظ" : "Save"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* FAQ dialog */}
+      <Dialog open={faqDialogOpen} onOpenChange={setFaqDialogOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{editingFaq?.id ? (isAr ? "تعديل سؤال" : "Edit FAQ") : (isAr ? "إضافة سؤال" : "Add FAQ")}</DialogTitle>
+          </DialogHeader>
+          {editingFaq && (
+            <div className="grid gap-3 max-h-[60vh] overflow-y-auto pe-1">
+              <div><Label>{isAr ? "السؤال (عربي)" : "Question (AR)"}</Label><Input value={editingFaq.question_ar} onChange={e => setEditingFaq({ ...editingFaq, question_ar: e.target.value })} /></div>
+              <div><Label>{isAr ? "السؤال (إنجليزي)" : "Question (EN)"}</Label><Input value={editingFaq.question_en} onChange={e => setEditingFaq({ ...editingFaq, question_en: e.target.value })} /></div>
+              <div><Label>{isAr ? "الإجابة (عربي)" : "Answer (AR)"}</Label><Textarea rows={3} value={editingFaq.answer_ar} onChange={e => setEditingFaq({ ...editingFaq, answer_ar: e.target.value })} /></div>
+              <div><Label>{isAr ? "الإجابة (إنجليزي)" : "Answer (EN)"}</Label><Textarea rows={3} value={editingFaq.answer_en} onChange={e => setEditingFaq({ ...editingFaq, answer_en: e.target.value })} /></div>
+              <div><Label>{isAr ? "كلمات مفتاحية (مفصولة بفاصلة)" : "Keywords (comma-separated)"}</Label><Input value={editingFaq.keywords ?? ""} onChange={e => setEditingFaq({ ...editingFaq, keywords: e.target.value })} placeholder="شهادة, certificate, دفع, payment" /></div>
+              <div className="grid grid-cols-2 gap-2">
+                <div><Label>{isAr ? "الترتيب" : "Position"}</Label><Input type="number" value={editingFaq.position} onChange={e => setEditingFaq({ ...editingFaq, position: Number(e.target.value) })} /></div>
+                <div className="flex items-end gap-2"><Switch checked={editingFaq.active} onCheckedChange={(v) => setEditingFaq({ ...editingFaq, active: v })} /><span className="text-sm">{isAr ? "ظاهر" : "Active"}</span></div>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setFaqDialogOpen(false)}>{isAr ? "إلغاء" : "Cancel"}</Button>
+            <Button onClick={saveFaq}><Save className="h-4 w-4 me-2" />{isAr ? "حفظ" : "Save"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
