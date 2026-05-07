@@ -1,13 +1,9 @@
 import { useI18n } from "@/lib/i18n";
-import { Sparkles } from "lucide-react";
-import Marquee from "react-fast-marquee";
+import { Sparkles, GraduationCap } from "lucide-react";
+import { motion } from "framer-motion";
 
 type Role = "trainer" | "provider" | "entrepreneur" | "designer" | "marketer" | "developer";
-type Student = {
-  name_ar: string; name_en: string;
-  photo: string;
-  role: Role;
-};
+type Student = { name_ar: string; name_en: string; photo: string; role: Role };
 
 const ROLES: Record<Role, { ar: string; en: string }> = {
   trainer: { ar: "مدرب معتمد", en: "Certified Trainer" },
@@ -62,55 +58,87 @@ const FALLBACKS = [
   "https://i.pravatar.cc/300?img=68",
 ];
 
+const StudentCard = ({ s, i, isAr }: { s: Student; i: number; isAr: boolean }) => (
+  <div className="group flex flex-col items-center gap-2.5 shrink-0 w-28 sm:w-32 mx-2 sm:mx-3">
+    <div className="relative">
+      <div className="absolute inset-0 -m-1 rounded-full bg-gradient-to-tr from-primary/40 via-secondary to-primary/20 opacity-0 group-hover:opacity-100 blur-md transition-opacity duration-500" />
+      <div className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-full overflow-hidden ring-2 ring-border group-hover:ring-primary/40 bg-secondary shadow-card group-hover:shadow-elevate transition-all duration-300">
+        <img
+          src={s.photo}
+          alt={isAr ? s.name_ar : s.name_en}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+          loading="lazy"
+          decoding="async"
+          onError={(e) => {
+            const img = e.currentTarget;
+            const fb = FALLBACKS[i % FALLBACKS.length];
+            if (img.src !== fb) img.src = fb;
+          }}
+        />
+      </div>
+    </div>
+    <span className="text-[11px] sm:text-xs font-bold text-foreground text-center leading-tight">
+      {isAr ? s.name_ar : s.name_en}
+    </span>
+    <span className="text-[9px] sm:text-[10px] font-semibold text-primary/80 text-center leading-tight">
+      {isAr ? ROLES[s.role].ar : ROLES[s.role].en}
+    </span>
+  </div>
+);
+
 export const StudentSuccessMarquee = () => {
   const { lang } = useI18n();
   const isAr = lang === "ar";
 
+  // Duplicate so a -50% translate produces a perfectly seamless loop
+  const loop = [...STUDENTS, ...STUDENTS];
+  // Constant speed in pixels-per-second feel — duration scales with list length
+  const DURATION = 80;
+
   return (
     <section className="my-14 sm:my-20">
-      <div className="text-center mb-6 px-4">
+      <div className="text-center mb-8 px-4">
         <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs sm:text-sm font-semibold text-primary mb-3">
           <Sparkles className="h-4 w-4" />
           {isAr ? "نماذج من نجاحاتنا" : "Success stories"}
         </div>
-        <h3 className="text-xl sm:text-2xl font-bold leading-tight max-w-2xl mx-auto">
+        <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold leading-tight max-w-2xl mx-auto">
           {isAr
             ? "طلبة شاركونا النجاح وأصبحوا مدربين ومزودي خدمة ورواد أعمال"
             : "Students who became trainers, service providers & successful entrepreneurs"}
         </h3>
+        <p className="mt-2 text-xs sm:text-sm text-muted-foreground inline-flex items-center gap-1.5">
+          <GraduationCap className="h-3.5 w-3.5" />
+          {isAr ? "أكثر من +500 طالب وطالبة" : "+500 students & graduates"}
+        </p>
       </div>
 
-      <Marquee
-        autoFill
-        speed={40}
-        pauseOnHover
-        gradient={false}
-        direction="left"
+      <div
+        className="group relative w-full overflow-hidden"
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%)",
+        }}
       >
-        {STUDENTS.map((s, i) => (
-          <div key={i} className="flex flex-col items-center gap-2 shrink-0 w-24 sm:w-28 mx-3 sm:mx-4">
-            <div className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-full overflow-hidden ring-2 ring-primary/20 bg-secondary shadow-card">
-              <img
-                src={s.photo}
-                alt={isAr ? s.name_ar : s.name_en}
-                className="h-full w-full object-cover"
-                loading="lazy"
-                onError={(e) => {
-                  const img = e.currentTarget;
-                  const fb = FALLBACKS[i % FALLBACKS.length];
-                  if (img.src !== fb) img.src = fb;
-                }}
-              />
-            </div>
-            <span className="text-[11px] sm:text-xs font-bold text-foreground text-center leading-tight">
-              {isAr ? s.name_ar : s.name_en}
-            </span>
-            <span className="text-[9px] sm:text-[10px] font-semibold text-primary/80 text-center leading-tight">
-              {isAr ? ROLES[s.role].ar : ROLES[s.role].en}
-            </span>
-          </div>
-        ))}
-      </Marquee>
+        <motion.div
+          className="flex w-max py-4"
+          animate={{ x: ["0%", "-50%"] }}
+          transition={{
+            duration: DURATION,
+            ease: "linear",
+            repeat: Infinity,
+          }}
+          style={{ willChange: "transform" }}
+          // Slow down on hover via inline CSS variable trick
+          whileHover={{ transition: { duration: DURATION * 3, ease: "linear", repeat: Infinity } }}
+        >
+          {loop.map((s, i) => (
+            <StudentCard key={i} s={s} i={i} isAr={isAr} />
+          ))}
+        </motion.div>
+      </div>
     </section>
   );
 };
