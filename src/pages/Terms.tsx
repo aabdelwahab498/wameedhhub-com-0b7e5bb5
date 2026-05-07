@@ -7,7 +7,7 @@ const Terms = () => {
       <section className="prose prose-sm max-w-none space-y-4 text-foreground">
         <h2 className="text-xl font-semibold">1. About Us</h2>
         <p>
-          These Terms govern your use of services provided by <strong>Wammedh Agency</strong> ("we", "us",
+          These Terms govern your use of services provided by <strong>Wameedh-Hub</strong> ("we", "us",
           "our"). By using our website or purchasing any of our services, you agree to be bound by these Terms.
         </p>
 
@@ -19,7 +19,7 @@ const Terms = () => {
 
         <h2 className="text-xl font-semibold">3. Our Services</h2>
         <p>
-          Wammedh Agency provides digital services including online courses, learning subscriptions,
+          Wameedh-Hub provides digital services including online courses, learning subscriptions,
           consulting, and marketing-related digital products. Specific deliverables are described on each
           product page.
         </p>
@@ -35,7 +35,7 @@ const Terms = () => {
 
         <h2 className="text-xl font-semibold">5. Intellectual Property</h2>
         <p>
-          All content, software, course materials, branding, and documentation provided by Wammedh Agency
+          All content, software, course materials, branding, and documentation provided by Wameedh-Hub
           remain our exclusive property. You receive a limited, non-exclusive, non-transferable license to use
           the service strictly within the plan you purchased. You may not reverse-engineer, resell, or
           redistribute our materials.
@@ -92,7 +92,7 @@ const Terms = () => {
 
         <h2 className="text-xl font-semibold">12. Governing Law</h2>
         <p>
-          These Terms are governed by the laws of the jurisdiction where Wammedh Agency is established. Any
+          These Terms are governed by the laws of the jurisdiction where Wameedh-Hub is established. Any
           disputes shall be resolved in the competent courts of that jurisdiction.
         </p>
 

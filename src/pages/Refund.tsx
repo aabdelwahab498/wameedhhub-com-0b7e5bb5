@@ -7,7 +7,7 @@ const Refund = () => {
       <section className="prose prose-sm max-w-none space-y-4 text-foreground">
         <h2 className="text-xl font-semibold">30-Day Money-Back Guarantee</h2>
         <p>
-          At <strong>Wammedh Agency</strong>, we want you to be completely satisfied with your purchase. We
+          At <strong>Wameedh-Hub</strong>, we want you to be completely satisfied with your purchase. We
           offer a <strong>30-day money-back guarantee</strong> on all our digital products and subscriptions.
         </p>
 

@@ -332,7 +332,7 @@ const PaymentMethods = () => {
               <Input
                 value={form.account_holder_name ?? ""}
                 onChange={(e) => setForm({ ...form, account_holder_name: e.target.value })}
-                placeholder={isAr ? "وميض وكالة" : "Wammedh Agency"}
+                placeholder={isAr ? "وميض وكالة" : "Wameedh-Hub"}
               />
             </div>
 

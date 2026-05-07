@@ -7,7 +7,7 @@ const Privacy = () => {
       <section className="prose prose-sm max-w-none space-y-4 text-foreground">
         <h2 className="text-xl font-semibold">1. Who We Are</h2>
         <p>
-          <strong>Wammedh Agency</strong> ("we", "us", "our") is the data controller responsible for the
+          <strong>Wameedh-Hub</strong> ("we", "us", "our") is the data controller responsible for the
           personal data processed through our website and services.
         </p>
 
@@ -113,7 +113,7 @@ const Privacy = () => {
         <h2 className="text-xl font-semibold">11. Contact Us</h2>
         <p>
           If you have questions about this Privacy Notice or want to exercise your rights, please contact
-          Wammedh Agency through the contact details listed on our website.
+          Wameedh-Hub through the contact details listed on our website.
         </p>
       </section>
     </main>
