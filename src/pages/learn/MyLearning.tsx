@@ -44,6 +44,8 @@ const MyLearning = () => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [certs, setCerts] = useState<Cert[]>([]);
   const [progressByCourse, setProgressByCourse] = useState<Record<string, { completed: number; total: number }>>({});
+  const [pendingEnrollments, setPendingEnrollments] = useState<any[]>([]);
+  const [enrollmentModeByCourse, setEnrollmentModeByCourse] = useState<Record<string, "live" | "recorded">>({});
 
   useEffect(() => {
     document.title = isAr ? "تعلّمي | ومضة" : "My Learning | WAMEEDH";
