@@ -407,7 +407,9 @@ export default function AdminUsers() {
                       <Button size="sm" variant="ghost" onClick={() => openEdit(m)} title={t("تعديل", "Edit")}>
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button size="sm" variant="outline" onClick={() => { setWalletUserId(m.user_id); setWalletsOpen(true); }}>
+                      <Button size="sm" variant="ghost" onClick={() => openAudit(m.user_id)} title={t("سجل العمليات", "History")}>
+                        <History className="h-4 w-4" />
+                      </Button>
                         <Wallet className="h-4 w-4" /> {t("المحافظ", "Wallets")}
                       </Button>
                       <Button
