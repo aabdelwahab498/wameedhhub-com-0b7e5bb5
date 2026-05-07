@@ -594,6 +594,47 @@ export default function AdminUsers() {
           {walletUserId && <TeamMemberWallets userId={walletUserId} isAdmin={true} lang={lang} />}
         </DialogContent>
       </Dialog>
+
+      {/* Audit Log Dialog */}
+      <Dialog open={auditOpen} onOpenChange={setAuditOpen}>
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <History className="h-4 w-4" /> {t("سجل عمليات الفريق", "Team Audit Log")}
+            </DialogTitle>
+            <DialogDescription>
+              {t("كل إضافة، تعديل، حذف، أو تغيير صلاحيات يتم تسجيله هنا.", "Every add, edit, delete, or role change is recorded here.")}
+            </DialogDescription>
+          </DialogHeader>
+          {auditLoading ? (
+            <p className="text-sm text-muted-foreground text-center py-8">{t("جاري التحميل...", "Loading...")}</p>
+          ) : auditRows.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-8">{t("لا توجد عمليات بعد", "No actions yet")}</p>
+          ) : (
+            <div className="space-y-2">
+              {auditRows.map((a) => (
+                <div key={a.id} className="rounded-lg border border-border p-3 bg-background/50">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="font-mono text-[10px]">{a.action}</Badge>
+                      <span className="text-sm font-medium">{a.target_email ?? "—"}</span>
+                    </div>
+                    <span className="text-[11px] text-muted-foreground">{new Date(a.created_at).toLocaleString()}</span>
+                  </div>
+                  <div className="text-[11px] text-muted-foreground mt-1">
+                    {t("بواسطة", "by")}: {a.performed_by_email ?? "system"}
+                  </div>
+                  {a.details && Object.keys(a.details).length > 0 && (
+                    <pre className="text-[10px] bg-muted/40 rounded p-2 mt-2 overflow-x-auto max-h-40" dir="ltr">
+                      {JSON.stringify(a.details, null, 2)}
+                    </pre>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 }
