@@ -41,6 +41,23 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Admins only" }), { status: 403, headers: corsHeaders });
     }
 
+    const performerEmail = userRes.user.email ?? null;
+    const logAudit = async (
+      action: string,
+      target_user_id: string | null,
+      target_email: string | null,
+      details: Record<string, unknown> = {}
+    ) => {
+      try {
+        await admin.from("team_member_audit_log").insert({
+          target_user_id, target_email, action,
+          performed_by: userRes.user!.id,
+          performed_by_email: performerEmail,
+          details,
+        });
+      } catch (_) { /* never block on audit */ }
+    };
+
     const body = await req.json().catch(() => ({}));
     const action: string = body.action ?? "invite";
 
