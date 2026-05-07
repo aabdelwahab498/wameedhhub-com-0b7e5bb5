@@ -5,7 +5,14 @@ Disallow: /admin/
 Disallow: /team
 Disallow: /team/
 Disallow: /client
+Disallow: /client/
+Disallow: /instructor
+Disallow: /instructor/
+Disallow: /learn
+Disallow: /learn/
 Disallow: /checkout
 Disallow: /auth
+Disallow: /thank-you
+Disallow: /cancelled
 
 Sitemap: https://funnelforge.app/sitemap.xml
