@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import coursesHeroBg from "@/assets/courses-hero-bg.png";
 
 import { CourseEnrollDialog } from "@/components/courses/CourseEnrollDialog";
+import { StudentSuccessMarquee } from "@/components/courses/StudentSuccessMarquee";
 
 type Category = { id: string; code: string; name_en: string; name_ar: string; position: number };
 type Tutor = { id: string; full_name: string; avatar_url: string | null; title_en: string | null; title_ar: string | null };
@@ -316,6 +317,8 @@ const Courses = () => {
                 </div>
               </div>
             )}
+
+            <StudentSuccessMarquee />
 
             <div className="text-center mt-14">
               <a href="/#contact"><Button variant="hero" size="lg">{isAr ? "تواصل معنا للتسجيل" : "Contact us to enroll"}</Button></a>
