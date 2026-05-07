@@ -210,6 +210,7 @@ const CoursesPageAdmin = () => {
             <TabsTrigger value="marquee">{isAr ? "قسم النجاحات" : "Success section"}</TabsTrigger>
             <TabsTrigger value="community">{isAr ? "روابط المجتمع" : "Community"}</TabsTrigger>
             <TabsTrigger value="students">{isAr ? "صور الطلبة" : "Students"}</TabsTrigger>
+            <TabsTrigger value="faqs">{isAr ? "أسئلة الكورسات" : "Courses FAQs"}</TabsTrigger>
           </TabsList>
 
           {/* HERO */}
