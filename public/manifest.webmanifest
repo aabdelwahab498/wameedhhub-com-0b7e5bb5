@@ -1,7 +1,7 @@
 {
-  "name": "FunnelForge — Sales Funnel & Marketing Automation",
-  "short_name": "FunnelForge",
-  "description": "Build high-converting sales funnels, capture leads, and automate marketing.",
+  "name": "وميض — Wameedh Creative Studio",
+  "short_name": "وميض",
+  "description": "وميض — استوديو إبداعي متكامل: هويات بصرية، مواقع، حملات تسويقية، ومنصة تعلّم احترافية.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,26 +9,11 @@
   "background_color": "#0F172A",
   "theme_color": "#0F172A",
   "lang": "ar",
-  "dir": "auto",
-  "categories": ["business", "productivity", "marketing"],
+  "dir": "rtl",
+  "categories": ["business", "education", "productivity"],
   "icons": [
-    {
-      "src": "/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
