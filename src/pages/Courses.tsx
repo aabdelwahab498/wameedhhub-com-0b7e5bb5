@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import coursesHeroBg from "@/assets/courses-hero-bg.png";
-import wameedhFlame from "@/assets/wameedh-flame.png";
+
 import { CourseEnrollDialog } from "@/components/courses/CourseEnrollDialog";
 
 type Category = { id: string; code: string; name_en: string; name_ar: string; position: number };
