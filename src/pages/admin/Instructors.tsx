@@ -21,6 +21,11 @@ type Instructor = {
   default_platform_share_percent: number;
   default_platform_flat_fee_cents: number;
   active: boolean; notes_admin: string | null;
+  payout_method: string | null;
+  payout_account_number: string | null;
+  payout_account_holder: string | null;
+  payout_bank_name: string | null;
+  payout_notes: string | null;
 };
 
 type WalletRow = {
@@ -33,6 +38,8 @@ const empty: Partial<Instructor> = {
   bio_en: "", bio_ar: "",
   default_platform_share_percent: 50, default_platform_flat_fee_cents: 0,
   active: true, notes_admin: "",
+  payout_method: "vodafone_cash", payout_account_number: "", payout_account_holder: "",
+  payout_bank_name: "", payout_notes: "",
 };
 
 export default function AdminInstructors() {
