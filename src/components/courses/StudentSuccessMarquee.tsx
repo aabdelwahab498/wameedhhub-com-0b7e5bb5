@@ -4,7 +4,7 @@ import { Sparkles } from "lucide-react";
 type Role = "trainer" | "provider" | "entrepreneur" | "designer" | "marketer" | "developer";
 type Student = {
   name_ar: string; name_en: string;
-  gender: "m" | "f"; photoId: number;
+  photo: string;
   role: Role;
 };
 
@@ -17,27 +17,33 @@ const ROLES: Record<Role, { ar: string; en: string }> = {
   developer: { ar: "مطور ويب", en: "Web Developer" },
 };
 
+// Curated Unsplash portraits of Middle Eastern / Arab people
+// Mix of men, hijabi women, and non-hijabi women with Arab features
 const STUDENTS: Student[] = [
-  { name_ar: "أحمد سامي", name_en: "Ahmed Samy", gender: "m", photoId: 32, role: "trainer" },
-  { name_ar: "منة الله حسن", name_en: "Menna Hassan", gender: "f", photoId: 44, role: "designer" },
-  { name_ar: "يوسف خالد", name_en: "Youssef Khaled", gender: "m", photoId: 15, role: "developer" },
-  { name_ar: "سارة إبراهيم", name_en: "Sara Ibrahim", gender: "f", photoId: 68, role: "marketer" },
-  { name_ar: "محمود علي", name_en: "Mahmoud Ali", gender: "m", photoId: 75, role: "entrepreneur" },
-  { name_ar: "نور الدين", name_en: "Nour Eldin", gender: "f", photoId: 21, role: "trainer" },
-  { name_ar: "كريم مصطفى", name_en: "Karim Mostafa", gender: "m", photoId: 41, role: "provider" },
-  { name_ar: "ملك عمرو", name_en: "Malak Amr", gender: "f", photoId: 90, role: "entrepreneur" },
-  { name_ar: "زياد طارق", name_en: "Ziad Tarek", gender: "m", photoId: 56, role: "designer" },
-  { name_ar: "هاجر فتحي", name_en: "Hagar Fathy", gender: "f", photoId: 5, role: "developer" },
-  { name_ar: "عمر شريف", name_en: "Omar Sherif", gender: "m", photoId: 83, role: "marketer" },
-  { name_ar: "رنا أشرف", name_en: "Rana Ashraf", gender: "f", photoId: 33, role: "provider" },
-  { name_ar: "حازم وليد", name_en: "Hazem Walid", gender: "m", photoId: 9, role: "entrepreneur" },
-  { name_ar: "ياسمين رامي", name_en: "Yasmin Ramy", gender: "f", photoId: 52, role: "trainer" },
-  { name_ar: "إسلام جمال", name_en: "Islam Gamal", gender: "m", photoId: 67, role: "developer" },
-  { name_ar: "دينا حاتم", name_en: "Dina Hatem", gender: "f", photoId: 78, role: "designer" },
+  // Men (Arab features)
+  { name_ar: "أحمد سامي", name_en: "Ahmed Samy", role: "trainer", photo: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=300&h=300&fit=crop&crop=faces" },
+  { name_ar: "يوسف خالد", name_en: "Youssef Khaled", role: "developer", photo: "https://images.unsplash.com/photo-1564564321837-a57b7070ac4f?w=300&h=300&fit=crop&crop=faces" },
+  { name_ar: "محمود علي", name_en: "Mahmoud Ali", role: "entrepreneur", photo: "https://images.unsplash.com/photo-1542178243-bc20204b769f?w=300&h=300&fit=crop&crop=faces" },
+  { name_ar: "كريم مصطفى", name_en: "Karim Mostafa", role: "provider", photo: "https://images.unsplash.com/photo-1507081323647-4d250478b919?w=300&h=300&fit=crop&crop=faces" },
+  { name_ar: "زياد طارق", name_en: "Ziad Tarek", role: "designer", photo: "https://images.unsplash.com/photo-1506634572416-48cdfe530110?w=300&h=300&fit=crop&crop=faces" },
+  { name_ar: "عمر شريف", name_en: "Omar Sherif", role: "marketer", photo: "https://images.unsplash.com/photo-1492288991661-058aa541ff43?w=300&h=300&fit=crop&crop=faces" },
+  { name_ar: "حازم وليد", name_en: "Hazem Walid", role: "entrepreneur", photo: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=300&h=300&fit=crop&crop=faces" },
+  { name_ar: "إسلام جمال", name_en: "Islam Gamal", role: "developer", photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=300&h=300&fit=crop&crop=faces" },
+
+  // Hijabi women
+  { name_ar: "منة الله حسن", name_en: "Menna Hassan", role: "designer", photo: "https://images.unsplash.com/photo-1611432579402-7037e3e2c1e4?w=300&h=300&fit=crop&crop=faces" },
+  { name_ar: "سارة إبراهيم", name_en: "Sara Ibrahim", role: "marketer", photo: "https://images.unsplash.com/photo-1587614382346-4ec70e388b28?w=300&h=300&fit=crop&crop=faces" },
+  { name_ar: "هاجر فتحي", name_en: "Hagar Fathy", role: "developer", photo: "https://images.unsplash.com/photo-1622030411594-c542e10b3a01?w=300&h=300&fit=crop&crop=faces" },
+  { name_ar: "ياسمين رامي", name_en: "Yasmin Ramy", role: "trainer", photo: "https://images.unsplash.com/photo-1619895862022-09114b41f16f?w=300&h=300&fit=crop&crop=faces" },
+
+  // Non-hijabi women (Arab features)
+  { name_ar: "نور الدين", name_en: "Nour Eldin", role: "trainer", photo: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&h=300&fit=crop&crop=faces" },
+  { name_ar: "ملك عمرو", name_en: "Malak Amr", role: "entrepreneur", photo: "https://images.unsplash.com/photo-1614283233556-f35b0c801ef1?w=300&h=300&fit=crop&crop=faces" },
+  { name_ar: "رنا أشرف", name_en: "Rana Ashraf", role: "provider", photo: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=300&h=300&fit=crop&crop=faces" },
+  { name_ar: "دينا حاتم", name_en: "Dina Hatem", role: "designer", photo: "https://images.unsplash.com/photo-1601412436009-d964bd02edbc?w=300&h=300&fit=crop&crop=faces" },
 ];
 
-const avatarUrl = (s: Student) =>
-  `https://randomuser.me/api/portraits/${s.gender === "m" ? "men" : "women"}/${s.photoId}.jpg`;
+const avatarUrl = (s: Student) => s.photo;
 
 export const StudentSuccessMarquee = () => {
   const { lang } = useI18n();
