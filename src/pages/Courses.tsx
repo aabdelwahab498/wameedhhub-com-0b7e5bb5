@@ -23,6 +23,15 @@ type Course = {
   level: string; average_rating: number; enrollment_count: number;
   facebook_url: string | null; instagram_url: string | null; youtube_url: string | null;
   whatsapp_group_url: string | null; external_enroll_url: string | null;
+  recorded_enabled?: boolean;
+  live_enabled?: boolean;
+  live_price_cents?: number;
+  live_currency?: string;
+  live_seats_total?: number | null;
+  live_seats_taken?: number;
+  live_starts_at?: string | null;
+  live_schedule_notes_en?: string | null;
+  live_schedule_notes_ar?: string | null;
 };
 type Review = { id: string; course_id: string; student_name: string; student_avatar_url: string | null; rating: number; comment: string | null; source: string };
 
