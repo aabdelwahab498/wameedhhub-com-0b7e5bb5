@@ -321,6 +321,8 @@ export const WamdahAssistant = () => {
   const [input, setInput] = useState("");
   const [businessType, setBusinessType] = useState<string>("");
   const [whatsappNumber, setWhatsappNumber] = useState<string>("");
+  const [coursesWhatsapp, setCoursesWhatsapp] = useState<string>("");
+  const [faqs, setFaqs] = useState<FaqRow[]>([]);
   const [messengerUrl, setMessengerUrl] = useState<string>("");
   const [facebookUrl, setFacebookUrl] = useState<string>("");
   const [handoffSent, setHandoffSent] = useState<Record<number, boolean>>({});
