@@ -52,18 +52,27 @@ export function RouteGuard({ kind, children }: Props) {
         allowed = true;
       } else if (kind === "admin") {
         allowed = isAdmin;
-      } else if (kind === "team" || kind === "instructor") {
+      } else if (kind === "team") {
         if (isAdmin) {
           allowed = true;
         } else {
           const { data: tm } = await supabase
             .from("team_members")
-            .select("id, is_instructor")
+            .select("id")
             .eq("user_id", uid)
             .maybeSingle();
-          if (tm) {
-            allowed = kind === "team" ? true : !!tm.is_instructor;
-          }
+          allowed = !!tm;
+        }
+      } else if (kind === "instructor") {
+        if (isAdmin) {
+          allowed = true;
+        } else {
+          const { data: inst } = await supabase
+            .from("instructors")
+            .select("id")
+            .eq("user_id", uid)
+            .maybeSingle();
+          allowed = !!inst;
         }
       }
 
