@@ -47,6 +47,7 @@ const Courses = () => {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
   const [enrollOpen, setEnrollOpen] = useState(false);
+  const [communityOpen, setCommunityOpen] = useState(false);
   const [enrollCourse, setEnrollCourse] = useState<Course | null>(null);
   const [enrollCurrency, setEnrollCurrency] = useState<string | undefined>(undefined);
   const [enrollMode, setEnrollMode] = useState<"recorded" | "live">("recorded");
