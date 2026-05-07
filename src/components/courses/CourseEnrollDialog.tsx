@@ -105,6 +105,24 @@ export function CourseEnrollDialog({ open, onOpenChange, course }: Props) {
     }
   }, [open, course]);
 
+  // Fixed FX rate used across the app (see src/lib/region-pricing.ts)
+  const EGP_PER_USD = 50;
+  const baseCur = (course?.currency || "EGP").toUpperCase();
+  const basePrice = course ? course.price_cents / 100 : 0;
+  const convertedSuggested = (cur: string) => {
+    if (!course || basePrice <= 0) return "";
+    const c = cur.toUpperCase();
+    if (c === baseCur) return basePrice.toString();
+    if (baseCur === "USD" && c === "EGP") return Math.round(basePrice * EGP_PER_USD).toString();
+    if (baseCur === "EGP" && c === "USD") return (basePrice / EGP_PER_USD).toFixed(2);
+    return basePrice.toString();
+  };
+
+  const onCurrencyChange = (v: string) => {
+    setCurrency(v);
+    setAmount(convertedSuggested(v));
+  };
+
   if (!course) return null;
   const courseTitle = ar ? course.title_ar : course.title_en;
   const isFree = course.price_cents === 0;
@@ -325,10 +343,10 @@ export function CourseEnrollDialog({ open, onOpenChange, course }: Props) {
               </div>
               <div className="space-y-2">
                 <Label>{ar ? "العملة" : "Currency"}</Label>
-                <Select value={currency} onValueChange={setCurrency}>
+                <Select value={currency} onValueChange={onCurrencyChange}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="EGP">EGP</SelectItem>
+                    <SelectItem value="EGP">EGP — جنيه مصري</SelectItem>
                     <SelectItem value="USD">USD</SelectItem>
                     <SelectItem value="EUR">EUR</SelectItem>
                     <SelectItem value="SAR">SAR</SelectItem>
@@ -337,6 +355,13 @@ export function CourseEnrollDialog({ open, onOpenChange, course }: Props) {
                 </Select>
               </div>
             </div>
+            {basePrice > 0 && currency.toUpperCase() !== baseCur && (
+              <p className="text-xs text-muted-foreground -mt-2">
+                {ar
+                  ? `سعر الكورس الأساسي: ${basePrice} ${baseCur} • القيمة المقترحة بالعملة المختارة: ${convertedSuggested(currency)} ${currency}`
+                  : `Base price: ${basePrice} ${baseCur} • Suggested in selected currency: ${convertedSuggested(currency)} ${currency}`}
+              </p>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
