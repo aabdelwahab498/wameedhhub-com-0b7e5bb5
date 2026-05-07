@@ -15,4 +15,5 @@ Disallow: /auth
 Disallow: /thank-you
 Disallow: /cancelled
 
-Sitemap: https://funnelforge.app/sitemap.xml
+# Update with the live domain when connected
+Sitemap: /sitemap.xml
