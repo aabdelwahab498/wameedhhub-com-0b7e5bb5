@@ -22,12 +22,9 @@ const VerifyCertificate = () => {
   useEffect(() => {
     (async () => {
       if (!code) { setLoading(false); return; }
-      const { data } = await supabase
-        .from("course_certificates")
-        .select("user_full_name, certificate_number, issued_at, metadata, verification_code")
-        .eq("verification_code", code)
-        .maybeSingle();
-      setCert(data);
+      const { data } = await supabase.rpc("verify_certificate", { _code: code });
+      const row = Array.isArray(data) ? data[0] : null;
+      setCert(row ? { ...row, verification_code: code } : null);
       setLoading(false);
     })();
   }, [code]);
@@ -48,8 +45,8 @@ const VerifyCertificate = () => {
               <p className="text-sm text-muted-foreground mb-6">{isAr ? "هذه الشهادة صادرة من أكاديمية وميض" : "Issued by WAMEEDH Academy"}</p>
 
               <div className="space-y-3 text-start bg-muted/40 rounded-lg p-5">
-                <Row label={isAr ? "اسم الطالب" : "Student"} value={cert.user_full_name} />
-                <Row label={isAr ? "الكورس" : "Course"} value={isAr ? cert.metadata?.course_title_ar : cert.metadata?.course_title_en} />
+                <Row label={isAr ? "اسم الطالب" : "Student"} value={cert.student_first_name} />
+                <Row label={isAr ? "الكورس" : "Course"} value={isAr ? cert.course_title_ar : cert.course_title_en} />
                 <Row label={isAr ? "رقم الشهادة" : "Certificate №"} value={cert.certificate_number} mono />
                 <Row label={isAr ? "تاريخ الإصدار" : "Issued"} value={new Date(cert.issued_at).toLocaleDateString(isAr ? "ar-EG" : "en-US")} />
                 <Row label={isAr ? "كود التحقق" : "Verification"} value={cert.verification_code} mono />

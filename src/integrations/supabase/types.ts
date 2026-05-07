@@ -4318,6 +4318,16 @@ export type Database = {
         }
         Returns: Json
       }
+      verify_certificate: {
+        Args: { _code: string }
+        Returns: {
+          certificate_number: string
+          course_title_ar: string
+          course_title_en: string
+          issued_at: string
+          student_first_name: string
+        }[]
+      }
     }
     Enums: {
       ad_campaign_status: "draft" | "active" | "paused" | "ended"
