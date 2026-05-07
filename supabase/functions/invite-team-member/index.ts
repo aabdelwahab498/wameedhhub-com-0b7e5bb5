@@ -41,6 +41,23 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Admins only" }), { status: 403, headers: corsHeaders });
     }
 
+    const performerEmail = userRes.user.email ?? null;
+    const logAudit = async (
+      action: string,
+      target_user_id: string | null,
+      target_email: string | null,
+      details: Record<string, unknown> = {}
+    ) => {
+      try {
+        await admin.from("team_member_audit_log").insert({
+          target_user_id, target_email, action,
+          performed_by: userRes.user!.id,
+          performed_by_email: performerEmail,
+          details,
+        });
+      } catch (_) { /* never block on audit */ }
+    };
+
     const body = await req.json().catch(() => ({}));
     const action: string = body.action ?? "invite";
 
@@ -53,7 +70,21 @@ Deno.serve(async (req) => {
       if (target === userRes.user.id) {
         return new Response(JSON.stringify({ error: "You cannot delete yourself" }), { status: 400, headers: corsHeaders });
       }
-      // Cleanup app data first (FKs may not cascade everywhere)
+      // Snapshot before delete (for audit)
+      let snapshot: Record<string, unknown> = {};
+      try {
+        const { data: prof } = await admin.from("team_member_profiles").select("*").eq("user_id", target).maybeSingle();
+        const { data: walletsData } = await admin.from("team_member_wallets").select("id, wallet_type, last_four, is_primary").eq("user_id", target);
+        const { data: rolesSnap } = await admin.from("user_roles").select("role").eq("user_id", target);
+        const { data: targetUser } = await admin.auth.admin.getUserById(target);
+        snapshot = {
+          email: targetUser?.user?.email ?? null,
+          profile: prof ?? null,
+          wallets: walletsData ?? [],
+          roles: (rolesSnap ?? []).map((r) => r.role),
+        };
+      } catch (_) { /* ignore */ }
+
       await admin.from("team_member_wallets").delete().eq("user_id", target);
       await admin.from("team_member_profiles").delete().eq("user_id", target);
       await admin.from("user_roles").delete().eq("user_id", target);
@@ -61,6 +92,7 @@ Deno.serve(async (req) => {
       if (delErr) {
         return new Response(JSON.stringify({ error: delErr.message }), { status: 400, headers: corsHeaders });
       }
+      await logAudit("delete_member", target, snapshot.email as string ?? null, { snapshot });
       return new Response(JSON.stringify({ ok: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -73,6 +105,8 @@ Deno.serve(async (req) => {
       if (!target || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
         return new Response(JSON.stringify({ error: "Invalid input" }), { status: 400, headers: corsHeaders });
       }
+      const { data: prevUser } = await admin.auth.admin.getUserById(target);
+      const oldEmail = prevUser?.user?.email ?? null;
       const { error: upErr } = await admin.auth.admin.updateUserById(target, {
         email: newEmail,
         email_confirm: true,
@@ -81,6 +115,7 @@ Deno.serve(async (req) => {
         return new Response(JSON.stringify({ error: upErr.message }), { status: 400, headers: corsHeaders });
       }
       await admin.from("team_member_profiles").update({ gmail: newEmail }).eq("user_id", target);
+      await logAudit("update_email", target, newEmail, { old_email: oldEmail, new_email: newEmail });
       return new Response(JSON.stringify({ ok: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -168,6 +203,16 @@ Deno.serve(async (req) => {
       },
       { onConflict: "user_id" }
     );
+
+    // Audit log entry
+    const auditAction = createdNew
+      ? (action === "create" ? "create_member" : "invite_member")
+      : (password ? "reset_password" : "update_member");
+    await logAudit(auditAction, userId, email, {
+      full_name: fullName, phone, whatsapp, roles,
+      created_new: createdNew,
+      password_set: !!password,
+    });
 
     return new Response(
       JSON.stringify({ ok: true, user_id: userId, created_new: createdNew }),

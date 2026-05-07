@@ -14,9 +14,36 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Shield, UserPlus, Users as UsersIcon, Mail, Phone, MessageCircle, Trash2, Wallet, ShieldCheck, Pencil, KeyRound } from "lucide-react";
+import { Shield, UserPlus, Users as UsersIcon, Mail, Phone, MessageCircle, Trash2, Wallet, ShieldCheck, Pencil, KeyRound, History } from "lucide-react";
 import { toast } from "sonner";
 import { TeamMemberWallets } from "@/components/team/TeamMemberWallets";
+
+interface AuditRow {
+  id: string;
+  target_user_id: string | null;
+  target_email: string | null;
+  action: string;
+  performed_by_email: string | null;
+  details: Record<string, unknown> | null;
+  created_at: string;
+}
+
+const logAudit = async (
+  action: string,
+  target_user_id: string | null,
+  target_email: string | null,
+  details: Record<string, unknown> = {}
+) => {
+  try {
+    const { data: sess } = await supabase.auth.getSession();
+    await (supabase.from("team_member_audit_log") as any).insert({
+      target_user_id, target_email, action,
+      performed_by: sess.session?.user.id ?? null,
+      performed_by_email: sess.session?.user.email ?? null,
+      details,
+    });
+  } catch (_) { /* never block */ }
+};
 
 type AppRole = "admin" | "client" | "team_member";
 
@@ -61,6 +88,22 @@ export default function AdminUsers() {
   // Wallets dialog
   const [walletsOpen, setWalletsOpen] = useState(false);
   const [walletUserId, setWalletUserId] = useState<string | null>(null);
+
+  // Audit log dialog
+  const [auditOpen, setAuditOpen] = useState(false);
+  const [auditRows, setAuditRows] = useState<AuditRow[]>([]);
+  const [auditLoading, setAuditLoading] = useState(false);
+
+  const openAudit = async (target?: string | null) => {
+    setAuditOpen(true);
+    setAuditLoading(true);
+    let q = (supabase.from("team_member_audit_log") as any)
+      .select("*").order("created_at", { ascending: false }).limit(200);
+    if (target) q = q.eq("target_user_id", target);
+    const { data } = await q;
+    setAuditRows((data ?? []) as AuditRow[]);
+    setAuditLoading(false);
+  };
 
   useEffect(() => { load(); }, []);
 
@@ -148,6 +191,18 @@ export default function AdminUsers() {
       );
       if (error) throw error;
 
+      const profileChanges: Record<string, { from: unknown; to: unknown }> = {};
+      const cmp = (k: string, oldV: unknown, newV: unknown) => {
+        if ((oldV ?? "") !== (newV ?? "")) profileChanges[k] = { from: oldV ?? null, to: newV ?? null };
+      };
+      cmp("full_name", editing.full_name, editForm.full_name);
+      cmp("phone", editing.phone, editForm.phone);
+      cmp("whatsapp", editing.whatsapp, editForm.whatsapp);
+      cmp("active", editing.active, editForm.active);
+      if (Object.keys(profileChanges).length > 0) {
+        await logAudit("update_profile", editing.user_id, editing.email, { changes: profileChanges });
+      }
+
       // Email change
       if (editForm.email && editForm.email.toLowerCase() !== editing.email.toLowerCase()) {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editForm.email.trim())) {
@@ -199,6 +254,8 @@ export default function AdminUsers() {
       _user_id: userId, _role: role, _grant: grant,
     });
     if (error) return toast.error(error.message);
+    const member = rows.find((r) => r.user_id === userId);
+    await logAudit(grant ? "grant_role" : "revoke_role", userId, member?.email ?? null, { role });
     toast.success(t("تم التحديث", "Updated"));
     load();
   };
@@ -209,6 +266,7 @@ export default function AdminUsers() {
     await supabase.rpc("admin_set_user_role", { _user_id: m.user_id, _role: "admin", _grant: false });
     await supabase.from("team_member_wallets").delete().eq("user_id", m.user_id);
     await supabase.from("team_member_profiles").delete().eq("user_id", m.user_id);
+    await logAudit("remove_from_team", m.user_id, m.email, { previous_roles: m.roles });
     toast.success(t("تمت الإزالة من الفريق", "Removed from team"));
     load();
   };
@@ -239,9 +297,14 @@ export default function AdminUsers() {
       title={t("إدارة الفريق والصلاحيات", "Team & Permissions")}
       description={t("إضافة الأعضاء، إدارة الصلاحيات، والمحافظ المالية المشفّرة", "Manage team members, roles, and encrypted payment wallets")}
       actions={
-        <Button onClick={() => { resetAddForm(); setAddMode("invite"); setAddOpen(true); }}>
-          <UserPlus className="h-4 w-4" /> {t("إضافة عضو", "Add Member")}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => openAudit()}>
+            <History className="h-4 w-4" /> {t("سجل العمليات", "Audit Log")}
+          </Button>
+          <Button onClick={() => { resetAddForm(); setAddMode("invite"); setAddOpen(true); }}>
+            <UserPlus className="h-4 w-4" /> {t("إضافة عضو", "Add Member")}
+          </Button>
+        </div>
       }
     >
       {/* Permissions guide */}
@@ -343,6 +406,9 @@ export default function AdminUsers() {
                     <div className="flex items-center justify-end gap-1 flex-wrap">
                       <Button size="sm" variant="ghost" onClick={() => openEdit(m)} title={t("تعديل", "Edit")}>
                         <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => openAudit(m.user_id)} title={t("سجل العمليات", "History")}>
+                        <History className="h-4 w-4" />
                       </Button>
                       <Button size="sm" variant="outline" onClick={() => { setWalletUserId(m.user_id); setWalletsOpen(true); }}>
                         <Wallet className="h-4 w-4" /> {t("المحافظ", "Wallets")}
@@ -526,6 +592,47 @@ export default function AdminUsers() {
             </DialogDescription>
           </DialogHeader>
           {walletUserId && <TeamMemberWallets userId={walletUserId} isAdmin={true} lang={lang} />}
+        </DialogContent>
+      </Dialog>
+
+      {/* Audit Log Dialog */}
+      <Dialog open={auditOpen} onOpenChange={setAuditOpen}>
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <History className="h-4 w-4" /> {t("سجل عمليات الفريق", "Team Audit Log")}
+            </DialogTitle>
+            <DialogDescription>
+              {t("كل إضافة، تعديل، حذف، أو تغيير صلاحيات يتم تسجيله هنا.", "Every add, edit, delete, or role change is recorded here.")}
+            </DialogDescription>
+          </DialogHeader>
+          {auditLoading ? (
+            <p className="text-sm text-muted-foreground text-center py-8">{t("جاري التحميل...", "Loading...")}</p>
+          ) : auditRows.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-8">{t("لا توجد عمليات بعد", "No actions yet")}</p>
+          ) : (
+            <div className="space-y-2">
+              {auditRows.map((a) => (
+                <div key={a.id} className="rounded-lg border border-border p-3 bg-background/50">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="font-mono text-[10px]">{a.action}</Badge>
+                      <span className="text-sm font-medium">{a.target_email ?? "—"}</span>
+                    </div>
+                    <span className="text-[11px] text-muted-foreground">{new Date(a.created_at).toLocaleString()}</span>
+                  </div>
+                  <div className="text-[11px] text-muted-foreground mt-1">
+                    {t("بواسطة", "by")}: {a.performed_by_email ?? "system"}
+                  </div>
+                  {a.details && Object.keys(a.details).length > 0 && (
+                    <pre className="text-[10px] bg-muted/40 rounded p-2 mt-2 overflow-x-auto max-h-40" dir="ltr">
+                      {JSON.stringify(a.details, null, 2)}
+                    </pre>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </AdminLayout>
