@@ -91,6 +91,7 @@ const CoursesPageAdmin = () => {
         community_facebook_url: settings.community_facebook_url,
         community_whatsapp_url: settings.community_whatsapp_url,
         community_telegram_url: settings.community_telegram_url,
+        courses_whatsapp_number: settings.courses_whatsapp_number,
       })
       .eq("id", settings.id);
     setSaving(false);
