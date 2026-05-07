@@ -318,6 +318,8 @@ const Courses = () => {
               </div>
             )}
 
+            <StudentSuccessMarquee />
+
             <div className="text-center mt-14">
               <a href="/#contact"><Button variant="hero" size="lg">{isAr ? "تواصل معنا للتسجيل" : "Contact us to enroll"}</Button></a>
             </div>
