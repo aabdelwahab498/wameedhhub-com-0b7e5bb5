@@ -52,6 +52,9 @@ const CoursesPageAdmin = () => {
   const [tab, setTab] = useState("hero");
   const [settings, setSettings] = useState<Settings | null>(null);
   const [students, setStudents] = useState<Student[]>([]);
+  const [faqs, setFaqs] = useState<Faq[]>([]);
+  const [editingFaq, setEditingFaq] = useState<Faq | null>(null);
+  const [faqDialogOpen, setFaqDialogOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<Student | null>(null);
@@ -59,12 +62,14 @@ const CoursesPageAdmin = () => {
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    const [s, st] = await Promise.all([
+    const [s, st, fq] = await Promise.all([
       supabase.from("courses_page_settings").select("*").limit(1).maybeSingle(),
       supabase.from("success_students").select("*").order("position"),
+      supabase.from("courses_faqs").select("*").order("position"),
     ]);
     if (s.data) setSettings(s.data as Settings);
     if (st.data) setStudents(st.data as Student[]);
+    if (fq.data) setFaqs(fq.data as Faq[]);
     setLoading(false);
   }, []);
 
