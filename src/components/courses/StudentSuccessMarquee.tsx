@@ -72,8 +72,8 @@ const FALLBACKS = [
 export const StudentSuccessMarquee = () => {
   const { lang } = useI18n();
   const isAr = lang === "ar";
-  // Repeat 4x so the row always overflows on wide screens and the loop is seamless
-  const repeated = [...STUDENTS, ...STUDENTS, ...STUDENTS, ...STUDENTS];
+  // Two identical copies — the keyframe translates by exactly -50% so the loop is perfectly seamless (no gap, no jump)
+  const repeated = [...STUDENTS, ...STUDENTS];
 
   return (
     <section className="my-14 sm:my-20">
@@ -89,10 +89,10 @@ export const StudentSuccessMarquee = () => {
         </h3>
       </div>
 
-      <div className="overflow-hidden mask-fade">
+      <div className="overflow-hidden">
         <div
           className="flex gap-6 w-max animate-marquee-left"
-          style={{ animationDuration: "80s", animationTimingFunction: "linear", animationIterationCount: "infinite", willChange: "transform" }}
+          style={{ animationDuration: "90s", animationTimingFunction: "linear", animationIterationCount: "infinite", willChange: "transform" }}
         >
           {repeated.map((s, i) => (
             <div key={i} className="flex flex-col items-center gap-2 shrink-0 w-28">
