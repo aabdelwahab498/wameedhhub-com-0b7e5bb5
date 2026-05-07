@@ -70,7 +70,21 @@ Deno.serve(async (req) => {
       if (target === userRes.user.id) {
         return new Response(JSON.stringify({ error: "You cannot delete yourself" }), { status: 400, headers: corsHeaders });
       }
-      // Cleanup app data first (FKs may not cascade everywhere)
+      // Snapshot before delete (for audit)
+      let snapshot: Record<string, unknown> = {};
+      try {
+        const { data: prof } = await admin.from("team_member_profiles").select("*").eq("user_id", target).maybeSingle();
+        const { data: walletsData } = await admin.from("team_member_wallets").select("id, wallet_type, last_four, is_primary").eq("user_id", target);
+        const { data: rolesSnap } = await admin.from("user_roles").select("role").eq("user_id", target);
+        const { data: targetUser } = await admin.auth.admin.getUserById(target);
+        snapshot = {
+          email: targetUser?.user?.email ?? null,
+          profile: prof ?? null,
+          wallets: walletsData ?? [],
+          roles: (rolesSnap ?? []).map((r) => r.role),
+        };
+      } catch (_) { /* ignore */ }
+
       await admin.from("team_member_wallets").delete().eq("user_id", target);
       await admin.from("team_member_profiles").delete().eq("user_id", target);
       await admin.from("user_roles").delete().eq("user_id", target);
@@ -78,6 +92,7 @@ Deno.serve(async (req) => {
       if (delErr) {
         return new Response(JSON.stringify({ error: delErr.message }), { status: 400, headers: corsHeaders });
       }
+      await logAudit("delete_member", target, snapshot.email as string ?? null, { snapshot });
       return new Response(JSON.stringify({ ok: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
