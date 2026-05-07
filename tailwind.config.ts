@@ -135,6 +135,8 @@ export default {
         "marquee-up": "marquee-up 40s linear infinite",
         "marquee-up-slow": "marquee-up 60s linear infinite",
         "marquee-down": "marquee-down 50s linear infinite",
+        "marquee-left": "marquee-left 40s linear infinite",
+        "marquee-right": "marquee-right 45s linear infinite",
         "flip-in": "flip-in 0.7s ease-out",
       },
     },
