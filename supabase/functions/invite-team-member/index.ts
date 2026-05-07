@@ -1,5 +1,8 @@
-// Invite a new team member by email. Admin-only.
-// Creates the auth user (sends invite email) and assigns the team_member role.
+// Manage team members (admin-only):
+// - action "invite":  send activation email
+// - action "create":  create user manually with a password
+// - action "delete":  fully delete the user (auth + profile + wallets + roles)
+// - action "update_email":  change a user's auth email
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
@@ -8,6 +11,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+
+type Role = "admin" | "team_member" | "client";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -37,24 +42,98 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json().catch(() => ({}));
+    const action: string = body.action ?? "invite";
+
+    // ---- DELETE -------------------------------------------------------------
+    if (action === "delete") {
+      const target = String(body.user_id ?? "").trim();
+      if (!target) {
+        return new Response(JSON.stringify({ error: "user_id required" }), { status: 400, headers: corsHeaders });
+      }
+      if (target === userRes.user.id) {
+        return new Response(JSON.stringify({ error: "You cannot delete yourself" }), { status: 400, headers: corsHeaders });
+      }
+      // Cleanup app data first (FKs may not cascade everywhere)
+      await admin.from("team_member_wallets").delete().eq("user_id", target);
+      await admin.from("team_member_profiles").delete().eq("user_id", target);
+      await admin.from("user_roles").delete().eq("user_id", target);
+      const { error: delErr } = await admin.auth.admin.deleteUser(target);
+      if (delErr) {
+        return new Response(JSON.stringify({ error: delErr.message }), { status: 400, headers: corsHeaders });
+      }
+      return new Response(JSON.stringify({ ok: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ---- UPDATE EMAIL -------------------------------------------------------
+    if (action === "update_email") {
+      const target = String(body.user_id ?? "").trim();
+      const newEmail = String(body.email ?? "").trim().toLowerCase();
+      if (!target || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+        return new Response(JSON.stringify({ error: "Invalid input" }), { status: 400, headers: corsHeaders });
+      }
+      const { error: upErr } = await admin.auth.admin.updateUserById(target, {
+        email: newEmail,
+        email_confirm: true,
+      });
+      if (upErr) {
+        return new Response(JSON.stringify({ error: upErr.message }), { status: 400, headers: corsHeaders });
+      }
+      await admin.from("team_member_profiles").update({ gmail: newEmail }).eq("user_id", target);
+      return new Response(JSON.stringify({ ok: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ---- INVITE / CREATE ----------------------------------------------------
     const email = String(body.email ?? "").trim().toLowerCase();
     const fullName = body.full_name ? String(body.full_name).trim() : null;
     const phone = body.phone ? String(body.phone).trim() : null;
     const whatsapp = body.whatsapp ? String(body.whatsapp).trim() : null;
+    const password: string | null = body.password ? String(body.password) : null;
+    const roles: Role[] = Array.isArray(body.roles) && body.roles.length
+      ? (body.roles as Role[]).filter((r) => r === "admin" || r === "team_member")
+      : ["team_member"];
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return new Response(JSON.stringify({ error: "Invalid email" }), { status: 400, headers: corsHeaders });
     }
 
     // Check if user already exists
-    const { data: existingList } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
+    const { data: existingList } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
     const existing = existingList?.users.find((u) => u.email?.toLowerCase() === email);
 
     let userId: string;
+    let createdNew = false;
+
     if (existing) {
       userId = existing.id;
+      // If password supplied, update it
+      if (password && password.length >= 6) {
+        await admin.auth.admin.updateUserById(userId, { password, email_confirm: true });
+      }
+    } else if (action === "create") {
+      if (!password || password.length < 6) {
+        return new Response(JSON.stringify({ error: "Password must be at least 6 characters" }), {
+          status: 400, headers: corsHeaders,
+        });
+      }
+      const { data: created, error: createErr } = await admin.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: { full_name: fullName, created_by_admin: true },
+      });
+      if (createErr || !created?.user) {
+        return new Response(JSON.stringify({ error: createErr?.message ?? "Failed to create" }), {
+          status: 400, headers: corsHeaders,
+        });
+      }
+      userId = created.user.id;
+      createdNew = true;
     } else {
-      // Send invite email — after activation, redirect straight to the profile form
+      // invite
       const redirectTo = `${req.headers.get("origin") ?? ""}/team/profile?welcome=1`;
       const { data: invited, error: inviteErr } = await admin.auth.admin.inviteUserByEmail(email, {
         redirectTo,
@@ -62,18 +141,20 @@ Deno.serve(async (req) => {
       });
       if (inviteErr || !invited?.user) {
         return new Response(JSON.stringify({ error: inviteErr?.message ?? "Failed to invite" }), {
-          status: 400,
-          headers: corsHeaders,
+          status: 400, headers: corsHeaders,
         });
       }
       userId = invited.user.id;
+      createdNew = true;
     }
 
-    // Assign team_member role (idempotent)
-    await admin.from("user_roles").upsert(
-      { user_id: userId, role: "team_member" },
-      { onConflict: "user_id,role" }
-    );
+    // Assign requested roles (idempotent)
+    for (const role of roles) {
+      await admin.from("user_roles").upsert(
+        { user_id: userId, role },
+        { onConflict: "user_id,role" }
+      );
+    }
 
     // Upsert profile
     await admin.from("team_member_profiles").upsert(
@@ -89,7 +170,7 @@ Deno.serve(async (req) => {
     );
 
     return new Response(
-      JSON.stringify({ ok: true, user_id: userId, invited: !existing }),
+      JSON.stringify({ ok: true, user_id: userId, created_new: createdNew }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (e) {
