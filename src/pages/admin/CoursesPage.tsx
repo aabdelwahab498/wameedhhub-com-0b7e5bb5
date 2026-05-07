@@ -264,6 +264,11 @@ const CoursesPageAdmin = () => {
                   <Label className="flex items-center gap-2"><Send className="h-4 w-4 text-[#229ED9]" /> {isAr ? "قناة تيليجرام" : "Telegram channel"}</Label>
                   <Input placeholder="https://t.me/..." value={settings.community_telegram_url ?? ""} onChange={e => setS({ community_telegram_url: e.target.value })} />
                 </div>
+                <div className="pt-2 border-t">
+                  <Label className="flex items-center gap-2"><MessageCircle className="h-4 w-4 text-[#25D366]" /> {isAr ? "رقم واتساب خدمة عملاء الكورسات" : "Courses customer-service WhatsApp number"}</Label>
+                  <Input placeholder="+201xxxxxxxxx" dir="ltr" value={settings.courses_whatsapp_number ?? ""} onChange={e => setS({ courses_whatsapp_number: e.target.value })} />
+                  <div className="text-xs text-muted-foreground mt-1">{isAr ? "هيظهر في وميض المساعد عند سؤال أي عميل عن الكورسات." : "Used by Wamdah assistant for course-related questions."}</div>
+                </div>
                 <div><Button onClick={saveSettings} disabled={saving}><Save className="h-4 w-4 me-2" />{isAr ? "حفظ" : "Save"}</Button></div>
               </CardContent>
             </Card>
