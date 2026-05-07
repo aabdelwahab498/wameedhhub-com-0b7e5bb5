@@ -51,6 +51,15 @@ const Courses = () => {
   const [enrollCourse, setEnrollCourse] = useState<Course | null>(null);
   const [enrollCurrency, setEnrollCurrency] = useState<string | undefined>(undefined);
   const [enrollMode, setEnrollMode] = useState<"recorded" | "live">("recorded");
+  const [pageSettings, setPageSettings] = useState<{
+    hero_badge_ar: string; hero_badge_en: string;
+    hero_title_ar: string; hero_title_en: string;
+    hero_subtitle_ar: string; hero_subtitle_en: string;
+    hero_highlight_ar: string; hero_highlight_en: string;
+    community_facebook_url: string | null;
+    community_whatsapp_url: string | null;
+    community_telegram_url: string | null;
+  } | null>(null);
 
   useEffect(() => {
     document.title = isAr ? "كورساتنا | وميض" : "Our Courses | WAMEEDH";
@@ -89,20 +98,16 @@ const Courses = () => {
               <div className="relative isolate text-center lg:text-start max-w-xl mx-auto lg:mx-0 order-2 lg:order-1">
                 <div className="relative z-10 inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs sm:text-sm font-semibold text-primary mb-4">
                   <GraduationCap className="h-4 w-4" />
-                  {isAr ? "كورساتنا" : "Our Courses"}
+                  {pageSettings ? (isAr ? pageSettings.hero_badge_ar : pageSettings.hero_badge_en) : (isAr ? "كورساتنا" : "Our Courses")}
                 </div>
                 <h1 className="relative z-10 text-3xl sm:text-4xl lg:text-5xl xl:text-6xl mb-4 leading-[1.1]">
-                  {isAr ? "خليك ذكي واستثمر في نفسك صح" : "Be smart — invest in yourself the right way"}
+                  {pageSettings ? (isAr ? pageSettings.hero_title_ar : pageSettings.hero_title_en) : (isAr ? "خليك ذكي واستثمر في نفسك صح" : "Be smart — invest in yourself the right way")}
                 </h1>
                 <p className="relative z-10 text-base sm:text-lg text-foreground/70 leading-relaxed">
-                  {isAr
-                    ? "وكمان بعد انتهاء رحلتنا، فيه طلبة هيتم ترشيحهم لوركشوب مجاني أو للعمل معانا كمدربين أو مقدمي خدمة."
-                    : "And after your journey with us, top students get nominated for a free workshop — or to join us as trainers or service providers."}
+                  {pageSettings ? (isAr ? pageSettings.hero_subtitle_ar : pageSettings.hero_subtitle_en) : ""}
                 </p>
                 <p className="relative z-10 mt-2 text-sm font-semibold text-primary">
-                  {isAr
-                    ? "بنوظّف الكفاءات اللي بتتخرج من كورساتنا وورشنا في كل المجالات."
-                    : "We are hiring qualified talents from our courses & workshops — in all fields."}
+                  {pageSettings ? (isAr ? pageSettings.hero_highlight_ar : pageSettings.hero_highlight_en) : ""}
                 </p>
               </div>
 

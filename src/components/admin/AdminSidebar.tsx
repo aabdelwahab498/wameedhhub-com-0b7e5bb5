@@ -51,6 +51,7 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
     { key: "funnels", url: "/admin/funnels", icon: GitBranch },
     { key: "services", url: "/admin/services", icon: Package },
     { key: "courses", url: "/admin/courses", icon: BookOpen },
+    { key: "courses_page", url: "/admin/courses-page", icon: Sparkles },
     { key: "learning_plans", url: "/admin/learning-plans", icon: Tag },
     { key: "learning_subscriptions", url: "/admin/learning-subscriptions", icon: ShoppingCart },
     { key: "course_payments", url: "/admin/course-payments", icon: Receipt },
