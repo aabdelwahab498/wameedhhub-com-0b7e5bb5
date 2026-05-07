@@ -343,10 +343,10 @@ export function CourseEnrollDialog({ open, onOpenChange, course }: Props) {
               </div>
               <div className="space-y-2">
                 <Label>{ar ? "العملة" : "Currency"}</Label>
-                <Select value={currency} onValueChange={setCurrency}>
+                <Select value={currency} onValueChange={onCurrencyChange}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="EGP">EGP</SelectItem>
+                    <SelectItem value="EGP">EGP — جنيه مصري</SelectItem>
                     <SelectItem value="USD">USD</SelectItem>
                     <SelectItem value="EUR">EUR</SelectItem>
                     <SelectItem value="SAR">SAR</SelectItem>
@@ -355,6 +355,13 @@ export function CourseEnrollDialog({ open, onOpenChange, course }: Props) {
                 </Select>
               </div>
             </div>
+            {basePrice > 0 && currency.toUpperCase() !== baseCur && (
+              <p className="text-xs text-muted-foreground -mt-2">
+                {ar
+                  ? `سعر الكورس الأساسي: ${basePrice} ${baseCur} • القيمة المقترحة بالعملة المختارة: ${convertedSuggested(currency)} ${currency}`
+                  : `Base price: ${basePrice} ${baseCur} • Suggested in selected currency: ${convertedSuggested(currency)} ${currency}`}
+              </p>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
