@@ -69,6 +69,7 @@ import { PaymentTestModeBanner } from "./components/PaymentTestModeBanner";
 import Terms from "./pages/Terms.tsx";
 import Refund from "./pages/Refund.tsx";
 import Privacy from "./pages/Privacy.tsx";
+import Contact from "./pages/Contact.tsx";
 
 const queryClient = new QueryClient();
 
