@@ -14,9 +14,36 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Shield, UserPlus, Users as UsersIcon, Mail, Phone, MessageCircle, Trash2, Wallet, ShieldCheck, Pencil, KeyRound } from "lucide-react";
+import { Shield, UserPlus, Users as UsersIcon, Mail, Phone, MessageCircle, Trash2, Wallet, ShieldCheck, Pencil, KeyRound, History } from "lucide-react";
 import { toast } from "sonner";
 import { TeamMemberWallets } from "@/components/team/TeamMemberWallets";
+
+interface AuditRow {
+  id: string;
+  target_user_id: string | null;
+  target_email: string | null;
+  action: string;
+  performed_by_email: string | null;
+  details: Record<string, unknown> | null;
+  created_at: string;
+}
+
+const logAudit = async (
+  action: string,
+  target_user_id: string | null,
+  target_email: string | null,
+  details: Record<string, unknown> = {}
+) => {
+  try {
+    const { data: sess } = await supabase.auth.getSession();
+    await supabase.from("team_member_audit_log").insert({
+      target_user_id, target_email, action,
+      performed_by: sess.session?.user.id ?? null,
+      performed_by_email: sess.session?.user.email ?? null,
+      details,
+    });
+  } catch (_) { /* never block */ }
+};
 
 type AppRole = "admin" | "client" | "team_member";
 
