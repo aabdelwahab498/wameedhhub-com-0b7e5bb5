@@ -41,11 +41,12 @@ interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   course: CourseInfo | null;
+  preselectedCurrency?: string;
 }
 
 type Step = "details" | "proof" | "success";
 
-export function CourseEnrollDialog({ open, onOpenChange, course }: Props) {
+export function CourseEnrollDialog({ open, onOpenChange, course, preselectedCurrency }: Props) {
   const { t, lang } = useI18n();
   const ar = lang === "ar";
 
