@@ -200,6 +200,17 @@ export function TeamMemberWallets({ userId, isAdmin, lang = "ar" }: Props) {
                       {[w.holder_name, w.bank_name, w.swift_code].filter(Boolean).join(" • ")}
                     </div>
                   )}
+                  {w.instapay_link && (
+                    <a
+                      href={w.instapay_link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] text-primary hover:underline mt-0.5 block truncate"
+                      dir="ltr"
+                    >
+                      🔗 {w.instapay_link}
+                    </a>
+                  )}
                 </div>
                 <Button size="icon" variant="ghost" onClick={() => handleReveal(w.id)} title={t("عرض/إخفاء", "Show/Hide")}>
                   {revealed[w.id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
