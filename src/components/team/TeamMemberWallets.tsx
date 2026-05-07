@@ -86,7 +86,7 @@ export function TeamMemberWallets({ userId, isAdmin, lang = "ar" }: Props) {
   const resetForm = () => {
     setForm({
       wallet_type: "instapay", label: "", account_number: "",
-      bank_name: "", swift_code: "", holder_name: "", is_primary: false,
+      bank_name: "", swift_code: "", holder_name: "", instapay_link: "", is_primary: false,
     });
     setEditingId(null);
   };
@@ -94,7 +94,6 @@ export function TeamMemberWallets({ userId, isAdmin, lang = "ar" }: Props) {
   const openNew = () => { resetForm(); setOpen(true); };
 
   const openEdit = async (w: WalletRow) => {
-    // Pre-fill but require re-entering account number for security
     setEditingId(w.id);
     setForm({
       wallet_type: w.wallet_type,
@@ -103,6 +102,7 @@ export function TeamMemberWallets({ userId, isAdmin, lang = "ar" }: Props) {
       bank_name: w.bank_name ?? "",
       swift_code: w.swift_code ?? "",
       holder_name: w.holder_name ?? "",
+      instapay_link: w.instapay_link ?? "",
       is_primary: w.is_primary,
     });
     setOpen(true);
@@ -132,6 +132,7 @@ export function TeamMemberWallets({ userId, isAdmin, lang = "ar" }: Props) {
       _swift_code: form.swift_code || null,
       _holder_name: form.holder_name || null,
       _is_primary: form.is_primary,
+      _instapay_link: form.instapay_link?.trim() || null,
     });
     if (error) return toast.error(error.message);
     toast.success(t("تم الحفظ بنجاح", "Saved successfully"));
