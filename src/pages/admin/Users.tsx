@@ -89,6 +89,22 @@ export default function AdminUsers() {
   const [walletsOpen, setWalletsOpen] = useState(false);
   const [walletUserId, setWalletUserId] = useState<string | null>(null);
 
+  // Audit log dialog
+  const [auditOpen, setAuditOpen] = useState(false);
+  const [auditRows, setAuditRows] = useState<AuditRow[]>([]);
+  const [auditLoading, setAuditLoading] = useState(false);
+
+  const openAudit = async (target?: string | null) => {
+    setAuditOpen(true);
+    setAuditLoading(true);
+    let q = (supabase.from("team_member_audit_log") as any)
+      .select("*").order("created_at", { ascending: false }).limit(200);
+    if (target) q = q.eq("target_user_id", target);
+    const { data } = await q;
+    setAuditRows((data ?? []) as AuditRow[]);
+    setAuditLoading(false);
+  };
+
   useEffect(() => { load(); }, []);
 
   const load = async () => {
