@@ -30,7 +30,7 @@ export const AboutSection = () => {
         <p className="text-base sm:text-lg text-foreground/70 mb-6 sm:mb-8 max-w-2xl mx-auto leading-relaxed">
           {t("about.body")}
         </p>
-        <a href="#contact">
+        <a href="/contact">
           <Button variant="hero" size="lg">{t("about.cta")}</Button>
         </a>
       </div>
