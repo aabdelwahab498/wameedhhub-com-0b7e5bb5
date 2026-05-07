@@ -7,7 +7,7 @@ export const CareerBanner = () => {
     <section className="py-8 sm:py-12">
       <div className="container">
         <div className="text-center mb-6 sm:mb-8">
-          <a href="#contact">
+          <a href="/contact">
             <Button variant="hero" size="lg">{t("career.cta")}</Button>
           </a>
         </div>
