@@ -546,7 +546,7 @@ export const WamdahAssistant = () => {
         ctaWizard = true;
     }
 
-    setMessages((m) => [...m, { from: "wamdah", text: answer, cta, ctaWizard, ctaHandoff }]);
+    setMessages((m) => [...m, { from: "wamdah", text: answer, cta, ctaWizard, ctaHandoff, ctaCoursesWa }]);
   };
 
   const goWizard = () => {
