@@ -53,6 +53,15 @@ type Course = {
   instructor_id?: string | null;
   platform_share_percent?: number | null;
   platform_flat_fee_cents?: number;
+  recorded_enabled?: boolean;
+  live_enabled?: boolean;
+  live_price_cents?: number;
+  live_currency?: string;
+  live_seats_total?: number | null;
+  live_seats_taken?: number;
+  live_starts_at?: string | null;
+  live_schedule_notes_en?: string | null;
+  live_schedule_notes_ar?: string | null;
 };
 type InstructorOpt = { id: string; full_name: string; default_platform_share_percent: number };
 type Enrollment = {
