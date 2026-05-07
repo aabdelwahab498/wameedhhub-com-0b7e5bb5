@@ -268,21 +268,19 @@ export default function Checkout() {
     if (!id) return;
     setStripeLoading(true);
     try {
-      // Convert non-USD to rough USD for legacy Stripe checkout
-      const usdCents =
-        market?.currency === "USD" ? totalCents : Math.max(50, Math.round(totalCents / 30));
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: {
           plan: plan?.code,
-          planName: `${ar ? plan?.name_ar : plan?.name_en} - ${billing}`,
-          amount: Math.max(50, usdCents),
+          billing,
+          marketCode: market?.code,
         },
       });
       if (error) throw error;
-      if (data?.session_id) {
+      const sessionId = data?.session_id || data?.sessionId;
+      if (sessionId) {
         await supabase
           .from("subscription_orders")
-          .update({ stripe_session_id: data.session_id })
+          .update({ stripe_session_id: sessionId })
           .eq("id", id);
       }
       if (data?.url) window.location.href = data.url;
