@@ -1,29 +1,29 @@
 import { useI18n } from "@/lib/i18n";
 import { Sparkles } from "lucide-react";
 
-type Student = { name_ar: string; name_en: string; gender: "m" | "f"; seed: string };
+type Student = { name_ar: string; name_en: string; gender: "m" | "f"; photoId: number };
 
 const STUDENTS: Student[] = [
-  { name_ar: "أحمد سامي", name_en: "Ahmed Samy", gender: "m", seed: "ahmed1" },
-  { name_ar: "منة الله حسن", name_en: "Menna Hassan", gender: "f", seed: "menna1" },
-  { name_ar: "يوسف خالد", name_en: "Youssef Khaled", gender: "m", seed: "youssef1" },
-  { name_ar: "سارة إبراهيم", name_en: "Sara Ibrahim", gender: "f", seed: "sara1" },
-  { name_ar: "محمود علي", name_en: "Mahmoud Ali", gender: "m", seed: "mahmoud1" },
-  { name_ar: "نور الدين", name_en: "Nour Eldin", gender: "f", seed: "nour1" },
-  { name_ar: "كريم مصطفى", name_en: "Karim Mostafa", gender: "m", seed: "karim1" },
-  { name_ar: "ملك عمرو", name_en: "Malak Amr", gender: "f", seed: "malak1" },
-  { name_ar: "زياد طارق", name_en: "Ziad Tarek", gender: "m", seed: "ziad1" },
-  { name_ar: "هاجر فتحي", name_en: "Hagar Fathy", gender: "f", seed: "hagar1" },
-  { name_ar: "عمر شريف", name_en: "Omar Sherif", gender: "m", seed: "omar1" },
-  { name_ar: "رنا أشرف", name_en: "Rana Ashraf", gender: "f", seed: "rana1" },
-  { name_ar: "حازم وليد", name_en: "Hazem Walid", gender: "m", seed: "hazem1" },
-  { name_ar: "ياسمين رامي", name_en: "Yasmin Ramy", gender: "f", seed: "yasmin1" },
-  { name_ar: "إسلام جمال", name_en: "Islam Gamal", gender: "m", seed: "islam1" },
-  { name_ar: "دينا حاتم", name_en: "Dina Hatem", gender: "f", seed: "dina1" },
+  { name_ar: "أحمد سامي", name_en: "Ahmed Samy", gender: "m", photoId: 32 },
+  { name_ar: "منة الله حسن", name_en: "Menna Hassan", gender: "f", photoId: 44 },
+  { name_ar: "يوسف خالد", name_en: "Youssef Khaled", gender: "m", photoId: 15 },
+  { name_ar: "سارة إبراهيم", name_en: "Sara Ibrahim", gender: "f", photoId: 68 },
+  { name_ar: "محمود علي", name_en: "Mahmoud Ali", gender: "m", photoId: 75 },
+  { name_ar: "نور الدين", name_en: "Nour Eldin", gender: "f", photoId: 21 },
+  { name_ar: "كريم مصطفى", name_en: "Karim Mostafa", gender: "m", photoId: 41 },
+  { name_ar: "ملك عمرو", name_en: "Malak Amr", gender: "f", photoId: 90 },
+  { name_ar: "زياد طارق", name_en: "Ziad Tarek", gender: "m", photoId: 56 },
+  { name_ar: "هاجر فتحي", name_en: "Hagar Fathy", gender: "f", photoId: 5 },
+  { name_ar: "عمر شريف", name_en: "Omar Sherif", gender: "m", photoId: 83 },
+  { name_ar: "رنا أشرف", name_en: "Rana Ashraf", gender: "f", photoId: 33 },
+  { name_ar: "حازم وليد", name_en: "Hazem Walid", gender: "m", photoId: 9 },
+  { name_ar: "ياسمين رامي", name_en: "Yasmin Ramy", gender: "f", photoId: 52 },
+  { name_ar: "إسلام جمال", name_en: "Islam Gamal", gender: "m", photoId: 67 },
+  { name_ar: "دينا حاتم", name_en: "Dina Hatem", gender: "f", photoId: 78 },
 ];
 
 const avatarUrl = (s: Student) =>
-  `https://api.dicebear.com/7.x/avataaars/svg?seed=${s.seed}&gender=${s.gender === "m" ? "male" : "female"}&backgroundColor=ffd5dc,c0aede,d1d4f9,b6e3f4,ffdfbf`;
+  `https://randomuser.me/api/portraits/${s.gender === "m" ? "men" : "women"}/${s.photoId}.jpg`;
 
 const Row = ({ list, dir }: { list: Student[]; dir: "left" | "right" }) => {
   const { lang } = useI18n();
