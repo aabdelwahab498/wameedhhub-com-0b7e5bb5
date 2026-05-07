@@ -51,6 +51,15 @@ const Courses = () => {
   const [enrollCourse, setEnrollCourse] = useState<Course | null>(null);
   const [enrollCurrency, setEnrollCurrency] = useState<string | undefined>(undefined);
   const [enrollMode, setEnrollMode] = useState<"recorded" | "live">("recorded");
+  const [pageSettings, setPageSettings] = useState<{
+    hero_badge_ar: string; hero_badge_en: string;
+    hero_title_ar: string; hero_title_en: string;
+    hero_subtitle_ar: string; hero_subtitle_en: string;
+    hero_highlight_ar: string; hero_highlight_en: string;
+    community_facebook_url: string | null;
+    community_whatsapp_url: string | null;
+    community_telegram_url: string | null;
+  } | null>(null);
 
   useEffect(() => {
     document.title = isAr ? "كورساتنا | وميض" : "Our Courses | WAMEEDH";
