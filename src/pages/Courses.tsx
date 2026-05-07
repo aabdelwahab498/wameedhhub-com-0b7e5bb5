@@ -67,16 +67,18 @@ const Courses = () => {
 
   useEffect(() => {
     (async () => {
-      const [c, t, co, r] = await Promise.all([
+      const [c, t, co, r, ps] = await Promise.all([
         supabase.from("course_categories").select("id, code, name_en, name_ar, position").eq("active", true).order("position"),
         supabase.from("course_tutors").select("id, full_name, avatar_url, title_en, title_ar").eq("active", true),
         supabase.from("courses").select("*").eq("status", "published").order("position"),
         supabase.from("course_reviews").select("id, course_id, student_name, student_avatar_url, rating, comment, source").eq("status", "approved").order("created_at", { ascending: false }).limit(12),
+        supabase.from("courses_page_settings").select("hero_badge_ar,hero_badge_en,hero_title_ar,hero_title_en,hero_subtitle_ar,hero_subtitle_en,hero_highlight_ar,hero_highlight_en,community_facebook_url,community_whatsapp_url,community_telegram_url").limit(1).maybeSingle(),
       ]);
       if (c.data) setCategories(c.data as Category[]);
       if (t.data) setTutors(t.data as Tutor[]);
       if (co.data) setCourses(co.data as Course[]);
       if (r.data) setReviews(r.data as Review[]);
+      if (ps.data) setPageSettings(ps.data as any);
       setLoading(false);
     })();
   }, []);
@@ -351,7 +353,7 @@ const Courses = () => {
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 mt-2">
-            <a href="https://www.facebook.com/groups/wameedh" target="_blank" rel="noopener noreferrer" className="block">
+            <a href={pageSettings?.community_facebook_url || "https://www.facebook.com/groups/wameedh"} target="_blank" rel="noopener noreferrer" className="block">
               <Button variant="outline" size="lg" className="w-full justify-start gap-3 h-14">
                 <Facebook className="h-5 w-5 text-[#1877F2]" />
                 <div className="text-start flex-1">
@@ -360,7 +362,7 @@ const Courses = () => {
                 </div>
               </Button>
             </a>
-            <a href="https://chat.whatsapp.com/wameedh-community" target="_blank" rel="noopener noreferrer" className="block">
+            <a href={pageSettings?.community_whatsapp_url || "https://chat.whatsapp.com/wameedh-community"} target="_blank" rel="noopener noreferrer" className="block">
               <Button variant="outline" size="lg" className="w-full justify-start gap-3 h-14">
                 <MessageCircle className="h-5 w-5 text-[#25D366]" />
                 <div className="text-start flex-1">
@@ -369,7 +371,7 @@ const Courses = () => {
                 </div>
               </Button>
             </a>
-            <a href="https://t.me/wameedh_community" target="_blank" rel="noopener noreferrer" className="block">
+            <a href={pageSettings?.community_telegram_url || "https://t.me/wameedh_community"} target="_blank" rel="noopener noreferrer" className="block">
               <Button variant="outline" size="lg" className="w-full justify-start gap-3 h-14">
                 <Send className="h-5 w-5 text-[#229ED9]" />
                 <div className="text-start flex-1">
