@@ -6,5 +6,8 @@ RLS هي الحماية الفعلية للبيانات؛ RouteGuard يخفي ا
 دوال SECURITY DEFINER الـ 16 المسموحة فقط (admin_*, validate_coupon, upsert_team_wallet, log_handover_action, reveal_handover_credential, scan_workflow_issues, get_wallet_account_number) قابلة للاستدعاء من authenticated. أي RPC جديد يحتاج GRANT EXECUTE صريح.
 PWA Manifest فقط (لا Service Worker) لتفادي مشاكل cache في preview.
 Capacitor مُهيّأ مع hot-reload من preview URL — لا تغيّر appId.
+اسم المشروع التجاري: **وميض / Wameedh** — لا تستخدم اسم القالب FunnelForge في أي manifest/SEO/branding.
+الدومين النهائي لسه ما اتحددش. استخدم URLs نسبية في sitemap/robots/canonical/og لحد ما المستخدم يدّي الدومين.
 
 ## Memories
+
