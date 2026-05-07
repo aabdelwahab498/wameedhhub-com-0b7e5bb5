@@ -27,6 +27,7 @@ interface WalletRow {
   bank_name: string | null;
   swift_code: string | null;
   holder_name: string | null;
+  instapay_link: string | null;
   is_primary: boolean;
   created_at: string;
 }
