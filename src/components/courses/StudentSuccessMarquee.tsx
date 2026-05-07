@@ -70,15 +70,35 @@ const FALLBACKS = [
   "https://i.pravatar.cc/300?img=68",
 ];
 
+type Speed = "slow" | "normal" | "fast";
+const SPEED_SECONDS: Record<Speed, number> = { slow: 140, normal: 90, fast: 55 };
+const SPEED_LABELS: Record<Speed, { ar: string; en: string }> = {
+  slow: { ar: "بطيء", en: "Slow" },
+  normal: { ar: "عادي", en: "Normal" },
+  fast: { ar: "سريع", en: "Fast" },
+};
+
 export const StudentSuccessMarquee = () => {
   const { lang } = useI18n();
   const isAr = lang === "ar";
-  // Two identical copies — the keyframe translates by exactly -50% so the loop is perfectly seamless (no gap, no jump)
+  const [speed, setSpeed] = useState<Speed>("normal");
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(mq.matches);
+    update();
+    mq.addEventListener?.("change", update);
+    return () => mq.removeEventListener?.("change", update);
+  }, []);
+
+  // Duplicate the list so a -50% translate yields a perfect seamless loop
   const repeated = [...STUDENTS, ...STUDENTS];
 
   return (
     <section className="my-14 sm:my-20">
-      <div className="text-center mb-6">
+      <div className="text-center mb-6 px-4">
         <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs sm:text-sm font-semibold text-primary mb-3">
           <Sparkles className="h-4 w-4" />
           {isAr ? "نماذج من نجاحاتنا" : "Success stories"}
@@ -90,14 +110,20 @@ export const StudentSuccessMarquee = () => {
         </h3>
       </div>
 
-      <div className="overflow-hidden">
+      <div className="overflow-hidden w-full">
         <div
-          className="flex gap-6 w-max animate-marquee-left"
-          style={{ animationDuration: "90s", animationTimingFunction: "linear", animationIterationCount: "infinite", willChange: "transform" }}
+          className="flex gap-4 sm:gap-6 w-max animate-marquee-left motion-reduce:animate-none"
+          style={{
+            animationDuration: `${SPEED_SECONDS[speed]}s`,
+            animationTimingFunction: "linear",
+            animationIterationCount: "infinite",
+            animationPlayState: reducedMotion ? "paused" : "running",
+            willChange: "transform",
+          }}
         >
           {repeated.map((s, i) => (
-            <div key={i} className="flex flex-col items-center gap-2 shrink-0 w-28">
-              <div className="relative h-24 w-24 rounded-full overflow-hidden ring-2 ring-primary/20 bg-secondary shadow-card">
+            <div key={i} className="flex flex-col items-center gap-2 shrink-0 w-20 sm:w-28" aria-hidden={i >= STUDENTS.length}>
+              <div className="relative h-16 w-16 sm:h-24 sm:w-24 rounded-full overflow-hidden ring-2 ring-primary/20 bg-secondary shadow-card">
                 <img
                   src={avatarUrl(s)}
                   alt={isAr ? s.name_ar : s.name_en}
@@ -110,10 +136,10 @@ export const StudentSuccessMarquee = () => {
                   }}
                 />
               </div>
-              <span className="text-xs font-bold text-foreground text-center leading-tight">
+              <span className="text-[11px] sm:text-xs font-bold text-foreground text-center leading-tight">
                 {isAr ? s.name_ar : s.name_en}
               </span>
-              <span className="text-[10px] font-semibold text-primary/80 text-center leading-tight">
+              <span className="text-[9px] sm:text-[10px] font-semibold text-primary/80 text-center leading-tight">
                 {isAr ? ROLES[s.role].ar : ROLES[s.role].en}
               </span>
             </div>
@@ -121,14 +147,34 @@ export const StudentSuccessMarquee = () => {
         </div>
       </div>
 
-      <style>{`
-        .mask-fade {
-          -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-                  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-        }
-      `}</style>
+      {/* Speed control */}
+      <div className="mt-5 flex items-center justify-center gap-2">
+        <Gauge className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+        <span className="text-[11px] text-muted-foreground">{isAr ? "السرعة:" : "Speed:"}</span>
+        <div role="radiogroup" aria-label={isAr ? "سرعة الشريط" : "Marquee speed"} className="inline-flex rounded-full border border-border bg-card p-0.5">
+          {(["slow", "normal", "fast"] as Speed[]).map((s) => (
+            <button
+              key={s}
+              role="radio"
+              aria-checked={speed === s}
+              onClick={() => setSpeed(s)}
+              className={`px-3 py-1 text-[11px] font-semibold rounded-full transition-colors ${
+                speed === s ? "bg-primary text-primary-foreground" : "text-foreground/70 hover:text-foreground"
+              }`}
+            >
+              {isAr ? SPEED_LABELS[s].ar : SPEED_LABELS[s].en}
+            </button>
+          ))}
+        </div>
+        {reducedMotion && (
+          <span className="text-[10px] text-muted-foreground ms-2">
+            {isAr ? "(الحركة معطّلة من النظام)" : "(motion disabled by system)"}
+          </span>
+        )}
+      </div>
     </section>
   );
 };
 
 export default StudentSuccessMarquee;
+
