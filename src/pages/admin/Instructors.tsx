@@ -82,6 +82,11 @@ export default function AdminInstructors() {
       default_platform_flat_fee_cents: Number(draft.default_platform_flat_fee_cents ?? 0),
       active: draft.active ?? true,
       notes_admin: draft.notes_admin || null,
+      payout_method: draft.payout_method || null,
+      payout_account_number: draft.payout_account_number || null,
+      payout_account_holder: draft.payout_account_holder || null,
+      payout_bank_name: draft.payout_bank_name || null,
+      payout_notes: draft.payout_notes || null,
     };
     const { error } = draft.id
       ? await supabase.from("instructors" as any).update(payload).eq("id", draft.id)
