@@ -92,9 +92,12 @@ export type Database = {
           notify_on_new_payment: boolean
           social_share_message: string | null
           stripe_publishable_key: string | null
+          telegram_url: string | null
           updated_at: string
           webhook_url: string | null
+          whatsapp_community_url: string | null
           whatsapp_number: string | null
+          youtube_url: string | null
         }
         Insert: {
           contact_email?: string | null
@@ -107,9 +110,12 @@ export type Database = {
           notify_on_new_payment?: boolean
           social_share_message?: string | null
           stripe_publishable_key?: string | null
+          telegram_url?: string | null
           updated_at?: string
           webhook_url?: string | null
+          whatsapp_community_url?: string | null
           whatsapp_number?: string | null
+          youtube_url?: string | null
         }
         Update: {
           contact_email?: string | null
@@ -122,9 +128,12 @@ export type Database = {
           notify_on_new_payment?: boolean
           social_share_message?: string | null
           stripe_publishable_key?: string | null
+          telegram_url?: string | null
           updated_at?: string
           webhook_url?: string | null
+          whatsapp_community_url?: string | null
           whatsapp_number?: string | null
+          youtube_url?: string | null
         }
         Relationships: []
       }
