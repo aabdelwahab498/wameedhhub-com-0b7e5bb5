@@ -509,6 +509,50 @@ const CoursesTab = ({ courses, categories, tutors, isAr, refresh }: { courses: C
               <div className="flex items-center justify-between"><Label>{isAr ? "كورس مميز" : "Featured"}</Label><Switch checked={editing.is_featured ?? false} onCheckedChange={(v) => setEditing({ ...editing, is_featured: v })} /></div>
 
               <div className="border-t pt-3 mt-3 space-y-3">
+                <h4 className="font-semibold text-sm">{isAr ? "🎥 خيارات الالتحاق" : "🎥 Enrollment modes"}</h4>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex items-center justify-between rounded-lg border border-border p-3">
+                    <Label className="text-sm">{isAr ? "ريكورديد (مسجّل)" : "Recorded"}</Label>
+                    <Switch checked={editing.recorded_enabled ?? true} onCheckedChange={(v) => setEditing({ ...editing, recorded_enabled: v })} />
+                  </div>
+                  <div className="flex items-center justify-between rounded-lg border border-border p-3">
+                    <Label className="text-sm">{isAr ? "أونلاين مباشر (Live)" : "Live online"}</Label>
+                    <Switch checked={editing.live_enabled ?? false} onCheckedChange={(v) => setEditing({ ...editing, live_enabled: v })} />
+                  </div>
+                </div>
+                {editing.live_enabled && (
+                  <div className="space-y-3 rounded-lg border border-border p-3 bg-muted/30">
+                    <div className="grid grid-cols-3 gap-3">
+                      <Field label={isAr ? "سعر الـ Live (سنت)" : "Live price (cents)"}>
+                        <Input type="number" value={editing.live_price_cents ?? 0} onChange={(e) => setEditing({ ...editing, live_price_cents: Number(e.target.value) })} />
+                      </Field>
+                      <Field label={isAr ? "عملة الـ Live" : "Live currency"}>
+                        <Input value={editing.live_currency ?? (editing.currency ?? "USD")} onChange={(e) => setEditing({ ...editing, live_currency: e.target.value })} />
+                      </Field>
+                      <Field label={isAr ? "عدد المقاعد" : "Total seats"}>
+                        <Input type="number" min={1} value={editing.live_seats_total ?? ""} onChange={(e) => setEditing({ ...editing, live_seats_total: e.target.value ? Number(e.target.value) : null })} />
+                      </Field>
+                    </div>
+                    <Field label={isAr ? "تاريخ بداية الـ Live (اختياري)" : "Live start date (optional)"}>
+                      <Input type="datetime-local" value={editing.live_starts_at ? new Date(editing.live_starts_at).toISOString().slice(0,16) : ""} onChange={(e) => setEditing({ ...editing, live_starts_at: e.target.value ? new Date(e.target.value).toISOString() : null })} />
+                    </Field>
+                    <Field label={isAr ? "ملاحظات للجدول (AR)" : "Schedule notes (AR)"}>
+                      <Textarea rows={2} value={editing.live_schedule_notes_ar ?? ""} onChange={(e) => setEditing({ ...editing, live_schedule_notes_ar: e.target.value })} />
+                    </Field>
+                    <Field label={isAr ? "ملاحظات للجدول (EN)" : "Schedule notes (EN)"}>
+                      <Textarea rows={2} value={editing.live_schedule_notes_en ?? ""} onChange={(e) => setEditing({ ...editing, live_schedule_notes_en: e.target.value })} />
+                    </Field>
+                    {editing.id && (
+                      <p className="text-xs text-muted-foreground">
+                        {isAr ? "المقاعد المحجوزة حالياً" : "Currently booked seats"}: <span className="font-bold">{editing.live_seats_taken ?? 0}</span>
+                        {editing.live_seats_total ? ` / ${editing.live_seats_total}` : ""}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="border-t pt-3 mt-3 space-y-3">
                 <h4 className="font-semibold text-sm">{isAr ? "🤝 إعدادات الشراكة" : "🤝 Partnership settings"}</h4>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label={isAr ? "نوع الكورس" : "Course type"}>
