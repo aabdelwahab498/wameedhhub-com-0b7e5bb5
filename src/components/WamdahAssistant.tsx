@@ -472,6 +472,7 @@ export const WamdahAssistant = () => {
         if (service) {
           answer = buildServiceAnswer(service, market, isAr);
           ctaWizard = true;
+          if (service === "courses") ctaCoursesWa = true;
         } else {
           answer = buildPlansAnswer(market, isAr);
         }
