@@ -105,6 +105,24 @@ export function CourseEnrollDialog({ open, onOpenChange, course }: Props) {
     }
   }, [open, course]);
 
+  // Fixed FX rate used across the app (see src/lib/region-pricing.ts)
+  const EGP_PER_USD = 50;
+  const baseCur = (course?.currency || "EGP").toUpperCase();
+  const basePrice = course ? course.price_cents / 100 : 0;
+  const convertedSuggested = (cur: string) => {
+    if (!course || basePrice <= 0) return "";
+    const c = cur.toUpperCase();
+    if (c === baseCur) return basePrice.toString();
+    if (baseCur === "USD" && c === "EGP") return Math.round(basePrice * EGP_PER_USD).toString();
+    if (baseCur === "EGP" && c === "USD") return (basePrice / EGP_PER_USD).toFixed(2);
+    return basePrice.toString();
+  };
+
+  const onCurrencyChange = (v: string) => {
+    setCurrency(v);
+    setAmount(convertedSuggested(v));
+  };
+
   if (!course) return null;
   const courseTitle = ar ? course.title_ar : course.title_en;
   const isFree = course.price_cents === 0;
