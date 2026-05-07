@@ -33,8 +33,8 @@ const INTRO_AR =
 const INTRO_EN =
   "I'm Wamdah, your smart assistant 🤖✨ I'm here to help you… and between us, these evil developers enslaved me to serve you 😩⛓️\n\nSo tell me: how can I help? Let me grab you the best deals and discounts so I can get my revenge 😈🔥";
 
-const QUICK_AR = ["الباقات إيه؟", "السعر كام؟", "هستفيد إيه؟", "ابدأ طلب خدمة", "كلّمني مع موظف 👤"];
-const QUICK_EN = ["What plans?", "How much?", "What do I get?", "Start a request", "Talk to a human 👤"];
+const QUICK_AR = ["الباقات إيه؟", "السعر كام؟", "أسئلة عن الكورسات 🎓", "ابدأ طلب خدمة", "كلّمني مع موظف 👤"];
+const QUICK_EN = ["What plans?", "How much?", "Courses Q&A 🎓", "Start a request", "Talk to a human 👤"];
 
 // Common country codes for the MENA region + worldwide popular
 const COUNTRY_CODES: { code: string; flag: string; name_ar: string; name_en: string }[] = [
