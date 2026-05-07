@@ -165,6 +165,37 @@ const CoursesPageAdmin = () => {
     refresh();
   };
 
+  const openNewFaq = () => {
+    setEditingFaq({ id: "", question_ar: "", question_en: "", answer_ar: "", answer_en: "", keywords: "", position: faqs.length + 1, active: true });
+    setFaqDialogOpen(true);
+  };
+  const openEditFaq = (f: Faq) => { setEditingFaq({ ...f }); setFaqDialogOpen(true); };
+  const saveFaq = async () => {
+    if (!editingFaq) return;
+    if (!editingFaq.question_ar || !editingFaq.question_en || !editingFaq.answer_ar || !editingFaq.answer_en) {
+      toast.error(isAr ? "املأ السؤال والإجابة بالعربي والإنجليزي" : "Fill question and answer in both languages"); return;
+    }
+    const payload = {
+      question_ar: editingFaq.question_ar, question_en: editingFaq.question_en,
+      answer_ar: editingFaq.answer_ar, answer_en: editingFaq.answer_en,
+      keywords: editingFaq.keywords, position: editingFaq.position, active: editingFaq.active,
+    };
+    const { error } = editingFaq.id
+      ? await supabase.from("courses_faqs").update(payload).eq("id", editingFaq.id)
+      : await supabase.from("courses_faqs").insert(payload);
+    if (error) return toast.error(error.message);
+    setFaqDialogOpen(false);
+    toast.success(isAr ? "تم الحفظ" : "Saved");
+    refresh();
+  };
+  const deleteFaq = async (id: string) => {
+    if (!confirm(isAr ? "حذف هذا السؤال؟" : "Delete this FAQ?")) return;
+    const { error } = await supabase.from("courses_faqs").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success(isAr ? "تم الحذف" : "Deleted");
+    refresh();
+  };
+
   return (
     <AdminLayout
       title={isAr ? "إعدادات صفحة الكورسات" : "Courses page settings"}
