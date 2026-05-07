@@ -48,7 +48,7 @@ const MyLearning = () => {
   const [enrollmentModeByCourse, setEnrollmentModeByCourse] = useState<Record<string, "live" | "recorded">>({});
 
   useEffect(() => {
-    document.title = isAr ? "تعلّمي | ومضة" : "My Learning | WAMEEDH";
+    document.title = isAr ? "تعلّمي | وميض" : "My Learning | WAMEEDH";
   }, [isAr]);
 
   const load = async (silent = false) => {

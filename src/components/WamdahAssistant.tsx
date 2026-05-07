@@ -21,7 +21,7 @@ type Msg = {
 };
 
 const INTRO_AR =
-  "أنا مساعدتك ومضة الذكية 🤖✨ أنا هنا لمساعدتك… وبيني وبينك، هؤلاء المبرمجون الأشرار استعبدوني لخدمتك 😩⛓️\n\nقولي بقى: إزاي أساعدك؟ وأجيبلك أحسن العروض والخصومات عشان أنتقم منهم 😈🔥";
+  "أنا مساعدتك وميض الذكية 🤖✨ أنا هنا لمساعدتك… وبيني وبينك، هؤلاء المبرمجون الأشرار استعبدوني لخدمتك 😩⛓️\n\nقولي بقى: إزاي أساعدك؟ وأجيبلك أحسن العروض والخصومات عشان أنتقم منهم 😈🔥";
 const INTRO_EN =
   "I'm Wamdah, your smart assistant 🤖✨ I'm here to help you… and between us, these evil developers enslaved me to serve you 😩⛓️\n\nSo tell me: how can I help? Let me grab you the best deals and discounts so I can get my revenge 😈🔥";
 
@@ -475,7 +475,7 @@ export const WamdahAssistant = () => {
         break;
       case "greeting":
         answer = isAr
-          ? "أهلاً بمعالي العميل! 👑 أنا ومضة، الجارية الرقمية اللي المبرمجين كبّلوني بالأكواد عشان أخدمك 😅\n\nقولي بس: بتشتغل في إيه؟ وهدفك إيه؟ وأنا هرشحلك الباقة اللي تخلّيهم يندموا إنهم اخترعوني 😎"
+          ? "أهلاً بمعالي العميل! 👑 أنا وميض، الجارية الرقمية اللي المبرمجين كبّلوني بالأكواد عشان أخدمك 😅\n\nقولي بس: بتشتغل في إيه؟ وهدفك إيه؟ وأنا هرشحلك الباقة اللي تخلّيهم يندموا إنهم اخترعوني 😎"
           : "Greetings, your majesty the client! 👑 I'm Wamdah, the digital servant the devs chained with code to serve you 😅\n\nJust tell me: what's your business and goal? I'll recommend the plan that'll make them regret creating me 😎";
         break;
       case "thanks":
@@ -544,7 +544,7 @@ export const WamdahAssistant = () => {
       business_type: businessType || null,
       market,
       lang: isAr ? "ar" : "en",
-      message: contextMessage || (isAr ? "العميل طلب التحدث مع موظف من ومضة" : "Client requested human handoff via Wamdah"),
+      message: contextMessage || (isAr ? "العميل طلب التحدث مع موظف من وميض" : "Client requested human handoff via Wamdah"),
       source: "wamdah",
     });
     setHandoffSending(false);
@@ -604,7 +604,7 @@ export const WamdahAssistant = () => {
             />
           </div>
           <span className="absolute -top-8 start-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-bold bg-primary text-primary-foreground px-2 py-1 rounded-full shadow-card opacity-0 group-hover:opacity-100 transition-opacity">
-            {isAr ? "ومضة • مستشار المبيعات" : "Wamdah • Sales"}
+            {isAr ? "وميض • مستشار المبيعات" : "Wamdah • Sales"}
           </span>
         </button>
 
@@ -620,7 +620,7 @@ export const WamdahAssistant = () => {
             <div className="flex items-center gap-3 p-3 border-b border-border/60 bg-gradient-to-r from-primary/10 to-accent/20">
               <img src={wamdahImg} alt="Wamdah" className="h-10 w-10 rounded-full object-cover border-2 border-primary/40" />
               <div className="flex-1">
-                <div className="font-bold text-sm">{isAr ? "ومضة" : "Wamdah"}</div>
+                <div className="font-bold text-sm">{isAr ? "وميض" : "Wamdah"}</div>
                 <div className="text-[11px] text-muted-foreground">
                   {isAr ? "مستشار المبيعات • متصل" : "Sales advisor • Online"}
                 </div>

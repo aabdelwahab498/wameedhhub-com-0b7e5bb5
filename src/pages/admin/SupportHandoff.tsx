@@ -161,7 +161,7 @@ export default function SupportHandoffPage() {
     <AdminLayout
       title={isAr ? "🆘 طلبات خدمة العملاء" : "🆘 Customer Support Handoff"}
       description={isAr
-        ? "العملاء اللي طلبوا التحويل لممثل خدمة عملاء بشري من خلال ومضة"
+        ? "العملاء اللي طلبوا التحويل لممثل خدمة عملاء بشري من خلال وميض"
         : "Clients requesting to speak with a human support agent via Wamdah"}
       actions={
         <Button variant="outline" size="sm" onClick={load} disabled={loading}>

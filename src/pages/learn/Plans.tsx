@@ -53,7 +53,7 @@ const LearnPlans = () => {
   const [submitting, setSubmitting] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = isAr ? "خطط الاشتراك التعليمية | ومضة" : "Learning Plans | WAMEEDH";
+    document.title = isAr ? "خطط الاشتراك التعليمية | وميض" : "Learning Plans | WAMEEDH";
   }, [isAr]);
 
   useEffect(() => {
@@ -135,7 +135,7 @@ const LearnPlans = () => {
       <Header />
       <main className="container py-12">
         <div className="text-center mb-10 max-w-2xl mx-auto">
-          <Badge variant="secondary" className="mb-3">{isAr ? "أكاديمية ومضة" : "WAMEEDH Academy"}</Badge>
+          <Badge variant="secondary" className="mb-3">{isAr ? "أكاديمية وميض" : "WAMEEDH Academy"}</Badge>
           <h1 className="text-3xl sm:text-4xl font-bold mb-3">
             {isAr ? "اختر خطتك التعليمية" : "Choose your learning plan"}
           </h1>
