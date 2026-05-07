@@ -21,6 +21,11 @@ type Instructor = {
   default_platform_share_percent: number;
   default_platform_flat_fee_cents: number;
   active: boolean; notes_admin: string | null;
+  payout_method: string | null;
+  payout_account_number: string | null;
+  payout_account_holder: string | null;
+  payout_bank_name: string | null;
+  payout_notes: string | null;
 };
 
 type WalletRow = {
@@ -33,6 +38,8 @@ const empty: Partial<Instructor> = {
   bio_en: "", bio_ar: "",
   default_platform_share_percent: 50, default_platform_flat_fee_cents: 0,
   active: true, notes_admin: "",
+  payout_method: "vodafone_cash", payout_account_number: "", payout_account_holder: "",
+  payout_bank_name: "", payout_notes: "",
 };
 
 export default function AdminInstructors() {
@@ -75,6 +82,11 @@ export default function AdminInstructors() {
       default_platform_flat_fee_cents: Number(draft.default_platform_flat_fee_cents ?? 0),
       active: draft.active ?? true,
       notes_admin: draft.notes_admin || null,
+      payout_method: draft.payout_method || null,
+      payout_account_number: draft.payout_account_number || null,
+      payout_account_holder: draft.payout_account_holder || null,
+      payout_bank_name: draft.payout_bank_name || null,
+      payout_notes: draft.payout_notes || null,
     };
     const { error } = draft.id
       ? await supabase.from("instructors" as any).update(payload).eq("id", draft.id)
@@ -210,6 +222,51 @@ export default function AdminInstructors() {
             </div>
             <div><Label>{ar ? "ملاحظات (للمدير فقط)" : "Admin notes"}</Label>
               <Textarea rows={2} value={draft.notes_admin ?? ""} onChange={(e) => setDraft({ ...draft, notes_admin: e.target.value })} />
+            </div>
+
+            <div className="rounded-xl border border-border bg-muted/30 p-3 space-y-3">
+              <div className="flex items-center gap-2">
+                <Wallet className="h-4 w-4 text-primary" />
+                <h4 className="font-semibold text-sm">{ar ? "حساب التحويل (الدفع للمدرب)" : "Payout account"}</h4>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {ar ? "الحساب اللي هتتحول عليه أرباح المدرب لما يتم الـ Payout." : "The account where the instructor will receive their earnings."}
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>{ar ? "وسيلة التحويل" : "Method"}</Label>
+                  <select
+                    className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+                    value={draft.payout_method ?? ""}
+                    onChange={(e) => setDraft({ ...draft, payout_method: e.target.value })}
+                  >
+                    <option value="">{ar ? "اختر..." : "Select..."}</option>
+                    <option value="vodafone_cash">Vodafone Cash</option>
+                    <option value="instapay">InstaPay</option>
+                    <option value="bank_transfer">{ar ? "تحويل بنكي" : "Bank transfer"}</option>
+                    <option value="paypal">PayPal</option>
+                    <option value="wise">Wise</option>
+                    <option value="usdt">USDT (Crypto)</option>
+                    <option value="other">{ar ? "أخرى" : "Other"}</option>
+                  </select>
+                </div>
+                <div>
+                  <Label>{ar ? "اسم صاحب الحساب" : "Account holder"}</Label>
+                  <Input value={draft.payout_account_holder ?? ""} onChange={(e) => setDraft({ ...draft, payout_account_holder: e.target.value })} />
+                </div>
+              </div>
+              <div>
+                <Label>{ar ? "رقم الحساب / المحفظة / IBAN" : "Account / wallet number / IBAN"}</Label>
+                <Input dir="ltr" value={draft.payout_account_number ?? ""} onChange={(e) => setDraft({ ...draft, payout_account_number: e.target.value })} placeholder="010xxxxxxxx / EGxx xxxx ..." />
+              </div>
+              <div>
+                <Label>{ar ? "اسم البنك (لو تحويل بنكي)" : "Bank name (if bank transfer)"}</Label>
+                <Input value={draft.payout_bank_name ?? ""} onChange={(e) => setDraft({ ...draft, payout_bank_name: e.target.value })} />
+              </div>
+              <div>
+                <Label>{ar ? "ملاحظات الدفع" : "Payout notes"}</Label>
+                <Textarea rows={2} value={draft.payout_notes ?? ""} onChange={(e) => setDraft({ ...draft, payout_notes: e.target.value })} />
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <Switch checked={draft.active ?? true} onCheckedChange={(v) => setDraft({ ...draft, active: v })} />

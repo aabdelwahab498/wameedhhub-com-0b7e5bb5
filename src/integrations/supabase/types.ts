@@ -1875,6 +1875,11 @@ export type Database = {
           full_name: string
           id: string
           notes_admin: string | null
+          payout_account_holder: string | null
+          payout_account_number: string | null
+          payout_bank_name: string | null
+          payout_method: string | null
+          payout_notes: string | null
           phone: string | null
           updated_at: string
           user_id: string | null
@@ -1891,6 +1896,11 @@ export type Database = {
           full_name: string
           id?: string
           notes_admin?: string | null
+          payout_account_holder?: string | null
+          payout_account_number?: string | null
+          payout_bank_name?: string | null
+          payout_method?: string | null
+          payout_notes?: string | null
           phone?: string | null
           updated_at?: string
           user_id?: string | null
@@ -1907,6 +1917,11 @@ export type Database = {
           full_name?: string
           id?: string
           notes_admin?: string | null
+          payout_account_holder?: string | null
+          payout_account_number?: string | null
+          payout_bank_name?: string | null
+          payout_method?: string | null
+          payout_notes?: string | null
           phone?: string | null
           updated_at?: string
           user_id?: string | null
