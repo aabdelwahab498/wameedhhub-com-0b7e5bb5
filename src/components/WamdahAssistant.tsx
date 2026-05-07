@@ -621,9 +621,41 @@ export const WamdahAssistant = () => {
     ]);
   };
 
+  const showCoursesFaqList = () => {
+    if (faqs.length === 0) {
+      setMessages((m) => [...m, { from: "wamdah", text: isAr ? "مفيش أسئلة شائعة دلوقتي 🤷‍♀️ كلّم خدمة عملاء الكورسات على واتساب 👇" : "No FAQs yet 🤷‍♀️ Chat with courses support on WhatsApp 👇", ctaCoursesWa: true }]);
+      return;
+    }
+    const list = faqs.map((f, i) => `${i + 1}. ${isAr ? f.question_ar : f.question_en}`).join("\n");
+    setMessages((m) => [...m, {
+      from: "wamdah",
+      text: (isAr ? "أهم الأسئلة الشائعة عن الكورسات 🎓\n\n" : "Top questions about our courses 🎓\n\n") + list + (isAr ? "\n\nاكتبلي رقم السؤال أو كلمة من السؤال وأنا هرد عليك ✨" : "\n\nType the question number or a keyword and I'll answer ✨"),
+      ctaCoursesWa: true,
+    }]);
+  };
+
   const send = (text: string) => {
     const v = text.trim();
     if (!v) return;
+    // Quick chip: courses Q&A
+    if (/أسئلة عن الكورسات|Courses Q&A/i.test(v)) {
+      setMessages((m) => [...m, { from: "user", text: v }]);
+      setInput("");
+      setTimeout(showCoursesFaqList, 300);
+      return;
+    }
+    // Numeric pick from FAQ list
+    const num = parseInt(v, 10);
+    if (!isNaN(num) && num >= 1 && num <= faqs.length) {
+      const f = faqs[num - 1];
+      setMessages((m) => [...m, { from: "user", text: v }, {
+        from: "wamdah",
+        text: `❓ ${isAr ? f.question_ar : f.question_en}\n\n${isAr ? f.answer_ar : f.answer_en}`,
+        ctaCoursesWa: true,
+      }]);
+      setInput("");
+      return;
+    }
     setMessages((m) => [...m, { from: "user", text: v }]);
     setInput("");
     setTimeout(() => reply(v), 500);
