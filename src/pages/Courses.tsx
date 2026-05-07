@@ -353,7 +353,7 @@ const Courses = () => {
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 mt-2">
-            <a href="https://www.facebook.com/groups/wameedh" target="_blank" rel="noopener noreferrer" className="block">
+            <a href={pageSettings?.community_facebook_url || "https://www.facebook.com/groups/wameedh"} target="_blank" rel="noopener noreferrer" className="block">
               <Button variant="outline" size="lg" className="w-full justify-start gap-3 h-14">
                 <Facebook className="h-5 w-5 text-[#1877F2]" />
                 <div className="text-start flex-1">
@@ -362,7 +362,7 @@ const Courses = () => {
                 </div>
               </Button>
             </a>
-            <a href="https://chat.whatsapp.com/wameedh-community" target="_blank" rel="noopener noreferrer" className="block">
+            <a href={pageSettings?.community_whatsapp_url || "https://chat.whatsapp.com/wameedh-community"} target="_blank" rel="noopener noreferrer" className="block">
               <Button variant="outline" size="lg" className="w-full justify-start gap-3 h-14">
                 <MessageCircle className="h-5 w-5 text-[#25D366]" />
                 <div className="text-start flex-1">
@@ -371,7 +371,7 @@ const Courses = () => {
                 </div>
               </Button>
             </a>
-            <a href="https://t.me/wameedh_community" target="_blank" rel="noopener noreferrer" className="block">
+            <a href={pageSettings?.community_telegram_url || "https://t.me/wameedh_community"} target="_blank" rel="noopener noreferrer" className="block">
               <Button variant="outline" size="lg" className="w-full justify-start gap-3 h-14">
                 <Send className="h-5 w-5 text-[#229ED9]" />
                 <div className="text-start flex-1">
