@@ -62,6 +62,7 @@ export function TeamMemberWallets({ userId, isAdmin, lang = "ar" }: Props) {
     bank_name: "",
     swift_code: "",
     holder_name: "",
+    instapay_link: "",
     is_primary: false,
   });
 
