@@ -111,6 +111,14 @@ export default {
           "0%": { transform: "translateY(-50%)" },
           "100%": { transform: "translateY(0)" },
         },
+        "marquee-left": {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
+        "marquee-right": {
+          "0%": { transform: "translateX(-50%)" },
+          "100%": { transform: "translateX(0)" },
+        },
         "flip-in": {
           "0%": { transform: "rotateY(90deg)", opacity: "0" },
           "60%": { transform: "rotateY(-10deg)", opacity: "1" },
