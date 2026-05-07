@@ -66,9 +66,9 @@ const MyLearning = () => {
         .order("created_at", { ascending: false }),
       supabase
         .from("course_enrollments")
-        .select("course_id")
+        .select("course_id, status, enrollment_mode, courses:course_id(id, title_en, title_ar, cover_image_url, live_starts_at, live_schedule_notes_en, live_schedule_notes_ar)")
         .eq("student_user_id", uid)
-        .in("status", ["active", "completed"]),
+        .in("status", ["pending_payment", "active", "completed"]),
       supabase.from("courses").select("id, title_en, title_ar, cover_image_url, total_lessons, duration_hours").eq("status", "published"),
       supabase.from("lesson_progress").select("course_id, completed_at").eq("user_id", uid),
       supabase.from("course_certificates").select("id, course_id, certificate_number, metadata").eq("user_id", uid),
