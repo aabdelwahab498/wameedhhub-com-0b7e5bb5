@@ -73,24 +73,6 @@ const Courses = () => {
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center mb-12 sm:mb-14">
               {/* Text */}
               <div className="relative isolate text-center lg:text-start max-w-xl mx-auto lg:mx-0 order-2 lg:order-1">
-                {/* Watermark logo behind text */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-visible"
-                >
-                  <div className="relative flex items-center justify-center w-full h-full">
-                    <div className="absolute h-72 w-72 sm:h-[28rem] sm:w-[28rem] lg:h-[36rem] lg:w-[36rem] rounded-full bg-secondary/20 blur-3xl" />
-                    <img
-                      src={wameedhFlame}
-                      alt=""
-                      className="w-36 sm:w-44 lg:w-56 max-w-none select-none opacity-20 sm:opacity-25 dark:opacity-35 scale-[2]"
-                      style={{
-                        filter: "drop-shadow(0 0 32px hsl(var(--primary) / 0.28))",
-                      }}
-                    />
-                  </div>
-                </div>
-
                 <div className="relative z-10 inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs sm:text-sm font-semibold text-primary mb-4">
                   <GraduationCap className="h-4 w-4" />
                   {isAr ? "كورساتنا" : "Our Courses"}
