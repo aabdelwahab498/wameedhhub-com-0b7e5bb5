@@ -36,7 +36,7 @@ const logAudit = async (
 ) => {
   try {
     const { data: sess } = await supabase.auth.getSession();
-    await supabase.from("team_member_audit_log").insert({
+    await (supabase.from("team_member_audit_log") as any).insert({
       target_user_id, target_email, action,
       performed_by: sess.session?.user.id ?? null,
       performed_by_email: sess.session?.user.email ?? null,
