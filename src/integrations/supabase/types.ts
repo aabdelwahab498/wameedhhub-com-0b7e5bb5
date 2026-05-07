@@ -1188,11 +1188,51 @@ export type Database = {
           },
         ]
       }
+      courses_faqs: {
+        Row: {
+          active: boolean
+          answer_ar: string
+          answer_en: string
+          created_at: string
+          id: string
+          keywords: string | null
+          position: number
+          question_ar: string
+          question_en: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          answer_ar: string
+          answer_en: string
+          created_at?: string
+          id?: string
+          keywords?: string | null
+          position?: number
+          question_ar: string
+          question_en: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          answer_ar?: string
+          answer_en?: string
+          created_at?: string
+          id?: string
+          keywords?: string | null
+          position?: number
+          question_ar?: string
+          question_en?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       courses_page_settings: {
         Row: {
           community_facebook_url: string | null
           community_telegram_url: string | null
           community_whatsapp_url: string | null
+          courses_whatsapp_number: string | null
           created_at: string
           hero_badge_ar: string
           hero_badge_en: string
@@ -1215,6 +1255,7 @@ export type Database = {
           community_facebook_url?: string | null
           community_telegram_url?: string | null
           community_whatsapp_url?: string | null
+          courses_whatsapp_number?: string | null
           created_at?: string
           hero_badge_ar?: string
           hero_badge_en?: string
@@ -1237,6 +1278,7 @@ export type Database = {
           community_facebook_url?: string | null
           community_telegram_url?: string | null
           community_whatsapp_url?: string | null
+          courses_whatsapp_number?: string | null
           created_at?: string
           hero_badge_ar?: string
           hero_badge_en?: string
