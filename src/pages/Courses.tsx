@@ -3,7 +3,7 @@ import { Footer } from "@/components/landing/Footer";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { GraduationCap, Star, Clock, BookOpen, Facebook, Instagram, Youtube } from "lucide-react";
+import { GraduationCap, Star, Clock, BookOpen, Facebook, Instagram, Youtube, PlayCircle, Radio } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
