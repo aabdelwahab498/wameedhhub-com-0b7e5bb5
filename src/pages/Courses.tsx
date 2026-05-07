@@ -232,14 +232,14 @@ const Courses = () => {
                               )}
 
                               {liveOn && (
-                                <div className="space-y-1.5">
+                                <div className="space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-3">
                                   <div className="flex items-center justify-between">
                                     <span className="text-xs font-bold inline-flex items-center gap-1 text-primary">
                                       <Radio className="h-3.5 w-3.5" />
-                                      {isAr ? "أونلاين مباشر" : "Live online"}
+                                      {isAr ? "احجز مقعدك أونلاين مع المعلم" : "Reserve your live seat with the instructor"}
                                     </span>
                                     {seatsLeft != null && (
-                                      <span className={cn("text-[10px] font-semibold", liveFull ? "text-destructive" : "text-emerald-600")}>
+                                      <span className={cn("text-[10px] font-semibold whitespace-nowrap", liveFull ? "text-destructive" : "text-emerald-600")}>
                                         {liveFull
                                           ? (isAr ? "اكتملت المقاعد" : "Sold out")
                                           : (isAr ? `متبقي ${seatsLeft} مقعد` : `${seatsLeft} seats left`)}
@@ -251,16 +251,21 @@ const Courses = () => {
                                       {isAr ? "يبدأ" : "Starts"}: {new Date(c.live_starts_at).toLocaleDateString(isAr ? "ar-EG" : "en-US")}
                                     </div>
                                   )}
+                                  <p className="text-[11px] text-foreground/70 leading-snug">
+                                    {isAr
+                                      ? "جلسات مباشرة مع المعلم — هنتواصل معاك لتحديد ميعاد المحاضرات. اختر طريقة الدفع المناسبة:"
+                                      : "Live sessions with the instructor — we'll contact you to set the schedule. Pick your payment currency:"}
+                                  </p>
                                   {(() => {
                                     const p = priceLines(c.live_price_cents ?? c.price_cents, c.live_currency ?? c.currency);
                                     return (
                                       <div className="grid grid-cols-2 gap-2">
                                         <Button size="sm" disabled={liveFull} className="flex-col h-auto py-1.5" onClick={() => openEnroll("live", "USD")}>
-                                          <span className="text-[10px] opacity-80">USD • Live</span>
+                                          <span className="text-[10px] opacity-80">{isAr ? "احجز بالدولار" : "Reserve • USD"}</span>
                                           <span className="text-xs font-bold">{p.usd} USD</span>
                                         </Button>
                                         <Button size="sm" disabled={liveFull} className="flex-col h-auto py-1.5" onClick={() => openEnroll("live", "EGP")}>
-                                          <span className="text-[10px] opacity-80">EGP • Live</span>
+                                          <span className="text-[10px] opacity-80">{isAr ? "احجز بالجنيه" : "Reserve • EGP"}</span>
                                           <span className="text-xs font-bold">{p.egp.toLocaleString()} EGP</span>
                                         </Button>
                                       </div>
