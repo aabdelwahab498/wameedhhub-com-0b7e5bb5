@@ -68,7 +68,7 @@ const CoursePlayer = () => {
   const trackTimer = useRef<number | null>(null);
 
   useEffect(() => {
-    document.title = isAr ? "مشغّل الكورس | ومضة" : "Course Player | WAMEEDH";
+    document.title = isAr ? "مشغّل الكورس | وميض" : "Course Player | WAMEEDH";
   }, [isAr]);
 
   useEffect(() => {

@@ -77,7 +77,7 @@ export default function AdminSettings() {
               dir="ltr"
             />
             <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
-              📌 ده الرابط اللي ومضة هتستخدمه في زر <strong>"كمّل على ماسنجر"</strong> لما العميل يطلب تواصل مباشر.
+              📌 ده الرابط اللي وميض هتستخدمه في زر <strong>"كمّل على ماسنجر"</strong> لما العميل يطلب تواصل مباشر.
               <br />
               اعمل نسخ للرابط من صفحة الفيسبوك بتاعتكم — الشكل بيكون كده: <code className="bg-muted px-1 rounded">https://m.me/YourPageUsername</code>
               <br />

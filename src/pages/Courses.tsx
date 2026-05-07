@@ -51,7 +51,7 @@ const Courses = () => {
   const [enrollMode, setEnrollMode] = useState<"recorded" | "live">("recorded");
 
   useEffect(() => {
-    document.title = isAr ? "كورساتنا | ومضة" : "Our Courses | WAMEEDH";
+    document.title = isAr ? "كورساتنا | وميض" : "Our Courses | WAMEEDH";
   }, [isAr]);
 
   useEffect(() => {
@@ -325,7 +325,7 @@ const Courses = () => {
               <a href="https://chat.whatsapp.com/wameedh-community" target="_blank" rel="noopener noreferrer">
                 <Button variant="outline" size="lg" className="gap-2">
                   <Users className="h-4 w-4" />
-                  {isAr ? "انضم لمجتمع ومضة" : "Join our WAMEEDH community"}
+                  {isAr ? "انضم لمجتمع وميض" : "Join our WAMEEDH community"}
                 </Button>
               </a>
             </div>

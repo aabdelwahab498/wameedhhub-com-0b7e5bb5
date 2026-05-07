@@ -16,7 +16,7 @@ const VerifyCertificate = () => {
   const [cert, setCert] = useState<any>(null);
 
   useEffect(() => {
-    document.title = isAr ? "تحقق من الشهادة | ومضة" : "Verify Certificate | WAMEEDH";
+    document.title = isAr ? "تحقق من الشهادة | وميض" : "Verify Certificate | WAMEEDH";
   }, [isAr]);
 
   useEffect(() => {
@@ -45,7 +45,7 @@ const VerifyCertificate = () => {
                 <ShieldCheck className="h-7 w-7" />
               </div>
               <h1 className="text-2xl font-bold mb-1 text-primary">{isAr ? "شهادة موثّقة ✓" : "Verified Certificate ✓"}</h1>
-              <p className="text-sm text-muted-foreground mb-6">{isAr ? "هذه الشهادة صادرة من أكاديمية ومضة" : "Issued by WAMEEDH Academy"}</p>
+              <p className="text-sm text-muted-foreground mb-6">{isAr ? "هذه الشهادة صادرة من أكاديمية وميض" : "Issued by WAMEEDH Academy"}</p>
 
               <div className="space-y-3 text-start bg-muted/40 rounded-lg p-5">
                 <Row label={isAr ? "اسم الطالب" : "Student"} value={cert.user_full_name} />

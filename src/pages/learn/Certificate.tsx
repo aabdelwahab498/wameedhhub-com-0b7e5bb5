@@ -31,7 +31,7 @@ const Certificate = () => {
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    document.title = isAr ? "شهادة الإتمام | ومضة" : "Certificate | WAMEEDH";
+    document.title = isAr ? "شهادة الإتمام | وميض" : "Certificate | WAMEEDH";
   }, [isAr]);
 
   useEffect(() => {
@@ -112,7 +112,7 @@ const Certificate = () => {
               {isAr ? "شهادة إتمام" : "Certificate of Completion"}
             </p>
             <h1 className="text-3xl sm:text-4xl font-extrabold mb-6 text-primary">
-              {isAr ? "أكاديمية ومضة" : "WAMEEDH Academy"}
+              {isAr ? "أكاديمية وميض" : "WAMEEDH Academy"}
             </h1>
 
             <p className="text-muted-foreground mb-1">{isAr ? "تُمنح هذه الشهادة إلى" : "This certificate is awarded to"}</p>
