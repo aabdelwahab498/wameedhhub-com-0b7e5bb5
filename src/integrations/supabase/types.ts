@@ -1188,6 +1188,75 @@ export type Database = {
           },
         ]
       }
+      courses_page_settings: {
+        Row: {
+          community_facebook_url: string | null
+          community_telegram_url: string | null
+          community_whatsapp_url: string | null
+          created_at: string
+          hero_badge_ar: string
+          hero_badge_en: string
+          hero_highlight_ar: string
+          hero_highlight_en: string
+          hero_subtitle_ar: string
+          hero_subtitle_en: string
+          hero_title_ar: string
+          hero_title_en: string
+          id: string
+          marquee_badge_ar: string
+          marquee_badge_en: string
+          marquee_stat_ar: string
+          marquee_stat_en: string
+          marquee_title_ar: string
+          marquee_title_en: string
+          updated_at: string
+        }
+        Insert: {
+          community_facebook_url?: string | null
+          community_telegram_url?: string | null
+          community_whatsapp_url?: string | null
+          created_at?: string
+          hero_badge_ar?: string
+          hero_badge_en?: string
+          hero_highlight_ar?: string
+          hero_highlight_en?: string
+          hero_subtitle_ar?: string
+          hero_subtitle_en?: string
+          hero_title_ar?: string
+          hero_title_en?: string
+          id?: string
+          marquee_badge_ar?: string
+          marquee_badge_en?: string
+          marquee_stat_ar?: string
+          marquee_stat_en?: string
+          marquee_title_ar?: string
+          marquee_title_en?: string
+          updated_at?: string
+        }
+        Update: {
+          community_facebook_url?: string | null
+          community_telegram_url?: string | null
+          community_whatsapp_url?: string | null
+          created_at?: string
+          hero_badge_ar?: string
+          hero_badge_en?: string
+          hero_highlight_ar?: string
+          hero_highlight_en?: string
+          hero_subtitle_ar?: string
+          hero_subtitle_en?: string
+          hero_title_ar?: string
+          hero_title_en?: string
+          id?: string
+          marquee_badge_ar?: string
+          marquee_badge_en?: string
+          marquee_stat_ar?: string
+          marquee_stat_en?: string
+          marquee_title_ar?: string
+          marquee_title_en?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       discount_coupons: {
         Row: {
           active: boolean
@@ -3442,6 +3511,45 @@ export type Database = {
           status?: string
           updated_at?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      success_students: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name_ar: string
+          name_en: string
+          photo_url: string
+          position: number
+          role_ar: string
+          role_en: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name_ar: string
+          name_en: string
+          photo_url: string
+          position?: number
+          role_ar: string
+          role_en: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name_ar?: string
+          name_en?: string
+          photo_url?: string
+          position?: number
+          role_ar?: string
+          role_en?: string
+          updated_at?: string
         }
         Relationships: []
       }
