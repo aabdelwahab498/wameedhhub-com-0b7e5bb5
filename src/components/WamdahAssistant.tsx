@@ -797,6 +797,20 @@ export const WamdahAssistant = () => {
                       </button>
                     </div>
                   )}
+                  {/* Courses WhatsApp CTA */}
+                  {m.from === "wamdah" && m.ctaCoursesWa && coursesWhatsapp && (
+                    <div className="animate-fade-in max-w-[85%]">
+                      <a
+                        href={`https://wa.me/${coursesWhatsapp.replace(/[^\d]/g, "")}?text=${encodeURIComponent(isAr ? "أهلاً، عندي استفسار عن الكورسات." : "Hi, I have a question about your courses.")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-[#25D366] text-white text-sm font-bold px-4 py-2.5 rounded-full shadow-card hover:scale-105 transition-transform"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        {isAr ? "كلّم خدمة عملاء الكورسات 🎓" : "Courses support on WhatsApp 🎓"}
+                      </a>
+                    </div>
+                  )}
                   {/* Human handoff CTA card */}
                   {m.from === "wamdah" && m.ctaHandoff && (
                     <div className="animate-fade-in max-w-[90%] w-full">
