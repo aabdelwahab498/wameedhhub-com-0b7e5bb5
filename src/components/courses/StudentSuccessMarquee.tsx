@@ -44,11 +44,20 @@ const STUDENTS: Student[] = [
 ];
 
 const avatarUrl = (s: Student) => s.photo;
+const FALLBACKS = [
+  "https://i.pravatar.cc/300?img=12",
+  "https://i.pravatar.cc/300?img=33",
+  "https://i.pravatar.cc/300?img=47",
+  "https://i.pravatar.cc/300?img=51",
+  "https://i.pravatar.cc/300?img=60",
+  "https://i.pravatar.cc/300?img=68",
+];
 
 export const StudentSuccessMarquee = () => {
   const { lang } = useI18n();
   const isAr = lang === "ar";
-  const doubled = [...STUDENTS, ...STUDENTS];
+  // Repeat 4x so the row always overflows on wide screens and the loop is seamless
+  const repeated = [...STUDENTS, ...STUDENTS, ...STUDENTS, ...STUDENTS];
 
   return (
     <section className="my-14 sm:my-20">
@@ -67,9 +76,9 @@ export const StudentSuccessMarquee = () => {
       <div className="overflow-hidden mask-fade">
         <div
           className="flex gap-6 w-max animate-marquee-left"
-          style={{ animationDuration: "50s", animationTimingFunction: "linear", animationIterationCount: "infinite", willChange: "transform" }}
+          style={{ animationDuration: "80s", animationTimingFunction: "linear", animationIterationCount: "infinite", willChange: "transform" }}
         >
-          {doubled.map((s, i) => (
+          {repeated.map((s, i) => (
             <div key={i} className="flex flex-col items-center gap-2 shrink-0 w-28">
               <div className="relative h-24 w-24 rounded-full overflow-hidden ring-2 ring-primary/20 bg-secondary shadow-card">
                 <img
@@ -77,6 +86,11 @@ export const StudentSuccessMarquee = () => {
                   alt={isAr ? s.name_ar : s.name_en}
                   className="h-full w-full object-cover"
                   loading="lazy"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    const fb = FALLBACKS[i % FALLBACKS.length];
+                    if (img.src !== fb) img.src = fb;
+                  }}
                 />
               </div>
               <span className="text-xs font-bold text-foreground text-center leading-tight">
