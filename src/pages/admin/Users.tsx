@@ -238,6 +238,8 @@ export default function AdminUsers() {
       _user_id: userId, _role: role, _grant: grant,
     });
     if (error) return toast.error(error.message);
+    const member = rows.find((r) => r.user_id === userId);
+    await logAudit(grant ? "grant_role" : "revoke_role", userId, member?.email ?? null, { role });
     toast.success(t("تم التحديث", "Updated"));
     load();
   };
@@ -248,6 +250,7 @@ export default function AdminUsers() {
     await supabase.rpc("admin_set_user_role", { _user_id: m.user_id, _role: "admin", _grant: false });
     await supabase.from("team_member_wallets").delete().eq("user_id", m.user_id);
     await supabase.from("team_member_profiles").delete().eq("user_id", m.user_id);
+    await logAudit("remove_from_team", m.user_id, m.email, { previous_roles: m.roles });
     toast.success(t("تمت الإزالة من الفريق", "Removed from team"));
     load();
   };
