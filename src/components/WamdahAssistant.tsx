@@ -407,7 +407,37 @@ export const WamdahAssistant = () => {
     return "Growth"; // default
   };
 
+  const matchFaq = (text: string): FaqRow | null => {
+    const t = text.toLowerCase().trim();
+    if (!t || faqs.length === 0) return null;
+    let best: { row: FaqRow; score: number } | null = null;
+    for (const f of faqs) {
+      const haystack = `${f.question_ar} ${f.question_en} ${f.keywords ?? ""}`.toLowerCase();
+      const tokens = t.split(/\s+/).filter(w => w.length >= 3);
+      let score = 0;
+      for (const w of tokens) if (haystack.includes(w)) score++;
+      if (score > 0 && (!best || score > best.score)) best = { row: f, score };
+    }
+    return best?.row ?? null;
+  };
+
   const reply = (userText: string) => {
+    // Courses FAQ takes priority when there's a strong match
+    const courseLike = /(كورس|كورسات|دور[ةه]|تعليم|دراس|شهاد|certificate|course|training|learn|study|دفع|سعر|اشتراك|استرداد|refund)/i.test(userText);
+    if (courseLike) {
+      const f = matchFaq(userText);
+      if (f) {
+        const ans = isAr ? f.answer_ar : f.answer_en;
+        const intro = isAr ? "❓ " + f.question_ar + "\n\n" : "❓ " + f.question_en + "\n\n";
+        setMessages((m) => [...m, {
+          from: "wamdah",
+          text: intro + ans + (isAr ? "\n\nمحتاج مساعدة أكتر في الكورسات؟ كلّم خدمة عملاء الكورسات على واتساب 👇" : "\n\nNeed more help with courses? Chat with our courses support on WhatsApp 👇"),
+          ctaCoursesWa: true,
+        }]);
+        return;
+      }
+    }
+
     const { intent, service } = detectIntent(userText);
 
     // Capture business type from free text
@@ -419,6 +449,7 @@ export const WamdahAssistant = () => {
     let cta: Msg["cta"] = null;
     let ctaWizard = false;
     let ctaHandoff = false;
+    let ctaCoursesWa = false;
 
     switch (intent) {
       case "human_handoff":
