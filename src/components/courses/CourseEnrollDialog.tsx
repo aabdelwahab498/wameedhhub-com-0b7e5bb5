@@ -163,6 +163,7 @@ export function CourseEnrollDialog({ open, onOpenChange, course, preselectedCurr
           status: "pending_payment",
           amount_paid_cents: course.price_cents,
           currency: course.currency || "USD",
+          enrollment_mode: enrollmentMode,
         })
         .select("id")
         .single();
