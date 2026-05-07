@@ -25,6 +25,16 @@ type Settings = {
   community_facebook_url: string | null;
   community_whatsapp_url: string | null;
   community_telegram_url: string | null;
+  courses_whatsapp_number: string | null;
+};
+
+type Faq = {
+  id: string;
+  question_ar: string; question_en: string;
+  answer_ar: string;   answer_en: string;
+  keywords: string | null;
+  position: number;
+  active: boolean;
 };
 
 type Student = {
