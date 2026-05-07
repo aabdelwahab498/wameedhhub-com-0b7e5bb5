@@ -297,9 +297,14 @@ export default function AdminUsers() {
       title={t("إدارة الفريق والصلاحيات", "Team & Permissions")}
       description={t("إضافة الأعضاء، إدارة الصلاحيات، والمحافظ المالية المشفّرة", "Manage team members, roles, and encrypted payment wallets")}
       actions={
-        <Button onClick={() => { resetAddForm(); setAddMode("invite"); setAddOpen(true); }}>
-          <UserPlus className="h-4 w-4" /> {t("إضافة عضو", "Add Member")}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => openAudit()}>
+            <History className="h-4 w-4" /> {t("سجل العمليات", "Audit Log")}
+          </Button>
+          <Button onClick={() => { resetAddForm(); setAddMode("invite"); setAddOpen(true); }}>
+            <UserPlus className="h-4 w-4" /> {t("إضافة عضو", "Add Member")}
+          </Button>
+        </div>
       }
     >
       {/* Permissions guide */}
