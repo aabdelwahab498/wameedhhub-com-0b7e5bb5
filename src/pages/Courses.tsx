@@ -244,6 +244,7 @@ const Courses = () => {
         open={enrollOpen}
         onOpenChange={setEnrollOpen}
         course={enrollCourse}
+        preselectedCurrency={enrollCurrency}
       />
     </div>
   );
