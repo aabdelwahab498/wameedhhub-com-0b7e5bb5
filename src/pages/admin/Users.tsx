@@ -175,6 +175,18 @@ export default function AdminUsers() {
       );
       if (error) throw error;
 
+      const profileChanges: Record<string, { from: unknown; to: unknown }> = {};
+      const cmp = (k: string, oldV: unknown, newV: unknown) => {
+        if ((oldV ?? "") !== (newV ?? "")) profileChanges[k] = { from: oldV ?? null, to: newV ?? null };
+      };
+      cmp("full_name", editing.full_name, editForm.full_name);
+      cmp("phone", editing.phone, editForm.phone);
+      cmp("whatsapp", editing.whatsapp, editForm.whatsapp);
+      cmp("active", editing.active, editForm.active);
+      if (Object.keys(profileChanges).length > 0) {
+        await logAudit("update_profile", editing.user_id, editing.email, { changes: profileChanges });
+      }
+
       // Email change
       if (editForm.email && editForm.email.toLowerCase() !== editing.email.toLowerCase()) {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editForm.email.trim())) {
