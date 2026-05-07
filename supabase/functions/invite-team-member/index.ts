@@ -105,6 +105,8 @@ Deno.serve(async (req) => {
       if (!target || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
         return new Response(JSON.stringify({ error: "Invalid input" }), { status: 400, headers: corsHeaders });
       }
+      const { data: prevUser } = await admin.auth.admin.getUserById(target);
+      const oldEmail = prevUser?.user?.email ?? null;
       const { error: upErr } = await admin.auth.admin.updateUserById(target, {
         email: newEmail,
         email_confirm: true,
@@ -113,6 +115,7 @@ Deno.serve(async (req) => {
         return new Response(JSON.stringify({ error: upErr.message }), { status: 400, headers: corsHeaders });
       }
       await admin.from("team_member_profiles").update({ gmail: newEmail }).eq("user_id", target);
+      await logAudit("update_email", target, newEmail, { old_email: oldEmail, new_email: newEmail });
       return new Response(JSON.stringify({ ok: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
