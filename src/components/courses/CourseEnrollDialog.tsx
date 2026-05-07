@@ -101,10 +101,20 @@ export function CourseEnrollDialog({ open, onOpenChange, course, preselectedCurr
     });
 
     if (course) {
-      setAmount(course.price_cents > 0 ? (course.price_cents / 100).toString() : "");
-      setCurrency(course.currency || "EGP");
+      const baseCur = (course.currency || "EGP").toUpperCase();
+      const chosen = (preselectedCurrency || baseCur).toUpperCase();
+      setCurrency(chosen);
+      if (course.price_cents > 0) {
+        const base = course.price_cents / 100;
+        if (chosen === baseCur) setAmount(base.toString());
+        else if (baseCur === "USD" && chosen === "EGP") setAmount(Math.round(base * 50).toString());
+        else if (baseCur === "EGP" && chosen === "USD") setAmount((base / 50).toFixed(2));
+        else setAmount(base.toString());
+      } else {
+        setAmount("");
+      }
     }
-  }, [open, course]);
+  }, [open, course, preselectedCurrency]);
 
   // Fixed FX rate used across the app (see src/lib/region-pricing.ts)
   const EGP_PER_USD = 50;
