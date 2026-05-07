@@ -1,26 +1,37 @@
+// Send transactional emails via Resend.
+// SECURITY: Requires authenticated admin OR service-role caller.
+// Public callers cannot invoke this function (prevents spam relay abuse).
+
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
 const FROM_EMAIL = "FunnelForge <onboarding@resend.dev>";
+const ALLOWED_TEMPLATES = new Set([
+  "invoice_issued",
+  "subscription_renewed",
+  "subscription_expiring",
+  "order_received",
+  "admin_new_order",
+  "admin_new_lead",
+  "custom",
+]);
 
 interface SendBody {
   to: string | string[];
-  template:
-    | "invoice_issued"
-    | "subscription_renewed"
-    | "subscription_expiring"
-    | "order_received"
-    | "admin_new_order"
-    | "admin_new_lead"
-    | "custom";
+  template: string;
   data?: Record<string, any>;
   subject?: string;
   html?: string;
+}
+
+function isValidEmail(e: unknown): e is string {
+  return typeof e === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && e.length <= 254;
 }
 
 function renderTemplate(template: string, data: Record<string, any> = {}) {
@@ -61,105 +72,115 @@ function renderTemplate(template: string, data: Record<string, any> = {}) {
     case "subscription_renewed":
       return {
         subject: `Subscription renewed — ${brand}`,
-        html: wrap(
-          "Your subscription has been renewed",
-          `<p>Hi ${data.client_name ?? ""},</p>
-          <p>Your <strong>${data.plan_name}</strong> subscription has been renewed successfully.</p>
-          <p>Next renewal: <strong>${data.next_renewal ?? "—"}</strong></p>`,
-        ),
+        html: wrap("Subscription renewed", `<p>Your subscription has been renewed successfully.</p>`),
       };
     case "subscription_expiring":
       return {
-        subject: `Your subscription expires soon — ${brand}`,
-        html: wrap(
-          "Your subscription expires soon",
-          `<p>Hi ${data.client_name ?? ""},</p>
-          <p>Your <strong>${data.plan_name}</strong> subscription will expire on <strong>${data.expires_at}</strong>.</p>
-          <p>Renew now to keep your service active.</p>`,
-        ),
+        subject: `Your subscription is expiring soon — ${brand}`,
+        html: wrap("Subscription expiring", `<p>Your subscription expires soon. Renew to keep access.</p>`),
       };
     case "order_received":
       return {
         subject: `We received your order — ${brand}`,
-        html: wrap(
-          "Order received",
-          `<p>Hi ${data.client_name ?? ""},</p>
-          <p>Thanks for subscribing to <strong>${data.plan_name}</strong>. We've received your order and our team will activate it after payment confirmation.</p>`,
-        ),
+        html: wrap("Thank you for your order", `<p>We received your order and will be in touch shortly.</p>`),
       };
     case "admin_new_order":
       return {
-        subject: `🔔 New order: ${data.plan_name ?? "subscription"}`,
-        html: wrap(
-          "New subscription order",
-          `<p><strong>${data.client_name ?? data.client_email}</strong> just placed an order.</p>
-          <p>Plan: <strong>${data.plan_name}</strong> (${data.billing})<br/>
-          Total: <strong>${data.amount}</strong></p>`,
-        ),
+        subject: `New order received`,
+        html: wrap("New order", `<pre style="white-space:pre-wrap">${JSON.stringify(data, null, 2)}</pre>`),
       };
-    case "admin_new_lead": {
-      const servicesHtml: string = Array.isArray(data.services) && data.services.length
-        ? `<ul style="padding-left:18px;margin:8px 0 14px;">${data.services
-            .map(
-              (s: any) =>
-                `<li style="margin-bottom:4px;"><strong>${s.name ?? "—"}</strong> — ${s.tier ?? "—"} <span style="color:#3B82F6;font-weight:600;">(${s.price ?? "—"})</span></li>`,
-            )
-            .join("")}</ul>`
-        : "";
+    case "admin_new_lead":
       return {
-        subject: `🔔 New service request from ${data.client_name ?? data.client_email}`,
-        html: wrap(
-          "New service request",
-          `<p><strong>${data.client_name ?? data.client_email}</strong> just submitted a service request.</p>
-          <p style="margin:6px 0 4px;"><strong>Email:</strong> ${data.client_email ?? "—"}<br/>
-          <strong>Phone:</strong> ${data.client_phone ?? "—"}<br/>
-          <strong>WhatsApp:</strong> ${data.whatsapp ?? "—"}<br/>
-          <strong>Market:</strong> ${data.market ?? "—"}</p>
-          ${servicesHtml}
-          <p><strong>Estimated total:</strong> <span style="color:#3B82F6;font-weight:700;">${data.estimated_total ?? "—"}</span><br/>
-          <strong>Deposit:</strong> ${data.deposit ?? "—"}</p>
-          ${data.lead_id ? `<p style="margin-top:18px;">${btn("Open lead in admin", `${data.app_url ?? ""}/admin/leads/${data.lead_id}`)}</p>` : ""}`,
-        ),
+        subject: `New lead received`,
+        html: wrap("New lead", `<pre style="white-space:pre-wrap">${JSON.stringify(data, null, 2)}</pre>`),
       };
-    }
     default:
-      return { subject: data.subject ?? "Notification", html: data.html ?? "" };
+      return { subject: `Notification from ${brand}`, html: wrap("Notification", "") };
   }
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS")
-    return new Response(null, { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 
   try {
+    // === AUTH GATE ===
+    // Allow only: (1) admin user, OR (2) service-role caller (other edge functions).
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+    const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const token = authHeader.replace(/^Bearer\s+/i, "");
+
+    let allowed = false;
+    let isCustomAllowed = false; // only admin can use template="custom"
+
+    if (token && token === SERVICE_KEY) {
+      allowed = true;
+      isCustomAllowed = true;
+    } else if (token) {
+      const userClient = createClient(SUPABASE_URL, ANON, {
+        global: { headers: { Authorization: `Bearer ${token}` } },
+      });
+      const { data: u } = await userClient.auth.getUser();
+      if (u?.user) {
+        const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+        const { data: roles } = await admin
+          .from("user_roles").select("role").eq("user_id", u.user.id);
+        if ((roles ?? []).some((r: any) => r.role === "admin")) {
+          allowed = true;
+          isCustomAllowed = true;
+        }
+      }
+    }
+
+    if (!allowed) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) {
       return new Response(
-        JSON.stringify({
-          error:
-            "RESEND_API_KEY not configured. Add it in project secrets to enable emails.",
-        }),
-        {
-          status: 503,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
+        JSON.stringify({ error: "RESEND_API_KEY not configured." }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 
     const body = (await req.json()) as SendBody;
     if (!body.to || !body.template) {
-      return new Response(
-        JSON.stringify({ error: "to and template required" }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+      return new Response(JSON.stringify({ error: "to and template required" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!ALLOWED_TEMPLATES.has(body.template)) {
+      return new Response(JSON.stringify({ error: "Invalid template" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (body.template === "custom" && !isCustomAllowed) {
+      return new Response(JSON.stringify({ error: "Custom template not allowed" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const recipients = Array.isArray(body.to) ? body.to : [body.to];
+    if (recipients.length === 0 || recipients.length > 50 || !recipients.every(isValidEmail)) {
+      return new Response(JSON.stringify({ error: "Invalid recipient list" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const rendered =
       body.template === "custom"
-        ? { subject: body.subject ?? "Notification", html: body.html ?? "" }
+        ? {
+            subject: String(body.subject ?? "Notification").slice(0, 200),
+            html: String(body.html ?? "").slice(0, 100_000),
+          }
         : renderTemplate(body.template, body.data ?? {});
 
     const resp = await fetch("https://api.resend.com/emails", {
@@ -170,7 +191,7 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         from: FROM_EMAIL,
-        to: Array.isArray(body.to) ? body.to : [body.to],
+        to: recipients,
         subject: rendered.subject,
         html: rendered.html,
       }),
@@ -180,23 +201,16 @@ Deno.serve(async (req) => {
     if (!resp.ok) {
       return new Response(
         JSON.stringify({ error: json.message ?? "Email send failed", details: json }),
-        {
-          status: 502,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
+        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
-
     return new Response(JSON.stringify({ success: true, id: json.id }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
     return new Response(
       JSON.stringify({ error: String(e instanceof Error ? e.message : e) }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   }
 });
