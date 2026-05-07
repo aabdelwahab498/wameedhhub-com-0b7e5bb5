@@ -89,10 +89,17 @@ const Courses = () => {
                   {isAr ? "كورساتنا" : "Our Courses"}
                 </div>
                 <h1 className="relative z-10 text-3xl sm:text-4xl lg:text-5xl xl:text-6xl mb-4 leading-[1.1]">
-                  {isAr ? "اختر تخصصك وابدأ رحلتك" : "Pick your track. Start your journey."}
+                  {isAr ? "خليك ذكي واستثمر في نفسك صح" : "Be smart — invest in yourself the right way"}
                 </h1>
                 <p className="relative z-10 text-base sm:text-lg text-foreground/70 leading-relaxed">
-                  {isAr ? "كورسات عملية مقسمة حسب التخصص توصّلك من الصفر للاحتراف." : "Practical courses organized by track — from zero to pro."}
+                  {isAr
+                    ? "وكمان بعد انتهاء رحلتنا، فيه طلبة هيتم ترشيحهم لوركشوب مجاني أو للعمل معانا كمدربين أو مقدمي خدمة."
+                    : "And after your journey with us, top students get nominated for a free workshop — or to join us as trainers or service providers."}
+                </p>
+                <p className="relative z-10 mt-2 text-sm font-semibold text-primary">
+                  {isAr
+                    ? "بنوظّف الكفاءات اللي بتتخرج من كورساتنا وورشنا في كل المجالات."
+                    : "We are hiring qualified talents from our courses & workshops — in all fields."}
                 </p>
               </div>
 
