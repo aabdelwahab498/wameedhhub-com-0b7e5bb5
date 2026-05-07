@@ -752,6 +752,7 @@ export type Database = {
           created_at: string
           currency: string
           enrolled_at: string
+          enrollment_mode: Database["public"]["Enums"]["enrollment_mode"]
           id: string
           notes: string | null
           payment_method: string | null
@@ -773,6 +774,7 @@ export type Database = {
           created_at?: string
           currency?: string
           enrolled_at?: string
+          enrollment_mode?: Database["public"]["Enums"]["enrollment_mode"]
           id?: string
           notes?: string | null
           payment_method?: string | null
@@ -794,6 +796,7 @@ export type Database = {
           created_at?: string
           currency?: string
           enrolled_at?: string
+          enrollment_mode?: Database["public"]["Enums"]["enrollment_mode"]
           id?: string
           notes?: string | null
           payment_method?: string | null
@@ -1044,11 +1047,20 @@ export type Database = {
           is_featured: boolean
           language: string
           level: Database["public"]["Enums"]["course_level"]
+          live_currency: string
+          live_enabled: boolean
+          live_price_cents: number
+          live_schedule_notes_ar: string | null
+          live_schedule_notes_en: string | null
+          live_seats_taken: number
+          live_seats_total: number | null
+          live_starts_at: string | null
           partnership_type: Database["public"]["Enums"]["course_partnership_type"]
           platform_flat_fee_cents: number
           platform_share_percent: number | null
           position: number
           price_cents: number
+          recorded_enabled: boolean
           short_description_ar: string | null
           short_description_en: string | null
           slug: string | null
@@ -1080,11 +1092,20 @@ export type Database = {
           is_featured?: boolean
           language?: string
           level?: Database["public"]["Enums"]["course_level"]
+          live_currency?: string
+          live_enabled?: boolean
+          live_price_cents?: number
+          live_schedule_notes_ar?: string | null
+          live_schedule_notes_en?: string | null
+          live_seats_taken?: number
+          live_seats_total?: number | null
+          live_starts_at?: string | null
           partnership_type?: Database["public"]["Enums"]["course_partnership_type"]
           platform_flat_fee_cents?: number
           platform_share_percent?: number | null
           position?: number
           price_cents?: number
+          recorded_enabled?: boolean
           short_description_ar?: string | null
           short_description_en?: string | null
           slug?: string | null
@@ -1116,11 +1137,20 @@ export type Database = {
           is_featured?: boolean
           language?: string
           level?: Database["public"]["Enums"]["course_level"]
+          live_currency?: string
+          live_enabled?: boolean
+          live_price_cents?: number
+          live_schedule_notes_ar?: string | null
+          live_schedule_notes_en?: string | null
+          live_seats_taken?: number
+          live_seats_total?: number | null
+          live_starts_at?: string | null
           partnership_type?: Database["public"]["Enums"]["course_partnership_type"]
           platform_flat_fee_cents?: number
           platform_share_percent?: number | null
           position?: number
           price_cents?: number
+          recorded_enabled?: boolean
           short_description_ar?: string | null
           short_description_en?: string | null
           slug?: string | null
@@ -4017,6 +4047,10 @@ export type Database = {
         Returns: undefined
       }
       process_subscription_renewals: { Args: never; Returns: Json }
+      refresh_course_live_seats: {
+        Args: { _course_id: string }
+        Returns: undefined
+      }
       refresh_course_stats: { Args: { _course_id: string }; Returns: undefined }
       reveal_handover_credential: {
         Args: { _credential_id: string }
@@ -4094,6 +4128,7 @@ export type Database = {
         | "documentation"
         | "training"
         | "other"
+      enrollment_mode: "recorded" | "live"
       enrollment_status:
         | "pending_payment"
         | "active"
@@ -4416,6 +4451,7 @@ export const Constants = {
         "training",
         "other",
       ],
+      enrollment_mode: ["recorded", "live"],
       enrollment_status: [
         "pending_payment",
         "active",
