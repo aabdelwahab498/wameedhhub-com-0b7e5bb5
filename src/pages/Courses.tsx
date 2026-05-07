@@ -160,8 +160,28 @@ const Courses = () => {
                           {c.instagram_url && <a href={c.instagram_url} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-foreground/60 hover:text-foreground"><Instagram className="h-4 w-4" /></a>}
                           {c.youtube_url && <a href={c.youtube_url} target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="text-foreground/60 hover:text-foreground"><Youtube className="h-4 w-4" /></a>}
                         </div>
-                        <div className="flex items-center justify-between pt-2 border-t border-border">
-                          <div className="text-base font-bold">{c.price_cents > 0 ? `${(c.price_cents / 100).toFixed(0)} ${c.currency}` : (isAr ? "مجاني" : "Free")}</div>
+                        <div className="flex items-center justify-between pt-2 border-t border-border gap-2">
+                          <div className="flex flex-col">
+                            {c.price_cents > 0 ? (
+                              <>
+                                <div className="text-base font-bold leading-tight">
+                                  {(c.price_cents / 100).toFixed(0)} {c.currency}
+                                </div>
+                                {c.currency.toUpperCase() === "USD" && (
+                                  <div className="text-xs text-muted-foreground leading-tight">
+                                    {isAr ? "أو" : "or"} {Math.round((c.price_cents / 100) * 50).toLocaleString()} EGP
+                                  </div>
+                                )}
+                                {c.currency.toUpperCase() === "EGP" && (
+                                  <div className="text-xs text-muted-foreground leading-tight">
+                                    {isAr ? "أو" : "or"} {((c.price_cents / 100) / 50).toFixed(2)} USD
+                                  </div>
+                                )}
+                              </>
+                            ) : (
+                              <div className="text-base font-bold">{isAr ? "مجاني" : "Free"}</div>
+                            )}
+                          </div>
                           <Button size="sm" onClick={() => { setEnrollCourse(c); setEnrollOpen(true); }}>
                             {isAr ? "اشترك الآن" : "Enroll"}
                           </Button>
