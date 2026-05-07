@@ -315,8 +315,15 @@ const Courses = () => {
       <CourseEnrollDialog
         open={enrollOpen}
         onOpenChange={setEnrollOpen}
-        course={enrollCourse}
+        course={enrollCourse ? {
+          id: enrollCourse.id,
+          title_en: enrollCourse.title_en,
+          title_ar: enrollCourse.title_ar,
+          price_cents: enrollMode === "live" ? (enrollCourse.live_price_cents ?? enrollCourse.price_cents) : enrollCourse.price_cents,
+          currency: enrollMode === "live" ? (enrollCourse.live_currency ?? enrollCourse.currency) : enrollCourse.currency,
+        } : null}
         preselectedCurrency={enrollCurrency}
+        enrollmentMode={enrollMode}
       />
     </div>
   );
