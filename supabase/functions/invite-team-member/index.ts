@@ -204,6 +204,16 @@ Deno.serve(async (req) => {
       { onConflict: "user_id" }
     );
 
+    // Audit log entry
+    const auditAction = createdNew
+      ? (action === "create" ? "create_member" : "invite_member")
+      : (password ? "reset_password" : "update_member");
+    await logAudit(auditAction, userId, email, {
+      full_name: fullName, phone, whatsapp, roles,
+      created_new: createdNew,
+      password_set: !!password,
+    });
+
     return new Response(
       JSON.stringify({ ok: true, user_id: userId, created_new: createdNew }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
