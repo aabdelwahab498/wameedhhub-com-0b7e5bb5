@@ -119,6 +119,19 @@ export default function AdminSettings() {
               <Label>LinkedIn Page URL</Label>
               <Input value={s.linkedin_page_url ?? ""} onChange={(e) => setS({ ...s, linkedin_page_url: e.target.value })} placeholder="https://linkedin.com/company/yourpage" />
             </div>
+            <div>
+              <Label>WhatsApp Community URL (رابط مجتمع واتساب)</Label>
+              <Input value={s.whatsapp_community_url ?? ""} onChange={(e) => setS({ ...s, whatsapp_community_url: e.target.value })} placeholder="https://chat.whatsapp.com/..." dir="ltr" />
+              <p className="text-xs text-muted-foreground mt-1">يستخدم في صفحة /contact للانضمام لمجتمع وميض. لو فاضي هيتم استخدام رقم واتساب الأساسي.</p>
+            </div>
+            <div>
+              <Label>Telegram URL (رابط تيليجرام)</Label>
+              <Input value={s.telegram_url ?? ""} onChange={(e) => setS({ ...s, telegram_url: e.target.value })} placeholder="https://t.me/yourchannel" dir="ltr" />
+            </div>
+            <div>
+              <Label>YouTube URL (قناة يوتيوب)</Label>
+              <Input value={s.youtube_url ?? ""} onChange={(e) => setS({ ...s, youtube_url: e.target.value })} placeholder="https://youtube.com/@yourchannel" dir="ltr" />
+            </div>
           </div>
         </Section>
 
