@@ -303,6 +303,29 @@ const CoursesPageAdmin = () => {
               ))}
             </div>
           </TabsContent>
+
+          {/* FAQS */}
+          <TabsContent value="faqs" className="mt-6">
+            <div className="flex justify-between items-center mb-4">
+              <div className="text-sm text-muted-foreground">{faqs.length} {isAr ? "سؤال" : "FAQs"}</div>
+              <Button onClick={openNewFaq}><Plus className="h-4 w-4 me-2" />{isAr ? "إضافة سؤال" : "Add FAQ"}</Button>
+            </div>
+            <div className="grid gap-3">
+              {faqs.sort((a, b) => a.position - b.position).map((f) => (
+                <Card key={f.id} className={!f.active ? "opacity-50" : ""}>
+                  <CardContent className="p-4 flex items-start gap-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="font-bold text-sm">{isAr ? f.question_ar : f.question_en}</div>
+                      <div className="text-xs text-muted-foreground mt-1 line-clamp-2">{isAr ? f.answer_ar : f.answer_en}</div>
+                      <div className="text-[10px] text-muted-foreground mt-1">#{f.position}{!f.active && (isAr ? " • مخفي" : " • hidden")}{f.keywords ? ` • ${f.keywords}` : ""}</div>
+                    </div>
+                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => openEditFaq(f)}><Pencil className="h-3.5 w-3.5" /></Button>
+                    <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => deleteFaq(f.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
         </Tabs>
       )}
 
