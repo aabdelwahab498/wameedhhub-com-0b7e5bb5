@@ -3,7 +3,8 @@ import { Footer } from "@/components/landing/Footer";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { GraduationCap, Star, Clock, BookOpen, Facebook, Instagram, Youtube, PlayCircle, Radio, Users } from "lucide-react";
+import { GraduationCap, Star, Clock, BookOpen, Facebook, Instagram, Youtube, PlayCircle, Radio, Users, MessageCircle, Send } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,7 @@ const Courses = () => {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
   const [enrollOpen, setEnrollOpen] = useState(false);
+  const [communityOpen, setCommunityOpen] = useState(false);
   const [enrollCourse, setEnrollCourse] = useState<Course | null>(null);
   const [enrollCurrency, setEnrollCurrency] = useState<string | undefined>(undefined);
   const [enrollMode, setEnrollMode] = useState<"recorded" | "live">("recorded");
@@ -322,17 +324,58 @@ const Courses = () => {
 
             <div className="text-center mt-14 flex flex-col sm:flex-row items-center justify-center gap-3">
               <a href="/#contact"><Button variant="hero" size="lg">{isAr ? "تواصل معنا للتسجيل" : "Contact us to enroll"}</Button></a>
-              <a href="https://chat.whatsapp.com/wameedh-community" target="_blank" rel="noopener noreferrer">
-                <Button variant="outline" size="lg" className="gap-2">
-                  <Users className="h-4 w-4" />
-                  {isAr ? "انضم لمجتمع وميض" : "Join our WAMEEDH community"}
-                </Button>
-              </a>
+              <Button variant="outline" size="lg" className="gap-2" onClick={() => setCommunityOpen(true)}>
+                <Users className="h-4 w-4" />
+                {isAr ? "انضم لمجتمع وميض" : "Join our WAMEEDH community"}
+              </Button>
             </div>
           </div>
         </section>
       </main>
       <Footer />
+
+      {/* Community choice dialog */}
+      <Dialog open={communityOpen} onOpenChange={setCommunityOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-center">
+              {isAr ? "انضم لمجتمع وميض" : "Join WAMEEDH community"}
+            </DialogTitle>
+            <DialogDescription className="text-center">
+              {isAr ? "اختر المنصة المفضلة لك" : "Pick your preferred platform"}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3 mt-2">
+            <a href="https://www.facebook.com/groups/wameedh" target="_blank" rel="noopener noreferrer" className="block">
+              <Button variant="outline" size="lg" className="w-full justify-start gap-3 h-14">
+                <Facebook className="h-5 w-5 text-[#1877F2]" />
+                <div className="text-start flex-1">
+                  <div className="font-bold text-sm">{isAr ? "جروب فيسبوك" : "Facebook Group"}</div>
+                  <div className="text-[11px] text-muted-foreground">{isAr ? "نقاشات ومحتوى تعليمي" : "Discussions & content"}</div>
+                </div>
+              </Button>
+            </a>
+            <a href="https://chat.whatsapp.com/wameedh-community" target="_blank" rel="noopener noreferrer" className="block">
+              <Button variant="outline" size="lg" className="w-full justify-start gap-3 h-14">
+                <MessageCircle className="h-5 w-5 text-[#25D366]" />
+                <div className="text-start flex-1">
+                  <div className="font-bold text-sm">{isAr ? "جروب واتساب" : "WhatsApp Group"}</div>
+                  <div className="text-[11px] text-muted-foreground">{isAr ? "تواصل سريع وإشعارات" : "Quick chat & alerts"}</div>
+                </div>
+              </Button>
+            </a>
+            <a href="https://t.me/wameedh_community" target="_blank" rel="noopener noreferrer" className="block">
+              <Button variant="outline" size="lg" className="w-full justify-start gap-3 h-14">
+                <Send className="h-5 w-5 text-[#229ED9]" />
+                <div className="text-start flex-1">
+                  <div className="font-bold text-sm">{isAr ? "قناة تيليجرام" : "Telegram Channel"}</div>
+                  <div className="text-[11px] text-muted-foreground">{isAr ? "إعلانات وعروض حصرية" : "Updates & offers"}</div>
+                </div>
+              </Button>
+            </a>
+          </div>
+        </DialogContent>
+      </Dialog>
       <CourseEnrollDialog
         open={enrollOpen}
         onOpenChange={setEnrollOpen}
