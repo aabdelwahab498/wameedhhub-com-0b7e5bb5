@@ -17,7 +17,7 @@ import { FinalCTA } from "@/components/landing/FinalCTA";
 import { Footer } from "@/components/landing/Footer";
 import { UrgencyPopup } from "@/components/landing/UrgencyPopup";
 import { RegionPopup } from "@/components/landing/RegionPopup";
-import wameedhFlame from "@/assets/wameedh-flame.png";
+
 
 const Index = () => {
   return (
