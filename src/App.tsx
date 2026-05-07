@@ -70,6 +70,12 @@ import Terms from "./pages/Terms.tsx";
 import Refund from "./pages/Refund.tsx";
 import Privacy from "./pages/Privacy.tsx";
 import Contact from "./pages/Contact.tsx";
+import { RouteGuard } from "./components/RouteGuard";
+
+const A = ({ children }: { children: React.ReactNode }) => <RouteGuard kind="admin">{children}</RouteGuard>;
+const T = ({ children }: { children: React.ReactNode }) => <RouteGuard kind="team">{children}</RouteGuard>;
+const I = ({ children }: { children: React.ReactNode }) => <RouteGuard kind="instructor">{children}</RouteGuard>;
+const C = ({ children }: { children: React.ReactNode }) => <RouteGuard kind="any">{children}</RouteGuard>;
 
 const queryClient = new QueryClient();
 
@@ -92,54 +98,54 @@ const App = () => (
                 <Route path="/checkout-cancelled" element={<Cancelled />} />
                 <Route path="/portfolio/:slug" element={<PortfolioDetail />} />
                 <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
-                <Route path="/admin" element={<AdminOverview />} />
-                <Route path="/admin/workflow" element={<AdminWorkflow />} />
-                <Route path="/admin/campaigns" element={<AdminCampaigns />} />
-                <Route path="/admin/leads" element={<AdminLeads />} />
-                <Route path="/admin/leads/:id" element={<AdminLeadDetail />} />
-                <Route path="/admin/funnels" element={<AdminFunnels />} />
-                <Route path="/admin/services" element={<AdminServices />} />
-                <Route path="/admin/payments" element={<AdminPayments />} />
-                <Route path="/admin/payment-methods" element={<AdminPaymentMethods />} />
-                <Route path="/admin/users" element={<AdminUsers />} />
-                <Route path="/admin/analytics" element={<AdminAnalytics />} />
-                <Route path="/admin/notifications" element={<AdminNotifications />} />
-                <Route path="/admin/settings" element={<AdminSettings />} />
-                <Route path="/admin/tracking" element={<AdminTracking />} />
-                <Route path="/admin/projects" element={<AdminProjects />} />
-                <Route path="/admin/projects/:id" element={<AdminProjectDetail />} />
-                <Route path="/admin/learning" element={<AdminLearning />} />
-                <Route path="/admin/pricing" element={<AdminPricing />} />
-                <Route path="/admin/bundles" element={<AdminBundles />} />
-                <Route path="/admin/subscriptions" element={<AdminSubscriptions />} />
-                <Route path="/admin/coupons" element={<AdminCoupons />} />
-                <Route path="/admin/invoices" element={<AdminInvoices />} />
-                <Route path="/admin/support-handoff" element={<AdminSupportHandoff />} />
-                <Route path="/admin/portfolio" element={<AdminPortfolio />} />
-                <Route path="/admin/courses" element={<AdminCourses />} />
-                <Route path="/admin/courses-page" element={<AdminCoursesPage />} />
-                <Route path="/admin/course-payments" element={<AdminCoursePayments />} />
-                <Route path="/admin/learning-plans" element={<AdminLearningPlans />} />
-                <Route path="/admin/learning-subscriptions" element={<AdminLearningSubscriptions />} />
-                <Route path="/admin/instructors" element={<AdminInstructors />} />
-                <Route path="/admin/payouts" element={<AdminPayouts />} />
-                <Route path="/instructor" element={<InstructorDashboard />} />
+                <Route path="/admin" element={<A><AdminOverview /></A>} />
+                <Route path="/admin/workflow" element={<A><AdminWorkflow /></A>} />
+                <Route path="/admin/campaigns" element={<A><AdminCampaigns /></A>} />
+                <Route path="/admin/leads" element={<A><AdminLeads /></A>} />
+                <Route path="/admin/leads/:id" element={<A><AdminLeadDetail /></A>} />
+                <Route path="/admin/funnels" element={<A><AdminFunnels /></A>} />
+                <Route path="/admin/services" element={<A><AdminServices /></A>} />
+                <Route path="/admin/payments" element={<A><AdminPayments /></A>} />
+                <Route path="/admin/payment-methods" element={<A><AdminPaymentMethods /></A>} />
+                <Route path="/admin/users" element={<A><AdminUsers /></A>} />
+                <Route path="/admin/analytics" element={<A><AdminAnalytics /></A>} />
+                <Route path="/admin/notifications" element={<A><AdminNotifications /></A>} />
+                <Route path="/admin/settings" element={<A><AdminSettings /></A>} />
+                <Route path="/admin/tracking" element={<A><AdminTracking /></A>} />
+                <Route path="/admin/projects" element={<A><AdminProjects /></A>} />
+                <Route path="/admin/projects/:id" element={<A><AdminProjectDetail /></A>} />
+                <Route path="/admin/learning" element={<A><AdminLearning /></A>} />
+                <Route path="/admin/pricing" element={<A><AdminPricing /></A>} />
+                <Route path="/admin/bundles" element={<A><AdminBundles /></A>} />
+                <Route path="/admin/subscriptions" element={<A><AdminSubscriptions /></A>} />
+                <Route path="/admin/coupons" element={<A><AdminCoupons /></A>} />
+                <Route path="/admin/invoices" element={<A><AdminInvoices /></A>} />
+                <Route path="/admin/support-handoff" element={<A><AdminSupportHandoff /></A>} />
+                <Route path="/admin/portfolio" element={<A><AdminPortfolio /></A>} />
+                <Route path="/admin/courses" element={<A><AdminCourses /></A>} />
+                <Route path="/admin/courses-page" element={<A><AdminCoursesPage /></A>} />
+                <Route path="/admin/course-payments" element={<A><AdminCoursePayments /></A>} />
+                <Route path="/admin/learning-plans" element={<A><AdminLearningPlans /></A>} />
+                <Route path="/admin/learning-subscriptions" element={<A><AdminLearningSubscriptions /></A>} />
+                <Route path="/admin/instructors" element={<A><AdminInstructors /></A>} />
+                <Route path="/admin/payouts" element={<A><AdminPayouts /></A>} />
+                <Route path="/instructor" element={<I><InstructorDashboard /></I>} />
                 <Route path="/checkout/:planCode" element={<Checkout />} />
-                <Route path="/team" element={<TeamDashboard />} />
-                <Route path="/team/projects" element={<TeamProjects />} />
-                <Route path="/team/profile" element={<TeamProfile />} />
-                <Route path="/client" element={<ClientDashboard />} />
-                <Route path="/client/handover/:projectId" element={<ClientHandover />} />
-                <Route path="/admin/projects/:id/handover" element={<AdminProjectHandover />} />
-                <Route path="/admin/projects/:id/handover/status" element={<AdminProjectHandoverStatus />} />
-                <Route path="/learn" element={<MyLearning />} />
+                <Route path="/team" element={<T><TeamDashboard /></T>} />
+                <Route path="/team/projects" element={<T><TeamProjects /></T>} />
+                <Route path="/team/profile" element={<T><TeamProfile /></T>} />
+                <Route path="/client" element={<C><ClientDashboard /></C>} />
+                <Route path="/client/handover/:projectId" element={<C><ClientHandover /></C>} />
+                <Route path="/admin/projects/:id/handover" element={<A><AdminProjectHandover /></A>} />
+                <Route path="/admin/projects/:id/handover/status" element={<A><AdminProjectHandoverStatus /></A>} />
+                <Route path="/learn" element={<C><MyLearning /></C>} />
                 <Route path="/learn/plans" element={<LearnPlans />} />
-                <Route path="/learn/courses/:courseId" element={<CoursePlayer />} />
-                <Route path="/learn/certificate/:certId" element={<Certificate />} />
+                <Route path="/learn/courses/:courseId" element={<C><CoursePlayer /></C>} />
+                <Route path="/learn/certificate/:certId" element={<C><Certificate /></C>} />
                 <Route path="/verify/:code" element={<VerifyCertificate />} />
-                <Route path="/learn/chat" element={<StudentChat />} />
-                <Route path="/instructor/chat" element={<InstructorChat />} />
-                <Route path="/admin/chat-monitor" element={<AdminChatMonitor />} />
+                <Route path="/learn/chat" element={<C><StudentChat /></C>} />
+                <Route path="/instructor/chat" element={<I><InstructorChat /></I>} />
+                <Route path="/admin/chat-monitor" element={<A><AdminChatMonitor /></A>} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/refund" element={<Refund />} />
                 <Route path="/privacy" element={<Privacy />} />
