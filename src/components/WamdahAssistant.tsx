@@ -364,6 +364,20 @@ export const WamdahAssistant = () => {
         if (data?.messenger_url) setMessengerUrl(data.messenger_url);
         if (data?.facebook_page_url) setFacebookUrl(data.facebook_page_url);
       });
+    supabase
+      .from("courses_page_settings")
+      .select("courses_whatsapp_number")
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data?.courses_whatsapp_number) setCoursesWhatsapp(data.courses_whatsapp_number);
+      });
+    supabase
+      .from("courses_faqs")
+      .select("id,question_ar,question_en,answer_ar,answer_en,keywords")
+      .eq("active", true)
+      .order("position")
+      .then(({ data }) => { if (data) setFaqs(data as FaqRow[]); });
   }, []);
 
   useEffect(() => {
