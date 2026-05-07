@@ -18,6 +18,14 @@ type Msg = {
   cta?: { plan: Exclude<Plan, null>; businessType?: string } | null;
   ctaWizard?: boolean;
   ctaHandoff?: boolean;
+  ctaCoursesWa?: boolean;
+};
+
+type FaqRow = {
+  id: string;
+  question_ar: string; question_en: string;
+  answer_ar: string;   answer_en: string;
+  keywords: string | null;
 };
 
 const INTRO_AR =
