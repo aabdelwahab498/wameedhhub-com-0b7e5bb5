@@ -320,8 +320,14 @@ const Courses = () => {
 
             <StudentSuccessMarquee />
 
-            <div className="text-center mt-14">
+            <div className="text-center mt-14 flex flex-col sm:flex-row items-center justify-center gap-3">
               <a href="/#contact"><Button variant="hero" size="lg">{isAr ? "تواصل معنا للتسجيل" : "Contact us to enroll"}</Button></a>
+              <a href="https://chat.whatsapp.com/wameedh-community" target="_blank" rel="noopener noreferrer">
+                <Button variant="outline" size="lg" className="gap-2">
+                  <Users className="h-4 w-4" />
+                  {isAr ? "انضم لمجتمع ومضة" : "Join our WAMEEDH community"}
+                </Button>
+              </a>
             </div>
           </div>
         </section>
