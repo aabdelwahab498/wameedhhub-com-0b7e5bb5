@@ -6,9 +6,9 @@ const corsHeaders = {
 };
 
 interface Body {
-  plan: string;
-  planName: string;
-  amount: number; // cents
+  plan: string;        // pricing_plans.code
+  billing?: "monthly" | "yearly";
+  marketCode?: string; // pricing_markets.code; defaults to 'us'
 }
 
 Deno.serve(async (req) => {
@@ -23,27 +23,105 @@ Deno.serve(async (req) => {
       );
     }
 
+    // REQUIRE authentication — prevents anonymous price-manipulated checkouts
+    const auth = req.headers.get("Authorization");
+    if (!auth) {
+      return new Response(JSON.stringify({ error: "Authentication required" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+    const userClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: auth } },
+    });
+    const { data: userData } = await userClient.auth.getUser();
+    const user = userData?.user;
+    if (!user) {
+      return new Response(JSON.stringify({ error: "Authentication required" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const body = (await req.json()) as Body;
-    if (!body.plan || !body.planName || typeof body.amount !== "number" || body.amount < 50) {
-      return new Response(JSON.stringify({ error: "Invalid request" }), {
+    const planCode = typeof body.plan === "string" ? body.plan.trim() : "";
+    const billing = body.billing === "yearly" ? "yearly" : "monthly";
+    const marketCode = (typeof body.marketCode === "string" && body.marketCode.trim()) || "us";
+    if (!planCode) {
+      return new Response(JSON.stringify({ error: "Plan required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Get user (optional — guest checkout supported)
-    const auth = req.headers.get("Authorization");
-    let customerEmail: string | undefined;
-    if (auth) {
-      const supa = createClient(
-        Deno.env.get("SUPABASE_URL")!,
-        Deno.env.get("SUPABASE_ANON_KEY")!,
-        { global: { headers: { Authorization: auth } } },
-      );
-      const { data } = await supa.auth.getUser();
-      customerEmail = data.user?.email;
+    // Server-side price lookup — never trust client amount
+    const admin = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+    const { data: plan } = await admin
+      .from("pricing_plans")
+      .select("id, code, name_en, is_custom_pricing, active")
+      .eq("code", planCode)
+      .maybeSingle();
+
+    if (!plan || !plan.active || plan.is_custom_pricing) {
+      return new Response(JSON.stringify({ error: "Plan not available" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
+    const { data: market } = await admin
+      .from("pricing_markets")
+      .select("id, code, currency")
+      .eq("code", marketCode)
+      .eq("enabled", true)
+      .maybeSingle();
+
+    if (!market) {
+      return new Response(JSON.stringify({ error: "Market not available" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { data: price } = await admin
+      .from("pricing_market_prices")
+      .select("monthly_amount_cents, yearly_discount_percent, setup_amount_cents")
+      .eq("plan_id", plan.id)
+      .eq("market_id", market.id)
+      .maybeSingle();
+
+    if (!price) {
+      return new Response(JSON.stringify({ error: "Price not configured" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Compute total cents in market currency
+    const monthly = Number(price.monthly_amount_cents) || 0;
+    const setup = Number(price.setup_amount_cents) || 0;
+    const discount = Number(price.yearly_discount_percent) || 0;
+    let totalCents: number;
+    if (billing === "yearly") {
+      totalCents = setup + Math.round(monthly * 12 * (1 - discount / 100));
+    } else {
+      totalCents = setup + monthly;
+    }
+
+    // Convert to USD if market currency isn't USD (rough fallback for legacy Stripe USD checkout)
+    const usdCents = market.currency === "USD" ? totalCents : Math.max(50, Math.round(totalCents / 30));
+    if (usdCents < 50) {
+      return new Response(JSON.stringify({ error: "Invalid amount" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const planName = `${plan.name_en} - ${billing}`;
+    const customerEmail = user.email;
     const origin = req.headers.get("origin") ?? "https://example.com";
 
     const params = new URLSearchParams();
@@ -51,11 +129,14 @@ Deno.serve(async (req) => {
     params.append("success_url", `${origin}/thank-you?session_id={CHECKOUT_SESSION_ID}`);
     params.append("cancel_url", `${origin}/checkout-cancelled`);
     params.append("line_items[0][price_data][currency]", "usd");
-    params.append("line_items[0][price_data][product_data][name]", body.planName);
-    params.append("line_items[0][price_data][unit_amount]", String(body.amount));
+    params.append("line_items[0][price_data][product_data][name]", planName);
+    params.append("line_items[0][price_data][unit_amount]", String(usdCents));
     params.append("line_items[0][quantity]", "1");
-    params.append("metadata[plan]", body.plan);
-    params.append("metadata[planName]", body.planName);
+    params.append("metadata[plan]", plan.code);
+    params.append("metadata[planName]", planName);
+    params.append("metadata[billing]", billing);
+    params.append("metadata[market]", market.code);
+    params.append("metadata[user_id]", user.id);
     if (customerEmail) params.append("customer_email", customerEmail);
 
     const resp = await fetch("https://api.stripe.com/v1/checkout/sessions", {
@@ -75,21 +156,16 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Record pending payment (best-effort; uses service role)
-    const adminSupa = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
-    await adminSupa.from("payments").insert({
+    await admin.from("payments").insert({
       stripe_session_id: data.id,
       customer_email: customerEmail ?? data.customer_email ?? "guest@unknown",
-      plan_name: body.planName,
-      amount: body.amount,
+      plan_name: planName,
+      amount: usdCents,
       currency: "usd",
       status: "pending",
     });
 
-    return new Response(JSON.stringify({ url: data.url, sessionId: data.id }), {
+    return new Response(JSON.stringify({ url: data.url, sessionId: data.id, session_id: data.id }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
