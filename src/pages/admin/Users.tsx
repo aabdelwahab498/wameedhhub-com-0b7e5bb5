@@ -7,13 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription,
 } from "@/components/ui/dialog";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Shield, UserPlus, Users as UsersIcon, Mail, Phone, MessageCircle, Trash2, Wallet, ShieldCheck, Pencil } from "lucide-react";
+import { Shield, UserPlus, Users as UsersIcon, Mail, Phone, MessageCircle, Trash2, Wallet, ShieldCheck, Pencil, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { TeamMemberWallets } from "@/components/team/TeamMemberWallets";
 
@@ -40,15 +41,22 @@ export default function AdminUsers() {
   const [loading, setLoading] = useState(true);
   const [me, setMe] = useState<string | null>(null);
 
-  // Invite dialog
-  const [inviteOpen, setInviteOpen] = useState(false);
-  const [inviting, setInviting] = useState(false);
-  const [inviteForm, setInviteForm] = useState({ email: "", full_name: "", phone: "", whatsapp: "" });
+  // Add dialog (tabs: invite | manual)
+  const [addOpen, setAddOpen] = useState(false);
+  const [addMode, setAddMode] = useState<"invite" | "create">("invite");
+  const [submitting, setSubmitting] = useState(false);
+  const [addForm, setAddForm] = useState({
+    email: "", full_name: "", phone: "", whatsapp: "",
+    password: "", make_admin: false, make_team: true,
+  });
 
   // Edit profile dialog
   const [editOpen, setEditOpen] = useState(false);
   const [editing, setEditing] = useState<MemberRow | null>(null);
-  const [editForm, setEditForm] = useState({ full_name: "", phone: "", whatsapp: "", active: true });
+  const [editForm, setEditForm] = useState({
+    full_name: "", phone: "", whatsapp: "", active: true,
+    email: "", new_password: "",
+  });
 
   // Wallets dialog
   const [walletsOpen, setWalletsOpen] = useState(false);
@@ -66,26 +74,47 @@ export default function AdminUsers() {
     setLoading(false);
   };
 
-  const handleInvite = async () => {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteForm.email.trim())) {
+  const resetAddForm = () => setAddForm({
+    email: "", full_name: "", phone: "", whatsapp: "",
+    password: "", make_admin: false, make_team: true,
+  });
+
+  const handleAdd = async () => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addForm.email.trim())) {
       return toast.error(t("بريد إلكتروني غير صالح", "Invalid email"));
     }
-    setInviting(true);
+    if (addMode === "create" && addForm.password.length < 6) {
+      return toast.error(t("كلمة المرور يجب أن تكون 6 أحرف على الأقل", "Password must be at least 6 characters"));
+    }
+    if (!addForm.make_admin && !addForm.make_team) {
+      return toast.error(t("اختر صلاحية واحدة على الأقل", "Pick at least one role"));
+    }
+
+    const roles: AppRole[] = [];
+    if (addForm.make_admin) roles.push("admin");
+    if (addForm.make_team) roles.push("team_member");
+
+    setSubmitting(true);
     const { data, error } = await supabase.functions.invoke("invite-team-member", {
       body: {
-        email: inviteForm.email.trim(),
-        full_name: inviteForm.full_name || null,
-        phone: inviteForm.phone || null,
-        whatsapp: inviteForm.whatsapp || null,
+        action: addMode,
+        email: addForm.email.trim(),
+        full_name: addForm.full_name || null,
+        phone: addForm.phone || null,
+        whatsapp: addForm.whatsapp || null,
+        password: addMode === "create" ? addForm.password : null,
+        roles,
       },
     });
-    setInviting(false);
+    setSubmitting(false);
     if (error || (data as { error?: string })?.error) {
       return toast.error(error?.message ?? (data as { error?: string }).error ?? "Failed");
     }
-    toast.success(t("تم إرسال الدعوة بالإيميل ✉️", "Invitation sent ✉️"));
-    setInviteOpen(false);
-    setInviteForm({ email: "", full_name: "", phone: "", whatsapp: "" });
+    toast.success(addMode === "create"
+      ? t("تم إنشاء الحساب ✓", "Account created ✓")
+      : t("تم إرسال الدعوة بالإيميل ✉️", "Invitation sent ✉️"));
+    setAddOpen(false);
+    resetAddForm();
     load();
   };
 
@@ -96,28 +125,70 @@ export default function AdminUsers() {
       phone: m.phone ?? "",
       whatsapp: m.whatsapp ?? "",
       active: m.active,
+      email: m.email,
+      new_password: "",
     });
     setEditOpen(true);
   };
 
   const saveEdit = async () => {
     if (!editing) return;
-    const { error } = await supabase.from("team_member_profiles").upsert(
-      {
-        user_id: editing.user_id,
-        gmail: editing.gmail ?? editing.email,
-        full_name: editForm.full_name || null,
-        phone: editForm.phone || null,
-        whatsapp: editForm.whatsapp || null,
-        active: editForm.active,
-      },
-      { onConflict: "user_id" }
-    );
-    if (error) return toast.error(error.message);
-    toast.success(t("تم التحديث", "Updated"));
-    setEditOpen(false);
-    setEditing(null);
-    load();
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.from("team_member_profiles").upsert(
+        {
+          user_id: editing.user_id,
+          gmail: editForm.email || editing.email,
+          full_name: editForm.full_name || null,
+          phone: editForm.phone || null,
+          whatsapp: editForm.whatsapp || null,
+          active: editForm.active,
+        },
+        { onConflict: "user_id" }
+      );
+      if (error) throw error;
+
+      // Email change
+      if (editForm.email && editForm.email.toLowerCase() !== editing.email.toLowerCase()) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editForm.email.trim())) {
+          throw new Error(t("بريد إلكتروني غير صالح", "Invalid email"));
+        }
+        const { error: emailErr, data } = await supabase.functions.invoke("invite-team-member", {
+          body: { action: "update_email", user_id: editing.user_id, email: editForm.email.trim() },
+        });
+        if (emailErr || (data as { error?: string })?.error) {
+          throw new Error(emailErr?.message ?? (data as { error?: string }).error ?? "Email update failed");
+        }
+      }
+
+      // Password change
+      if (editForm.new_password) {
+        if (editForm.new_password.length < 6) throw new Error(t("كلمة المرور يجب أن تكون 6 أحرف على الأقل", "Password must be at least 6 characters"));
+        const { error: pwErr, data } = await supabase.functions.invoke("invite-team-member", {
+          body: {
+            action: "create",
+            email: editForm.email || editing.email,
+            password: editForm.new_password,
+            full_name: editForm.full_name || null,
+            phone: editForm.phone || null,
+            whatsapp: editForm.whatsapp || null,
+            roles: editing.roles.filter((r) => r !== "client"),
+          },
+        });
+        if (pwErr || (data as { error?: string })?.error) {
+          throw new Error(pwErr?.message ?? (data as { error?: string }).error ?? "Password update failed");
+        }
+      }
+
+      toast.success(t("تم التحديث", "Updated"));
+      setEditOpen(false);
+      setEditing(null);
+      load();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const toggleRole = async (userId: string, role: AppRole, grant: boolean) => {
@@ -132,13 +203,32 @@ export default function AdminUsers() {
     load();
   };
 
-  const removeMember = async (m: MemberRow) => {
-    if (!confirm(t(`هل تريد حذف ${m.email} من فريق العمل؟ (لن يحذف حسابه)`, `Remove ${m.email} from the team?`))) return;
-    // Remove team_member role and delete profile + wallets via cascade-like manual cleanup
+  const removeFromTeam = async (m: MemberRow) => {
+    if (!confirm(t(`إزالة ${m.email} من الفريق فقط (الحساب يبقى موجود)؟`, `Remove ${m.email} from team only (keep account)?`))) return;
     await supabase.rpc("admin_set_user_role", { _user_id: m.user_id, _role: "team_member", _grant: false });
+    await supabase.rpc("admin_set_user_role", { _user_id: m.user_id, _role: "admin", _grant: false });
     await supabase.from("team_member_wallets").delete().eq("user_id", m.user_id);
     await supabase.from("team_member_profiles").delete().eq("user_id", m.user_id);
-    toast.success(t("تم الحذف", "Removed"));
+    toast.success(t("تمت الإزالة من الفريق", "Removed from team"));
+    load();
+  };
+
+  const deleteAccount = async (m: MemberRow) => {
+    if (m.user_id === me) {
+      return toast.error(t("لا يمكنك حذف حسابك", "You can't delete yourself"));
+    }
+    const ok = confirm(t(
+      `⚠️ حذف نهائي لحساب ${m.email} مع كل بياناته. لا يمكن التراجع. متابعة؟`,
+      `⚠️ Permanently delete ${m.email} and all data. This cannot be undone. Continue?`
+    ));
+    if (!ok) return;
+    const { data, error } = await supabase.functions.invoke("invite-team-member", {
+      body: { action: "delete", user_id: m.user_id },
+    });
+    if (error || (data as { error?: string })?.error) {
+      return toast.error(error?.message ?? (data as { error?: string }).error ?? "Failed");
+    }
+    toast.success(t("تم الحذف نهائيًا", "Permanently deleted"));
     load();
   };
 
@@ -149,8 +239,8 @@ export default function AdminUsers() {
       title={t("إدارة الفريق والصلاحيات", "Team & Permissions")}
       description={t("إضافة الأعضاء، إدارة الصلاحيات، والمحافظ المالية المشفّرة", "Manage team members, roles, and encrypted payment wallets")}
       actions={
-        <Button onClick={() => setInviteOpen(true)}>
-          <UserPlus className="h-4 w-4" /> {t("دعوة عضو جديد", "Invite Member")}
+        <Button onClick={() => { resetAddForm(); setAddMode("invite"); setAddOpen(true); }}>
+          <UserPlus className="h-4 w-4" /> {t("إضافة عضو", "Add Member")}
         </Button>
       }
     >
@@ -200,7 +290,7 @@ export default function AdminUsers() {
               ) : teamMembers.length === 0 ? (
                 <TableRow><TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
                   <UsersIcon className="h-10 w-10 mx-auto mb-2 opacity-60" />
-                  {t("لا يوجد أعضاء فريق بعد. ابدأ بدعوة عضو جديد.", "No team members yet. Start by inviting one.")}
+                  {t("لا يوجد أعضاء فريق بعد. ابدأ بإضافة عضو جديد.", "No team members yet. Start by adding one.")}
                 </TableCell></TableRow>
               ) : teamMembers.map((m) => (
                 <TableRow key={m.user_id}>
@@ -250,14 +340,30 @@ export default function AdminUsers() {
                     )}
                   </TableCell>
                   <TableCell className="text-end">
-                    <div className="flex items-center justify-end gap-1">
+                    <div className="flex items-center justify-end gap-1 flex-wrap">
                       <Button size="sm" variant="ghost" onClick={() => openEdit(m)} title={t("تعديل", "Edit")}>
                         <Pencil className="h-4 w-4" />
                       </Button>
                       <Button size="sm" variant="outline" onClick={() => { setWalletUserId(m.user_id); setWalletsOpen(true); }}>
                         <Wallet className="h-4 w-4" /> {t("المحافظ", "Wallets")}
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => removeMember(m)} className="text-destructive">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => removeFromTeam(m)}
+                        className="text-amber-600 dark:text-amber-400"
+                        title={t("إزالة من الفريق", "Remove from team")}
+                      >
+                        <UsersIcon className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => deleteAccount(m)}
+                        className="text-destructive"
+                        title={t("حذف نهائي", "Delete account")}
+                        disabled={m.user_id === me}
+                      >
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
@@ -269,42 +375,89 @@ export default function AdminUsers() {
         </div>
       </div>
 
-      {/* Invite Dialog */}
-      <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
+      {/* Add Dialog (Invite or Manual) */}
+      <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>{t("دعوة عضو جديد", "Invite New Member")}</DialogTitle>
-            <DialogDescription>
-              {t("سيستلم العضو رابطًا على إيميله لتفعيل حسابه وإنشاء كلمة مرور.", "The member will receive an email link to activate their account.")}
-            </DialogDescription>
+            <DialogTitle>{t("إضافة عضو جديد", "Add New Member")}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3">
+          <Tabs value={addMode} onValueChange={(v) => setAddMode(v as "invite" | "create")}>
+            <TabsList className="grid grid-cols-2 w-full">
+              <TabsTrigger value="invite">{t("دعوة بالإيميل", "Email Invite")}</TabsTrigger>
+              <TabsTrigger value="create">{t("إنشاء يدوي", "Manual Create")}</TabsTrigger>
+            </TabsList>
+            <TabsContent value="invite" className="text-xs text-muted-foreground pt-2">
+              {t("سيستلم العضو رابطًا على إيميله لتفعيل حسابه وإنشاء كلمة مرور.", "The member will receive an email link to set up their password.")}
+            </TabsContent>
+            <TabsContent value="create" className="text-xs text-muted-foreground pt-2">
+              {t("سيتم إنشاء الحساب فورًا بكلمة مرور تحددها أنت ومُفعّل بدون إيميل.", "Account is created immediately with the password you set, no email needed.")}
+            </TabsContent>
+          </Tabs>
+
+          <div className="space-y-3 mt-2">
             <div>
-              <Label>Gmail / {t("البريد الإلكتروني", "Email")} *</Label>
+              <Label>{t("البريد الإلكتروني", "Email")} *</Label>
               <Input
                 type="email"
-                value={inviteForm.email}
-                onChange={(e) => setInviteForm((f) => ({ ...f, email: e.target.value }))}
+                value={addForm.email}
+                onChange={(e) => setAddForm((f) => ({ ...f, email: e.target.value }))}
                 placeholder="member@gmail.com"
               />
             </div>
+            {addMode === "create" && (
+              <div>
+                <Label>{t("كلمة المرور", "Password")} *</Label>
+                <Input
+                  type="text"
+                  value={addForm.password}
+                  onChange={(e) => setAddForm((f) => ({ ...f, password: e.target.value }))}
+                  placeholder="******"
+                />
+                <p className="text-[11px] text-muted-foreground mt-1">{t("6 أحرف على الأقل", "At least 6 characters")}</p>
+              </div>
+            )}
             <div>
               <Label>{t("الاسم الكامل", "Full Name")}</Label>
-              <Input value={inviteForm.full_name} onChange={(e) => setInviteForm((f) => ({ ...f, full_name: e.target.value }))} />
+              <Input value={addForm.full_name} onChange={(e) => setAddForm((f) => ({ ...f, full_name: e.target.value }))} />
             </div>
-            <div>
-              <Label>{t("رقم الهاتف", "Phone")}</Label>
-              <Input value={inviteForm.phone} onChange={(e) => setInviteForm((f) => ({ ...f, phone: e.target.value }))} />
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label>{t("الهاتف", "Phone")}</Label>
+                <Input value={addForm.phone} onChange={(e) => setAddForm((f) => ({ ...f, phone: e.target.value }))} />
+              </div>
+              <div>
+                <Label>{t("واتساب", "WhatsApp")}</Label>
+                <Input value={addForm.whatsapp} onChange={(e) => setAddForm((f) => ({ ...f, whatsapp: e.target.value }))} />
+              </div>
             </div>
-            <div>
-              <Label>{t("رقم واتساب", "WhatsApp")}</Label>
-              <Input value={inviteForm.whatsapp} onChange={(e) => setInviteForm((f) => ({ ...f, whatsapp: e.target.value }))} />
+            <div className="rounded-lg border border-border p-3 space-y-2">
+              <Label className="text-xs">{t("الصلاحيات", "Roles")}</Label>
+              <div className="flex items-center justify-between">
+                <span className="text-sm">Team Member</span>
+                <Switch
+                  checked={addForm.make_team}
+                  onCheckedChange={(v) => setAddForm((f) => ({ ...f, make_team: v }))}
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold flex items-center gap-1">
+                  <Shield className="h-3.5 w-3.5 text-primary" /> Admin
+                </span>
+                <Switch
+                  checked={addForm.make_admin}
+                  onCheckedChange={(v) => setAddForm((f) => ({ ...f, make_admin: v }))}
+                />
+              </div>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setInviteOpen(false)}>{t("إلغاء", "Cancel")}</Button>
-            <Button onClick={handleInvite} disabled={inviting}>
-              {inviting ? t("جاري الإرسال...", "Sending...") : t("إرسال الدعوة", "Send Invite")}
+            <Button variant="outline" onClick={() => setAddOpen(false)}>{t("إلغاء", "Cancel")}</Button>
+            <Button onClick={handleAdd} disabled={submitting}>
+              {submitting
+                ? t("جارٍ الحفظ...", "Saving...")
+                : addMode === "create"
+                  ? t("إنشاء الحساب", "Create Account")
+                  : t("إرسال الدعوة", "Send Invite")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -319,16 +472,35 @@ export default function AdminUsers() {
           </DialogHeader>
           <div className="space-y-3">
             <div>
+              <Label className="flex items-center gap-1"><Mail className="h-3.5 w-3.5" /> {t("البريد الإلكتروني", "Email")}</Label>
+              <Input
+                type="email"
+                value={editForm.email}
+                onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))}
+              />
+            </div>
+            <div>
               <Label>{t("الاسم الكامل", "Full Name")}</Label>
               <Input value={editForm.full_name} onChange={(e) => setEditForm((f) => ({ ...f, full_name: e.target.value }))} />
             </div>
-            <div>
-              <Label>{t("رقم الهاتف", "Phone")}</Label>
-              <Input value={editForm.phone} onChange={(e) => setEditForm((f) => ({ ...f, phone: e.target.value }))} />
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label>{t("الهاتف", "Phone")}</Label>
+                <Input value={editForm.phone} onChange={(e) => setEditForm((f) => ({ ...f, phone: e.target.value }))} />
+              </div>
+              <div>
+                <Label>{t("واتساب", "WhatsApp")}</Label>
+                <Input value={editForm.whatsapp} onChange={(e) => setEditForm((f) => ({ ...f, whatsapp: e.target.value }))} />
+              </div>
             </div>
             <div>
-              <Label>{t("رقم واتساب", "WhatsApp")}</Label>
-              <Input value={editForm.whatsapp} onChange={(e) => setEditForm((f) => ({ ...f, whatsapp: e.target.value }))} />
+              <Label className="flex items-center gap-1"><KeyRound className="h-3.5 w-3.5" /> {t("كلمة مرور جديدة (اختياري)", "New Password (optional)")}</Label>
+              <Input
+                type="text"
+                value={editForm.new_password}
+                onChange={(e) => setEditForm((f) => ({ ...f, new_password: e.target.value }))}
+                placeholder={t("اتركه فاضي عشان متغيرش", "Leave empty to keep current")}
+              />
             </div>
             <div className="flex items-center justify-between rounded-lg border border-border p-3">
               <Label className="cursor-pointer">{t("نشط", "Active")}</Label>
@@ -337,7 +509,9 @@ export default function AdminUsers() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditOpen(false)}>{t("إلغاء", "Cancel")}</Button>
-            <Button onClick={saveEdit}>{t("حفظ", "Save")}</Button>
+            <Button onClick={saveEdit} disabled={submitting}>
+              {submitting ? t("جارٍ الحفظ...", "Saving...") : t("حفظ", "Save")}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
