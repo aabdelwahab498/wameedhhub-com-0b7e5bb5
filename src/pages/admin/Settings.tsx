@@ -25,6 +25,9 @@ interface Settings {
   instagram_page_url: string | null;
   linkedin_page_url: string | null;
   messenger_url: string | null;
+  telegram_url: string | null;
+  youtube_url: string | null;
+  whatsapp_community_url: string | null;
 }
 
 export default function AdminSettings() {
@@ -34,7 +37,7 @@ export default function AdminSettings() {
     whatsapp_number: "", contact_email: "", webhook_url: "", stripe_publishable_key: "",
     notify_on_new_lead: true, notify_on_new_payment: true,
     facebook_page_url: "", instagram_page_url: "", linkedin_page_url: "",
-    messenger_url: "",
+    messenger_url: "", telegram_url: "", youtube_url: "", whatsapp_community_url: "",
   });
   const [saving, setSaving] = useState(false);
 
@@ -115,6 +118,19 @@ export default function AdminSettings() {
             <div>
               <Label>LinkedIn Page URL</Label>
               <Input value={s.linkedin_page_url ?? ""} onChange={(e) => setS({ ...s, linkedin_page_url: e.target.value })} placeholder="https://linkedin.com/company/yourpage" />
+            </div>
+            <div>
+              <Label>WhatsApp Community URL (رابط مجتمع واتساب)</Label>
+              <Input value={s.whatsapp_community_url ?? ""} onChange={(e) => setS({ ...s, whatsapp_community_url: e.target.value })} placeholder="https://chat.whatsapp.com/..." dir="ltr" />
+              <p className="text-xs text-muted-foreground mt-1">يستخدم في صفحة /contact للانضمام لمجتمع وميض. لو فاضي هيتم استخدام رقم واتساب الأساسي.</p>
+            </div>
+            <div>
+              <Label>Telegram URL (رابط تيليجرام)</Label>
+              <Input value={s.telegram_url ?? ""} onChange={(e) => setS({ ...s, telegram_url: e.target.value })} placeholder="https://t.me/yourchannel" dir="ltr" />
+            </div>
+            <div>
+              <Label>YouTube URL (قناة يوتيوب)</Label>
+              <Input value={s.youtube_url ?? ""} onChange={(e) => setS({ ...s, youtube_url: e.target.value })} placeholder="https://youtube.com/@yourchannel" dir="ltr" />
             </div>
           </div>
         </Section>
