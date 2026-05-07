@@ -42,10 +42,41 @@ Deno.serve(async (req) => {
     // Fetch lesson to get course_id
     const { data: lesson } = await admin
       .from("course_lessons")
-      .select("id, course_id")
+      .select("id, course_id, is_free_preview")
       .eq("id", body.lesson_id)
       .maybeSingle();
     if (!lesson) return json({ error: "Lesson not found" }, 404);
+
+    // Access gate: free preview OR active enrollment OR active subscription covering the course
+    if (!lesson.is_free_preview) {
+      const { data: enrollment } = await admin
+        .from("course_enrollments")
+        .select("id")
+        .eq("course_id", lesson.course_id)
+        .eq("student_user_id", user.id)
+        .in("status", ["active", "completed"])
+        .maybeSingle();
+
+      let hasAccess = !!enrollment;
+      if (!hasAccess) {
+        const { data: subs } = await admin
+          .from("student_subscriptions")
+          .select("id, expires_at, status, subscription_plans:plan_id(max_courses)")
+          .eq("student_user_id", user.id)
+          .eq("status", "active");
+        const activeSub = (subs ?? []).find(
+          (s: any) => !s.expires_at || new Date(s.expires_at) > new Date(),
+        );
+        // Subscription grants access only if plan has no per-course cap (unlimited tier)
+        if (activeSub && (activeSub as any).subscription_plans?.max_courses == null) {
+          hasAccess = true;
+        }
+      }
+
+      if (!hasAccess) {
+        return json({ error: "Active enrollment or subscription required", code: "no_access" }, 403);
+      }
+    }
 
     const watched = Math.max(0, Math.floor(body.watched_seconds ?? 0));
     const position = Math.max(0, Math.floor(body.last_position_seconds ?? 0));
