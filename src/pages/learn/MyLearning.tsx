@@ -44,6 +44,8 @@ const MyLearning = () => {
   const [courses, setCourses] = useState<Course[]>([]);
   const [certs, setCerts] = useState<Cert[]>([]);
   const [progressByCourse, setProgressByCourse] = useState<Record<string, { completed: number; total: number }>>({});
+  const [pendingEnrollments, setPendingEnrollments] = useState<any[]>([]);
+  const [enrollmentModeByCourse, setEnrollmentModeByCourse] = useState<Record<string, "live" | "recorded">>({});
 
   useEffect(() => {
     document.title = isAr ? "تعلّمي | ومضة" : "My Learning | WAMEEDH";
@@ -66,9 +68,9 @@ const MyLearning = () => {
         .order("created_at", { ascending: false }),
       supabase
         .from("course_enrollments")
-        .select("course_id")
+        .select("course_id, status, enrollment_mode, courses:course_id(id, title_en, title_ar, cover_image_url, live_starts_at, live_schedule_notes_en, live_schedule_notes_ar)")
         .eq("student_user_id", uid)
-        .in("status", ["active", "completed"]),
+        .in("status", ["pending_payment", "active", "completed"]),
       supabase.from("courses").select("id, title_en, title_ar, cover_image_url, total_lessons, duration_hours").eq("status", "published"),
       supabase.from("lesson_progress").select("course_id, completed_at").eq("user_id", uid),
       supabase.from("course_certificates").select("id, course_id, certificate_number, metadata").eq("user_id", uid),
@@ -79,7 +81,10 @@ const MyLearning = () => {
     setCerts((cRes.data ?? []) as Cert[]);
 
     const active = subsList.find((s) => s.status === "active" && (!s.expires_at || new Date(s.expires_at) > new Date()));
-    const enrolledIds = new Set((eRes.data ?? []).map((e: any) => e.course_id));
+    const enrollmentRows = (eRes.data ?? []) as any[];
+    const enrolledIds = new Set(enrollmentRows.filter((e) => e.status === "active" || e.status === "completed").map((e) => e.course_id));
+    const pendingCourseEnrollments = enrollmentRows.filter((e) => e.status === "pending_payment");
+    setPendingEnrollments(pendingCourseEnrollments);
     const allCourses = (lRes.data ?? []) as Course[];
 
     let accessible: Course[] = [];
@@ -90,6 +95,10 @@ const MyLearning = () => {
     } else {
       accessible = allCourses.filter((c) => enrolledIds.has(c.id));
     }
+    // Tag mode for accessible courses
+    const modeByCourse: Record<string, "live" | "recorded"> = {};
+    for (const e of enrollmentRows) if (e.enrollment_mode) modeByCourse[e.course_id] = e.enrollment_mode;
+    setEnrollmentModeByCourse(modeByCourse);
     setCourses(accessible);
 
     const byCourse: Record<string, { completed: number; total: number }> = {};
@@ -226,6 +235,31 @@ const MyLearning = () => {
                       <Link to="/learn/plans">{isAr ? "متابعة الدفع / إرسال إثبات" : "Continue payment / send proof"}</Link>
                     </Button>
                   )}
+                </div>
+              ))}
+            </div>
+          </Card>
+        )}
+
+        {/* Pending course enrollments (live or recorded awaiting confirmation) */}
+        {pendingEnrollments.length > 0 && (
+          <Card className="p-5 mb-6 border-amber-500/40 bg-amber-500/5">
+            <div className="flex items-center gap-3 mb-3">
+              <Clock3 className="h-5 w-5 text-amber-600" />
+              <h2 className="font-bold">{isAr ? "كورسات بانتظار تأكيد الدفع" : "Courses awaiting payment confirmation"}</h2>
+            </div>
+            <div className="space-y-2">
+              {pendingEnrollments.map((e) => (
+                <div key={e.course_id + e.enrollment_mode} className="rounded-lg border border-border bg-background p-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-sm truncate">{isAr ? e.courses?.title_ar : e.courses?.title_en}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {e.enrollment_mode === "live"
+                        ? (isAr ? "🔴 أونلاين مباشر — هنتواصل معاك بميعاد المحاضرات" : "🔴 Live online — we'll contact you with the schedule")
+                        : (isAr ? "🎬 كورس مسجّل — هيتفعّل بعد تأكيد الدفع" : "🎬 Recorded — activates after payment confirmation")}
+                    </div>
+                  </div>
+                  <Badge variant="outline">{isAr ? "قيد المراجعة" : "Pending"}</Badge>
                 </div>
               ))}
             </div>

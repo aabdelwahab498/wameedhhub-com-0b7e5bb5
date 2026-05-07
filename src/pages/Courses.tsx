@@ -3,7 +3,7 @@ import { Footer } from "@/components/landing/Footer";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { GraduationCap, Star, Clock, BookOpen, Facebook, Instagram, Youtube } from "lucide-react";
+import { GraduationCap, Star, Clock, BookOpen, Facebook, Instagram, Youtube, PlayCircle, Radio } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,15 @@ type Course = {
   level: string; average_rating: number; enrollment_count: number;
   facebook_url: string | null; instagram_url: string | null; youtube_url: string | null;
   whatsapp_group_url: string | null; external_enroll_url: string | null;
+  recorded_enabled?: boolean;
+  live_enabled?: boolean;
+  live_price_cents?: number;
+  live_currency?: string;
+  live_seats_total?: number | null;
+  live_seats_taken?: number;
+  live_starts_at?: string | null;
+  live_schedule_notes_en?: string | null;
+  live_schedule_notes_ar?: string | null;
 };
 type Review = { id: string; course_id: string; student_name: string; student_avatar_url: string | null; rating: number; comment: string | null; source: string };
 
@@ -38,6 +47,7 @@ const Courses = () => {
   const [enrollOpen, setEnrollOpen] = useState(false);
   const [enrollCourse, setEnrollCourse] = useState<Course | null>(null);
   const [enrollCurrency, setEnrollCurrency] = useState<string | undefined>(undefined);
+  const [enrollMode, setEnrollMode] = useState<"recorded" | "live">("recorded");
 
   useEffect(() => {
     document.title = isAr ? "كورساتنا | ومضة" : "Our Courses | WAMEEDH";
@@ -161,44 +171,106 @@ const Courses = () => {
                           {c.instagram_url && <a href={c.instagram_url} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-foreground/60 hover:text-foreground"><Instagram className="h-4 w-4" /></a>}
                           {c.youtube_url && <a href={c.youtube_url} target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="text-foreground/60 hover:text-foreground"><Youtube className="h-4 w-4" /></a>}
                         </div>
-                        <div className="pt-2 border-t border-border space-y-2">
-                          {c.price_cents > 0 ? (
-                            (() => {
-                              const base = c.price_cents / 100;
-                              const cur = c.currency.toUpperCase();
-                              const usd = cur === "USD" ? base : cur === "EGP" ? +(base / 50).toFixed(2) : base;
-                              const egp = cur === "EGP" ? base : cur === "USD" ? Math.round(base * 50) : base;
-                              return (
-                                <div className="grid grid-cols-2 gap-2">
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    className="flex-col h-auto py-2"
-                                    onClick={() => { setEnrollCourse(c); setEnrollCurrency("USD"); setEnrollOpen(true); }}
-                                  >
-                                    <span className="text-[10px] font-normal opacity-70">{isAr ? "ادفع بالدولار" : "Pay in USD"}</span>
-                                    <span className="text-sm font-bold">{usd} USD</span>
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    className="flex-col h-auto py-2"
-                                    onClick={() => { setEnrollCourse(c); setEnrollCurrency("EGP"); setEnrollOpen(true); }}
-                                  >
-                                    <span className="text-[10px] font-normal opacity-80">{isAr ? "ادفع بالجنيه" : "Pay in EGP"}</span>
-                                    <span className="text-sm font-bold">{egp.toLocaleString()} EGP</span>
-                                  </Button>
+                        {(() => {
+                          const recordedOn = c.recorded_enabled !== false;
+                          const liveOn = !!c.live_enabled;
+                          const seatsLeft = c.live_seats_total != null
+                            ? Math.max(0, c.live_seats_total - (c.live_seats_taken ?? 0))
+                            : null;
+                          const liveFull = c.live_seats_total != null && seatsLeft === 0;
+
+                          const priceLines = (cents: number, cur: string) => {
+                            const base = cents / 100;
+                            const u = cur.toUpperCase();
+                            const usd = u === "USD" ? base : u === "EGP" ? +(base / 50).toFixed(2) : base;
+                            const egp = u === "EGP" ? base : u === "USD" ? Math.round(base * 50) : base;
+                            return { usd, egp };
+                          };
+
+                          const openEnroll = (mode: "recorded" | "live", currency: "USD" | "EGP") => {
+                            setEnrollCourse(c); setEnrollMode(mode); setEnrollCurrency(currency); setEnrollOpen(true);
+                          };
+
+                          if (c.price_cents === 0 && !liveOn) {
+                            return (
+                              <div className="pt-2 border-t border-border flex items-center justify-between">
+                                <div className="text-base font-bold">{isAr ? "مجاني" : "Free"}</div>
+                                <Button size="sm" onClick={() => { setEnrollCourse(c); setEnrollMode("recorded"); setEnrollCurrency(undefined); setEnrollOpen(true); }}>
+                                  {isAr ? "اشترك الآن" : "Enroll"}
+                                </Button>
+                              </div>
+                            );
+                          }
+
+                          return (
+                            <div className="pt-2 border-t border-border space-y-3">
+                              {recordedOn && (
+                                <div className="space-y-1.5">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-xs font-bold inline-flex items-center gap-1">
+                                      <PlayCircle className="h-3.5 w-3.5" />
+                                      {isAr ? "كورس مسجّل" : "Recorded"}
+                                    </span>
+                                    <span className="text-[10px] text-muted-foreground">{isAr ? "ابدأ فورًا" : "Start anytime"}</span>
+                                  </div>
+                                  {(() => {
+                                    const p = priceLines(c.price_cents, c.currency);
+                                    return (
+                                      <div className="grid grid-cols-2 gap-2">
+                                        <Button size="sm" variant="outline" className="flex-col h-auto py-1.5" onClick={() => openEnroll("recorded", "USD")}>
+                                          <span className="text-[10px] opacity-70">USD</span>
+                                          <span className="text-xs font-bold">{p.usd} USD</span>
+                                        </Button>
+                                        <Button size="sm" variant="outline" className="flex-col h-auto py-1.5" onClick={() => openEnroll("recorded", "EGP")}>
+                                          <span className="text-[10px] opacity-70">EGP</span>
+                                          <span className="text-xs font-bold">{p.egp.toLocaleString()} EGP</span>
+                                        </Button>
+                                      </div>
+                                    );
+                                  })()}
                                 </div>
-                              );
-                            })()
-                          ) : (
-                            <div className="flex items-center justify-between">
-                              <div className="text-base font-bold">{isAr ? "مجاني" : "Free"}</div>
-                              <Button size="sm" onClick={() => { setEnrollCourse(c); setEnrollCurrency(undefined); setEnrollOpen(true); }}>
-                                {isAr ? "اشترك الآن" : "Enroll"}
-                              </Button>
+                              )}
+
+                              {liveOn && (
+                                <div className="space-y-1.5">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-xs font-bold inline-flex items-center gap-1 text-primary">
+                                      <Radio className="h-3.5 w-3.5" />
+                                      {isAr ? "أونلاين مباشر" : "Live online"}
+                                    </span>
+                                    {seatsLeft != null && (
+                                      <span className={cn("text-[10px] font-semibold", liveFull ? "text-destructive" : "text-emerald-600")}>
+                                        {liveFull
+                                          ? (isAr ? "اكتملت المقاعد" : "Sold out")
+                                          : (isAr ? `متبقي ${seatsLeft} مقعد` : `${seatsLeft} seats left`)}
+                                      </span>
+                                    )}
+                                  </div>
+                                  {c.live_starts_at && (
+                                    <div className="text-[10px] text-muted-foreground">
+                                      {isAr ? "يبدأ" : "Starts"}: {new Date(c.live_starts_at).toLocaleDateString(isAr ? "ar-EG" : "en-US")}
+                                    </div>
+                                  )}
+                                  {(() => {
+                                    const p = priceLines(c.live_price_cents ?? c.price_cents, c.live_currency ?? c.currency);
+                                    return (
+                                      <div className="grid grid-cols-2 gap-2">
+                                        <Button size="sm" disabled={liveFull} className="flex-col h-auto py-1.5" onClick={() => openEnroll("live", "USD")}>
+                                          <span className="text-[10px] opacity-80">USD • Live</span>
+                                          <span className="text-xs font-bold">{p.usd} USD</span>
+                                        </Button>
+                                        <Button size="sm" disabled={liveFull} className="flex-col h-auto py-1.5" onClick={() => openEnroll("live", "EGP")}>
+                                          <span className="text-[10px] opacity-80">EGP • Live</span>
+                                          <span className="text-xs font-bold">{p.egp.toLocaleString()} EGP</span>
+                                        </Button>
+                                      </div>
+                                    );
+                                  })()}
+                                </div>
+                              )}
                             </div>
-                          )}
-                        </div>
+                          );
+                        })()}
                       </div>
                     </article>
                   );
@@ -243,8 +315,15 @@ const Courses = () => {
       <CourseEnrollDialog
         open={enrollOpen}
         onOpenChange={setEnrollOpen}
-        course={enrollCourse}
+        course={enrollCourse ? {
+          id: enrollCourse.id,
+          title_en: enrollCourse.title_en,
+          title_ar: enrollCourse.title_ar,
+          price_cents: enrollMode === "live" ? (enrollCourse.live_price_cents ?? enrollCourse.price_cents) : enrollCourse.price_cents,
+          currency: enrollMode === "live" ? (enrollCourse.live_currency ?? enrollCourse.currency) : enrollCourse.currency,
+        } : null}
         preselectedCurrency={enrollCurrency}
+        enrollmentMode={enrollMode}
       />
     </div>
   );
