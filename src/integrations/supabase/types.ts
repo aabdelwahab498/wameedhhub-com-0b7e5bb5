@@ -4297,6 +4297,51 @@ export type Database = {
       }
     }
     Views: {
+      app_settings_public: {
+        Row: {
+          contact_email: string | null
+          facebook_page_url: string | null
+          id: string | null
+          instagram_page_url: string | null
+          linkedin_page_url: string | null
+          messenger_url: string | null
+          notify_on_new_lead: boolean | null
+          social_share_message: string | null
+          telegram_url: string | null
+          whatsapp_community_url: string | null
+          whatsapp_number: string | null
+          youtube_url: string | null
+        }
+        Insert: {
+          contact_email?: string | null
+          facebook_page_url?: string | null
+          id?: string | null
+          instagram_page_url?: string | null
+          linkedin_page_url?: string | null
+          messenger_url?: string | null
+          notify_on_new_lead?: boolean | null
+          social_share_message?: string | null
+          telegram_url?: string | null
+          whatsapp_community_url?: string | null
+          whatsapp_number?: string | null
+          youtube_url?: string | null
+        }
+        Update: {
+          contact_email?: string | null
+          facebook_page_url?: string | null
+          id?: string | null
+          instagram_page_url?: string | null
+          linkedin_page_url?: string | null
+          messenger_url?: string | null
+          notify_on_new_lead?: boolean | null
+          social_share_message?: string | null
+          telegram_url?: string | null
+          whatsapp_community_url?: string | null
+          whatsapp_number?: string | null
+          youtube_url?: string | null
+        }
+        Relationships: []
+      }
       course_lessons_public: {
         Row: {
           course_id: string | null
