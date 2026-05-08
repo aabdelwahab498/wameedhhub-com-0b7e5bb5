@@ -112,7 +112,7 @@ export function SocialShareCard({ projectId, clientEmail, projectTitle }: Props)
         .eq("project_id", projectId)
         .order("created_at", { ascending: false }),
       supabase
-        .from("app_settings")
+        .from("app_settings_public")
         .select("facebook_page_url, instagram_page_url, social_share_message")
         .limit(1)
         .maybeSingle(),

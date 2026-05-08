@@ -19,7 +19,7 @@ export const Header = () => {
 
   useEffect(() => {
     supabase
-      .from("app_settings")
+      .from("app_settings_public")
       .select("facebook_page_url, instagram_page_url, linkedin_page_url")
       .limit(1)
       .maybeSingle()

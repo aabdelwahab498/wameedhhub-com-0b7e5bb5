@@ -271,7 +271,7 @@ export const EnterpriseCalculator = ({ open, onOpenChange }: Props) => {
 
   useEffect(() => {
     supabase
-      .from("app_settings")
+      .from("app_settings_public")
       .select("whatsapp_number, messenger_url")
       .limit(1)
       .maybeSingle()

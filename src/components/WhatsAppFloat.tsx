@@ -11,7 +11,7 @@ export const WhatsAppFloat = () => {
 
   useEffect(() => {
     supabase
-      .from("app_settings")
+      .from("app_settings_public")
       .select("whatsapp_number")
       .limit(1)
       .maybeSingle()

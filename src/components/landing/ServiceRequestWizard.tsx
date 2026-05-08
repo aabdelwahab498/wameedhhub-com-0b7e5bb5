@@ -1873,7 +1873,7 @@ export const ServiceRequestWizard = () => {
 
       // Notify admin by email (best-effort, non-blocking)
       supabase
-        .from("app_settings")
+        .from("app_settings_public")
         .select("contact_email, notify_on_new_lead")
         .maybeSingle()
         .then(({ data: settings }) => {
