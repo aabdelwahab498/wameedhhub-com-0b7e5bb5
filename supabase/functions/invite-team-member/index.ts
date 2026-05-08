@@ -242,7 +242,7 @@ Deno.serve(async (req) => {
     let userId: string;
     let createdNew = false;
     const origin = req.headers.get("origin") ?? "https://wameedhhub.com";
-    const redirectTo = `${origin}/team/profile?welcome=1`;
+    const redirectTo = `${origin}/team/onboarding`;
 
     const sendManualInvite = async (targetEmail: string) => {
       const { data: linkData, error: linkErr } =
