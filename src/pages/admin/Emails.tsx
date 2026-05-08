@@ -164,6 +164,58 @@ export default function AdminEmails() {
         </div>
 
         <div className="rounded-2xl bg-card border border-border p-6 shadow-card">
+          <div className="flex items-start gap-4 mb-4">
+            <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary shrink-0">
+              <Eye className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="font-bold">معاينة قالب invite</h3>
+              <p className="text-sm text-muted-foreground">
+                نموذج للرسالة فعلية مع المتغيرات المُعرّفة المستخدمة عند الإرسال.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div className="overflow-auto rounded-lg border border-border">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-start text-muted-foreground border-b border-border bg-muted/40">
+                    <th className="py-2 px-3 text-start font-medium">المتغير</th>
+                    <th className="py-2 px-3 text-start font-medium">الوصف</th>
+                    <th className="py-2 px-3 text-start font-medium">قيمة العينة</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {TEMPLATE_VARIABLES.map((v) => (
+                    <tr key={v.name} className="border-b border-border/60 last:border-0">
+                      <td className="py-2 px-3 font-mono text-xs" dir="ltr">{`{{ ${v.name} }}`}</td>
+                      <td className="py-2 px-3">{v.description}</td>
+                      <td className="py-2 px-3 font-mono text-xs text-muted-foreground break-all" dir="ltr">
+                        {v.sample}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <Label className="mb-2 block">المعاينة الحية</Label>
+              <div className="rounded-lg border border-border overflow-hidden bg-white">
+                <iframe
+                  title="Invite email preview"
+                  srcDoc={renderInvitePreview(SITE_NAME, SITE_URL, SAMPLE_CONFIRMATION_URL)}
+                  className="w-full h-[360px] bg-white"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                الرسالة الفعلية ستحتوي على رابط دعوة فريد لكل مستلم.
+              </p>
+            </div>
+          </div>
+        </div>
+
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-bold">سجل آخر 50 رسالة</h3>
