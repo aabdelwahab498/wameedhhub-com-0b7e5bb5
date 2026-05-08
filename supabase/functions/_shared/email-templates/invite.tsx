@@ -25,28 +25,26 @@ export const InviteEmail = ({
   siteUrl,
   confirmationUrl,
 }: InviteEmailProps) => (
-  <Html lang="ar" dir="rtl">
+  <Html lang="en" dir="ltr">
     <Head />
-    <Preview>تم دعوتك للانضمام إلى فريق وميض</Preview>
+    <Preview>You've been invited to join {siteName}</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>مرحباً بك في فريق وميض</Heading>
+        <Heading style={h1}>You've been invited</Heading>
         <Text style={text}>
-          تم دعوتك للانضمام إلى فريق{' '}
+          You've been invited to join{' '}
           <Link href={siteUrl} style={link}>
-            <strong>وميض</strong>
+            <strong>{siteName}</strong>
           </Link>
-          . اضغط على الزر بالأسفل لتفعيل حسابك وضبط كلمة المرور والبدء في العمل.
+          . Click the button below to accept the invitation and create your
+          account.
         </Text>
         <Button style={button} href={confirmationUrl}>
-          قبول الدعوة وتفعيل الحساب
+          Accept Invitation
         </Button>
-        <Text style={smallText}>
-          أو انسخ هذا الرابط في المتصفح:{' '}
-          <Link href={confirmationUrl} style={link}>{confirmationUrl}</Link>
-        </Text>
         <Text style={footer}>
-          إذا لم تكن تتوقع هذه الدعوة، يمكنك تجاهل هذه الرسالة بأمان. فريق وميض — {siteName}
+          If you weren't expecting this invitation, you can safely ignore this
+          email.
         </Text>
       </Container>
     </Body>
@@ -55,36 +53,27 @@ export const InviteEmail = ({
 
 export default InviteEmail
 
-const main = { backgroundColor: '#ffffff', fontFamily: 'Tahoma, Arial, sans-serif' }
-const container = { padding: '32px 28px', maxWidth: '560px' }
+const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
+const container = { padding: '20px 25px' }
 const h1 = {
-  fontSize: '24px',
+  fontSize: '22px',
   fontWeight: 'bold' as const,
-  color: '#1a0a2e',
+  color: '#000000',
   margin: '0 0 20px',
 }
 const text = {
-  fontSize: '15px',
-  color: '#4a4458',
-  lineHeight: '1.7',
-  margin: '0 0 28px',
+  fontSize: '14px',
+  color: '#55575d',
+  lineHeight: '1.5',
+  margin: '0 0 25px',
 }
-const smallText = {
-  fontSize: '12px',
-  color: '#6b6478',
-  lineHeight: '1.6',
-  margin: '24px 0',
-  wordBreak: 'break-all' as const,
-}
-const link = { color: '#1a0a2e', textDecoration: 'underline' }
+const link = { color: 'inherit', textDecoration: 'underline' }
 const button = {
-  backgroundColor: '#1a0a2e',
+  backgroundColor: '#000000',
   color: '#ffffff',
-  fontSize: '15px',
-  fontWeight: 'bold' as const,
-  borderRadius: '14px',
-  padding: '14px 28px',
+  fontSize: '14px',
+  borderRadius: '8px',
+  padding: '12px 20px',
   textDecoration: 'none',
-  display: 'inline-block',
 }
-const footer = { fontSize: '12px', color: '#999999', margin: '32px 0 0', lineHeight: '1.6' }
+const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }
