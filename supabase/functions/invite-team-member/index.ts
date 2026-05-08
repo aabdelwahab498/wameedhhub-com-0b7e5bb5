@@ -282,7 +282,7 @@ Deno.serve(async (req) => {
       const { error: enqueueError } = await admin.rpc("enqueue_email", {
         queue_name: "auth_emails",
         payload: {
-          run_id: crypto.randomUUID(),
+          idempotency_key: `invite-${messageId}`,
           message_id: messageId,
           to: targetEmail,
           from: "wameedhhub-com <noreply@wameedhhub.com>",
