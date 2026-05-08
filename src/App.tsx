@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -101,9 +101,9 @@ const DashboardRedirect = () => {
 };
 
 const DashboardRedirectInner = () => {
-  const [target, setTarget] = React.useState<"/admin" | "/team" | "/client" | null>(null);
+  const [target, setTarget] = useState<"/admin" | "/team" | "/client" | null>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     let mounted = true;
 
     (async () => {
