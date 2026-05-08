@@ -6,14 +6,12 @@ import { Moon, Sun, Globe, Menu, LayoutDashboard, LogIn, UserPlus, LogOut, Faceb
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
-import { getDefaultAppRoute } from "@/lib/user-access";
 import wameedhFlame from "@/assets/wameedh-flame.png";
 
 export const Header = () => {
   const { t, lang, setLang } = useI18n();
   const { theme, toggle } = useTheme();
   const [session, setSession] = useState<Session | null>(null);
-  const [dashboardRoute, setDashboardRoute] = useState<"/admin" | "/team" | "/client">("/client");
   const [open, setOpen] = useState(false);
   const [social, setSocial] = useState<{ facebook: string; instagram: string; linkedin: string }>({
     facebook: "#", instagram: "#", linkedin: "#",
@@ -36,20 +34,8 @@ export const Header = () => {
   }, []);
 
   useEffect(() => {
-    const syncSession = async (nextSession: Session | null) => {
+    const syncSession = (nextSession: Session | null) => {
       setSession(nextSession);
-
-      if (!nextSession) {
-        setDashboardRoute("/client");
-        return;
-      }
-
-      try {
-        const nextRoute = await getDefaultAppRoute(nextSession.user.id);
-        setDashboardRoute(nextRoute);
-      } catch {
-        setDashboardRoute("/client");
-      }
     };
 
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
@@ -133,6 +119,7 @@ export const Header = () => {
           {session ? (
             <>
               <Link to={dashboardRoute}>
+              <Link to="/dashboard">
                 <Button variant="hero" size="sm">
                   <LayoutDashboard className="h-4 w-4" />
                   <span className="hidden sm:inline ms-1">{t("nav.dashboard")}</span>
@@ -184,7 +171,7 @@ export const Header = () => {
             <div className="border-t border-border pt-3 flex flex-col gap-2">
               {session ? (
                 <>
-                  <Link to={dashboardRoute} onClick={() => setOpen(false)}>
+                  <Link to="/dashboard" onClick={() => setOpen(false)}>
                     <Button variant="hero" size="lg" className="w-full justify-center">
                       <LayoutDashboard className="h-4 w-4" /> {t("nav.dashboard")}
                     </Button>
