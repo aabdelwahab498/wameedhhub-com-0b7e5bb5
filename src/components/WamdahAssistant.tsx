@@ -355,7 +355,7 @@ export const WamdahAssistant = () => {
 
   useEffect(() => {
     supabase
-      .from("app_settings")
+      .from("app_settings_public")
       .select("whatsapp_number, messenger_url, facebook_page_url")
       .limit(1)
       .maybeSingle()

@@ -37,7 +37,7 @@ const Contact = () => {
   useEffect(() => {
     document.title = isAr ? "تواصل معنا — وميض" : "Contact us — Wameedh";
     supabase
-      .from("app_settings")
+      .from("app_settings_public")
       .select("whatsapp_number, whatsapp_community_url, telegram_url, instagram_page_url, facebook_page_url, youtube_url")
       .limit(1)
       .maybeSingle()

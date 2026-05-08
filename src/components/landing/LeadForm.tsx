@@ -25,7 +25,7 @@ export const LeadForm = () => {
   const [whatsappNumber, setWhatsappNumber] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.from("app_settings").select("whatsapp_number").limit(1).maybeSingle()
+    supabase.from("app_settings_public").select("whatsapp_number").limit(1).maybeSingle()
       .then(({ data }) => { if (data?.whatsapp_number) setWhatsappNumber(data.whatsapp_number); });
   }, []);
 

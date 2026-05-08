@@ -232,7 +232,7 @@ export default function Checkout() {
         },
       }).catch(() => {});
       // Notify admins
-      supabase.from("app_settings").select("contact_email, notify_on_new_lead").maybeSingle()
+      supabase.from("app_settings_public").select("contact_email, notify_on_new_lead").maybeSingle()
         .then(({ data: settings }) => {
           if (settings?.contact_email && settings.notify_on_new_lead !== false) {
             supabase.functions.invoke("send-email", {
