@@ -29,6 +29,7 @@ import { WhatsAppFloat } from "./components/WhatsAppFloat";
 import { WamdahAssistant } from "./components/WamdahAssistant";
 import { PaymentTestModeBanner } from "./components/PaymentTestModeBanner";
 import { RouteGuard } from "./components/RouteGuard";
+import { getDefaultAppRoute } from "./lib/user-access";
 
 // Lazy: admin (heavy bundle, only for admins)
 const AdminOverview = lazy(() => import("./pages/admin/Overview.tsx"));
@@ -90,6 +91,47 @@ const PageFallback = () => (
     <Loader2 className="h-8 w-8 animate-spin text-primary" />
   </div>
 );
+
+const DashboardRedirect = () => {
+  return (
+    <RouteGuard kind="any">
+      <DashboardRedirectInner />
+    </RouteGuard>
+  );
+};
+
+const DashboardRedirectInner = () => {
+  const [target, setTarget] = React.useState<"/admin" | "/team" | "/client" | null>(null);
+
+  React.useEffect(() => {
+    let mounted = true;
+
+    (async () => {
+      const { data } = await import("@/integrations/supabase/client").then((m) => m.supabase.auth.getSession());
+      const userId = data.session?.user.id;
+
+      if (!userId) {
+        if (mounted) setTarget("/client");
+        return;
+      }
+
+      try {
+        const nextRoute = await getDefaultAppRoute(userId);
+        if (mounted) setTarget(nextRoute);
+      } catch {
+        if (mounted) setTarget("/client");
+      }
+    })();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  if (!target) return <PageFallback />;
+
+  return <Navigate to={target} replace />;
+};
 
 const queryClient = new QueryClient();
 
