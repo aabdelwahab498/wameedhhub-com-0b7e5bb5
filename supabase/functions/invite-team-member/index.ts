@@ -226,14 +226,20 @@ Deno.serve(async (req) => {
           `Accept the invitation and create your account: ${linkData.properties.action_link}`,
         ].join("\n\n");
 
-        const emailResponse = await fetch("https://api.lovable.dev/emails/send", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${Deno.env.get("LOVABLE_API_KEY") ?? ""}`,
-          },
-          body: JSON.stringify({
+        const messageId = crypto.randomUUID();
+
+        await admin.from("email_send_log").insert({
+          message_id: messageId,
+          template_name: "invite",
+          recipient_email: targetEmail,
+          status: "pending",
+        });
+
+        const { error: enqueueError } = await admin.rpc("enqueue_email", {
+          queue_name: "auth_emails",
+          payload: {
             run_id: crypto.randomUUID(),
+            message_id: messageId,
             to: targetEmail,
             from: "wameedhhub-com <noreply@wameedhhub.com>",
             sender_domain: "notify.wameedhhub.com",
@@ -242,13 +248,19 @@ Deno.serve(async (req) => {
             text,
             purpose: "transactional",
             label: "invite",
-            message_id: crypto.randomUUID(),
-          }),
+            queued_at: new Date().toISOString(),
+          },
         });
 
-        if (!emailResponse.ok) {
-          const bodyText = await emailResponse.text();
-          return { error: bodyText || "Failed to send invite email", userId: null as string | null };
+        if (enqueueError) {
+          await admin.from("email_send_log").insert({
+            message_id: messageId,
+            template_name: "invite",
+            recipient_email: targetEmail,
+            status: "failed",
+            error_message: "Failed to enqueue invite email",
+          });
+          return { error: "Failed to enqueue invite email", userId: null as string | null };
         }
 
         return { error: null, userId: linkData.user.id };
