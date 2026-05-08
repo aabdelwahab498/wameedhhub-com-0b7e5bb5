@@ -15,6 +15,9 @@ const corsHeaders = {
 
 type Role = "admin" | "team_member" | "client";
 
+const SITE_NAME = "Wameedh Hub";
+const SENDER_DOMAIN = "notify.wameedhhub.com";
+
 function renderInviteEmail(params: {
   siteName: string;
   siteUrl: string;
@@ -260,7 +263,7 @@ Deno.serve(async (req) => {
       }
 
       const html = renderInviteEmail({
-        siteName: "wameedhhub-com",
+        siteName: SITE_NAME,
         siteUrl: origin,
         confirmationUrl: linkData.properties.action_link,
       });
@@ -304,8 +307,8 @@ Deno.serve(async (req) => {
           idempotency_key: `invite-${messageId}`,
           message_id: messageId,
           to: targetEmail,
-          from: "wameedhhub-com <noreply@wameedhhub.com>",
-          sender_domain: "notify.wameedhhub.com",
+          from: `${SITE_NAME} <noreply@${SENDER_DOMAIN}>`,
+          sender_domain: SENDER_DOMAIN,
           subject: "You've been invited",
           html,
           text,
