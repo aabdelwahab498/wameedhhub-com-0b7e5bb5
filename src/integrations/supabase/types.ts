@@ -541,6 +541,13 @@ export type Database = {
             referencedRelation: "instructors"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "chat_sessions_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "instructors_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       client_reviews: {
@@ -1186,6 +1193,13 @@ export type Database = {
             columns: ["instructor_id"]
             isOneToOne: false
             referencedRelation: "instructors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "courses_instructor_fk"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "instructors_public"
             referencedColumns: ["id"]
           },
           {
@@ -1903,6 +1917,13 @@ export type Database = {
             referencedRelation: "instructors"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "instructor_payouts_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "instructors_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       instructor_wallets: {
@@ -1945,6 +1966,13 @@ export type Database = {
             columns: ["instructor_id"]
             isOneToOne: true
             referencedRelation: "instructors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "instructor_wallets_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: true
+            referencedRelation: "instructors_public"
             referencedColumns: ["id"]
           },
         ]
@@ -2232,6 +2260,13 @@ export type Database = {
             referencedRelation: "course_lessons"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "lesson_access_logs_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "course_lessons_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       lesson_progress: {
@@ -2284,6 +2319,13 @@ export type Database = {
             columns: ["lesson_id"]
             isOneToOne: false
             referencedRelation: "course_lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "course_lessons_public"
             referencedColumns: ["id"]
           },
         ]
@@ -4190,6 +4232,13 @@ export type Database = {
             referencedRelation: "instructors"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "wallet_transactions_instructor_id_fkey"
+            columns: ["instructor_id"]
+            isOneToOne: false
+            referencedRelation: "instructors_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       workflow_alerts: {
@@ -4248,7 +4297,98 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      course_lessons_public: {
+        Row: {
+          course_id: string | null
+          created_at: string | null
+          description_ar: string | null
+          description_en: string | null
+          duration_seconds: number | null
+          id: string | null
+          is_free_preview: boolean | null
+          is_published: boolean | null
+          position: number | null
+          resources_urls: Json | null
+          thumbnail_url: string | null
+          title_ar: string | null
+          title_en: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          course_id?: string | null
+          created_at?: string | null
+          description_ar?: string | null
+          description_en?: string | null
+          duration_seconds?: number | null
+          id?: string | null
+          is_free_preview?: boolean | null
+          is_published?: boolean | null
+          position?: number | null
+          resources_urls?: Json | null
+          thumbnail_url?: string | null
+          title_ar?: string | null
+          title_en?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          course_id?: string | null
+          created_at?: string | null
+          description_ar?: string | null
+          description_en?: string | null
+          duration_seconds?: number | null
+          id?: string | null
+          is_free_preview?: boolean | null
+          is_published?: boolean | null
+          position?: number | null
+          resources_urls?: Json | null
+          thumbnail_url?: string | null
+          title_ar?: string | null
+          title_en?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_lessons_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      instructors_public: {
+        Row: {
+          active: boolean | null
+          avatar_url: string | null
+          bio_ar: string | null
+          bio_en: string | null
+          default_platform_share_percent: number | null
+          full_name: string | null
+          id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          active?: boolean | null
+          avatar_url?: string | null
+          bio_ar?: string | null
+          bio_en?: string | null
+          default_platform_share_percent?: number | null
+          full_name?: string | null
+          id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          active?: boolean | null
+          avatar_url?: string | null
+          bio_ar?: string | null
+          bio_en?: string | null
+          default_platform_share_percent?: number | null
+          full_name?: string | null
+          id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       _get_handover_encryption_key: { Args: never; Returns: string }
