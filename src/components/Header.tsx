@@ -118,7 +118,6 @@ export const Header = () => {
           </Button>
           {session ? (
             <>
-              <Link to={dashboardRoute}>
               <Link to="/dashboard">
                 <Button variant="hero" size="sm">
                   <LayoutDashboard className="h-4 w-4" />
