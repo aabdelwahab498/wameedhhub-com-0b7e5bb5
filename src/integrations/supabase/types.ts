@@ -1209,6 +1209,13 @@ export type Database = {
             referencedRelation: "course_tutors"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "courses_tutor_id_fkey"
+            columns: ["tutor_id"]
+            isOneToOne: false
+            referencedRelation: "course_tutors_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       courses_faqs: {
@@ -4400,6 +4407,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      course_tutors_public: {
+        Row: {
+          active: boolean | null
+          avatar_url: string | null
+          bio_ar: string | null
+          bio_en: string | null
+          created_at: string | null
+          full_name: string | null
+          id: string | null
+          position: number | null
+          title_ar: string | null
+          title_en: string | null
+        }
+        Insert: {
+          active?: boolean | null
+          avatar_url?: string | null
+          bio_ar?: string | null
+          bio_en?: string | null
+          created_at?: string | null
+          full_name?: string | null
+          id?: string | null
+          position?: number | null
+          title_ar?: string | null
+          title_en?: string | null
+        }
+        Update: {
+          active?: boolean | null
+          avatar_url?: string | null
+          bio_ar?: string | null
+          bio_en?: string | null
+          created_at?: string | null
+          full_name?: string | null
+          id?: string | null
+          position?: number | null
+          title_ar?: string | null
+          title_en?: string | null
+        }
+        Relationships: []
       }
       instructors_public: {
         Row: {
