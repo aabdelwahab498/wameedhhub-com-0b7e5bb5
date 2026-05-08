@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -29,6 +29,7 @@ import { WhatsAppFloat } from "./components/WhatsAppFloat";
 import { WamdahAssistant } from "./components/WamdahAssistant";
 import { PaymentTestModeBanner } from "./components/PaymentTestModeBanner";
 import { RouteGuard } from "./components/RouteGuard";
+import { getDefaultAppRoute } from "./lib/user-access";
 
 // Lazy: admin (heavy bundle, only for admins)
 const AdminOverview = lazy(() => import("./pages/admin/Overview.tsx"));
@@ -91,6 +92,47 @@ const PageFallback = () => (
   </div>
 );
 
+const DashboardRedirect = () => {
+  return (
+    <RouteGuard kind="any">
+      <DashboardRedirectInner />
+    </RouteGuard>
+  );
+};
+
+const DashboardRedirectInner = () => {
+  const [target, setTarget] = useState<"/admin" | "/team" | "/client" | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+
+    (async () => {
+      const { data } = await import("@/integrations/supabase/client").then((m) => m.supabase.auth.getSession());
+      const userId = data.session?.user.id;
+
+      if (!userId) {
+        if (mounted) setTarget("/client");
+        return;
+      }
+
+      try {
+        const nextRoute = await getDefaultAppRoute(userId);
+        if (mounted) setTarget(nextRoute);
+      } catch {
+        if (mounted) setTarget("/client");
+      }
+    })();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  if (!target) return <PageFallback />;
+
+  return <Navigate to={target} replace />;
+};
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -112,7 +154,7 @@ const App = () => (
                   <Route path="/thank-you" element={<ThankYou />} />
                   <Route path="/checkout-cancelled" element={<Cancelled />} />
                   <Route path="/portfolio/:slug" element={<PortfolioDetail />} />
-                  <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
+                  <Route path="/dashboard" element={<DashboardRedirect />} />
                   <Route path="/admin" element={<A><AdminOverview /></A>} />
                   <Route path="/admin/workflow" element={<A><AdminWorkflow /></A>} />
                   <Route path="/admin/campaigns" element={<A><AdminCampaigns /></A>} />
