@@ -1,6 +1,5 @@
-// Send transactional emails via Resend.
+// Queue-backed app email sender.
 // SECURITY: Requires authenticated admin OR service-role caller.
-// Public callers cannot invoke this function (prevents spam relay abuse).
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
@@ -11,7 +10,9 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const FROM_EMAIL = "FunnelForge <onboarding@resend.dev>";
+const SITE_NAME = "Wameedh";
+const FROM_DOMAIN = "wameedhhub.com";
+const SENDER_DOMAIN = "notify.wameedhhub.com";
 const ALLOWED_TEMPLATES = new Set([
   "invoice_issued",
   "subscription_renewed",
@@ -25,91 +26,175 @@ const ALLOWED_TEMPLATES = new Set([
 interface SendBody {
   to: string | string[];
   template: string;
-  data?: Record<string, any>;
+  data?: Record<string, unknown>;
   subject?: string;
   html?: string;
+  idempotencyKey?: string;
 }
 
 function isValidEmail(e: unknown): e is string {
   return typeof e === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && e.length <= 254;
 }
 
-function renderTemplate(template: string, data: Record<string, any> = {}) {
-  const brand = "FunnelForge";
-  const accent = "#3B82F6";
+function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function htmlToText(html: string): string {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+function renderTemplate(template: string, data: Record<string, unknown> = {}) {
+  const accent = "#111111";
+  const muted = "#55575d";
+  const border = "#e5e7eb";
   const wrap = (title: string, body: string) => `
 <!DOCTYPE html>
-<html><body style="margin:0;background:#f6f7fb;font-family:Arial,sans-serif;color:#1a1a2e;">
-  <div style="max-width:560px;margin:32px auto;background:#fff;border-radius:14px;overflow:hidden;border:1px solid #e7eaf3;">
-    <div style="padding:22px 28px;border-bottom:1px solid #eef0f7;">
-      <div style="font-weight:700;font-size:18px;color:${accent};">${brand}</div>
-    </div>
-    <div style="padding:28px;">
-      <h1 style="font-size:20px;margin:0 0 14px;">${title}</h1>
+<html lang="en" dir="ltr"><body style="margin:0;background:#ffffff;font-family:Arial,sans-serif;color:#111111;">
+  <div style="max-width:560px;margin:0 auto;padding:20px 25px;">
+    <div style="font-weight:700;font-size:18px;margin:0 0 20px;">${SITE_NAME}</div>
+    <div style="border:1px solid ${border};border-radius:12px;padding:24px;">
+      <h1 style="font-size:22px;margin:0 0 16px;color:#111111;">${title}</h1>
       ${body}
     </div>
-    <div style="padding:18px 28px;background:#fafbff;font-size:12px;color:#888;border-top:1px solid #eef0f7;">
-      © ${new Date().getFullYear()} ${brand}. All rights reserved.
-    </div>
+    <p style="font-size:12px;line-height:1.5;color:#999999;margin:16px 0 0;">© ${new Date().getFullYear()} ${SITE_NAME}</p>
   </div>
 </body></html>`;
 
   const btn = (label: string, url: string) =>
-    `<a href="${url}" style="display:inline-block;background:${accent};color:#fff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:600;">${label}</a>`;
+    `<a href="${escapeHtml(url)}" style="display:inline-block;background:${accent};color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;">${escapeHtml(label)}</a>`;
 
   switch (template) {
     case "invoice_issued":
       return {
-        subject: `Invoice ${data.invoice_number} from ${brand}`,
+        subject: `Invoice ${escapeHtml(data.invoice_number)} from ${SITE_NAME}`,
         html: wrap(
           "Your invoice is ready",
-          `<p>Hi ${data.client_name ?? ""},</p>
-          <p>Your invoice <strong>${data.invoice_number}</strong> for <strong>${data.amount}</strong> has been issued.</p>
-          ${data.download_url ? `<p style="margin:20px 0;">${btn("Download invoice", data.download_url)}</p>` : ""}
-          <p style="color:#666;font-size:13px;">Plan: ${data.plan_name ?? "—"}</p>`,
+          `<p style="font-size:14px;line-height:1.6;color:${muted};margin:0 0 16px;">Hi ${escapeHtml(data.client_name)},</p>
+          <p style="font-size:14px;line-height:1.6;color:${muted};margin:0 0 16px;">Your invoice <strong>${escapeHtml(data.invoice_number)}</strong> for <strong>${escapeHtml(data.amount)}</strong> is ready.</p>
+          ${data.download_url ? `<p style="margin:0 0 16px;">${btn("Download invoice", String(data.download_url))}</p>` : ""}
+          <p style="font-size:13px;line-height:1.6;color:${muted};margin:0;">Plan: ${escapeHtml(data.plan_name ?? "—")}</p>`,
         ),
       };
     case "subscription_renewed":
       return {
-        subject: `Subscription renewed — ${brand}`,
-        html: wrap("Subscription renewed", `<p>Your subscription has been renewed successfully.</p>`),
+        subject: `Subscription renewed — ${SITE_NAME}`,
+        html: wrap(
+          "Subscription renewed",
+          `<p style="font-size:14px;line-height:1.6;color:${muted};margin:0;">Your subscription has been renewed successfully.</p>`,
+        ),
       };
     case "subscription_expiring":
       return {
-        subject: `Your subscription is expiring soon — ${brand}`,
-        html: wrap("Subscription expiring", `<p>Your subscription expires soon. Renew to keep access.</p>`),
+        subject: `Your subscription is expiring soon — ${SITE_NAME}`,
+        html: wrap(
+          "Subscription expiring soon",
+          `<p style="font-size:14px;line-height:1.6;color:${muted};margin:0;">Your subscription expires soon. Renew to keep your access active.</p>`,
+        ),
       };
     case "order_received":
       return {
-        subject: `We received your order — ${brand}`,
-        html: wrap("Thank you for your order", `<p>We received your order and will be in touch shortly.</p>`),
+        subject: `We received your order — ${SITE_NAME}`,
+        html: wrap(
+          "Thank you for your order",
+          `<p style="font-size:14px;line-height:1.6;color:${muted};margin:0 0 16px;">We received your order and will follow up shortly.</p>
+          <p style="font-size:13px;line-height:1.6;color:${muted};margin:0;">Plan: ${escapeHtml(data.plan_name ?? "—")}</p>`,
+        ),
       };
     case "admin_new_order":
       return {
-        subject: `New order received`,
-        html: wrap("New order", `<pre style="white-space:pre-wrap">${JSON.stringify(data, null, 2)}</pre>`),
+        subject: "New order received",
+        html: wrap(
+          "New order",
+          `<pre style="white-space:pre-wrap;font-size:13px;line-height:1.6;color:${muted};margin:0;">${escapeHtml(JSON.stringify(data, null, 2))}</pre>`,
+        ),
       };
     case "admin_new_lead":
       return {
-        subject: `New lead received`,
-        html: wrap("New lead", `<pre style="white-space:pre-wrap">${JSON.stringify(data, null, 2)}</pre>`),
+        subject: "New lead received",
+        html: wrap(
+          "New lead",
+          `<pre style="white-space:pre-wrap;font-size:13px;line-height:1.6;color:${muted};margin:0;">${escapeHtml(JSON.stringify(data, null, 2))}</pre>`,
+        ),
       };
     default:
-      return { subject: `Notification from ${brand}`, html: wrap("Notification", "") };
+      return {
+        subject: `Notification from ${SITE_NAME}`,
+        html: wrap(
+          "Notification",
+          `<p style="font-size:14px;line-height:1.6;color:${muted};margin:0;">You have a new notification.</p>`,
+        ),
+      };
   }
+}
+
+async function getOrCreateUnsubscribeToken(
+  admin: ReturnType<typeof createClient>,
+  email: string,
+) {
+  const { data: existing } = await admin
+    .from("email_unsubscribe_tokens")
+    .select("token")
+    .eq("email", email)
+    .maybeSingle();
+
+  if (existing?.token) {
+    return existing.token;
+  }
+
+  const token = crypto.randomUUID();
+  const { data: inserted, error } = await admin
+    .from("email_unsubscribe_tokens")
+    .insert({ email, token })
+    .select("token")
+    .single();
+
+  if (inserted?.token) {
+    return inserted.token;
+  }
+
+  if (error) {
+    const { data: retry } = await admin
+      .from("email_unsubscribe_tokens")
+      .select("token")
+      .eq("email", email)
+      .maybeSingle();
+    if (retry?.token) {
+      return retry.token;
+    }
+    throw error;
+  }
+
+  return token;
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 405,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
   try {
-    // === AUTH GATE ===
-    // Allow only: (1) admin user, OR (2) service-role caller (other edge functions).
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -117,7 +202,7 @@ Deno.serve(async (req) => {
     const token = authHeader.replace(/^Bearer\s+/i, "");
 
     let allowed = false;
-    let isCustomAllowed = false; // only admin can use template="custom"
+    let isCustomAllowed = false;
 
     if (token && token === SERVICE_KEY) {
       allowed = true;
@@ -126,12 +211,14 @@ Deno.serve(async (req) => {
       const userClient = createClient(SUPABASE_URL, ANON, {
         global: { headers: { Authorization: `Bearer ${token}` } },
       });
-      const { data: u } = await userClient.auth.getUser();
-      if (u?.user) {
+      const { data: userResult } = await userClient.auth.getUser();
+      if (userResult?.user) {
         const admin = createClient(SUPABASE_URL, SERVICE_KEY);
         const { data: roles } = await admin
-          .from("user_roles").select("role").eq("user_id", u.user.id);
-        if ((roles ?? []).some((r: any) => r.role === "admin")) {
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", userResult.user.id);
+        if ((roles ?? []).some((r: { role: string }) => r.role === "admin")) {
           allowed = true;
           isCustomAllowed = true;
         }
@@ -140,41 +227,40 @@ Deno.serve(async (req) => {
 
     if (!allowed) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
-    }
-
-    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-    if (!RESEND_API_KEY) {
-      return new Response(
-        JSON.stringify({ error: "RESEND_API_KEY not configured." }),
-        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
     }
 
     const body = (await req.json()) as SendBody;
     if (!body.to || !body.template) {
       return new Response(JSON.stringify({ error: "to and template required" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
     if (!ALLOWED_TEMPLATES.has(body.template)) {
       return new Response(JSON.stringify({ error: "Invalid template" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
     if (body.template === "custom" && !isCustomAllowed) {
       return new Response(JSON.stringify({ error: "Custom template not allowed" }), {
-        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const recipients = Array.isArray(body.to) ? body.to : [body.to];
-    if (recipients.length === 0 || recipients.length > 50 || !recipients.every(isValidEmail)) {
-      return new Response(JSON.stringify({ error: "Invalid recipient list" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
+    const recipients = Array.isArray(body.to) ? body.to : [body.to];
+    if (recipients.length !== 1 || !recipients.every(isValidEmail)) {
+      return new Response(JSON.stringify({ error: "Exactly one valid recipient is required" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const recipient = recipients[0].trim().toLowerCase();
     const rendered =
       body.template === "custom"
         ? {
@@ -183,28 +269,52 @@ Deno.serve(async (req) => {
           }
         : renderTemplate(body.template, body.data ?? {});
 
-    const resp = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: FROM_EMAIL,
-        to: recipients,
-        subject: rendered.subject,
-        html: rendered.html,
-      }),
+    const text = htmlToText(rendered.html);
+    const admin = createClient(SUPABASE_URL, SERVICE_KEY);
+    const unsubscribeToken = await getOrCreateUnsubscribeToken(admin, recipient);
+    const messageId = crypto.randomUUID();
+
+    await admin.from("email_send_log").insert({
+      message_id: messageId,
+      template_name: body.template,
+      recipient_email: recipient,
+      status: "pending",
     });
 
-    const json = await resp.json();
-    if (!resp.ok) {
-      return new Response(
-        JSON.stringify({ error: json.message ?? "Email send failed", details: json }),
-        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+    const { error: enqueueError } = await admin.rpc("enqueue_email", {
+      queue_name: "transactional_emails",
+      payload: {
+        idempotency_key: body.idempotencyKey ?? `${body.template}-${messageId}`,
+        message_id: messageId,
+        to: recipient,
+        from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+        sender_domain: SENDER_DOMAIN,
+        subject: rendered.subject,
+        html: rendered.html,
+        text,
+        purpose: "transactional",
+        label: body.template,
+        unsubscribe_token: unsubscribeToken,
+        queued_at: new Date().toISOString(),
+      },
+    });
+
+    if (enqueueError) {
+      await admin.from("email_send_log").insert({
+        message_id: messageId,
+        template_name: body.template,
+        recipient_email: recipient,
+        status: "failed",
+        error_message: enqueueError.message,
+      });
+
+      return new Response(JSON.stringify({ error: "Failed to enqueue email" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
-    return new Response(JSON.stringify({ success: true, id: json.id }), {
+
+    return new Response(JSON.stringify({ success: true, queued: true, message_id: messageId }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
