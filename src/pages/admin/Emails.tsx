@@ -5,8 +5,44 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Mail, Send, RefreshCcw } from "lucide-react";
+import { Mail, Send, RefreshCcw, Eye } from "lucide-react";
 import { toast } from "sonner";
+
+const SITE_NAME = "wameedhhub-com";
+const SITE_URL = "https://wameedhhub.com";
+const SAMPLE_CONFIRMATION_URL =
+  "https://notify.wameedhhub.com/auth/v1/verify?token=SAMPLE_TOKEN&type=invite&redirect_to=https://wameedhhub.com/team/profile?welcome=1";
+
+const TEMPLATE_VARIABLES: { name: string; description: string; sample: string }[] = [
+  { name: "siteName", description: "اسم المنصة (يظهر في النص والترويسة)", sample: SITE_NAME },
+  { name: "siteUrl", description: "رابط الموقع الرئيسي", sample: SITE_URL },
+  { name: "confirmationUrl", description: "رابط قبول الدعوة (يُولَّد لكل مستخدم)", sample: SAMPLE_CONFIRMATION_URL },
+  { name: "recipient", description: "البريد الإلكتروني للمستلم", sample: "user@example.com" },
+];
+
+function renderInvitePreview(siteName: string, siteUrl: string, confirmationUrl: string) {
+  return `<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <body style="margin:0;background:#ffffff;font-family:Arial,sans-serif;color:#000000;">
+    <div style="padding:20px 25px;max-width:560px;margin:0 auto;">
+      <h1 style="font-size:22px;font-weight:700;margin:0 0 20px;">You've been invited</h1>
+      <p style="font-size:14px;color:#55575d;line-height:1.5;margin:0 0 25px;">
+        You've been invited to join
+        <a href="${siteUrl}" style="color:inherit;text-decoration:underline;"><strong>${siteName}</strong></a>.
+        Click the button below to accept the invitation and create your account.
+      </p>
+      <p style="margin:0 0 25px;">
+        <a href="${confirmationUrl}" style="display:inline-block;background:#000000;color:#ffffff;font-size:14px;border-radius:8px;padding:12px 20px;text-decoration:none;">
+          Accept Invitation
+        </a>
+      </p>
+      <p style="font-size:12px;color:#999999;margin:30px 0 0;">
+        If you weren't expecting this invitation, you can safely ignore this email.
+      </p>
+    </div>
+  </body>
+</html>`;
+}
 
 interface LogRow {
   id: string;
