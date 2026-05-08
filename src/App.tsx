@@ -99,7 +99,6 @@ const DashboardRedirect = () => {
 
   useEffect(() => {
     let mounted = true;
-    const { supabase } = require("@/integrations/supabase/client") as typeof import("@/integrations/supabase/client");
 
     const resolve = async (session: { user: { id: string } } | null) => {
       if (!session?.user?.id) {
