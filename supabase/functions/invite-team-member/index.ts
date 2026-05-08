@@ -360,109 +360,16 @@ Deno.serve(async (req) => {
       userId = created.user.id;
       createdNew = true;
     } else {
-      const origin = req.headers.get("origin") ?? "https://wameedhhub.com";
-      const redirectTo = `${origin}/team/profile?welcome=1`;
-
-      const sendManualInvite = async (targetEmail: string) => {
-        const { data: linkData, error: linkErr } =
-          await admin.auth.admin.generateLink({
-            type: "invite",
-            email: targetEmail,
-            options: {
-              redirectTo,
-              data: { full_name: fullName, invited_as: "team_member" },
-            },
-          });
-
-        if (linkErr || !linkData?.properties?.action_link || !linkData?.user) {
-          return {
-            error: linkErr?.message ?? "Failed to generate invite link",
-            userId: null as string | null,
-          };
-        }
-
-        const html = renderInviteEmail({
-          siteName: "wameedhhub-com",
-          siteUrl: origin,
-          confirmationUrl: linkData.properties.action_link,
-        });
-
-        const text = [
-          `You've been invited to join wameedhhub-com.`,
-          `Accept the invitation and create your account: ${linkData.properties.action_link}`,
-        ].join("\n\n");
-
-        const messageId = crypto.randomUUID();
-
-        await admin.from("email_send_log").insert({
-          message_id: messageId,
-          template_name: "invite",
-          recipient_email: targetEmail,
-          status: "pending",
-        });
-
-        const { error: enqueueError } = await admin.rpc("enqueue_email", {
-          queue_name: "auth_emails",
-          payload: {
-            run_id: crypto.randomUUID(),
-            message_id: messageId,
-            to: targetEmail,
-            from: "wameedhhub-com <noreply@wameedhhub.com>",
-            sender_domain: "notify.wameedhhub.com",
-            subject: "You've been invited",
-            html,
-            text,
-            purpose: "transactional",
-            label: "invite",
-            queued_at: new Date().toISOString(),
-          },
-        });
-
-        if (enqueueError) {
-          await admin.from("email_send_log").insert({
-            message_id: messageId,
-            template_name: "invite",
-            recipient_email: targetEmail,
-            status: "failed",
-            error_message: "Failed to enqueue invite email",
-          });
-          return {
-            error: "Failed to enqueue invite email",
-            userId: null as string | null,
-          };
-        }
-
-        return { error: null, userId: linkData.user.id };
-      };
-
-      if (existing && !existing.email_confirmed_at) {
-        userId = existing.id;
-        const resendResult = await sendManualInvite(email);
-        if (resendResult.error) {
-          return new Response(JSON.stringify({ error: resendResult.error }), {
-            status: 400,
-            headers: corsHeaders,
-          });
-        }
-        createdNew = false;
-      } else {
-        const { data: invited, error: inviteErr } =
-          await admin.auth.admin.inviteUserByEmail(email, {
-            redirectTo,
-            data: { full_name: fullName, invited_as: "team_member" },
-          });
-        if (inviteErr || !invited?.user) {
-          return new Response(
-            JSON.stringify({ error: inviteErr?.message ?? "Failed to invite" }),
-            {
-              status: 400,
-              headers: corsHeaders,
-            },
-          );
-        }
-        userId = invited.user.id;
-        createdNew = true;
+      // New user: send invite via manual flow (queue + branded template)
+      const resendResult = await sendManualInvite(email);
+      if (resendResult.error || !resendResult.userId) {
+        return new Response(
+          JSON.stringify({ error: resendResult.error ?? "Failed to invite" }),
+          { status: 400, headers: corsHeaders },
+        );
       }
+      userId = resendResult.userId;
+      createdNew = true;
     }
 
     // Assign requested roles (idempotent)
