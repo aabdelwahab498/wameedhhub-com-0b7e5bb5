@@ -154,7 +154,7 @@ const App = () => (
                   <Route path="/thank-you" element={<ThankYou />} />
                   <Route path="/checkout-cancelled" element={<Cancelled />} />
                   <Route path="/portfolio/:slug" element={<PortfolioDetail />} />
-                  <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
+                  <Route path="/dashboard" element={<DashboardRedirect />} />
                   <Route path="/admin" element={<A><AdminOverview /></A>} />
                   <Route path="/admin/workflow" element={<A><AdminWorkflow /></A>} />
                   <Route path="/admin/campaigns" element={<A><AdminCampaigns /></A>} />
