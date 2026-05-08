@@ -272,6 +272,25 @@ Deno.serve(async (req) => {
 
       const messageId = crypto.randomUUID();
 
+      // Ensure an unsubscribe token exists for this recipient (required by API)
+      let unsubscribeToken: string | null = null;
+      const { data: existingTok } = await admin
+        .from("email_unsubscribe_tokens")
+        .select("token")
+        .eq("email", targetEmail)
+        .maybeSingle();
+      if (existingTok?.token) {
+        unsubscribeToken = existingTok.token;
+      } else {
+        const newTok = crypto.randomUUID();
+        const { data: insTok } = await admin
+          .from("email_unsubscribe_tokens")
+          .insert({ email: targetEmail, token: newTok })
+          .select("token")
+          .single();
+        unsubscribeToken = insTok?.token ?? newTok;
+      }
+
       await admin.from("email_send_log").insert({
         message_id: messageId,
         template_name: "invite",
@@ -292,6 +311,7 @@ Deno.serve(async (req) => {
           text,
           purpose: "transactional",
           label: "invite",
+          unsubscribe_token: unsubscribeToken,
           queued_at: new Date().toISOString(),
         },
       });
