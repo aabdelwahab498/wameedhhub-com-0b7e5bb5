@@ -73,6 +73,7 @@ const AdminChatMonitor = lazy(() => import("./pages/admin/ChatMonitor.tsx"));
 const TeamDashboard = lazy(() => import("./pages/team/TeamDashboard.tsx"));
 const TeamProjects = lazy(() => import("./pages/team/TeamProjects.tsx"));
 const TeamProfile = lazy(() => import("./pages/team/TeamProfile.tsx"));
+const TeamOnboarding = lazy(() => import("./pages/team/TeamOnboarding.tsx"));
 const InstructorDashboard = lazy(() => import("./pages/instructor/InstructorDashboard.tsx"));
 const InstructorChat = lazy(() => import("./pages/instructor/InstructorChat.tsx"));
 const ClientDashboard = lazy(() => import("./pages/client/ClientDashboard.tsx"));
@@ -184,6 +185,7 @@ const App = () => (
                   <Route path="/team" element={<T><TeamDashboard /></T>} />
                   <Route path="/team/projects" element={<T><TeamProjects /></T>} />
                   <Route path="/team/profile" element={<T><TeamProfile /></T>} />
+                  <Route path="/team/onboarding" element={<T><TeamOnboarding /></T>} />
                   <Route path="/client" element={<C><ClientDashboard /></C>} />
                   <Route path="/client/handover/:projectId" element={<C><ClientHandover /></C>} />
                   <Route path="/admin/projects/:id/handover" element={<A><AdminProjectHandover /></A>} />
