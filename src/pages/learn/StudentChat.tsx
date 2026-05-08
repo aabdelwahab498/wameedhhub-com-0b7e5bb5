@@ -35,14 +35,24 @@ export default function StudentChat() {
 
       const { data } = await supabase
         .from("chat_sessions")
-        .select("id, course_id, instructor_id, last_message_at, status, courses(title_ar, title_en), instructors(full_name)")
+        .select("id, course_id, instructor_id, last_message_at, status, courses(title_ar, title_en)")
         .eq("student_user_id", u.user.id)
         .order("last_message_at", { ascending: false, nullsFirst: false });
+
+      const instructorIds = Array.from(new Set((data || []).map((r: any) => r.instructor_id).filter(Boolean)));
+      const instructorMap: Record<string, string> = {};
+      if (instructorIds.length > 0) {
+        const { data: insRows } = await supabase
+          .from("instructors_public" as any)
+          .select("id, full_name")
+          .in("id", instructorIds);
+        for (const i of (insRows || []) as any[]) instructorMap[i.id] = i.full_name;
+      }
 
       const mapped: SessionRow[] = (data || []).map((r: any) => ({
         ...r,
         course: r.courses ? { title: r.courses.title_ar || r.courses.title_en } : null,
-        instructor: r.instructors ? { display_name: r.instructors.full_name } : null,
+        instructor: instructorMap[r.instructor_id] ? { display_name: instructorMap[r.instructor_id] } : null,
       }));
       setSessions(mapped);
       if (mapped.length > 0) setActiveId(mapped[0].id);
