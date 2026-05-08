@@ -28,6 +28,7 @@ import { TrackingProvider } from "./lib/tracking/TrackingProvider";
 import { WhatsAppFloat } from "./components/WhatsAppFloat";
 import { WamdahAssistant } from "./components/WamdahAssistant";
 import { PaymentTestModeBanner } from "./components/PaymentTestModeBanner";
+import { supabase } from "@/integrations/supabase/client";
 import { RouteGuard } from "./components/RouteGuard";
 import { getDefaultAppRoute } from "./lib/user-access";
 
@@ -94,43 +95,33 @@ const PageFallback = () => (
 );
 
 const DashboardRedirect = () => {
-  return (
-    <RouteGuard kind="any">
-      <DashboardRedirectInner />
-    </RouteGuard>
-  );
-};
-
-const DashboardRedirectInner = () => {
-  const [target, setTarget] = useState<"/admin" | "/team" | "/client" | null>(null);
+  const [target, setTarget] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
 
-    (async () => {
-      const { data } = await import("@/integrations/supabase/client").then((m) => m.supabase.auth.getSession());
-      const userId = data.session?.user.id;
-
-      if (!userId) {
-        if (mounted) setTarget("/client");
+    const resolve = async (session: { user: { id: string } } | null) => {
+      if (!session?.user?.id) {
+        if (mounted) setTarget("/auth?redirect=%2Fdashboard");
         return;
       }
-
       try {
-        const nextRoute = await getDefaultAppRoute(userId);
+        const nextRoute = await getDefaultAppRoute(session.user.id);
         if (mounted) setTarget(nextRoute);
       } catch {
         if (mounted) setTarget("/client");
       }
-    })();
+    };
 
+    supabase.auth.getSession().then(({ data }) => resolve(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => resolve(s));
     return () => {
       mounted = false;
+      sub.subscription.unsubscribe();
     };
   }, []);
 
   if (!target) return <PageFallback />;
-
   return <Navigate to={target} replace />;
 };
 
