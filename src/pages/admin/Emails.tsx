@@ -216,6 +216,7 @@ export default function AdminEmails() {
           </div>
         </div>
 
+        <div className="rounded-2xl bg-card border border-border p-6 shadow-card">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-bold">سجل آخر 50 رسالة</h3>
