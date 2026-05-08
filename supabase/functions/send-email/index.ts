@@ -10,9 +10,9 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const SITE_NAME = "Wameedh";
-const FROM_DOMAIN = "wameedhhub.com";
+const SITE_NAME = "Wameedh Hub";
 const SENDER_DOMAIN = "notify.wameedhhub.com";
+const FROM_DOMAIN = SENDER_DOMAIN;
 const ALLOWED_TEMPLATES = new Set([
   "invoice_issued",
   "subscription_renewed",
