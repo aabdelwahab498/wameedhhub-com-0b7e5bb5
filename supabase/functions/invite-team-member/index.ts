@@ -14,6 +14,36 @@ const corsHeaders = {
 
 type Role = "admin" | "team_member" | "client";
 
+function renderInviteEmail(params: {
+  siteName: string;
+  siteUrl: string;
+  confirmationUrl: string;
+}) {
+  const { siteName, siteUrl, confirmationUrl } = params;
+
+  return `<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <body style="margin:0;background:#ffffff;font-family:Arial,sans-serif;color:#000000;">
+    <div style="padding:20px 25px;max-width:560px;margin:0 auto;">
+      <h1 style="font-size:22px;font-weight:700;margin:0 0 20px;">You've been invited</h1>
+      <p style="font-size:14px;color:#55575d;line-height:1.5;margin:0 0 25px;">
+        You've been invited to join
+        <a href="${siteUrl}" style="color:inherit;text-decoration:underline;"><strong>${siteName}</strong></a>.
+        Click the button below to accept the invitation and create your account.
+      </p>
+      <p style="margin:0 0 25px;">
+        <a href="${confirmationUrl}" style="display:inline-block;background:#000000;color:#ffffff;font-size:14px;border-radius:8px;padding:12px 20px;text-decoration:none;">
+          Accept Invitation
+        </a>
+      </p>
+      <p style="font-size:12px;color:#999999;margin:30px 0 0;">
+        If you weren't expecting this invitation, you can safely ignore this email.
+      </p>
+    </div>
+  </body>
+</html>`;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -168,19 +198,84 @@ Deno.serve(async (req) => {
       userId = created.user.id;
       createdNew = true;
     } else {
-      // invite
-      const redirectTo = `${req.headers.get("origin") ?? ""}/team/profile?welcome=1`;
-      const { data: invited, error: inviteErr } = await admin.auth.admin.inviteUserByEmail(email, {
-        redirectTo,
-        data: { full_name: fullName, invited_as: "team_member" },
-      });
-      if (inviteErr || !invited?.user) {
-        return new Response(JSON.stringify({ error: inviteErr?.message ?? "Failed to invite" }), {
-          status: 400, headers: corsHeaders,
+      const origin = req.headers.get("origin") ?? "https://wameedhhub.com";
+      const redirectTo = `${origin}/team/profile?welcome=1`;
+
+      const sendManualInvite = async (targetEmail: string) => {
+        const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({
+          type: "invite",
+          email: targetEmail,
+          options: {
+            redirectTo,
+            data: { full_name: fullName, invited_as: "team_member" },
+          },
         });
+
+        if (linkErr || !linkData?.properties?.action_link || !linkData?.user) {
+          return { error: linkErr?.message ?? "Failed to generate invite link", userId: null as string | null };
+        }
+
+        const html = renderInviteEmail({
+          siteName: "wameedhhub-com",
+          siteUrl: origin,
+          confirmationUrl: linkData.properties.action_link,
+        });
+
+        const text = [
+          `You've been invited to join wameedhhub-com.`,
+          `Accept the invitation and create your account: ${linkData.properties.action_link}`,
+        ].join("\n\n");
+
+        const emailResponse = await fetch("https://api.lovable.dev/emails/send", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${Deno.env.get("LOVABLE_API_KEY") ?? ""}`,
+          },
+          body: JSON.stringify({
+            run_id: crypto.randomUUID(),
+            to: targetEmail,
+            from: "wameedhhub-com <noreply@wameedhhub.com>",
+            sender_domain: "notify.wameedhhub.com",
+            subject: "You've been invited",
+            html,
+            text,
+            purpose: "transactional",
+            label: "invite",
+            message_id: crypto.randomUUID(),
+          }),
+        });
+
+        if (!emailResponse.ok) {
+          const bodyText = await emailResponse.text();
+          return { error: bodyText || "Failed to send invite email", userId: null as string | null };
+        }
+
+        return { error: null, userId: linkData.user.id };
+      };
+
+      if (existing && !existing.email_confirmed_at) {
+        userId = existing.id;
+        const resendResult = await sendManualInvite(email);
+        if (resendResult.error) {
+          return new Response(JSON.stringify({ error: resendResult.error }), {
+            status: 400, headers: corsHeaders,
+          });
+        }
+        createdNew = false;
+      } else {
+        const { data: invited, error: inviteErr } = await admin.auth.admin.inviteUserByEmail(email, {
+          redirectTo,
+          data: { full_name: fullName, invited_as: "team_member" },
+        });
+        if (inviteErr || !invited?.user) {
+          return new Response(JSON.stringify({ error: inviteErr?.message ?? "Failed to invite" }), {
+            status: 400, headers: corsHeaders,
+          });
+        }
+        userId = invited.user.id;
+        createdNew = true;
       }
-      userId = invited.user.id;
-      createdNew = true;
     }
 
     // Assign requested roles (idempotent)
