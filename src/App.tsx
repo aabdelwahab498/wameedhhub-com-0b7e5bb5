@@ -28,6 +28,7 @@ import { TrackingProvider } from "./lib/tracking/TrackingProvider";
 import { WhatsAppFloat } from "./components/WhatsAppFloat";
 import { WamdahAssistant } from "./components/WamdahAssistant";
 import { PaymentTestModeBanner } from "./components/PaymentTestModeBanner";
+import { supabase } from "@/integrations/supabase/client";
 import { RouteGuard } from "./components/RouteGuard";
 import { getDefaultAppRoute } from "./lib/user-access";
 
