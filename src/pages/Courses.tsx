@@ -75,7 +75,7 @@ const Courses = () => {
         supabase.from("courses_page_settings").select("hero_badge_ar,hero_badge_en,hero_title_ar,hero_title_en,hero_subtitle_ar,hero_subtitle_en,hero_highlight_ar,hero_highlight_en,community_facebook_url,community_whatsapp_url,community_telegram_url").limit(1).maybeSingle(),
       ]);
       if (c.data) setCategories(c.data as Category[]);
-      if (t.data) setTutors(t.data as Tutor[]);
+      if (t.data) setTutors(t.data as unknown as Tutor[]);
       if (co.data) setCourses(co.data as Course[]);
       if (r.data) setReviews(r.data as Review[]);
       if (ps.data) setPageSettings(ps.data as any);
