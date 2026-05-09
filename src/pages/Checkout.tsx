@@ -5,14 +5,12 @@ import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
-import { CreditCard, Upload, Loader2, ShieldCheck, ArrowLeft, Wallet, Check } from "lucide-react";
+import { Upload, Loader2, ShieldCheck, ArrowLeft, Check } from "lucide-react";
 import { usePricingData, findPrice, planFeatures } from "@/hooks/use-pricing-data";
 import { PaymentProofDialog } from "@/components/payments/PaymentProofDialog";
-import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 
 
 type Billing = "monthly" | "yearly";
@@ -34,7 +32,6 @@ export default function Checkout() {
   const [creating, setCreating] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
   const [proofOpen, setProofOpen] = useState(false);
-  const { openCheckout: openPaddle, loading: paddleLoading } = usePaddleCheckout();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [couponInput, setCouponInput] = useState("");
@@ -260,36 +257,6 @@ export default function Checkout() {
     }
   };
 
-  const handlePaddle = async () => {
-    if (isCustom) {
-      navigate("/#contact");
-      return;
-    }
-    if (!plan || !me) return;
-    const paddlePriceId =
-      billing === "yearly" ? plan.paddle_price_id_yearly : plan.paddle_price_id_monthly;
-    if (!paddlePriceId) {
-      toast.error(
-        ar
-          ? "الدفع بالبطاقة لهذه الباقة لسه مش متاح، استخدم تحويل بنكي أو محفظة."
-          : "Card payment isn't configured for this plan yet. Please use bank transfer or wallet.",
-      );
-      return;
-    }
-    const id = await createOrder();
-    if (!id) return;
-    try {
-      await openPaddle({
-        priceId: paddlePriceId,
-        customerEmail: me.email,
-        customData: { userId: me.id, subscriptionOrderId: id },
-        successUrl: `${window.location.origin}/thank-you?order_id=${id}`,
-      });
-    } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Checkout error");
-    }
-  };
-
   const handleProofClick = async () => {
     const id = await createOrder();
     if (!id) return;
@@ -446,61 +413,32 @@ export default function Checkout() {
                   </Button>
                 </div>
               ) : (
-                <Tabs defaultValue="stripe">
-                  <TabsList className="grid grid-cols-2 w-full">
-                    <TabsTrigger value="stripe">
-                      <CreditCard className="h-4 w-4" />
-                      {ar ? "بطاقة ائتمانية" : "Credit card"}
-                    </TabsTrigger>
-                    <TabsTrigger value="proof">
-                      <Wallet className="h-4 w-4" />
-                      {ar ? "تحويل / محفظة" : "Transfer / Wallet"}
-                    </TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="stripe" className="space-y-3 mt-4">
-                    <p className="text-sm text-muted-foreground">
-                      {ar
-                        ? "ادفع مباشرة عبر Stripe بأمان. هتلاقي الفاتورة في حسابك بعد الدفع."
-                        : "Pay securely via Stripe. Your invoice will appear in your dashboard after payment."}
-                    </p>
-                    <Button
-                      onClick={handlePaddle}
-                      disabled={paddleLoading || creating || !me}
-                      size="lg"
-                      className="w-full"
-                    >
-                      {(paddleLoading || creating) && <Loader2 className="h-4 w-4 animate-spin" />}
-                      <CreditCard className="h-4 w-4" />
-                      {ar ? "ادفع الآن" : "Pay now"} • {fmt(totalCents)}
-                    </Button>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      {ar ? "دفع آمن ومشفر" : "Secure encrypted payment"}
-                    </div>
-                  </TabsContent>
-                  <TabsContent value="proof" className="space-y-3 mt-4">
-                    <p className="text-sm text-muted-foreground">
-                      {ar
-                        ? "حوّل المبلغ إلى أحد حساباتنا (إنستا باي / فودافون كاش / تحويل بنكي / Wise / PayPal) ثم ارفع صورة الإيصال هنا."
-                        : "Transfer the amount to one of our accounts (InstaPay, Vodafone Cash, Bank Transfer, Wise, PayPal) then upload the receipt screenshot."}
-                    </p>
-                    <div className="rounded-lg bg-muted/40 p-4 text-sm space-y-1">
-                      <div className="font-bold">{ar ? "المبلغ المطلوب:" : "Amount due:"}</div>
-                      <div className="text-2xl font-extrabold text-primary">{fmt(totalCents)}</div>
-                    </div>
-                    <Button
-                      onClick={handleProofClick}
-                      disabled={creating || !me}
-                      size="lg"
-                      variant="default"
-                      className="w-full"
-                    >
-                      {creating && <Loader2 className="h-4 w-4 animate-spin" />}
-                      <Upload className="h-4 w-4" />
-                      {ar ? "رفع إيصال الدفع" : "Upload payment receipt"}
-                    </Button>
-                  </TabsContent>
-                </Tabs>
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    {ar
+                      ? "حوّل المبلغ إلى أحد حساباتنا (إنستا باي / فودافون كاش / تحويل بنكي / Wise / PayPal) ثم ارفع صورة الإيصال هنا، وفريقنا هيراجع الدفع ويبدأ الخدمة."
+                      : "Transfer the amount to one of our accounts (InstaPay, Vodafone Cash, Bank Transfer, Wise, PayPal) then upload the receipt screenshot. Our team will review and start your service."}
+                  </p>
+                  <div className="rounded-lg bg-muted/40 p-4 text-sm space-y-1">
+                    <div className="font-bold">{ar ? "المبلغ المطلوب:" : "Amount due:"}</div>
+                    <div className="text-2xl font-extrabold text-primary">{fmt(totalCents)}</div>
+                  </div>
+                  <Button
+                    onClick={handleProofClick}
+                    disabled={creating || !me}
+                    size="lg"
+                    variant="default"
+                    className="w-full"
+                  >
+                    {creating && <Loader2 className="h-4 w-4 animate-spin" />}
+                    <Upload className="h-4 w-4" />
+                    {ar ? "رفع إيصال الدفع" : "Upload payment receipt"}
+                  </Button>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    {ar ? "مراجعة يدوية من فريقنا خلال 24 ساعة" : "Reviewed by our team within 24 hours"}
+                  </div>
+                </div>
               )}
               {!me && (
                 <div className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
