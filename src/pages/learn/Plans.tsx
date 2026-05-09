@@ -104,11 +104,10 @@ const LearnPlans = () => {
         billing === "monthly" ? plan.paddle_price_id_monthly : plan.paddle_price_id_yearly;
       if (!paddlePriceId) {
         toast({
-          title: isAr ? "الدفع غير مفعّل لهذه الباقة بعد" : "Card payment not configured yet",
+          title: isAr ? "الدفع لسه قيد التجهيز" : "Card payment coming soon",
           description: isAr
-            ? "تواصل معنا عبر واتساب لإتمام الاشتراك."
-            : "Please contact us via WhatsApp to complete your subscription.",
-          variant: "destructive",
+            ? "الأسعار النهائية لباقات الأكاديمية لسه بتتحدد. تواصل معنا عبر واتساب لتفعيل اشتراكك يدويًا."
+            : "Final Academy prices are still being set. Please contact us via WhatsApp to activate your subscription manually.",
         });
         return;
       }
