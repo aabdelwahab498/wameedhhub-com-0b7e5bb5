@@ -5,6 +5,8 @@ project_id = "ttljnttolujqywysdpxh"
     verify_jwt = false
   [functions.check-public-settings]
     verify_jwt = false
+  [functions.check-resend-limit]
+    verify_jwt = false
   [functions.get-lesson-video]
     verify_jwt = false
   [functions.issue-certificate]
