@@ -14,6 +14,8 @@ import {
   LifeBuoy,
   Copy,
   Check,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { getDefaultAppRoute } from "@/lib/user-access";
 
@@ -133,6 +135,15 @@ const AuthConfirm = () => {
   const [lastAttempt, setLastAttempt] = useState<AttemptRecord | null>(() =>
     readJSON<AttemptRecord | null>(LS_LAST_ATTEMPT, null),
   );
+  const [serverBlock, setServerBlock] = useState<{
+    nextAllowedAt: string;
+    used: number;
+    limit: number;
+  } | null>(null);
+  const [serverRecent, setServerRecent] = useState<
+    { id: string; created_at: string; ok: boolean; reason: string | null }[]
+  >([]);
+  const [showTicketPreview, setShowTicketPreview] = useState(false);
   const cooldownRef = useRef<number | null>(null);
   const resendInFlight = useRef(false);
   const [resendBusy, setResendBusy] = useState(false);
@@ -268,16 +279,17 @@ const AuthConfirm = () => {
       return;
     }
 
-    // Daily limit per email
-    const recent = getRecentAttempts(email);
-    if (recent.length >= RESEND_DAILY_LIMIT) {
-      const oldest = Math.min(...recent);
-      const nextAllowedAt = oldest + DAY_MS;
+    // Local pre-check (UI hint) — server is the authority
+    const localRecent = getRecentAttempts(email);
+    if (localRecent.length >= RESEND_DAILY_LIMIT) {
+      const oldest = Math.min(...localRecent);
+      const nextAllowedAt = new Date(oldest + DAY_MS).toISOString();
+      setServerBlock({ nextAllowedAt, used: localRecent.length, limit: RESEND_DAILY_LIMIT });
       setResendMsg({
         kind: "error",
         text: ar
-          ? `تجاوزت الحد اليومي (${RESEND_DAILY_LIMIT} محاولات لكل بريد). جرّب بعد ${formatTime(nextAllowedAt, ar)}.`
-          : `Daily limit reached (${RESEND_DAILY_LIMIT}/email). Try again after ${formatTime(nextAllowedAt, ar)}.`,
+          ? `تجاوزت الحد اليومي محليًا. تحقق السيرفر بعد ${formatTime(oldest + DAY_MS, ar)}.`
+          : `Local daily limit reached. Try again after ${formatTime(oldest + DAY_MS, ar)}.`,
       });
       return;
     }
@@ -285,6 +297,39 @@ const AuthConfirm = () => {
     resendInFlight.current = true;
     setResendBusy(true);
     try {
+      // 1) Server-side daily limit check & record
+      const { data: gate, error: gateErr } = await supabase.functions.invoke(
+        "check-resend-limit",
+        { body: { email } },
+      );
+      if (gateErr) throw new Error(gateErr.message || "server_check_failed");
+
+      if (gate?.recent) setServerRecent(gate.recent);
+
+      if (gate?.allowed === false) {
+        setServerBlock({
+          nextAllowedAt: gate.nextAllowedAt,
+          used: gate.used,
+          limit: gate.limit,
+        });
+        const rec: AttemptRecord = {
+          ts: Date.now(),
+          email,
+          ok: false,
+          msg: ar ? "محظور من السيرفر — حد يومي" : "Blocked by server — daily limit",
+        };
+        recordAttempt(rec);
+        setLastAttempt(rec);
+        setResendMsg({
+          kind: "error",
+          text: ar
+            ? `تجاوزت الحد اليومي على السيرفر (${gate.used}/${gate.limit}). جرّب بعد ${formatTime(new Date(gate.nextAllowedAt).getTime(), ar)}.`
+            : `Server daily limit reached (${gate.used}/${gate.limit}). Try again after ${formatTime(new Date(gate.nextAllowedAt).getTime(), ar)}.`,
+        });
+        return;
+      }
+
+      // 2) Trigger Supabase to actually send the email
       const { error } = await supabase.auth.resend({
         type: "signup",
         email,
@@ -299,7 +344,10 @@ const AuthConfirm = () => {
       };
       recordAttempt(rec);
       setLastAttempt(rec);
-      const remaining = Math.max(0, RESEND_DAILY_LIMIT - getRecentAttempts(email).length);
+      setServerBlock(null);
+      const remaining = typeof gate?.remaining === "number"
+        ? gate.remaining
+        : Math.max(0, RESEND_DAILY_LIMIT - getRecentAttempts(email).length);
       setResendMsg({
         kind: "success",
         text: ar
@@ -390,13 +438,19 @@ const AuthConfirm = () => {
     </>
   );
 
+  const isDailyBlocked = !!serverBlock && new Date(serverBlock.nextAllowedAt).getTime() > Date.now();
+  const blockReason: "none" | "cooldown" | "daily" =
+    isDailyBlocked ? "daily" : cooldown > 0 ? "cooldown" : "none";
+
   const resendButtonLabel = (() => {
-    if (resendBusy && cooldown > 0) {
-      return ar ? `جارٍ الإرسال... (${cooldown}s)` : `Sending... (${cooldown}s)`;
-    }
     if (resendBusy) return ar ? "جارٍ الإرسال..." : "Sending...";
-    if (cooldown > 0) {
-      return ar ? `انتظر ${cooldown} ثانية` : `Wait ${cooldown}s`;
+    if (blockReason === "daily") {
+      return ar
+        ? `محظور — حد يومي (${serverBlock!.used}/${serverBlock!.limit})`
+        : `Blocked — daily limit (${serverBlock!.used}/${serverBlock!.limit})`;
+    }
+    if (blockReason === "cooldown") {
+      return ar ? `انتظر ${cooldown} ثانية (تهدئة)` : `Wait ${cooldown}s (cooldown)`;
     }
     return ar ? "إرسال رابط جديد" : "Send new link";
   })();
@@ -463,7 +517,7 @@ const AuthConfirm = () => {
                 />
                 <Button
                   onClick={handleResend}
-                  disabled={resendBusy || cooldown > 0}
+                  disabled={resendBusy || cooldown > 0 || isDailyBlocked}
                   variant="secondary"
                   className="w-full"
                   aria-busy={resendBusy}
@@ -472,18 +526,100 @@ const AuthConfirm = () => {
                   {resendBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                   {resendButtonLabel}
                 </Button>
-                {cooldown > 0 && (
-                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full bg-primary transition-all duration-1000 ease-linear"
-                      style={{ width: `${((RESEND_COOLDOWN_SECONDS - cooldown) / RESEND_COOLDOWN_SECONDS) * 100}%` }}
-                    />
-                  </div>
+                {blockReason === "cooldown" && (
+                  <>
+                    <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full bg-primary transition-all duration-1000 ease-linear"
+                        style={{ width: `${((RESEND_COOLDOWN_SECONDS - cooldown) / RESEND_COOLDOWN_SECONDS) * 100}%` }}
+                      />
+                    </div>
+                    <p className="text-[11px] text-muted-foreground mt-1">
+                      {ar
+                        ? `تهدئة بين الإرسالات — انتظر ${cooldown} ثانية`
+                        : `Cooldown between sends — wait ${cooldown}s`}
+                    </p>
+                  </>
+                )}
+                {blockReason === "daily" && serverBlock && (
+                  <p className="text-[11px] text-destructive mt-2">
+                    {ar
+                      ? `الحد اليومي على السيرفر (${serverBlock.used}/${serverBlock.limit}). متاح بعد ${formatTime(new Date(serverBlock.nextAllowedAt).getTime(), ar)}.`
+                      : `Server daily limit (${serverBlock.used}/${serverBlock.limit}). Available after ${formatTime(new Date(serverBlock.nextAllowedAt).getTime(), ar)}.`}
+                  </p>
                 )}
                 {resendMsg && (
                   <p className={`text-xs mt-2 ${resendMsg.kind === "success" ? "text-emerald-600" : "text-destructive"}`}>
                     {resendMsg.text}
                   </p>
+                )}
+              </div>
+
+              {(errorKind === "rate_limited" || isDailyBlocked) && (
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-left" dir={ar ? "rtl" : "ltr"}>
+                  <div className="font-medium mb-2 text-amber-700 dark:text-amber-400">
+                    {ar ? "آخر 5 محاولات إعادة إرسال" : "Last 5 resend attempts"}
+                  </div>
+                  {(() => {
+                    const merged = [
+                      ...serverRecent.map((r) => ({
+                        ts: new Date(r.created_at).getTime(),
+                        ok: r.ok,
+                        msg: r.reason || (r.ok ? "ok" : "fail"),
+                        src: "server" as const,
+                      })),
+                      ...readJSON<HistoryMap>(LS_RESEND_HISTORY, {})[
+                        (resendEmail || activatedEmail || "").toLowerCase()
+                      ]?.attempts.map((t) => ({ ts: t, ok: true, msg: "local", src: "local" as const })) || [],
+                    ]
+                      .sort((a, b) => b.ts - a.ts)
+                      .slice(0, 5);
+                    if (merged.length === 0) {
+                      return <p className="text-muted-foreground">{ar ? "لا توجد محاولات بعد." : "No attempts yet."}</p>;
+                    }
+                    return (
+                      <ul className="space-y-1">
+                        {merged.map((m, i) => (
+                          <li key={i} className="flex items-center justify-between gap-2">
+                            <span className="text-muted-foreground">{formatTime(m.ts, ar)}</span>
+                            <span className={m.ok ? "text-emerald-600" : "text-destructive"}>
+                              {m.ok ? (ar ? "نجاح" : "OK") : (ar ? "فشل" : "FAIL")} · {m.src} · {m.msg}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    );
+                  })()}
+                </div>
+              )}
+
+              <div className="rounded-lg border border-border bg-muted/20 p-2 text-left" dir={ar ? "rtl" : "ltr"}>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <button
+                    type="button"
+                    className="text-xs font-medium text-foreground inline-flex items-center gap-1 hover:underline"
+                    onClick={() => setShowTicketPreview((v) => !v)}
+                    aria-expanded={showTicketPreview}
+                  >
+                    {showTicketPreview ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                    {ar ? "معاينة نص التذكرة" : "Preview ticket text"}
+                  </button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    onClick={handleCopyTicket}
+                    className="h-7 px-2 text-xs"
+                    aria-label={ar ? "نسخ تفاصيل التذكرة" : "Copy ticket details"}
+                  >
+                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied ? (ar ? "تم النسخ" : "Copied") : (ar ? "نسخ" : "Copy")}
+                  </Button>
+                </div>
+                {showTicketPreview && (
+                  <pre dir="ltr" className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded bg-background/60 p-2 text-[11px] text-muted-foreground border border-border">
+{ticketDetails}
+                  </pre>
                 )}
               </div>
 
