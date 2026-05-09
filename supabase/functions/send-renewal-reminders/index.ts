@@ -164,7 +164,15 @@ Deno.serve(async (req) => {
         result.email = { status: "sent" };
         sent++;
       } catch (e) {
-        result.email = { status: "failed", error: e instanceof Error ? e.message : String(e) };
+        const msg = e instanceof Error ? e.message : String(e);
+        result.email = { status: "failed", error: msg };
+        await supa.from("admin_notifications").insert({
+          type: "reminder_failed",
+          severity: "error",
+          title: "فشل إرسال تذكير التجديد",
+          message: `فشل إرسال إيميل تذكير لـ ${o.client_email}: ${msg}`,
+          metadata: { order_id: o.id, channel: "email", trigger: triggerType, error: msg },
+        });
       }
       await supa.from("renewal_reminder_logs").insert({
         order_id: o.id,
