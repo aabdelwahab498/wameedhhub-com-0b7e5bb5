@@ -135,6 +135,15 @@ const AuthConfirm = () => {
   const [lastAttempt, setLastAttempt] = useState<AttemptRecord | null>(() =>
     readJSON<AttemptRecord | null>(LS_LAST_ATTEMPT, null),
   );
+  const [serverBlock, setServerBlock] = useState<{
+    nextAllowedAt: string;
+    used: number;
+    limit: number;
+  } | null>(null);
+  const [serverRecent, setServerRecent] = useState<
+    { id: string; created_at: string; ok: boolean; reason: string | null }[]
+  >([]);
+  const [showTicketPreview, setShowTicketPreview] = useState(false);
   const cooldownRef = useRef<number | null>(null);
   const resendInFlight = useRef(false);
   const [resendBusy, setResendBusy] = useState(false);
