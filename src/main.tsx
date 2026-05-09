@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import { startVersionCheck } from "./lib/version-check";
 
 // Auto-recover from stale chunk errors after a new deploy.
 // When the browser caches an old index referencing a hashed chunk that no
