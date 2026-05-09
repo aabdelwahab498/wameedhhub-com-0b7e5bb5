@@ -71,7 +71,7 @@ const Courses = () => {
         supabase.from("course_categories").select("id, code, name_en, name_ar, position").eq("active", true).order("position"),
         supabase.from("course_tutors_public" as any).select("id, full_name, avatar_url, title_en, title_ar"),
         supabase.from("courses").select("*").eq("status", "published").order("position"),
-        supabase.from("course_reviews").select("id, course_id, student_name, student_avatar_url, rating, comment, source").eq("status", "approved").order("created_at", { ascending: false }).limit(12),
+        supabase.from("course_reviews_public" as any).select("id, course_id, student_name, student_avatar_url, rating, comment, source").order("created_at", { ascending: false }).limit(12),
         supabase.from("courses_page_settings").select("hero_badge_ar,hero_badge_en,hero_title_ar,hero_title_en,hero_subtitle_ar,hero_subtitle_en,hero_highlight_ar,hero_highlight_en,community_facebook_url,community_whatsapp_url,community_telegram_url").limit(1).maybeSingle(),
       ]);
       if (c.data) setCategories(c.data as Category[]);
