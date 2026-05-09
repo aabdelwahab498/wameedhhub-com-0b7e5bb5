@@ -46,6 +46,8 @@ const AdminAnalytics = lazy(() => import("./pages/admin/Analytics.tsx"));
 const AdminNotifications = lazy(() => import("./pages/admin/Notifications.tsx"));
 const AdminSettings = lazy(() => import("./pages/admin/Settings.tsx"));
 const AdminPaddleWebhooks = lazy(() => import("./pages/admin/PaddleWebhooks.tsx"));
+const AdminSystemAlerts = lazy(() => import("./pages/admin/SystemAlerts.tsx"));
+const AdminSubscriptionsReport = lazy(() => import("./pages/admin/SubscriptionsReport.tsx"));
 const AdminEmails = lazy(() => import("./pages/admin/Emails.tsx"));
 const AdminProjects = lazy(() => import("./pages/admin/Projects.tsx"));
 const AdminProjectDetail = lazy(() => import("./pages/admin/ProjectDetail.tsx"));
@@ -163,6 +165,8 @@ const App = () => (
                   <Route path="/admin/notifications" element={<A><AdminNotifications /></A>} />
                   <Route path="/admin/settings" element={<A><AdminSettings /></A>} />
                   <Route path="/admin/paddle-webhooks" element={<A><AdminPaddleWebhooks /></A>} />
+                  <Route path="/admin/system-alerts" element={<A><AdminSystemAlerts /></A>} />
+                  <Route path="/admin/subscriptions-report" element={<A><AdminSubscriptionsReport /></A>} />
                   <Route path="/admin/emails" element={<A><AdminEmails /></A>} />
                   <Route path="/admin/tracking" element={<A><AdminTracking /></A>} />
                   <Route path="/admin/projects" element={<A><AdminProjects /></A>} />

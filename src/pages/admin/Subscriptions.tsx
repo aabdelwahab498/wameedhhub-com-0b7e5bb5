@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { CheckCircle2, XCircle, Clock, Loader2, RefreshCw, Receipt, FileText } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, Loader2, RefreshCw, Receipt, FileText, MessageCircle } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
 import { SubscriptionActionsDialog } from "@/components/admin/SubscriptionActionsDialog";
 
@@ -303,6 +303,26 @@ export default function AdminSubscriptions() {
                           >
                             <FileText className="h-4 w-4" />
                           </Button>
+                          {o.client_phone && (
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              asChild
+                              title={ar ? "فتح واتساب" : "Open WhatsApp"}
+                            >
+                              <a
+                                href={`https://wa.me/${(o.client_phone ?? "").replace(/\D/g, "")}?text=${encodeURIComponent(
+                                  ar
+                                    ? `مرحباً ${o.client_name || ""}، بخصوص اشتراكك في ${o.plan?.name_ar || o.plan?.name_en || ""}.`
+                                    : `Hi ${o.client_name || ""}, regarding your ${o.plan?.name_en || ""} subscription.`
+                                )}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                <MessageCircle className="h-4 w-4 text-green-600" />
+                              </a>
+                            </Button>
+                          )}
                           <SubscriptionActionsDialog orderId={o.id} clientEmail={o.client_email} onChanged={load} />
                         </div>
                       </TableCell>

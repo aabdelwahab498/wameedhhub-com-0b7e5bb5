@@ -158,16 +158,26 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     console.error('Webhook error:', e);
+    const errMsg = e instanceof Error ? e.message : String(e);
     await logEvent({
       event_id: event?.eventId ?? null,
       event_type: event?.eventType ?? 'unknown',
       environment: env,
       status: 'failed',
-      error_message: e instanceof Error ? e.message : String(e),
+      error_message: errMsg,
       payload: event,
       occurred_at: event?.occurredAt ?? null,
       processed_at: new Date().toISOString(),
     });
+    try {
+      await getSupabase().from('admin_notifications').insert({
+        type: 'webhook_failed',
+        severity: 'error',
+        title: 'فشل معالجة Paddle Webhook',
+        message: `${event?.eventType ?? 'unknown'} (${env}): ${errMsg}`,
+        metadata: { event_id: event?.eventId, event_type: event?.eventType, environment: env, error: errMsg },
+      });
+    } catch (_) { /* ignore */ }
     return new Response('Webhook error', { status: 400 });
   }
 });
