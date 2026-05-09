@@ -90,6 +90,7 @@ export type Database = {
           messenger_url: string | null
           notify_on_new_lead: boolean
           notify_on_new_payment: boolean
+          renewal_reminder_days: number[]
           social_share_message: string | null
           stripe_publishable_key: string | null
           telegram_url: string | null
@@ -108,6 +109,7 @@ export type Database = {
           messenger_url?: string | null
           notify_on_new_lead?: boolean
           notify_on_new_payment?: boolean
+          renewal_reminder_days?: number[]
           social_share_message?: string | null
           stripe_publishable_key?: string | null
           telegram_url?: string | null
@@ -126,6 +128,7 @@ export type Database = {
           messenger_url?: string | null
           notify_on_new_lead?: boolean
           notify_on_new_payment?: boolean
+          renewal_reminder_days?: number[]
           social_share_message?: string | null
           stripe_publishable_key?: string | null
           telegram_url?: string | null
@@ -4343,6 +4346,7 @@ export type Database = {
           linkedin_page_url: string | null
           messenger_url: string | null
           notify_on_new_lead: boolean | null
+          renewal_reminder_days: number[] | null
           social_share_message: string | null
           telegram_url: string | null
           whatsapp_community_url: string | null
@@ -4357,6 +4361,7 @@ export type Database = {
           linkedin_page_url?: string | null
           messenger_url?: string | null
           notify_on_new_lead?: boolean | null
+          renewal_reminder_days?: number[] | null
           social_share_message?: string | null
           telegram_url?: string | null
           whatsapp_community_url?: string | null
@@ -4371,6 +4376,7 @@ export type Database = {
           linkedin_page_url?: string | null
           messenger_url?: string | null
           notify_on_new_lead?: boolean | null
+          renewal_reminder_days?: number[] | null
           social_share_message?: string | null
           telegram_url?: string | null
           whatsapp_community_url?: string | null

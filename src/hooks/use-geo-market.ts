@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 export type MarketCode = "egypt" | "gcc" | "international";
 
-const GCC_COUNTRIES = ["SA", "AE", "KW", "QA", "BH", "OM"];
+const GCC_COUNTRIES = ["SA", "AE", "KW", "QA", "BH", "OM", "JO", "LB"];
 const STORAGE_KEY = "wamdah_market";
 const CONFIRMED_KEY = "wamdah_market_confirmed";
 
@@ -14,6 +14,8 @@ const COUNTRY_LABEL: Record<string, { ar: string; en: string; flag: string }> = 
   QA: { ar: "قطر", en: "Qatar", flag: "🇶🇦" },
   BH: { ar: "البحرين", en: "Bahrain", flag: "🇧🇭" },
   OM: { ar: "عُمان", en: "Oman", flag: "🇴🇲" },
+  JO: { ar: "الأردن", en: "Jordan", flag: "🇯🇴" },
+  LB: { ar: "لبنان", en: "Lebanon", flag: "🇱🇧" },
 };
 
 export function countryToMarket(countryCode: string | null | undefined): MarketCode {

@@ -11,7 +11,11 @@ import { toast } from "sonner";
 import { Upload, Loader2, ShieldCheck, ArrowLeft, Check } from "lucide-react";
 import { usePricingData, findPrice, planFeatures } from "@/hooks/use-pricing-data";
 import { PaymentProofDialog } from "@/components/payments/PaymentProofDialog";
+import { useGeoMarket, getStoredMarket } from "@/hooks/use-geo-market";
+import { initializePaddle, getPaddlePriceId } from "@/lib/paddle";
+import { CreditCard, Building2 } from "lucide-react";
 
+const GEO_TO_MARKET: Record<string, string> = { egypt: "eg", gcc: "gcc", international: "intl" };
 
 type Billing = "monthly" | "yearly";
 
@@ -23,10 +27,13 @@ export default function Checkout() {
   const ar = lang === "ar";
 
   const { loading: pricingLoading, markets, plans, prices, features } = usePricingData();
+  const geo = useGeoMarket();
   const [marketCode, setMarketCode] = useState<string>(search.get("market") || "");
   const [billing, setBilling] = useState<Billing>(
     (search.get("billing") as Billing) || "monthly",
   );
+  const [payMethod, setPayMethod] = useState<"transfer" | "card">("transfer");
+  const [cardLoading, setCardLoading] = useState(false);
   const [me, setMe] = useState<{ id: string; email: string; name: string | null } | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -59,6 +66,16 @@ export default function Checkout() {
       setAuthChecked(true);
     });
   }, []);
+
+  // Auto-select market from geo / stored when none provided in URL
+  useEffect(() => {
+    if (marketCode || markets.length === 0) return;
+    const stored = getStoredMarket();
+    const targetGeo = stored ?? (!geo.loading ? geo.market : null);
+    const targetCode = targetGeo ? GEO_TO_MARKET[targetGeo] : null;
+    if (!targetCode) return;
+    if (markets.find((m) => m.code === targetCode)) setMarketCode(targetCode);
+  }, [markets, marketCode, geo.loading, geo.market]);
 
   const plan = useMemo(() => plans.find((p) => p.code === planCode), [plans, planCode]);
   const market = useMemo(
@@ -263,6 +280,33 @@ export default function Checkout() {
     setProofOpen(true);
   };
 
+  const handleCardClick = async () => {
+    if (!plan || !market || !price?.paddle_price_id_monthly) return;
+    if (!ensureLoggedIn() || !me) return;
+    setCardLoading(true);
+    try {
+      const id = await createOrder();
+      if (!id) return;
+      await initializePaddle();
+      const paddlePriceId = await getPaddlePriceId(price.paddle_price_id_monthly);
+      window.Paddle.Checkout.open({
+        items: [{ priceId: paddlePriceId, quantity: 1 }],
+        customer: { email: me.email },
+        customData: { userId: me.id, orderId: id },
+        settings: {
+          displayMode: "overlay",
+          successUrl: `${window.location.origin}/client?checkout=success`,
+          allowLogout: false,
+          variant: "one-page",
+        },
+      });
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to open checkout");
+    } finally {
+      setCardLoading(false);
+    }
+  };
+
   const onProofSuccess = async () => {
     if (orderId) {
       await supabase
@@ -413,31 +457,119 @@ export default function Checkout() {
                   </Button>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  <p className="text-sm text-muted-foreground">
-                    {ar
-                      ? "حوّل المبلغ إلى أحد حساباتنا (إنستا باي / فودافون كاش / تحويل بنكي / Wise / PayPal) ثم ارفع صورة الإيصال هنا، وفريقنا هيراجع الدفع ويبدأ الخدمة."
-                      : "Transfer the amount to one of our accounts (InstaPay, Vodafone Cash, Bank Transfer, Wise, PayPal) then upload the receipt screenshot. Our team will review and start your service."}
-                  </p>
-                  <div className="rounded-lg bg-muted/40 p-4 text-sm space-y-1">
-                    <div className="font-bold">{ar ? "المبلغ المطلوب:" : "Amount due:"}</div>
-                    <div className="text-2xl font-extrabold text-primary">{fmt(totalCents)}</div>
-                  </div>
-                  <Button
-                    onClick={handleProofClick}
-                    disabled={creating || !me}
-                    size="lg"
-                    variant="default"
-                    className="w-full"
-                  >
-                    {creating && <Loader2 className="h-4 w-4 animate-spin" />}
-                    <Upload className="h-4 w-4" />
-                    {ar ? "رفع إيصال الدفع" : "Upload payment receipt"}
-                  </Button>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    {ar ? "مراجعة يدوية من فريقنا خلال 24 ساعة" : "Reviewed by our team within 24 hours"}
-                  </div>
+                <div className="space-y-4">
+                  {/* Method tabs (card visible only when monthly + paddle id available) */}
+                  {(() => {
+                    const cardAvailable =
+                      billing === "monthly" && !!price?.paddle_price_id_monthly;
+                    return (
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          onClick={() => setPayMethod("transfer")}
+                          className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-3 text-sm font-semibold transition ${
+                            payMethod === "transfer"
+                              ? "border-primary bg-primary/10 text-primary"
+                              : "border-border hover:bg-muted"
+                          }`}
+                        >
+                          <Building2 className="h-4 w-4" />
+                          {ar ? "تحويل بنكي / إيصال" : "Bank transfer"}
+                        </button>
+                        <button
+                          onClick={() => cardAvailable && setPayMethod("card")}
+                          disabled={!cardAvailable}
+                          className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-3 text-sm font-semibold transition ${
+                            payMethod === "card" && cardAvailable
+                              ? "border-primary bg-primary/10 text-primary"
+                              : "border-border hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+                          }`}
+                          title={
+                            cardAvailable
+                              ? ""
+                              : ar
+                                ? "متوفر للاشتراك الشهري فقط حالياً"
+                                : "Available for monthly billing only"
+                          }
+                        >
+                          <CreditCard className="h-4 w-4" />
+                          {ar ? "بطاقة (تجديد تلقائي)" : "Card (auto-renew)"}
+                        </button>
+                      </div>
+                    );
+                  })()}
+
+                  {payMethod === "transfer" ? (
+                    <>
+                      <p className="text-sm text-muted-foreground">
+                        {ar
+                          ? "حوّل المبلغ إلى أحد حساباتنا (إنستا باي / فودافون كاش / تحويل بنكي / Wise / PayPal) ثم ارفع صورة الإيصال هنا، وفريقنا هيراجع الدفع ويبدأ الخدمة."
+                          : "Transfer the amount to one of our accounts (InstaPay, Vodafone Cash, Bank Transfer, Wise, PayPal) then upload the receipt. Our team will review and start your service."}
+                      </p>
+                      <div className="rounded-lg bg-muted/40 p-4 text-sm space-y-1">
+                        <div className="font-bold">{ar ? "المبلغ المطلوب:" : "Amount due:"}</div>
+                        <div className="text-2xl font-extrabold text-primary">{fmt(totalCents)}</div>
+                      </div>
+                      <Button
+                        onClick={handleProofClick}
+                        disabled={creating || !me}
+                        size="lg"
+                        variant="default"
+                        className="w-full"
+                      >
+                        {creating && <Loader2 className="h-4 w-4 animate-spin" />}
+                        <Upload className="h-4 w-4" />
+                        {ar ? "رفع إيصال الدفع" : "Upload payment receipt"}
+                      </Button>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        {ar ? "مراجعة يدوية من فريقنا خلال 24 ساعة" : "Reviewed by our team within 24 hours"}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm space-y-2">
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">
+                            {ar ? "اشتراك شهري بالبطاقة" : "Monthly subscription (card)"}
+                          </span>
+                          <span className="font-extrabold text-primary text-lg">
+                            {fmt(monthlyCents)}
+                            <span className="text-xs text-muted-foreground"> /{ar ? "شهر" : "mo"}</span>
+                          </span>
+                        </div>
+                        {setupCents > 0 && (
+                          <div className="flex justify-between text-xs pt-2 border-t border-border">
+                            <span className="text-muted-foreground">
+                              {ar ? "رسوم التأسيس (مرة واحدة، تحويل يدوي)" : "Setup fee (one-time, transfer)"}
+                            </span>
+                            <span className="font-bold">{fmt(setupCents)}</span>
+                          </div>
+                        )}
+                      </div>
+                      {setupCents > 0 && (
+                        <p className="text-xs text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
+                          {ar
+                            ? "ملاحظة: البطاقة تخصم الاشتراك الشهري تلقائياً. رسوم التأسيس تتدفع تحويل بنكي منفصل من تبويب 'تحويل بنكي'."
+                            : "Note: Card charges only the monthly subscription. Setup fee must be paid separately via the Bank transfer tab."}
+                        </p>
+                      )}
+                      <Button
+                        onClick={handleCardClick}
+                        disabled={cardLoading || creating || !me}
+                        size="lg"
+                        variant="default"
+                        className="w-full"
+                      >
+                        {(cardLoading || creating) && <Loader2 className="h-4 w-4 animate-spin" />}
+                        <CreditCard className="h-4 w-4" />
+                        {ar ? "ادفع بالبطاقة" : "Pay with card"}
+                      </Button>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        {ar ? "دفع آمن عبر Paddle، تجديد تلقائي شهرياً" : "Secure checkout via Paddle, auto-renews monthly"}
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
               {!me && (
