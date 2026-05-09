@@ -194,31 +194,35 @@ export default function AdminSettings() {
         </Section>
 
         <Section icon={Share2} title="Social Media Links" description="Links used in the 'Follow our journey' section on the landing page.">
+          <div className="rounded-lg bg-muted/50 border border-border p-3 mb-3">
+            <p className="text-xs text-foreground/80 leading-relaxed">
+              🔒 <strong>روابط التواصل الاجتماعي مُدارة بواسطة المطور.</strong> العرض هنا للاطلاع فقط — للتعديل تواصل مع فريق التطوير.
+            </p>
+          </div>
           <div className="space-y-3">
             <div>
               <Label>Facebook Page URL</Label>
-              <Input value={s.facebook_page_url ?? ""} onChange={(e) => setS({ ...s, facebook_page_url: e.target.value })} placeholder="https://facebook.com/yourpage" />
+              <Input value={s.facebook_page_url ?? ""} readOnly disabled placeholder="https://facebook.com/yourpage" dir="ltr" />
             </div>
             <div>
               <Label>Instagram Page URL</Label>
-              <Input value={s.instagram_page_url ?? ""} onChange={(e) => setS({ ...s, instagram_page_url: e.target.value })} placeholder="https://instagram.com/yourpage" />
+              <Input value={s.instagram_page_url ?? ""} readOnly disabled placeholder="https://instagram.com/yourpage" dir="ltr" />
             </div>
             <div>
               <Label>LinkedIn Page URL</Label>
-              <Input value={s.linkedin_page_url ?? ""} onChange={(e) => setS({ ...s, linkedin_page_url: e.target.value })} placeholder="https://linkedin.com/company/yourpage" />
+              <Input value={s.linkedin_page_url ?? ""} readOnly disabled placeholder="https://linkedin.com/company/yourpage" dir="ltr" />
             </div>
             <div>
               <Label>WhatsApp Community URL (رابط مجتمع واتساب)</Label>
-              <Input value={s.whatsapp_community_url ?? ""} onChange={(e) => setS({ ...s, whatsapp_community_url: e.target.value })} placeholder="https://chat.whatsapp.com/..." dir="ltr" />
-              <p className="text-xs text-muted-foreground mt-1">يستخدم في صفحة /contact للانضمام لمجتمع وميض. لو فاضي هيتم استخدام رقم واتساب الأساسي.</p>
+              <Input value={s.whatsapp_community_url ?? ""} readOnly disabled placeholder="https://chat.whatsapp.com/..." dir="ltr" />
             </div>
             <div>
               <Label>Telegram URL (رابط تيليجرام)</Label>
-              <Input value={s.telegram_url ?? ""} onChange={(e) => setS({ ...s, telegram_url: e.target.value })} placeholder="https://t.me/yourchannel" dir="ltr" />
+              <Input value={s.telegram_url ?? ""} readOnly disabled placeholder="https://t.me/yourchannel" dir="ltr" />
             </div>
             <div>
               <Label>YouTube URL (قناة يوتيوب)</Label>
-              <Input value={s.youtube_url ?? ""} onChange={(e) => setS({ ...s, youtube_url: e.target.value })} placeholder="https://youtube.com/@yourchannel" dir="ltr" />
+              <Input value={s.youtube_url ?? ""} readOnly disabled placeholder="https://youtube.com/@yourchannel" dir="ltr" />
             </div>
           </div>
         </Section>
