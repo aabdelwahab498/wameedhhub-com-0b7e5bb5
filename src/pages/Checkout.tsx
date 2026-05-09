@@ -257,36 +257,6 @@ export default function Checkout() {
     }
   };
 
-  const handlePaddle = async () => {
-    if (isCustom) {
-      navigate("/#contact");
-      return;
-    }
-    if (!plan || !me) return;
-    const paddlePriceId =
-      billing === "yearly" ? plan.paddle_price_id_yearly : plan.paddle_price_id_monthly;
-    if (!paddlePriceId) {
-      toast.error(
-        ar
-          ? "الدفع بالبطاقة لهذه الباقة لسه مش متاح، استخدم تحويل بنكي أو محفظة."
-          : "Card payment isn't configured for this plan yet. Please use bank transfer or wallet.",
-      );
-      return;
-    }
-    const id = await createOrder();
-    if (!id) return;
-    try {
-      await openPaddle({
-        priceId: paddlePriceId,
-        customerEmail: me.email,
-        customData: { userId: me.id, subscriptionOrderId: id },
-        successUrl: `${window.location.origin}/thank-you?order_id=${id}`,
-      });
-    } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Checkout error");
-    }
-  };
-
   const handleProofClick = async () => {
     const id = await createOrder();
     if (!id) return;
