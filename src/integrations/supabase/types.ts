@@ -91,6 +91,8 @@ export type Database = {
           notify_on_new_lead: boolean
           notify_on_new_payment: boolean
           renewal_reminder_days: number[]
+          renewal_reminder_email_body: string | null
+          renewal_reminder_email_subject: string | null
           social_share_message: string | null
           stripe_publishable_key: string | null
           telegram_url: string | null
@@ -110,6 +112,8 @@ export type Database = {
           notify_on_new_lead?: boolean
           notify_on_new_payment?: boolean
           renewal_reminder_days?: number[]
+          renewal_reminder_email_body?: string | null
+          renewal_reminder_email_subject?: string | null
           social_share_message?: string | null
           stripe_publishable_key?: string | null
           telegram_url?: string | null
@@ -129,6 +133,8 @@ export type Database = {
           notify_on_new_lead?: boolean
           notify_on_new_payment?: boolean
           renewal_reminder_days?: number[]
+          renewal_reminder_email_body?: string | null
+          renewal_reminder_email_subject?: string | null
           social_share_message?: string | null
           stripe_publishable_key?: string | null
           telegram_url?: string | null
@@ -2550,6 +2556,45 @@ export type Database = {
           target_user_id?: string | null
           title?: string
           type?: Database["public"]["Enums"]["notification_type"]
+        }
+        Relationships: []
+      }
+      paddle_webhook_events: {
+        Row: {
+          created_at: string
+          environment: string
+          error_message: string | null
+          event_id: string | null
+          event_type: string
+          id: string
+          occurred_at: string | null
+          payload: Json | null
+          processed_at: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          environment?: string
+          error_message?: string | null
+          event_id?: string | null
+          event_type: string
+          id?: string
+          occurred_at?: string | null
+          payload?: Json | null
+          processed_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          environment?: string
+          error_message?: string | null
+          event_id?: string | null
+          event_type?: string
+          id?: string
+          occurred_at?: string | null
+          payload?: Json | null
+          processed_at?: string | null
+          status?: string
         }
         Relationships: []
       }
