@@ -101,14 +101,24 @@ function renderTemplate(template: string, data: Record<string, unknown> = {}) {
           `<p style="font-size:14px;line-height:1.6;color:${muted};margin:0;">Your subscription has been renewed successfully.</p>`,
         ),
       };
-    case "subscription_expiring":
+    case "subscription_expiring": {
+      const days = data.days_left;
+      const planName = escapeHtml(data.plan_name ?? "");
+      const renewDate = escapeHtml(data.renew_date ?? "");
+      const amount = escapeHtml(data.amount ?? "");
+      const auto = !!data.auto_renew;
       return {
-        subject: `Your subscription is expiring soon — ${SITE_NAME}`,
+        subject: `تنبيه: تجديد اشتراكك في ${planName} خلال ${days} ${days === 1 ? "يوم" : "أيام"}`,
         html: wrap(
-          "Subscription expiring soon",
-          `<p style="font-size:14px;line-height:1.6;color:${muted};margin:0;">Your subscription expires soon. Renew to keep your access active.</p>`,
+          `تجديد اشتراكك خلال ${days} ${days === 1 ? "يوم" : "أيام"}`,
+          `<p style="font-size:14px;line-height:1.6;color:${muted};margin:0 0 12px;">مرحباً ${escapeHtml(data.client_name ?? "")}،</p>
+          <p style="font-size:14px;line-height:1.6;color:${muted};margin:0 0 16px;">اشتراكك في باقة <strong>${planName}</strong> هيتجدد بتاريخ <strong>${renewDate}</strong> بمبلغ <strong>${amount}</strong>.</p>
+          <p style="font-size:13px;line-height:1.6;color:${muted};margin:0 0 16px;">${auto
+            ? "هيتم التجديد تلقائياً بالبطاقة المسجلة. لو عايز تلغي أو تعدّل، تواصل معانا قبل التاريخ."
+            : "للتجديد: حوّل المبلغ على حساباتنا وارفع الإيصال من لوحة التحكم."}</p>`,
         ),
       };
+    }
     case "order_received":
       return {
         subject: `We received your order — ${SITE_NAME}`,
