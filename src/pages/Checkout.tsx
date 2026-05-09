@@ -446,61 +446,32 @@ export default function Checkout() {
                   </Button>
                 </div>
               ) : (
-                <Tabs defaultValue="stripe">
-                  <TabsList className="grid grid-cols-2 w-full">
-                    <TabsTrigger value="stripe">
-                      <CreditCard className="h-4 w-4" />
-                      {ar ? "بطاقة ائتمانية" : "Credit card"}
-                    </TabsTrigger>
-                    <TabsTrigger value="proof">
-                      <Wallet className="h-4 w-4" />
-                      {ar ? "تحويل / محفظة" : "Transfer / Wallet"}
-                    </TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="stripe" className="space-y-3 mt-4">
-                    <p className="text-sm text-muted-foreground">
-                      {ar
-                        ? "ادفع مباشرة عبر Stripe بأمان. هتلاقي الفاتورة في حسابك بعد الدفع."
-                        : "Pay securely via Stripe. Your invoice will appear in your dashboard after payment."}
-                    </p>
-                    <Button
-                      onClick={handlePaddle}
-                      disabled={paddleLoading || creating || !me}
-                      size="lg"
-                      className="w-full"
-                    >
-                      {(paddleLoading || creating) && <Loader2 className="h-4 w-4 animate-spin" />}
-                      <CreditCard className="h-4 w-4" />
-                      {ar ? "ادفع الآن" : "Pay now"} • {fmt(totalCents)}
-                    </Button>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      {ar ? "دفع آمن ومشفر" : "Secure encrypted payment"}
-                    </div>
-                  </TabsContent>
-                  <TabsContent value="proof" className="space-y-3 mt-4">
-                    <p className="text-sm text-muted-foreground">
-                      {ar
-                        ? "حوّل المبلغ إلى أحد حساباتنا (إنستا باي / فودافون كاش / تحويل بنكي / Wise / PayPal) ثم ارفع صورة الإيصال هنا."
-                        : "Transfer the amount to one of our accounts (InstaPay, Vodafone Cash, Bank Transfer, Wise, PayPal) then upload the receipt screenshot."}
-                    </p>
-                    <div className="rounded-lg bg-muted/40 p-4 text-sm space-y-1">
-                      <div className="font-bold">{ar ? "المبلغ المطلوب:" : "Amount due:"}</div>
-                      <div className="text-2xl font-extrabold text-primary">{fmt(totalCents)}</div>
-                    </div>
-                    <Button
-                      onClick={handleProofClick}
-                      disabled={creating || !me}
-                      size="lg"
-                      variant="default"
-                      className="w-full"
-                    >
-                      {creating && <Loader2 className="h-4 w-4 animate-spin" />}
-                      <Upload className="h-4 w-4" />
-                      {ar ? "رفع إيصال الدفع" : "Upload payment receipt"}
-                    </Button>
-                  </TabsContent>
-                </Tabs>
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    {ar
+                      ? "حوّل المبلغ إلى أحد حساباتنا (إنستا باي / فودافون كاش / تحويل بنكي / Wise / PayPal) ثم ارفع صورة الإيصال هنا، وفريقنا هيراجع الدفع ويبدأ الخدمة."
+                      : "Transfer the amount to one of our accounts (InstaPay, Vodafone Cash, Bank Transfer, Wise, PayPal) then upload the receipt screenshot. Our team will review and start your service."}
+                  </p>
+                  <div className="rounded-lg bg-muted/40 p-4 text-sm space-y-1">
+                    <div className="font-bold">{ar ? "المبلغ المطلوب:" : "Amount due:"}</div>
+                    <div className="text-2xl font-extrabold text-primary">{fmt(totalCents)}</div>
+                  </div>
+                  <Button
+                    onClick={handleProofClick}
+                    disabled={creating || !me}
+                    size="lg"
+                    variant="default"
+                    className="w-full"
+                  >
+                    {creating && <Loader2 className="h-4 w-4 animate-spin" />}
+                    <Upload className="h-4 w-4" />
+                    {ar ? "رفع إيصال الدفع" : "Upload payment receipt"}
+                  </Button>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    {ar ? "مراجعة يدوية من فريقنا خلال 24 ساعة" : "Reviewed by our team within 24 hours"}
+                  </div>
+                </div>
               )}
               {!me && (
                 <div className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
