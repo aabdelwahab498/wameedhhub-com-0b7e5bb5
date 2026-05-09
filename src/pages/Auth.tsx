@@ -514,24 +514,65 @@ const Auth = () => {
                 <p className="font-medium mt-1 break-all">{signupSentTo}</p>
                 <p className="text-xs text-muted-foreground mt-3">
                   {ar
-                    ? "افتح الرابط من بريدك لتفعيل الحساب، ثم سجّل الدخول."
-                    : "Open the link from your inbox to activate your account, then sign in."}
+                    ? "افتح الرابط من بريدك لتفعيل الحساب، ثم اضغط 'تحقق الآن من التفعيل'."
+                    : "Open the link from your inbox to activate your account, then press 'Check activation now'."}
                 </p>
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                onClick={() => {
-                  setSignupSentTo(null);
-                  setMode("signin");
-                  setPassword("");
-                  setConfirmPassword("");
-                  clearErrors();
-                }}
-              >
-                {ar ? "العودة لتسجيل الدخول" : "Back to sign in"}
-              </Button>
+
+              {signupInfo && (
+                <Alert
+                  variant={signupInfo.kind === "error" ? "destructive" : "default"}
+                  className={
+                    signupInfo.kind === "success"
+                      ? "border-emerald-500/40 bg-emerald-500/10"
+                      : signupInfo.kind === "info"
+                      ? "border-primary/30 bg-primary/5"
+                      : ""
+                  }
+                >
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>{signupInfo.text}</AlertDescription>
+                </Alert>
+              )}
+
+              <div className="grid grid-cols-1 gap-2">
+                <Button
+                  type="button"
+                  className="w-full"
+                  onClick={handleCheckActivationNow}
+                  disabled={checkLoading || resendLoading}
+                >
+                  {checkLoading ? "…" : ar ? "تحقق الآن من التفعيل" : "Check activation now"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="w-full"
+                  onClick={handleResendConfirmation}
+                  disabled={resendLoading || checkLoading}
+                >
+                  {resendLoading
+                    ? "…"
+                    : ar
+                    ? "إعادة إرسال رابط التفعيل"
+                    : "Resend confirmation link"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full"
+                  onClick={() => {
+                    setSignupSentTo(null);
+                    setSignupInfo(null);
+                    setMode("signin");
+                    setPassword("");
+                    setConfirmPassword("");
+                    clearErrors();
+                  }}
+                >
+                  {ar ? "العودة لتسجيل الدخول" : "Back to sign in"}
+                </Button>
+              </div>
             </div>
           ) : (
           <>
