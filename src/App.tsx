@@ -14,6 +14,8 @@ import Courses from "./pages/Courses.tsx";
 import RequestService from "./pages/RequestService.tsx";
 import Auth from "./pages/Auth.tsx";
 import AuthConfirm from "./pages/AuthConfirm.tsx";
+import ResetPassword from "./pages/ResetPassword.tsx";
+import Unauthorized from "./pages/Unauthorized.tsx";
 import ThankYou from "./pages/ThankYou.tsx";
 import Cancelled from "./pages/Cancelled.tsx";
 import NotFound from "./pages/NotFound.tsx";
@@ -151,6 +153,8 @@ const App = () => (
                   <Route path="/request" element={<RequestService />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/auth/confirm" element={<AuthConfirm />} />
+                  <Route path="/reset-password" element={<ResetPassword />} />
+                  <Route path="/unauthorized" element={<Unauthorized />} />
                   <Route path="/thank-you" element={<ThankYou />} />
                   <Route path="/checkout-cancelled" element={<Cancelled />} />
                   <Route path="/portfolio/:slug" element={<PortfolioDetail />} />
