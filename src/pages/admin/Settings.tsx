@@ -218,11 +218,11 @@ export default function AdminSettings() {
             </div>
             <div>
               <Label>Telegram URL (رابط تيليجرام)</Label>
-              <Input value={s.telegram_url ?? ""} readOnly placeholder="https://t.me/yourchannel" dir="ltr" className="bg-muted/30 cursor-not-allowed focus-visible:ring-0" onKeyDown={(e) => e.preventDefault()} />
+              <Input value={s.telegram_url ?? ""} readOnly placeholder="https://t.me/yourchannel" dir="ltr" onKeyDown={(e) => e.preventDefault()} />
             </div>
             <div>
               <Label>YouTube URL (قناة يوتيوب)</Label>
-              <Input value={s.youtube_url ?? ""} readOnly placeholder="https://youtube.com/@yourchannel" dir="ltr" className="bg-muted/30 cursor-not-allowed focus-visible:ring-0" onKeyDown={(e) => e.preventDefault()} />
+              <Input value={s.youtube_url ?? ""} readOnly placeholder="https://youtube.com/@yourchannel" dir="ltr" onKeyDown={(e) => e.preventDefault()} />
             </div>
           </div>
         </Section>
