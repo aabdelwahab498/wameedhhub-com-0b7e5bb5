@@ -438,12 +438,22 @@ const AuthConfirm = () => {
     </>
   );
 
+  const isDailyBlocked = !!serverBlock && new Date(serverBlock.nextAllowedAt).getTime() > Date.now();
+  const blockReason: "none" | "cooldown" | "daily" =
+    isDailyBlocked ? "daily" : cooldown > 0 ? "cooldown" : "none";
+
   const resendButtonLabel = (() => {
-    if (resendBusy && cooldown > 0) {
-      return ar ? `جارٍ الإرسال... (${cooldown}s)` : `Sending... (${cooldown}s)`;
-    }
     if (resendBusy) return ar ? "جارٍ الإرسال..." : "Sending...";
-    if (cooldown > 0) {
+    if (blockReason === "daily") {
+      return ar
+        ? `محظور — حد يومي (${serverBlock!.used}/${serverBlock!.limit})`
+        : `Blocked — daily limit (${serverBlock!.used}/${serverBlock!.limit})`;
+    }
+    if (blockReason === "cooldown") {
+      return ar ? `انتظر ${cooldown} ثانية (تهدئة)` : `Wait ${cooldown}s (cooldown)`;
+    }
+    return ar ? "إرسال رابط جديد" : "Send new link";
+  })();
       return ar ? `انتظر ${cooldown} ثانية` : `Wait ${cooldown}s`;
     }
     return ar ? "إرسال رابط جديد" : "Send new link";
