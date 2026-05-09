@@ -215,6 +215,33 @@ export type Database = {
         }
         Relationships: []
       }
+      auth_login_attempts: {
+        Row: {
+          attempted_at: string
+          email_norm: string
+          id: number
+          ip: string | null
+          success: boolean
+          user_agent: string | null
+        }
+        Insert: {
+          attempted_at?: string
+          email_norm: string
+          id?: number
+          ip?: string | null
+          success?: boolean
+          user_agent?: string | null
+        }
+        Update: {
+          attempted_at?: string
+          email_norm?: string
+          id?: number
+          ip?: string | null
+          success?: boolean
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       auth_resend_attempts: {
         Row: {
           created_at: string
@@ -4877,6 +4904,7 @@ export type Database = {
       }
       alert_overdue_tasks: { Args: never; Returns: undefined }
       can_access_handover: { Args: { _handover_id: string }; Returns: boolean }
+      cleanup_old_login_attempts: { Args: never; Returns: undefined }
       current_instructor_id: { Args: never; Returns: string }
       delete_email: {
         Args: { message_id: number; queue_name: string }
