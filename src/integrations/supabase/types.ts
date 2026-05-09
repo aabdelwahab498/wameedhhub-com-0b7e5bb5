@@ -215,6 +215,36 @@ export type Database = {
         }
         Relationships: []
       }
+      auth_resend_attempts: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          ip: string | null
+          ok: boolean
+          reason: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          ip?: string | null
+          ok?: boolean
+          reason?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          ip?: string | null
+          ok?: boolean
+          reason?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       bundle_market_prices: {
         Row: {
           bundle_id: string
