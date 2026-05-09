@@ -55,6 +55,7 @@ const LearnPlans = () => {
   const [market, setMarket] = useState<"EG" | "INTL">("EG");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState<string | null>(null);
+  const { openCheckout: openPaddle } = usePaddleCheckout();
 
   useEffect(() => {
     document.title = isAr ? "خطط الاشتراك التعليمية | وميض" : "Learning Plans | WAMEEDH";
@@ -99,29 +100,24 @@ const LearnPlans = () => {
         toast({ title: isAr ? "السعر غير متاح" : "Price not available", variant: "destructive" });
         return;
       }
-      const cents = billing === "monthly" ? price.monthly_price_cents : price.yearly_price_cents;
-      const expiresAt = new Date();
-      if (billing === "monthly") expiresAt.setMonth(expiresAt.getMonth() + 1);
-      else expiresAt.setFullYear(expiresAt.getFullYear() + 1);
-
-      const { error } = await supabase.from("student_subscriptions").insert({
-        plan_id: plan.id,
-        student_user_id: userData.user.id,
-        student_email: userData.user.email!,
-        billing_period: billing,
-        locked_price_cents: cents,
-        locked_currency: price.currency,
-        status: "pending_payment",
-        expires_at: expiresAt.toISOString(),
+      const paddlePriceId =
+        billing === "monthly" ? plan.paddle_price_id_monthly : plan.paddle_price_id_yearly;
+      if (!paddlePriceId) {
+        toast({
+          title: isAr ? "الدفع غير مفعّل لهذه الباقة بعد" : "Card payment not configured yet",
+          description: isAr
+            ? "تواصل معنا عبر واتساب لإتمام الاشتراك."
+            : "Please contact us via WhatsApp to complete your subscription.",
+          variant: "destructive",
+        });
+        return;
+      }
+      await openPaddle({
+        priceId: paddlePriceId,
+        customerEmail: userData.user.email ?? undefined,
+        customData: { userId: userData.user.id, planCode: plan.code },
+        successUrl: `${window.location.origin}/learn?welcome=1`,
       });
-      if (error) throw error;
-      toast({
-        title: isAr ? "تم إنشاء الطلب" : "Order created",
-        description: isAr
-          ? "سيتم تفعيل اشتراكك بعد تأكيد الدفع من الإدارة."
-          : "Your subscription will activate once payment is confirmed.",
-      });
-      navigate("/learn");
     } catch (e: any) {
       toast({ title: e.message ?? "Error", variant: "destructive" });
     } finally {
