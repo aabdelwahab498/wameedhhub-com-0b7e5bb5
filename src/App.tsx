@@ -92,6 +92,7 @@ const Checkout = lazy(() => import("./pages/Checkout.tsx"));
 const A = ({ children }: { children: React.ReactNode }) => <RouteGuard kind="admin">{children}</RouteGuard>;
 const T = ({ children }: { children: React.ReactNode }) => <RouteGuard kind="team">{children}</RouteGuard>;
 const I = ({ children }: { children: React.ReactNode }) => <RouteGuard kind="instructor">{children}</RouteGuard>;
+const Cl = ({ children }: { children: React.ReactNode }) => <RouteGuard kind="client">{children}</RouteGuard>;
 const C = ({ children }: { children: React.ReactNode }) => <RouteGuard kind="any">{children}</RouteGuard>;
 
 const PageFallback = () => (
@@ -195,8 +196,8 @@ const App = () => (
                   <Route path="/team/projects" element={<T><TeamProjects /></T>} />
                   <Route path="/team/profile" element={<T><TeamProfile /></T>} />
                   <Route path="/team/onboarding" element={<T><TeamOnboarding /></T>} />
-                  <Route path="/client" element={<C><ClientDashboard /></C>} />
-                  <Route path="/client/handover/:projectId" element={<C><ClientHandover /></C>} />
+                  <Route path="/client" element={<Cl><ClientDashboard /></Cl>} />
+                  <Route path="/client/handover/:projectId" element={<Cl><ClientHandover /></Cl>} />
                   <Route path="/admin/projects/:id/handover" element={<A><AdminProjectHandover /></A>} />
                   <Route path="/admin/projects/:id/handover/status" element={<A><AdminProjectHandoverStatus /></A>} />
                   <Route path="/learn" element={<C><MyLearning /></C>} />

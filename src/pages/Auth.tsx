@@ -11,13 +11,20 @@ import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 import { ArrowLeft, LogOut, AlertCircle, ShieldCheck } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
-import { getDefaultAppRoute } from "@/lib/user-access";
+import { getDefaultAppRoute, type AppRoute } from "@/lib/user-access";
 import { mapAuthError } from "@/lib/auth-errors";
 
 const credentialsSchema = z.object({
   email: z.string().trim().email().max(320),
   password: z.string().min(6).max(128),
 });
+
+// Stronger requirements for new accounts only (sign-in keeps min 6 for legacy users).
+const signupPasswordSchema = z
+  .string()
+  .min(8, "min")
+  .max(128, "max")
+  .refine((v) => /[A-Za-z]/.test(v) && /\d/.test(v), "mix");
 
 type Mode = "signin" | "signup" | "forgot" | "reset" | "mfa";
 
@@ -36,7 +43,7 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState<"google" | "apple" | null>(null);
   const [currentSession, setCurrentSession] = useState<Session | null>(null);
-  const [dashboardRoute, setDashboardRoute] = useState<"/admin" | "/team" | "/client">("/client");
+  const [dashboardRoute, setDashboardRoute] = useState<AppRoute>("/client");
   const switchHandledRef = useRef(false);
 
   // Inline errors
@@ -165,11 +172,12 @@ const Auth = () => {
   }, [lang]);
 
   // Smart redirect: respect returnTo if provided AND user has access; otherwise role default
-  const computeNextRoute = async (userId: string, defaultRoute: "/admin" | "/team" | "/client") => {
+  const computeNextRoute = async (userId: string, defaultRoute: AppRoute) => {
     if (!returnTo || !returnTo.startsWith("/")) return defaultRoute;
-    // Basic role gating for returnTo
+    // Role gating for returnTo: prevent privilege escalation via ?returnTo=
     if (returnTo.startsWith("/admin") && defaultRoute !== "/admin") return defaultRoute;
-    if (returnTo.startsWith("/team") && defaultRoute === "/client") return defaultRoute;
+    if (returnTo.startsWith("/team") && defaultRoute !== "/admin" && defaultRoute !== "/team") return defaultRoute;
+    if (returnTo.startsWith("/instructor") && defaultRoute !== "/admin" && defaultRoute !== "/instructor") return defaultRoute;
     return returnTo;
   };
 
@@ -385,9 +393,25 @@ const Auth = () => {
       return;
     }
 
-    if (mode === "signup" && password !== confirmPassword) {
-      setPasswordError(ar ? "كلمتا المرور غير متطابقتين" : "Passwords do not match");
-      return;
+    if (mode === "signup") {
+      const pw = signupPasswordSchema.safeParse(password);
+      if (!pw.success) {
+        const reason = pw.error.issues[0]?.message;
+        setPasswordError(
+          reason === "mix"
+            ? ar
+              ? "كلمة المرور يجب أن تحتوي على حروف وأرقام معًا."
+              : "Password must include both letters and numbers."
+            : ar
+              ? "كلمة المرور يجب أن تكون 8 أحرف على الأقل."
+              : "Password must be at least 8 characters.",
+        );
+        return;
+      }
+      if (password !== confirmPassword) {
+        setPasswordError(ar ? "كلمتا المرور غير متطابقتين" : "Passwords do not match");
+        return;
+      }
     }
 
     setLoading(true);
