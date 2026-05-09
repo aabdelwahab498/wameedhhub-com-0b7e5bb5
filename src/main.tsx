@@ -34,4 +34,5 @@ window.addEventListener("unhandledrejection", (e) => {
   if (isChunkLoadError(reason)) tryReload();
 });
 
+startVersionCheck();
 createRoot(document.getElementById("root")!).render(<App />);
