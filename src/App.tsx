@@ -92,6 +92,7 @@ const Checkout = lazy(() => import("./pages/Checkout.tsx"));
 const A = ({ children }: { children: React.ReactNode }) => <RouteGuard kind="admin">{children}</RouteGuard>;
 const T = ({ children }: { children: React.ReactNode }) => <RouteGuard kind="team">{children}</RouteGuard>;
 const I = ({ children }: { children: React.ReactNode }) => <RouteGuard kind="instructor">{children}</RouteGuard>;
+const Cl = ({ children }: { children: React.ReactNode }) => <RouteGuard kind="client">{children}</RouteGuard>;
 const C = ({ children }: { children: React.ReactNode }) => <RouteGuard kind="any">{children}</RouteGuard>;
 
 const PageFallback = () => (
