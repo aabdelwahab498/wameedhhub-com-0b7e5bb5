@@ -71,7 +71,7 @@ export default function AdminSettings() {
     : `مرحباً ${sample.client_name}،\nاشتراكك في ${sample.plan_name} هيتجدد بتاريخ ${sample.renew_date} بمبلغ ${sample.amount}.`;
 
   useEffect(() => {
-    supabase.from("app_settings").select("*").limit(1).maybeSingle()
+    supabase.from("app_settings").select("*").order("updated_at", { ascending: false, nullsFirst: false }).limit(1).maybeSingle()
       .then(({ data }) => { if (data) setS(data as Settings); });
   }, []);
 
@@ -79,9 +79,26 @@ export default function AdminSettings() {
     setSaving(true);
     const payload = { ...s };
     delete (payload as Partial<Settings>).id;
-    const { error } = s.id
-      ? await supabase.from("app_settings").update(payload).eq("id", s.id)
-      : await supabase.from("app_settings").insert(payload);
+    let error;
+    if (s.id) {
+      ({ error } = await supabase.from("app_settings").update(payload).eq("id", s.id));
+    } else {
+      // Make sure no duplicate row gets created — reuse the latest if present
+      const { data: existing } = await supabase
+        .from("app_settings")
+        .select("id")
+        .order("updated_at", { ascending: false, nullsFirst: false })
+        .limit(1)
+        .maybeSingle();
+      if (existing?.id) {
+        ({ error } = await supabase.from("app_settings").update(payload).eq("id", existing.id));
+        if (!error) setS((prev) => ({ ...prev, id: existing.id }));
+      } else {
+        const { data, error: insErr } = await supabase.from("app_settings").insert(payload).select().single();
+        error = insErr;
+        if (data) setS(data as Settings);
+      }
+    }
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success(t("admin.settings.saved"));
