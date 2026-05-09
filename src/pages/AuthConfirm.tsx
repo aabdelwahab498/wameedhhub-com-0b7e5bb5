@@ -454,10 +454,6 @@ const AuthConfirm = () => {
     }
     return ar ? "إرسال رابط جديد" : "Send new link";
   })();
-      return ar ? `انتظر ${cooldown} ثانية` : `Wait ${cooldown}s`;
-    }
-    return ar ? "إرسال رابط جديد" : "Send new link";
-  })();
 
   return (
     <div className="min-h-screen grid place-items-center bg-background px-4">
