@@ -165,11 +165,12 @@ const Auth = () => {
   }, [lang]);
 
   // Smart redirect: respect returnTo if provided AND user has access; otherwise role default
-  const computeNextRoute = async (userId: string, defaultRoute: "/admin" | "/team" | "/client") => {
+  const computeNextRoute = async (userId: string, defaultRoute: AppRoute) => {
     if (!returnTo || !returnTo.startsWith("/")) return defaultRoute;
-    // Basic role gating for returnTo
+    // Role gating for returnTo: prevent privilege escalation via ?returnTo=
     if (returnTo.startsWith("/admin") && defaultRoute !== "/admin") return defaultRoute;
-    if (returnTo.startsWith("/team") && defaultRoute === "/client") return defaultRoute;
+    if (returnTo.startsWith("/team") && defaultRoute !== "/admin" && defaultRoute !== "/team") return defaultRoute;
+    if (returnTo.startsWith("/instructor") && defaultRoute !== "/admin" && defaultRoute !== "/instructor") return defaultRoute;
     return returnTo;
   };
 
