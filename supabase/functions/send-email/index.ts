@@ -107,15 +107,24 @@ function renderTemplate(template: string, data: Record<string, unknown> = {}) {
       const renewDate = escapeHtml(data.renew_date ?? "");
       const amount = escapeHtml(data.amount ?? "");
       const auto = !!data.auto_renew;
+      const customBody = (data.custom_body as string | null | undefined) ?? null;
+      const isTest = !!data.is_test;
+      const defaultBody = `<p style="font-size:14px;line-height:1.6;color:${muted};margin:0 0 12px;">مرحباً ${escapeHtml(data.client_name ?? "")}،</p>
+        <p style="font-size:14px;line-height:1.6;color:${muted};margin:0 0 16px;">اشتراكك في باقة <strong>${planName}</strong> هيتجدد بتاريخ <strong>${renewDate}</strong> بمبلغ <strong>${amount}</strong>.</p>
+        <p style="font-size:13px;line-height:1.6;color:${muted};margin:0 0 16px;">${auto
+          ? "هيتم التجديد تلقائياً بالبطاقة المسجلة. لو عايز تلغي أو تعدّل، تواصل معانا قبل التاريخ."
+          : "للتجديد: حوّل المبلغ على حساباتنا وارفع الإيصال من لوحة التحكم."}</p>`;
+      const bodyHtml = customBody
+        ? `<div style="font-size:14px;line-height:1.7;color:${muted};white-space:pre-wrap;">${escapeHtml(customBody)}</div>`
+        : defaultBody;
+      const testBanner = isTest
+        ? `<div style="background:#FEF3C7;color:#92400E;padding:10px;border-radius:8px;margin-bottom:14px;font-size:12px;text-align:center;">⚠️ هذا اختبار يدوي للإشعار — لم يتم تسجيل وقت الإرسال</div>`
+        : "";
       return {
         subject: `تنبيه: تجديد اشتراكك في ${planName} خلال ${days} ${days === 1 ? "يوم" : "أيام"}`,
         html: wrap(
           `تجديد اشتراكك خلال ${days} ${days === 1 ? "يوم" : "أيام"}`,
-          `<p style="font-size:14px;line-height:1.6;color:${muted};margin:0 0 12px;">مرحباً ${escapeHtml(data.client_name ?? "")}،</p>
-          <p style="font-size:14px;line-height:1.6;color:${muted};margin:0 0 16px;">اشتراكك في باقة <strong>${planName}</strong> هيتجدد بتاريخ <strong>${renewDate}</strong> بمبلغ <strong>${amount}</strong>.</p>
-          <p style="font-size:13px;line-height:1.6;color:${muted};margin:0 0 16px;">${auto
-            ? "هيتم التجديد تلقائياً بالبطاقة المسجلة. لو عايز تلغي أو تعدّل، تواصل معانا قبل التاريخ."
-            : "للتجديد: حوّل المبلغ على حساباتنا وارفع الإيصال من لوحة التحكم."}</p>`,
+          testBanner + bodyHtml,
         ),
       };
     }
