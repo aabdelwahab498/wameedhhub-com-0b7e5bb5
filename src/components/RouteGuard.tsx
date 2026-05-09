@@ -119,7 +119,9 @@ export function RouteGuard({ kind, children }: Props) {
   }
 
   if (!state.allowed) {
-    return <Navigate to={state.redirectTo || "/"} replace />;
+    // Authed but not allowed → redirect to friendly Unauthorized page
+    // unless guard already computed a smarter target (e.g. client→admin's home).
+    return <Navigate to={state.redirectTo || "/unauthorized"} replace />;
   }
 
   return <>{children}</>;
