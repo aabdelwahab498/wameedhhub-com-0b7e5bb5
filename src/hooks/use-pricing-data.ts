@@ -38,6 +38,8 @@ export interface PricingMarketPrice {
   setup_amount_cents: number;
   monthly_amount_cents: number;
   yearly_discount_percent: number;
+  paddle_price_id_monthly: string | null;
+  paddle_price_id_yearly: string | null;
 }
 
 export interface PricingFeature {
