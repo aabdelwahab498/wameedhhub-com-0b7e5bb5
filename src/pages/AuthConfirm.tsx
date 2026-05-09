@@ -279,16 +279,17 @@ const AuthConfirm = () => {
       return;
     }
 
-    // Daily limit per email
-    const recent = getRecentAttempts(email);
-    if (recent.length >= RESEND_DAILY_LIMIT) {
-      const oldest = Math.min(...recent);
-      const nextAllowedAt = oldest + DAY_MS;
+    // Local pre-check (UI hint) — server is the authority
+    const localRecent = getRecentAttempts(email);
+    if (localRecent.length >= RESEND_DAILY_LIMIT) {
+      const oldest = Math.min(...localRecent);
+      const nextAllowedAt = new Date(oldest + DAY_MS).toISOString();
+      setServerBlock({ nextAllowedAt, used: localRecent.length, limit: RESEND_DAILY_LIMIT });
       setResendMsg({
         kind: "error",
         text: ar
-          ? `تجاوزت الحد اليومي (${RESEND_DAILY_LIMIT} محاولات لكل بريد). جرّب بعد ${formatTime(nextAllowedAt, ar)}.`
-          : `Daily limit reached (${RESEND_DAILY_LIMIT}/email). Try again after ${formatTime(nextAllowedAt, ar)}.`,
+          ? `تجاوزت الحد اليومي محليًا. تحقق السيرفر بعد ${formatTime(oldest + DAY_MS, ar)}.`
+          : `Local daily limit reached. Try again after ${formatTime(oldest + DAY_MS, ar)}.`,
       });
       return;
     }
@@ -296,6 +297,39 @@ const AuthConfirm = () => {
     resendInFlight.current = true;
     setResendBusy(true);
     try {
+      // 1) Server-side daily limit check & record
+      const { data: gate, error: gateErr } = await supabase.functions.invoke(
+        "check-resend-limit",
+        { body: { email } },
+      );
+      if (gateErr) throw new Error(gateErr.message || "server_check_failed");
+
+      if (gate?.recent) setServerRecent(gate.recent);
+
+      if (gate?.allowed === false) {
+        setServerBlock({
+          nextAllowedAt: gate.nextAllowedAt,
+          used: gate.used,
+          limit: gate.limit,
+        });
+        const rec: AttemptRecord = {
+          ts: Date.now(),
+          email,
+          ok: false,
+          msg: ar ? "محظور من السيرفر — حد يومي" : "Blocked by server — daily limit",
+        };
+        recordAttempt(rec);
+        setLastAttempt(rec);
+        setResendMsg({
+          kind: "error",
+          text: ar
+            ? `تجاوزت الحد اليومي على السيرفر (${gate.used}/${gate.limit}). جرّب بعد ${formatTime(new Date(gate.nextAllowedAt).getTime(), ar)}.`
+            : `Server daily limit reached (${gate.used}/${gate.limit}). Try again after ${formatTime(new Date(gate.nextAllowedAt).getTime(), ar)}.`,
+        });
+        return;
+      }
+
+      // 2) Trigger Supabase to actually send the email
       const { error } = await supabase.auth.resend({
         type: "signup",
         email,
@@ -310,7 +344,10 @@ const AuthConfirm = () => {
       };
       recordAttempt(rec);
       setLastAttempt(rec);
-      const remaining = Math.max(0, RESEND_DAILY_LIMIT - getRecentAttempts(email).length);
+      setServerBlock(null);
+      const remaining = typeof gate?.remaining === "number"
+        ? gate.remaining
+        : Math.max(0, RESEND_DAILY_LIMIT - getRecentAttempts(email).length);
       setResendMsg({
         kind: "success",
         text: ar
