@@ -1,18 +1,67 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CheckCircle2, AlertCircle, Loader2, Mail, RefreshCw, Send, LifeBuoy } from "lucide-react";
+import {
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+  Mail,
+  RefreshCw,
+  Send,
+  LifeBuoy,
+  Copy,
+  Check,
+} from "lucide-react";
 import { getDefaultAppRoute } from "@/lib/user-access";
 
 type State = "verifying" | "success" | "error" | "already";
 type ErrorKind = "expired" | "invalid" | "rate_limited" | "session" | "unknown";
 
 const RESEND_COOLDOWN_SECONDS = 60;
+const RESEND_DAILY_LIMIT = 5;
+const DAY_MS = 24 * 60 * 60 * 1000;
 const LS_ACTIVATED = "auth_confirm_activated_email";
 const LS_RESEND = "auth_confirm_resend_email";
+const LS_RESEND_HISTORY = "auth_confirm_resend_history"; // { [email]: { attempts: ts[], last: { ts, ok, msg } } }
+const LS_LAST_ATTEMPT = "auth_confirm_last_resend_attempt"; // { ts, email, ok, msg }
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+type AttemptRecord = { ts: number; email: string; ok: boolean; msg: string };
+type HistoryMap = Record<string, { attempts: number[]; last?: AttemptRecord }>;
+
+const readJSON = <T,>(key: string, fallback: T): T => {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? (JSON.parse(v) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+const writeJSON = (key: string, val: unknown) => {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* ignore */ }
+};
+
+const getRecentAttempts = (email: string): number[] => {
+  const hist = readJSON<HistoryMap>(LS_RESEND_HISTORY, {});
+  const cutoff = Date.now() - DAY_MS;
+  return (hist[email]?.attempts || []).filter((t) => t > cutoff);
+};
+
+const recordAttempt = (rec: AttemptRecord) => {
+  const hist = readJSON<HistoryMap>(LS_RESEND_HISTORY, {});
+  const cutoff = Date.now() - DAY_MS;
+  const prev = hist[rec.email]?.attempts || [];
+  hist[rec.email] = {
+    attempts: [...prev.filter((t) => t > cutoff), rec.ts],
+    last: rec,
+  };
+  writeJSON(LS_RESEND_HISTORY, hist);
+  writeJSON(LS_LAST_ATTEMPT, rec);
+};
 
 const classifyError = (msg: string | null): ErrorKind => {
   const m = (msg || "").toLowerCase();
@@ -28,10 +77,7 @@ const errorCopy = (kind: ErrorKind, ar: boolean) => {
   const map: Record<ErrorKind, { title: [string, string]; hint: [string, string] }> = {
     expired: {
       title: ["انتهت صلاحية رابط التفعيل", "Activation link expired"],
-      hint: [
-        "اطلب إرسال رابط تفعيل جديد من الحقل بالأسفل.",
-        "Request a fresh activation link below.",
-      ],
+      hint: ["اطلب إرسال رابط تفعيل جديد من الحقل بالأسفل.", "Request a fresh activation link below."],
     },
     invalid: {
       title: ["رابط التفعيل غير صالح", "Invalid activation link"],
@@ -42,17 +88,11 @@ const errorCopy = (kind: ErrorKind, ar: boolean) => {
     },
     rate_limited: {
       title: ["عدد محاولات زائد", "Too many attempts"],
-      hint: [
-        "انتظر دقيقة ثم حاول إعادة الإرسال مرة أخرى.",
-        "Please wait a minute before trying again.",
-      ],
+      hint: ["انتظر دقيقة ثم حاول إعادة الإرسال مرة أخرى.", "Please wait a minute before trying again."],
     },
     session: {
       title: ["انتهت الجلسة", "Your session expired"],
-      hint: [
-        "سجّل الدخول مرة أخرى لإكمال التفعيل.",
-        "Sign in again to complete activation.",
-      ],
+      hint: ["سجّل الدخول مرة أخرى لإكمال التفعيل.", "Sign in again to complete activation."],
     },
     unknown: {
       title: ["تعذّر تفعيل البريد", "Could not verify your email"],
@@ -65,6 +105,12 @@ const errorCopy = (kind: ErrorKind, ar: boolean) => {
   const e = map[kind];
   return { title: ar ? e.title[0] : e.title[1], hint: ar ? e.hint[0] : e.hint[1] };
 };
+
+const formatTime = (ts: number, ar: boolean) =>
+  new Date(ts).toLocaleString(ar ? "ar-EG" : "en-US", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
 
 const AuthConfirm = () => {
   const { lang } = useI18n();
@@ -83,23 +129,21 @@ const AuthConfirm = () => {
   const [cooldown, setCooldown] = useState(0);
   const [retryNonce, setRetryNonce] = useState(0);
   const [supportNumber, setSupportNumber] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [lastAttempt, setLastAttempt] = useState<AttemptRecord | null>(() =>
+    readJSON<AttemptRecord | null>(LS_LAST_ATTEMPT, null),
+  );
   const cooldownRef = useRef<number | null>(null);
   const resendInFlight = useRef(false);
   const [resendBusy, setResendBusy] = useState(false);
 
-  // Persist email values
   useEffect(() => {
-    try {
-      if (activatedEmail) localStorage.setItem(LS_ACTIVATED, activatedEmail);
-    } catch { /* ignore */ }
+    if (activatedEmail) { try { localStorage.setItem(LS_ACTIVATED, activatedEmail); } catch { /* */ } }
   }, [activatedEmail]);
   useEffect(() => {
-    try {
-      if (resendEmail) localStorage.setItem(LS_RESEND, resendEmail);
-    } catch { /* ignore */ }
+    if (resendEmail) { try { localStorage.setItem(LS_RESEND, resendEmail); } catch { /* */ } }
   }, [resendEmail]);
 
-  // Load support contact
   useEffect(() => {
     supabase
       .from("app_settings_public")
@@ -111,13 +155,10 @@ const AuthConfirm = () => {
       });
   }, []);
 
-  // Cooldown ticker
   useEffect(() => {
     if (cooldown <= 0) return;
     cooldownRef.current = window.setTimeout(() => setCooldown((s) => s - 1), 1000);
-    return () => {
-      if (cooldownRef.current) window.clearTimeout(cooldownRef.current);
-    };
+    return () => { if (cooldownRef.current) window.clearTimeout(cooldownRef.current); };
   }, [cooldown]);
 
   const startCooldown = () => setCooldown(RESEND_COOLDOWN_SECONDS);
@@ -195,14 +236,52 @@ const AuthConfirm = () => {
   const handleResend = async () => {
     if (resendInFlight.current || resendBusy || cooldown > 0) return;
     setResendMsg(null);
-    const email = (resendEmail || activatedEmail || "").trim();
+
+    const email = (resendEmail || activatedEmail || "").trim().toLowerCase();
+
+    // Validation
     if (!email) {
       setResendMsg({
         kind: "error",
-        text: ar ? "أدخل بريدك الإلكتروني أولاً" : "Please enter your email first",
+        text: ar ? "أدخل بريدك الإلكتروني أولاً." : "Please enter your email first.",
       });
       return;
     }
+    if (!EMAIL_RE.test(email)) {
+      setResendMsg({
+        kind: "error",
+        text: ar ? "صيغة البريد الإلكتروني غير صحيحة." : "Email format is invalid.",
+      });
+      return;
+    }
+    if (
+      activatedEmail &&
+      resendEmail &&
+      activatedEmail.trim().toLowerCase() !== resendEmail.trim().toLowerCase()
+    ) {
+      setResendMsg({
+        kind: "error",
+        text: ar
+          ? `البريد لا يطابق الحساب المُفعّل (${activatedEmail}).`
+          : `Email does not match the activated account (${activatedEmail}).`,
+      });
+      return;
+    }
+
+    // Daily limit per email
+    const recent = getRecentAttempts(email);
+    if (recent.length >= RESEND_DAILY_LIMIT) {
+      const oldest = Math.min(...recent);
+      const nextAllowedAt = oldest + DAY_MS;
+      setResendMsg({
+        kind: "error",
+        text: ar
+          ? `تجاوزت الحد اليومي (${RESEND_DAILY_LIMIT} محاولات لكل بريد). جرّب بعد ${formatTime(nextAllowedAt, ar)}.`
+          : `Daily limit reached (${RESEND_DAILY_LIMIT}/email). Try again after ${formatTime(nextAllowedAt, ar)}.`,
+      });
+      return;
+    }
+
     resendInFlight.current = true;
     setResendBusy(true);
     try {
@@ -212,38 +291,74 @@ const AuthConfirm = () => {
         options: { emailRedirectTo: `${window.location.origin}/auth/confirm` },
       });
       if (error) throw error;
-      try { localStorage.setItem(LS_RESEND, email); } catch { /* ignore */ }
+
+      try { localStorage.setItem(LS_RESEND, email); } catch { /* */ }
+      const rec: AttemptRecord = {
+        ts: Date.now(), email, ok: true,
+        msg: ar ? "تم الإرسال بنجاح" : "Sent successfully",
+      };
+      recordAttempt(rec);
+      setLastAttempt(rec);
+      const remaining = Math.max(0, RESEND_DAILY_LIMIT - getRecentAttempts(email).length);
       setResendMsg({
         kind: "success",
         text: ar
-          ? `تم إرسال رابط جديد إلى ${email}`
-          : `A new link has been sent to ${email}`,
+          ? `تم إرسال رابط جديد إلى ${email}. المحاولات المتبقية اليوم: ${remaining}.`
+          : `A new link has been sent to ${email}. Remaining today: ${remaining}.`,
       });
       startCooldown();
     } catch (err) {
-      setResendMsg({
-        kind: "error",
-        text: err instanceof Error ? err.message : String(err),
-      });
+      const text = err instanceof Error ? err.message : String(err);
+      const rec: AttemptRecord = { ts: Date.now(), email, ok: false, msg: text };
+      recordAttempt(rec);
+      setLastAttempt(rec);
+      setResendMsg({ kind: "error", text });
     } finally {
       resendInFlight.current = false;
       setResendBusy(false);
     }
   };
 
-  const supportHref = (() => {
-    const subject = encodeURIComponent(ar ? "مشكلة في تفعيل الحساب" : "Account activation issue");
+  const errorKind = classifyError(errorMsg);
+  const ec = errorCopy(errorKind, ar);
+
+  const ticketDetails = useMemo(() => {
     const lines = [
-      ar ? "حدثت مشكلة أثناء تفعيل بريدي الإلكتروني." : "I had an issue activating my email.",
-      activatedEmail ? `Email: ${activatedEmail}` : resendEmail ? `Email: ${resendEmail}` : "",
-      errorMsg ? `Error: ${errorMsg}` : "",
-    ].filter(Boolean).join("\n");
+      ar ? "مشكلة في تفعيل الحساب" : "Account activation issue",
+      "----------------------",
+      `${ar ? "الوقت" : "Time"}: ${new Date().toISOString()}`,
+      `${ar ? "البريد المُفعّل" : "Activated email"}: ${activatedEmail || "-"}`,
+      `${ar ? "بريد إعادة الإرسال" : "Resend email"}: ${resendEmail || "-"}`,
+      `${ar ? "نوع الخطأ" : "Error kind"}: ${errorKind}`,
+      `${ar ? "تفاصيل" : "Details"}: ${errorMsg || "-"}`,
+      `URL: ${window.location.href}`,
+      `UA: ${navigator.userAgent}`,
+      lastAttempt
+        ? `${ar ? "آخر محاولة إرسال" : "Last resend"}: ${formatTime(lastAttempt.ts, ar)} — ${lastAttempt.ok ? "OK" : "FAIL"} — ${lastAttempt.msg}`
+        : "",
+    ].filter(Boolean);
+    return lines.join("\n");
+  }, [activatedEmail, resendEmail, errorKind, errorMsg, lastAttempt, ar]);
+
+  const supportHref = (() => {
     if (supportNumber) {
       const cleaned = supportNumber.replace(/[^\d]/g, "");
-      return `https://wa.me/${cleaned}?text=${encodeURIComponent(lines)}`;
+      return `https://wa.me/${cleaned}?text=${encodeURIComponent(ticketDetails)}`;
     }
-    return `mailto:support@wameedhhub.com?subject=${subject}&body=${encodeURIComponent(lines)}`;
+    return `mailto:support@wameedhhub.com?subject=${encodeURIComponent(
+      ar ? "مشكلة في تفعيل الحساب" : "Account activation issue",
+    )}&body=${encodeURIComponent(ticketDetails)}`;
   })();
+
+  const handleCopyTicket = async () => {
+    try {
+      await navigator.clipboard.writeText(ticketDetails);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setResendMsg({ kind: "error", text: ar ? "تعذّر النسخ" : "Copy failed" });
+    }
+  };
 
   const successView = (titleAr: string, titleEn: string) => (
     <>
@@ -275,8 +390,16 @@ const AuthConfirm = () => {
     </>
   );
 
-  const errorKind = classifyError(errorMsg);
-  const ec = errorCopy(errorKind, ar);
+  const resendButtonLabel = (() => {
+    if (resendBusy && cooldown > 0) {
+      return ar ? `جارٍ الإرسال... (${cooldown}s)` : `Sending... (${cooldown}s)`;
+    }
+    if (resendBusy) return ar ? "جارٍ الإرسال..." : "Sending...";
+    if (cooldown > 0) {
+      return ar ? `انتظر ${cooldown} ثانية` : `Wait ${cooldown}s`;
+    }
+    return ar ? "إرسال رابط جديد" : "Send new link";
+  })();
 
   return (
     <div className="min-h-screen grid place-items-center bg-background px-4">
@@ -303,10 +426,21 @@ const AuthConfirm = () => {
             <h1 className="text-xl font-bold mb-2">{ec.title}</h1>
             <p className="text-sm text-muted-foreground mb-2">{ec.hint}</p>
             {errorMsg && (
-              <p className="text-xs text-muted-foreground/80 mb-5 break-words">
+              <p className="text-xs text-muted-foreground/80 mb-3 break-words">
                 <span className="font-medium">{ar ? "تفاصيل:" : "Details:"} </span>
                 {errorMsg}
               </p>
+            )}
+
+            {errorKind === "rate_limited" && lastAttempt && (
+              <div className="mb-4 rounded-md border border-amber-500/30 bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-400 text-left" dir={ar ? "rtl" : "ltr"}>
+                <div className="font-medium mb-0.5">
+                  {ar ? "آخر محاولة إعادة إرسال:" : "Last resend attempt:"}
+                </div>
+                <div>{ar ? "الوقت" : "Time"}: {formatTime(lastAttempt.ts, ar)}</div>
+                <div dir="ltr">Email: {lastAttempt.email}</div>
+                <div>{ar ? "النتيجة" : "Result"}: {lastAttempt.ok ? "OK" : "FAIL"} — {lastAttempt.msg}</div>
+              </div>
             )}
 
             <div className="grid gap-3 text-left" dir={ar ? "rtl" : "ltr"}>
@@ -333,14 +467,19 @@ const AuthConfirm = () => {
                   variant="secondary"
                   className="w-full"
                   aria-busy={resendBusy}
+                  aria-live="polite"
                 >
                   {resendBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                  {resendBusy
-                    ? ar ? "جارٍ الإرسال..." : "Sending..."
-                    : cooldown > 0
-                      ? ar ? `يمكنك إعادة الإرسال خلال ${cooldown} ثانية` : `Resend available in ${cooldown}s`
-                      : ar ? "إرسال رابط جديد" : "Send new link"}
+                  {resendButtonLabel}
                 </Button>
+                {cooldown > 0 && (
+                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full bg-primary transition-all duration-1000 ease-linear"
+                      style={{ width: `${((RESEND_COOLDOWN_SECONDS - cooldown) / RESEND_COOLDOWN_SECONDS) * 100}%` }}
+                    />
+                  </div>
+                )}
                 {resendMsg && (
                   <p className={`text-xs mt-2 ${resendMsg.kind === "success" ? "text-emerald-600" : "text-destructive"}`}>
                     {resendMsg.text}
@@ -348,12 +487,23 @@ const AuthConfirm = () => {
                 )}
               </div>
 
-              <a href={supportHref} target="_blank" rel="noopener noreferrer" className="w-full">
-                <Button variant="outline" className="w-full" type="button">
-                  <LifeBuoy className="h-4 w-4" />
-                  {ar ? "تواصل مع الدعم وفتح تذكرة" : "Contact support & open a ticket"}
+              <div className="grid grid-cols-[1fr_auto] gap-2">
+                <a href={supportHref} target="_blank" rel="noopener noreferrer">
+                  <Button variant="outline" className="w-full" type="button">
+                    <LifeBuoy className="h-4 w-4" />
+                    {ar ? "تواصل مع الدعم" : "Contact support"}
+                  </Button>
+                </a>
+                <Button
+                  variant="outline"
+                  type="button"
+                  onClick={handleCopyTicket}
+                  aria-label={ar ? "نسخ تفاصيل التذكرة" : "Copy ticket details"}
+                >
+                  {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+                  {copied ? (ar ? "تم النسخ" : "Copied") : (ar ? "نسخ" : "Copy")}
                 </Button>
-              </a>
+              </div>
 
               <Button
                 variant="ghost"
