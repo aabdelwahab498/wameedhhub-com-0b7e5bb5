@@ -202,19 +202,19 @@ export default function AdminSettings() {
           <div className="space-y-3">
             <div>
               <Label>Facebook Page URL</Label>
-              <Input value={s.facebook_page_url ?? ""} readOnly placeholder="https://facebook.com/yourpage" dir="ltr" className="bg-muted/30 cursor-not-allowed focus-visible:ring-0" onKeyDown={(e) => e.preventDefault()} />
+              <Input value={s.facebook_page_url ?? ""} readOnly placeholder="https://facebook.com/yourpage" dir="ltr" onKeyDown={(e) => e.preventDefault()} />
             </div>
             <div>
               <Label>Instagram Page URL</Label>
-              <Input value={s.instagram_page_url ?? ""} readOnly placeholder="https://instagram.com/yourpage" dir="ltr" className="bg-muted/30 cursor-not-allowed focus-visible:ring-0" onKeyDown={(e) => e.preventDefault()} />
+              <Input value={s.instagram_page_url ?? ""} readOnly placeholder="https://instagram.com/yourpage" dir="ltr" onKeyDown={(e) => e.preventDefault()} />
             </div>
             <div>
               <Label>LinkedIn Page URL</Label>
-              <Input value={s.linkedin_page_url ?? ""} readOnly placeholder="https://linkedin.com/company/yourpage" dir="ltr" className="bg-muted/30 cursor-not-allowed focus-visible:ring-0" onKeyDown={(e) => e.preventDefault()} />
+              <Input value={s.linkedin_page_url ?? ""} readOnly placeholder="https://linkedin.com/company/yourpage" dir="ltr" onKeyDown={(e) => e.preventDefault()} />
             </div>
             <div>
               <Label>WhatsApp Community URL (رابط مجتمع واتساب)</Label>
-              <Input value={s.whatsapp_community_url ?? ""} readOnly placeholder="https://chat.whatsapp.com/..." dir="ltr" className="bg-muted/30 cursor-not-allowed focus-visible:ring-0" onKeyDown={(e) => e.preventDefault()} />
+              <Input value={s.whatsapp_community_url ?? ""} readOnly placeholder="https://chat.whatsapp.com/..." dir="ltr" onKeyDown={(e) => e.preventDefault()} />
             </div>
             <div>
               <Label>Telegram URL (رابط تيليجرام)</Label>
