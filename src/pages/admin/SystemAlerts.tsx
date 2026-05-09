@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Bell, CheckCheck, Trash2, AlertTriangle, AlertCircle, Info, RefreshCw } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Bell, CheckCheck, Trash2, AlertTriangle, AlertCircle, Info, RefreshCw, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 
@@ -24,6 +26,10 @@ export default function AdminSystemAlerts() {
   const ar = lang === "ar";
   const [items, setItems] = useState<AlertRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [severity, setSeverity] = useState<string>("all");
+  const [type, setType] = useState<string>("all");
+  const [readFilter, setReadFilter] = useState<string>("all");
 
   const load = async () => {
     setLoading(true);
@@ -31,7 +37,7 @@ export default function AdminSystemAlerts() {
       .from("admin_notifications")
       .select("*")
       .order("created_at", { ascending: false })
-      .limit(200);
+      .limit(500);
     if (error) toast.error(error.message);
     setItems((data ?? []) as AlertRow[]);
     setLoading(false);
@@ -63,6 +69,24 @@ export default function AdminSystemAlerts() {
     s === "warning" ? <AlertTriangle className="h-4 w-4 text-amber-500" /> :
     <Info className="h-4 w-4 text-blue-500" />;
 
+  const typeOptions = useMemo(
+    () => Array.from(new Set(items.map((i) => i.type))).sort(),
+    [items],
+  );
+
+  const filtered = items.filter((it) => {
+    if (severity !== "all" && it.severity !== severity) return false;
+    if (type !== "all" && it.type !== type) return false;
+    if (readFilter === "unread" && it.read) return false;
+    if (readFilter === "read" && !it.read) return false;
+    if (search.trim()) {
+      const s = search.trim().toLowerCase();
+      const blob = `${it.title} ${it.message ?? ""} ${JSON.stringify(it.metadata ?? {})}`.toLowerCase();
+      if (!blob.includes(s)) return false;
+    }
+    return true;
+  });
+
   const unread = items.filter((i) => !i.read).length;
 
   return (
@@ -82,18 +106,57 @@ export default function AdminSystemAlerts() {
       }
     >
       <Card className="p-4">
-        <div className="flex items-center gap-2 mb-4 text-sm">
+        <div className="flex items-center gap-2 mb-3 text-sm flex-wrap">
           <Bell className="h-4 w-4" />
           <span>{ar ? `غير مقروءة: ${unread}` : `Unread: ${unread}`}</span>
-          <span className="text-muted-foreground">— {items.length} {ar ? "إجمالي" : "total"}</span>
+          <span className="text-muted-foreground">— {filtered.length} / {items.length}</span>
         </div>
+
+        <div className="flex gap-2 flex-wrap mb-4">
+          <div className="relative flex-1 min-w-[200px] max-w-md">
+            <Search className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={ar ? "بحث في العنوان / الرسالة…" : "Search title / message…"}
+              className="pe-10"
+            />
+          </div>
+          <Select value={severity} onValueChange={setSeverity}>
+            <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{ar ? "كل الخطورات" : "All severity"}</SelectItem>
+              <SelectItem value="error">{ar ? "خطأ" : "Error"}</SelectItem>
+              <SelectItem value="warning">{ar ? "تحذير" : "Warning"}</SelectItem>
+              <SelectItem value="info">{ar ? "معلومات" : "Info"}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={type} onValueChange={setType}>
+            <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{ar ? "كل الأنواع" : "All types"}</SelectItem>
+              {typeOptions.map((t) => (
+                <SelectItem key={t} value={t}>{t}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={readFilter} onValueChange={setReadFilter}>
+            <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{ar ? "الكل" : "All"}</SelectItem>
+              <SelectItem value="unread">{ar ? "غير مقروء" : "Unread"}</SelectItem>
+              <SelectItem value="read">{ar ? "مقروء" : "Read"}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
         {loading ? (
           <div className="text-sm text-muted-foreground py-8 text-center">{ar ? "جاري التحميل…" : "Loading…"}</div>
-        ) : items.length === 0 ? (
+        ) : filtered.length === 0 ? (
           <div className="text-sm text-muted-foreground py-8 text-center">{ar ? "لا توجد تنبيهات" : "No alerts"}</div>
         ) : (
           <div className="space-y-2">
-            {items.map((it) => (
+            {filtered.map((it) => (
               <div
                 key={it.id}
                 className={`rounded-lg border p-3 ${it.read ? "bg-card" : "bg-accent/30 border-primary/40"}`}

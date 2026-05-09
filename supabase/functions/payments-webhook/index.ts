@@ -170,13 +170,52 @@ Deno.serve(async (req) => {
       processed_at: new Date().toISOString(),
     });
     try {
+      // Schedule first auto-retry in 5 minutes
+      const nextRetryAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+      const { data: lastRow } = await getSupabase()
+        .from('paddle_webhook_events')
+        .select('id')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (lastRow?.id) {
+        await getSupabase().from('paddle_webhook_events')
+          .update({ next_retry_at: nextRetryAt, retry_count: 0, retry_exhausted: false })
+          .eq('id', lastRow.id);
+      }
+
       await getSupabase().from('admin_notifications').insert({
         type: 'webhook_failed',
         severity: 'error',
         title: 'فشل معالجة Paddle Webhook',
         message: `${event?.eventType ?? 'unknown'} (${env}): ${errMsg}`,
-        metadata: { event_id: event?.eventId, event_type: event?.eventType, environment: env, error: errMsg },
+        metadata: { event_id: event?.eventId, event_type: event?.eventType, environment: env, error: errMsg, auto_retry_at: nextRetryAt },
       });
+
+      // Send email alert to admin
+      const { data: settings } = await getSupabase()
+        .from('app_settings')
+        .select('contact_email')
+        .maybeSingle();
+      const adminEmail = (settings as any)?.contact_email;
+      if (adminEmail) {
+        await getSupabase().functions.invoke('send-email', {
+          body: {
+            to: adminEmail,
+            template: 'custom',
+            subject: `🚨 Paddle Webhook فشل — ${event?.eventType ?? 'unknown'}`,
+            html: `
+              <h2 style="color:#dc2626;">فشل معالجة Paddle Webhook</h2>
+              <p><b>الحدث:</b> ${event?.eventType ?? 'unknown'}</p>
+              <p><b>البيئة:</b> ${env}</p>
+              <p><b>Event ID:</b> ${event?.eventId ?? '—'}</p>
+              <p><b>الخطأ:</b> <code style="background:#fee;padding:4px;">${errMsg}</code></p>
+              <p>سيتم محاولة إعادة المعالجة تلقائياً بعد 5 دقائق.</p>
+              <p style="margin-top:20px;"><a href="https://wameedhhub.com/admin/system-alerts">عرض جميع التنبيهات →</a></p>
+            `,
+          },
+        });
+      }
     } catch (_) { /* ignore */ }
     return new Response('Webhook error', { status: 400 });
   }

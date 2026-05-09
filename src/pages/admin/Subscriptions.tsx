@@ -21,7 +21,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { CheckCircle2, XCircle, Clock, Loader2, RefreshCw, Receipt, FileText, MessageCircle } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, Loader2, RefreshCw, Receipt, FileText, MessageCircle, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Database } from "@/integrations/supabase/types";
 import { SubscriptionActionsDialog } from "@/components/admin/SubscriptionActionsDialog";
 
@@ -72,6 +73,8 @@ export default function AdminSubscriptions() {
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<OrderStatus | "all">("all");
+  const [search, setSearch] = useState("");
+  const [planFilter, setPlanFilter] = useState<string>("all");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const load = async () => {
@@ -127,7 +130,17 @@ export default function AdminSubscriptions() {
     }
   };
 
-  const filtered = filter === "all" ? orders : orders.filter((o) => o.status === filter);
+  const filtered = orders.filter((o) => {
+    if (filter !== "all" && o.status !== filter) return false;
+    if (planFilter !== "all" && o.plan?.code !== planFilter) return false;
+    if (search.trim()) {
+      const s = search.trim().toLowerCase();
+      const blob = `${o.client_email} ${o.client_name ?? ""} ${o.client_phone ?? ""} ${o.coupon_code ?? ""} ${o.plan?.name_en ?? ""} ${o.plan?.name_ar ?? ""}`.toLowerCase();
+      if (!blob.includes(s)) return false;
+    }
+    return true;
+  });
+  const planOptions = Array.from(new Map(orders.filter(o => o.plan).map(o => [o.plan!.code, o.plan!])).values());
 
   const fmt = (cents: number, currency: string) =>
     currency === "USD"
@@ -167,10 +180,19 @@ export default function AdminSubscriptions() {
           </Card>
         </div>
 
-        {/* Filter */}
-        <div className="flex items-center gap-3">
+        {/* Filters */}
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="relative flex-1 min-w-[220px] max-w-md">
+            <Search className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={ar ? "بحث: عميل / إيميل / هاتف / كوبون…" : "Search: client / email / phone / coupon…"}
+              className="pe-10"
+            />
+          </div>
           <Select value={filter} onValueChange={(v) => setFilter(v as OrderStatus | "all")}>
-            <SelectTrigger className="w-56">
+            <SelectTrigger className="w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -182,10 +204,22 @@ export default function AdminSubscriptions() {
               <SelectItem value="expired">{ar ? "منتهية" : "Expired"}</SelectItem>
             </SelectContent>
           </Select>
+          <Select value={planFilter} onValueChange={setPlanFilter}>
+            <SelectTrigger className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{ar ? "كل الباقات" : "All plans"}</SelectItem>
+              {planOptions.map((p) => (
+                <SelectItem key={p.code} value={p.code}>{ar ? p.name_ar : p.name_en}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Button variant="outline" size="sm" onClick={load}>
             <RefreshCw className="h-4 w-4" />
             {ar ? "تحديث" : "Refresh"}
           </Button>
+          <div className="text-xs text-muted-foreground ms-auto">{filtered.length} / {orders.length}</div>
         </div>
 
         <Card>
