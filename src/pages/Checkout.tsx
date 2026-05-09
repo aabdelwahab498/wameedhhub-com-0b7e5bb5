@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { CreditCard, Upload, Loader2, ShieldCheck, ArrowLeft, Wallet, Check } from "lucide-react";
 import { usePricingData, findPrice, planFeatures } from "@/hooks/use-pricing-data";
 import { PaymentProofDialog } from "@/components/payments/PaymentProofDialog";
+import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 
 
 type Billing = "monthly" | "yearly";
@@ -33,7 +34,7 @@ export default function Checkout() {
   const [creating, setCreating] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
   const [proofOpen, setProofOpen] = useState(false);
-  const [stripeLoading, setStripeLoading] = useState(false);
+  const { openCheckout: openPaddle, loading: paddleLoading } = usePaddleCheckout();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [couponInput, setCouponInput] = useState("");
@@ -259,35 +260,33 @@ export default function Checkout() {
     }
   };
 
-  const handleStripe = async () => {
+  const handlePaddle = async () => {
     if (isCustom) {
       navigate("/#contact");
       return;
     }
+    if (!plan || !me) return;
+    const paddlePriceId =
+      billing === "yearly" ? plan.paddle_price_id_yearly : plan.paddle_price_id_monthly;
+    if (!paddlePriceId) {
+      toast.error(
+        ar
+          ? "الدفع بالبطاقة لهذه الباقة لسه مش متاح، استخدم تحويل بنكي أو محفظة."
+          : "Card payment isn't configured for this plan yet. Please use bank transfer or wallet.",
+      );
+      return;
+    }
     const id = await createOrder();
     if (!id) return;
-    setStripeLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: {
-          plan: plan?.code,
-          billing,
-          marketCode: market?.code,
-        },
+      await openPaddle({
+        priceId: paddlePriceId,
+        customerEmail: me.email,
+        customData: { userId: me.id, subscriptionOrderId: id },
+        successUrl: `${window.location.origin}/thank-you?order_id=${id}`,
       });
-      if (error) throw error;
-      const sessionId = data?.session_id || data?.sessionId;
-      if (sessionId) {
-        await supabase
-          .from("subscription_orders")
-          .update({ stripe_session_id: sessionId })
-          .eq("id", id);
-      }
-      if (data?.url) window.location.href = data.url;
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Stripe error");
-    } finally {
-      setStripeLoading(false);
+      toast.error(e instanceof Error ? e.message : "Checkout error");
     }
   };
 
@@ -465,12 +464,12 @@ export default function Checkout() {
                         : "Pay securely via Stripe. Your invoice will appear in your dashboard after payment."}
                     </p>
                     <Button
-                      onClick={handleStripe}
-                      disabled={stripeLoading || creating || !me}
+                      onClick={handlePaddle}
+                      disabled={paddleLoading || creating || !me}
                       size="lg"
                       className="w-full"
                     >
-                      {(stripeLoading || creating) && <Loader2 className="h-4 w-4 animate-spin" />}
+                      {(paddleLoading || creating) && <Loader2 className="h-4 w-4 animate-spin" />}
                       <CreditCard className="h-4 w-4" />
                       {ar ? "ادفع الآن" : "Pay now"} • {fmt(totalCents)}
                     </Button>

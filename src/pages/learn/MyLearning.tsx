@@ -60,7 +60,7 @@ const MyLearning = () => {
     }
     const uid = userData.user.id;
 
-    const [sRes, eRes, lRes, pRes, cRes] = await Promise.all([
+    const [sRes, eRes, lRes, pRes, cRes, paddleRes] = await Promise.all([
       supabase
         .from("student_subscriptions")
         .select("id, status, expires_at, billing_period, created_at, locked_price_cents, locked_currency, payment_proof_url, subscription_plans:plan_id(name_en, name_ar, tier, max_courses)")
@@ -74,13 +74,33 @@ const MyLearning = () => {
       supabase.from("courses").select("id, title_en, title_ar, cover_image_url, total_lessons, duration_hours").eq("status", "published"),
       supabase.from("lesson_progress").select("course_id, completed_at").eq("user_id", uid),
       supabase.from("course_certificates").select("id, course_id, certificate_number, metadata").eq("user_id", uid),
+      supabase
+        .from("subscriptions")
+        .select("status, current_period_end, product_id, price_id, cancel_at_period_end, environment")
+        .eq("user_id", uid)
+        .like("product_id", "learn_%")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
     ]);
 
     const subsList = (sRes.data ?? []) as Sub[];
     setSubs(subsList);
     setCerts((cRes.data ?? []) as Cert[]);
 
-    const active = subsList.find((s) => s.status === "active" && (!s.expires_at || new Date(s.expires_at) > new Date()));
+    const paddleSub = paddleRes.data as
+      | { status: string; current_period_end: string | null; product_id: string; price_id: string; cancel_at_period_end: boolean; environment: string }
+      | null;
+    const paddleActive =
+      paddleSub &&
+      ["active", "trialing", "past_due", "canceled"].includes(paddleSub.status) &&
+      (!paddleSub.current_period_end || new Date(paddleSub.current_period_end) > new Date()) &&
+      // canceled only counts inside grace period
+      (paddleSub.status !== "canceled" || (paddleSub.current_period_end && new Date(paddleSub.current_period_end) > new Date()));
+
+    const active = paddleActive
+      ? subsList.find((s) => s.status === "active") ?? subsList[0] ?? null
+      : subsList.find((s) => s.status === "active" && (!s.expires_at || new Date(s.expires_at) > new Date()));
     const enrollmentRows = (eRes.data ?? []) as any[];
     const enrolledIds = new Set(enrollmentRows.filter((e) => e.status === "active" || e.status === "completed").map((e) => e.course_id));
     const pendingCourseEnrollments = enrollmentRows.filter((e) => e.status === "pending_payment");
@@ -88,8 +108,8 @@ const MyLearning = () => {
     const allCourses = (lRes.data ?? []) as Course[];
 
     let accessible: Course[] = [];
-    if (active) {
-      const maxCourses = active.subscription_plans?.max_courses;
+    if (paddleActive || active) {
+      const maxCourses = active?.subscription_plans?.max_courses;
       if (maxCourses == null) accessible = allCourses;
       else accessible = allCourses.filter((c) => enrolledIds.has(c.id));
     } else {

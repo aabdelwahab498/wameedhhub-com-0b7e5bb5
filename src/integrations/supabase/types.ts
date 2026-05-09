@@ -2942,6 +2942,9 @@ export type Database = {
           is_recommended: boolean
           name_ar: string
           name_en: string
+          paddle_price_id_monthly: string | null
+          paddle_price_id_yearly: string | null
+          paddle_product_id: string | null
           position: number
           service_type: string
           tagline_ar: string | null
@@ -2961,6 +2964,9 @@ export type Database = {
           is_recommended?: boolean
           name_ar: string
           name_en: string
+          paddle_price_id_monthly?: string | null
+          paddle_price_id_yearly?: string | null
+          paddle_product_id?: string | null
           position?: number
           service_type?: string
           tagline_ar?: string | null
@@ -2980,6 +2986,9 @@ export type Database = {
           is_recommended?: boolean
           name_ar?: string
           name_en?: string
+          paddle_price_id_monthly?: string | null
+          paddle_price_id_yearly?: string | null
+          paddle_product_id?: string | null
           position?: number
           service_type?: string
           tagline_ar?: string | null
@@ -3601,6 +3610,9 @@ export type Database = {
           monthly_session_enabled: boolean
           name_ar: string
           name_en: string
+          paddle_price_id_monthly: string | null
+          paddle_price_id_yearly: string | null
+          paddle_product_id: string | null
           position: number
           progress_tracking_enabled: boolean
           tagline_ar: string | null
@@ -3630,6 +3642,9 @@ export type Database = {
           monthly_session_enabled?: boolean
           name_ar: string
           name_en: string
+          paddle_price_id_monthly?: string | null
+          paddle_price_id_yearly?: string | null
+          paddle_product_id?: string | null
           position?: number
           progress_tracking_enabled?: boolean
           tagline_ar?: string | null
@@ -3659,6 +3674,9 @@ export type Database = {
           monthly_session_enabled?: boolean
           name_ar?: string
           name_en?: string
+          paddle_price_id_monthly?: string | null
+          paddle_price_id_yearly?: string | null
+          paddle_product_id?: string | null
           position?: number
           progress_tracking_enabled?: boolean
           tagline_ar?: string | null
@@ -4575,6 +4593,10 @@ export type Database = {
       get_wallet_account_number: {
         Args: { _wallet_id: string }
         Returns: string
+      }
+      has_active_learning_subscription: {
+        Args: { _user_id: string }
+        Returns: boolean
       }
       has_active_subscription: {
         Args: { check_env?: string; user_uuid: string }

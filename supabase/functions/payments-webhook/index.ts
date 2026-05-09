@@ -79,6 +79,15 @@ async function handleWebhook(req: Request, env: PaddleEnv) {
     case EventName.SubscriptionCanceled:
       await handleSubscriptionCanceled(event.data, env);
       break;
+    case EventName.TransactionCompleted:
+      console.log('transaction.completed', { id: (event.data as any).id, customerId: (event.data as any).customerId });
+      break;
+    case EventName.TransactionPaymentFailed:
+      console.warn('transaction.payment_failed — dunning will be handled by subscription.updated', {
+        id: (event.data as any).id,
+        customerId: (event.data as any).customerId,
+      });
+      break;
     default:
       console.log('Unhandled event:', event.eventType);
   }
