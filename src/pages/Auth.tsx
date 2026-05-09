@@ -393,9 +393,25 @@ const Auth = () => {
       return;
     }
 
-    if (mode === "signup" && password !== confirmPassword) {
-      setPasswordError(ar ? "كلمتا المرور غير متطابقتين" : "Passwords do not match");
-      return;
+    if (mode === "signup") {
+      const pw = signupPasswordSchema.safeParse(password);
+      if (!pw.success) {
+        const reason = pw.error.issues[0]?.message;
+        setPasswordError(
+          reason === "mix"
+            ? ar
+              ? "كلمة المرور يجب أن تحتوي على حروف وأرقام معًا."
+              : "Password must include both letters and numbers."
+            : ar
+              ? "كلمة المرور يجب أن تكون 8 أحرف على الأقل."
+              : "Password must be at least 8 characters.",
+        );
+        return;
+      }
+      if (password !== confirmPassword) {
+        setPasswordError(ar ? "كلمتا المرور غير متطابقتين" : "Passwords do not match");
+        return;
+      }
     }
 
     setLoading(true);
