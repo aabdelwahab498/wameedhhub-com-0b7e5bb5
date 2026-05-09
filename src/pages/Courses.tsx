@@ -77,7 +77,7 @@ const Courses = () => {
       if (c.data) setCategories(c.data as Category[]);
       if (t.data) setTutors(t.data as unknown as Tutor[]);
       if (co.data) setCourses(co.data as Course[]);
-      if (r.data) setReviews(r.data as Review[]);
+      if (r.data) setReviews(r.data as unknown as Review[]);
       if (ps.data) setPageSettings(ps.data as any);
       setLoading(false);
     })();
