@@ -32,7 +32,6 @@ export default function Checkout() {
   const [creating, setCreating] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
   const [proofOpen, setProofOpen] = useState(false);
-  const { openCheckout: openPaddle, loading: paddleLoading } = usePaddleCheckout();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [couponInput, setCouponInput] = useState("");
