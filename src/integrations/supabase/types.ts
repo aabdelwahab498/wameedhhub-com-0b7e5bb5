@@ -2600,9 +2600,13 @@ export type Database = {
           event_id: string | null
           event_type: string
           id: string
+          last_retry_at: string | null
+          next_retry_at: string | null
           occurred_at: string | null
           payload: Json | null
           processed_at: string | null
+          retry_count: number
+          retry_exhausted: boolean
           status: string
         }
         Insert: {
@@ -2612,9 +2616,13 @@ export type Database = {
           event_id?: string | null
           event_type: string
           id?: string
+          last_retry_at?: string | null
+          next_retry_at?: string | null
           occurred_at?: string | null
           payload?: Json | null
           processed_at?: string | null
+          retry_count?: number
+          retry_exhausted?: boolean
           status?: string
         }
         Update: {
@@ -2624,12 +2632,57 @@ export type Database = {
           event_id?: string | null
           event_type?: string
           id?: string
+          last_retry_at?: string | null
+          next_retry_at?: string | null
           occurred_at?: string | null
           payload?: Json | null
           processed_at?: string | null
+          retry_count?: number
+          retry_exhausted?: boolean
           status?: string
         }
         Relationships: []
+      }
+      paddle_webhook_retry_attempts: {
+        Row: {
+          attempt_number: number
+          created_at: string
+          duration_ms: number | null
+          error_message: string | null
+          event_row_id: string
+          id: string
+          status: string
+          triggered_by: string
+        }
+        Insert: {
+          attempt_number: number
+          created_at?: string
+          duration_ms?: number | null
+          error_message?: string | null
+          event_row_id: string
+          id?: string
+          status: string
+          triggered_by?: string
+        }
+        Update: {
+          attempt_number?: number
+          created_at?: string
+          duration_ms?: number | null
+          error_message?: string | null
+          event_row_id?: string
+          id?: string
+          status?: string
+          triggered_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "paddle_webhook_retry_attempts_event_row_id_fkey"
+            columns: ["event_row_id"]
+            isOneToOne: false
+            referencedRelation: "paddle_webhook_events"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payment_proofs: {
         Row: {
