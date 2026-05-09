@@ -23,7 +23,7 @@ interface PerOrderResult {
   plan_name: string;
   days_left: number;
   email: { status: "sent" | "failed" | "skipped"; error?: string };
-  whatsapp: { status: "sent" | "failed" | "skipped"; error?: string };
+  whatsapp: { status: "sent" | "failed" | "skipped"; error?: string; link?: string };
 }
 
 Deno.serve(async (req) => {
