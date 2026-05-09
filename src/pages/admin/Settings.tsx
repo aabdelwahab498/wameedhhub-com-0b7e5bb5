@@ -35,6 +35,10 @@ interface Settings {
   renewal_reminder_email_body: string | null;
 }
 
+const ADMIN_SETTINGS_SELECT = "id, whatsapp_number, contact_email, webhook_url, stripe_publishable_key, notify_on_new_lead, notify_on_new_payment, facebook_page_url, instagram_page_url, linkedin_page_url, messenger_url, telegram_url, youtube_url, whatsapp_community_url, renewal_reminder_days, renewal_reminder_email_subject, renewal_reminder_email_body";
+
+const PUBLIC_SETTINGS_FALLBACK_SELECT = "whatsapp_number, facebook_page_url, instagram_page_url, linkedin_page_url, messenger_url, telegram_url, youtube_url, whatsapp_community_url";
+
 export default function AdminSettings() {
   const { t } = useI18n();
   const { isAdmin } = useUserRole();
@@ -71,14 +75,67 @@ export default function AdminSettings() {
     : `مرحباً ${sample.client_name}،\nاشتراكك في ${sample.plan_name} هيتجدد بتاريخ ${sample.renew_date} بمبلغ ${sample.amount}.`;
 
   useEffect(() => {
-    supabase.from("app_settings").select("*").order("updated_at", { ascending: false, nullsFirst: false }).limit(1).maybeSingle()
-      .then(({ data }) => { if (data) setS(data as Settings); });
+    let mounted = true;
+
+    const loadSettings = async () => {
+      const { data, error } = await supabase
+        .from("app_settings")
+        .select(ADMIN_SETTINGS_SELECT)
+        .order("updated_at", { ascending: false, nullsFirst: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (!mounted) return;
+
+      if (data) {
+        setS((prev) => ({ ...prev, ...(data as Settings) }));
+        return;
+      }
+
+      const { data: publicData } = await supabase
+        .from("app_settings_public")
+        .select(PUBLIC_SETTINGS_FALLBACK_SELECT)
+        .limit(1)
+        .maybeSingle();
+
+      if (!mounted) return;
+
+      if (publicData) {
+        setS((prev) => ({ ...prev, ...(publicData as Partial<Settings>) }));
+      }
+
+      if (error) {
+        toast.error("تعذر تحميل بعض الإعدادات الإدارية.");
+      }
+    };
+
+    void loadSettings();
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const save = async () => {
     setSaving(true);
-    const payload = { ...s };
-    delete (payload as Partial<Settings>).id;
+    const payload = {
+      whatsapp_number: s.whatsapp_number,
+      contact_email: s.contact_email,
+      webhook_url: s.webhook_url,
+      stripe_publishable_key: s.stripe_publishable_key,
+      notify_on_new_lead: s.notify_on_new_lead,
+      notify_on_new_payment: s.notify_on_new_payment,
+      facebook_page_url: s.facebook_page_url,
+      instagram_page_url: s.instagram_page_url,
+      linkedin_page_url: s.linkedin_page_url,
+      messenger_url: s.messenger_url,
+      telegram_url: s.telegram_url,
+      youtube_url: s.youtube_url,
+      whatsapp_community_url: s.whatsapp_community_url,
+      renewal_reminder_days: s.renewal_reminder_days,
+      renewal_reminder_email_subject: s.renewal_reminder_email_subject,
+      renewal_reminder_email_body: s.renewal_reminder_email_body,
+    };
     let error;
     if (s.id) {
       ({ error } = await supabase.from("app_settings").update(payload).eq("id", s.id));
