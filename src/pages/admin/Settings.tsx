@@ -104,6 +104,8 @@ export default function AdminSettings() {
       setTesting(false);
     }
   };
+
+  return (
     <AdminLayout
       title={t("admin.settings.title")}
       description={t("admin.settings.desc")}
