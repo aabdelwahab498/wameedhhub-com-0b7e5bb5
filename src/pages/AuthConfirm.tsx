@@ -14,6 +14,8 @@ import {
   LifeBuoy,
   Copy,
   Check,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { getDefaultAppRoute } from "@/lib/user-access";
 
