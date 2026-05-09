@@ -517,7 +517,7 @@ const AuthConfirm = () => {
                 />
                 <Button
                   onClick={handleResend}
-                  disabled={resendBusy || cooldown > 0}
+                  disabled={resendBusy || cooldown > 0 || isDailyBlocked}
                   variant="secondary"
                   className="w-full"
                   aria-busy={resendBusy}
@@ -526,13 +526,27 @@ const AuthConfirm = () => {
                   {resendBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                   {resendButtonLabel}
                 </Button>
-                {cooldown > 0 && (
-                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full bg-primary transition-all duration-1000 ease-linear"
-                      style={{ width: `${((RESEND_COOLDOWN_SECONDS - cooldown) / RESEND_COOLDOWN_SECONDS) * 100}%` }}
-                    />
-                  </div>
+                {blockReason === "cooldown" && (
+                  <>
+                    <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full bg-primary transition-all duration-1000 ease-linear"
+                        style={{ width: `${((RESEND_COOLDOWN_SECONDS - cooldown) / RESEND_COOLDOWN_SECONDS) * 100}%` }}
+                      />
+                    </div>
+                    <p className="text-[11px] text-muted-foreground mt-1">
+                      {ar
+                        ? `تهدئة بين الإرسالات — انتظر ${cooldown} ثانية`
+                        : `Cooldown between sends — wait ${cooldown}s`}
+                    </p>
+                  </>
+                )}
+                {blockReason === "daily" && serverBlock && (
+                  <p className="text-[11px] text-destructive mt-2">
+                    {ar
+                      ? `الحد اليومي على السيرفر (${serverBlock.used}/${serverBlock.limit}). متاح بعد ${formatTime(new Date(serverBlock.nextAllowedAt).getTime(), ar)}.`
+                      : `Server daily limit (${serverBlock.used}/${serverBlock.limit}). Available after ${formatTime(new Date(serverBlock.nextAllowedAt).getTime(), ar)}.`}
+                  </p>
                 )}
                 {resendMsg && (
                   <p className={`text-xs mt-2 ${resendMsg.kind === "success" ? "text-emerald-600" : "text-destructive"}`}>
@@ -540,6 +554,44 @@ const AuthConfirm = () => {
                   </p>
                 )}
               </div>
+
+              {(errorKind === "rate_limited" || isDailyBlocked) && (
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-left" dir={ar ? "rtl" : "ltr"}>
+                  <div className="font-medium mb-2 text-amber-700 dark:text-amber-400">
+                    {ar ? "آخر 5 محاولات إعادة إرسال" : "Last 5 resend attempts"}
+                  </div>
+                  {(() => {
+                    const merged = [
+                      ...serverRecent.map((r) => ({
+                        ts: new Date(r.created_at).getTime(),
+                        ok: r.ok,
+                        msg: r.reason || (r.ok ? "ok" : "fail"),
+                        src: "server" as const,
+                      })),
+                      ...readJSON<HistoryMap>(LS_RESEND_HISTORY, {})[
+                        (resendEmail || activatedEmail || "").toLowerCase()
+                      ]?.attempts.map((t) => ({ ts: t, ok: true, msg: "local", src: "local" as const })) || [],
+                    ]
+                      .sort((a, b) => b.ts - a.ts)
+                      .slice(0, 5);
+                    if (merged.length === 0) {
+                      return <p className="text-muted-foreground">{ar ? "لا توجد محاولات بعد." : "No attempts yet."}</p>;
+                    }
+                    return (
+                      <ul className="space-y-1">
+                        {merged.map((m, i) => (
+                          <li key={i} className="flex items-center justify-between gap-2">
+                            <span className="text-muted-foreground">{formatTime(m.ts, ar)}</span>
+                            <span className={m.ok ? "text-emerald-600" : "text-destructive"}>
+                              {m.ok ? (ar ? "نجاح" : "OK") : (ar ? "فشل" : "FAIL")} · {m.src} · {m.msg}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    );
+                  })()}
+                </div>
+              )}
 
               <div className="grid grid-cols-[1fr_auto] gap-2">
                 <a href={supportHref} target="_blank" rel="noopener noreferrer">
