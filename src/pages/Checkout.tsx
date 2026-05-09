@@ -306,10 +306,6 @@ export default function Checkout() {
       setCardLoading(false);
     }
   };
-    const id = await createOrder();
-    if (!id) return;
-    setProofOpen(true);
-  };
 
   const onProofSuccess = async () => {
     if (orderId) {
