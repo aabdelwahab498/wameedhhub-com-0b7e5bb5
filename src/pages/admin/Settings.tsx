@@ -48,6 +48,27 @@ export default function AdminSettings() {
   const [saving, setSaving] = useState(false);
   const [testEmail, setTestEmail] = useState("");
   const [testing, setTesting] = useState(false);
+  const [lastResults, setLastResults] = useState<any[] | null>(null);
+
+  // Sample data for live preview interpolation
+  const sample = {
+    client_name: "أحمد محمد",
+    plan_name: "Growth Website",
+    days_left: (s.renewal_reminder_days ?? [7])[0] ?? 7,
+    renew_date: new Date(Date.now() + 7 * 86400000).toLocaleDateString("ar-EG"),
+    amount: "18,000 USD",
+  };
+  const interpolate = (tpl: string) =>
+    Object.entries(sample).reduce(
+      (acc, [k, v]) => acc.replaceAll(`{{${k}}}`, String(v)),
+      tpl,
+    );
+  const previewSubject = s.renewal_reminder_email_subject?.trim()
+    ? interpolate(s.renewal_reminder_email_subject)
+    : `تنبيه: تجديد اشتراكك في ${sample.plan_name} خلال ${sample.days_left} أيام`;
+  const previewBody = s.renewal_reminder_email_body?.trim()
+    ? interpolate(s.renewal_reminder_email_body)
+    : `مرحباً ${sample.client_name}،\nاشتراكك في ${sample.plan_name} هيتجدد بتاريخ ${sample.renew_date} بمبلغ ${sample.amount}.`;
 
   useEffect(() => {
     supabase.from("app_settings").select("*").limit(1).maybeSingle()
