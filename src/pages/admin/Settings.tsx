@@ -42,8 +42,11 @@ export default function AdminSettings() {
     notify_on_new_lead: true, notify_on_new_payment: true,
     facebook_page_url: "", instagram_page_url: "", linkedin_page_url: "",
     messenger_url: "", telegram_url: "", youtube_url: "", whatsapp_community_url: "",
+    renewal_reminder_days: [7, 3, 1], renewal_reminder_email_subject: "", renewal_reminder_email_body: "",
   });
   const [saving, setSaving] = useState(false);
+  const [testEmail, setTestEmail] = useState("");
+  const [testing, setTesting] = useState(false);
 
   useEffect(() => {
     supabase.from("app_settings").select("*").limit(1).maybeSingle()
