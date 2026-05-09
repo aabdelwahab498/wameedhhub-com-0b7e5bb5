@@ -5,14 +5,12 @@ import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
-import { CreditCard, Upload, Loader2, ShieldCheck, ArrowLeft, Wallet, Check } from "lucide-react";
+import { Upload, Loader2, ShieldCheck, ArrowLeft, Check } from "lucide-react";
 import { usePricingData, findPrice, planFeatures } from "@/hooks/use-pricing-data";
 import { PaymentProofDialog } from "@/components/payments/PaymentProofDialog";
-import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 
 
 type Billing = "monthly" | "yearly";
