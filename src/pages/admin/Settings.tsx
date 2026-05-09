@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
-import { MessageCircle, Mail, Webhook, CreditCard, Share2, BellRing, Send } from "lucide-react";
+import { MessageCircle, Mail, Webhook, CreditCard, Share2, BellRing, Send, Eye, CheckCircle2, XCircle, MinusCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { MessengerIcon } from "@/components/icons/MessengerIcon";
 import { toast } from "sonner";
@@ -47,6 +48,27 @@ export default function AdminSettings() {
   const [saving, setSaving] = useState(false);
   const [testEmail, setTestEmail] = useState("");
   const [testing, setTesting] = useState(false);
+  const [lastResults, setLastResults] = useState<any[] | null>(null);
+
+  // Sample data for live preview interpolation
+  const sample = {
+    client_name: "أحمد محمد",
+    plan_name: "Growth Website",
+    days_left: (s.renewal_reminder_days ?? [7])[0] ?? 7,
+    renew_date: new Date(Date.now() + 7 * 86400000).toLocaleDateString("ar-EG"),
+    amount: "18,000 USD",
+  };
+  const interpolate = (tpl: string) =>
+    Object.entries(sample).reduce(
+      (acc, [k, v]) => acc.split(`{{${k}}}`).join(String(v)),
+      tpl,
+    );
+  const previewSubject = s.renewal_reminder_email_subject?.trim()
+    ? interpolate(s.renewal_reminder_email_subject)
+    : `تنبيه: تجديد اشتراكك في ${sample.plan_name} خلال ${sample.days_left} أيام`;
+  const previewBody = s.renewal_reminder_email_body?.trim()
+    ? interpolate(s.renewal_reminder_email_body)
+    : `مرحباً ${sample.client_name}،\nاشتراكك في ${sample.plan_name} هيتجدد بتاريخ ${sample.renew_date} بمبلغ ${sample.amount}.`;
 
   useEffect(() => {
     supabase.from("app_settings").select("*").limit(1).maybeSingle()
@@ -97,7 +119,8 @@ export default function AdminSettings() {
         body: { force: true, order_id: orderId },
       });
       if (error) throw error;
-      toast.success(`تم الإرسال — scanned: ${data?.scanned ?? 0}, sent: ${data?.sent ?? 0}`);
+      setLastResults(Array.isArray(data?.results) ? data.results : []);
+      toast.success(`تم — scanned: ${data?.scanned ?? 0}, sent: ${data?.sent ?? 0}`);
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Error");
     } finally {
@@ -218,6 +241,33 @@ export default function AdminSettings() {
               />
               <p className="text-xs text-muted-foreground mt-1">المتغيرات المتاحة: <code>{"{{client_name}}"}</code>, <code>{"{{plan_name}}"}</code>, <code>{"{{days_left}}"}</code>, <code>{"{{renew_date}}"}</code>, <code>{"{{amount}}"}</code></p>
             </div>
+
+            <Separator />
+            <div className="rounded-xl border border-border bg-muted/30 p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <Eye className="h-4 w-4 text-primary" />
+                <Label className="text-sm font-bold">معاينة فورية (بقيم تجريبية)</Label>
+              </div>
+              <p className="text-xs text-muted-foreground mb-3">
+                القيم المستخدمة: اسم: <code>{sample.client_name}</code> · خطة: <code>{sample.plan_name}</code> ·
+                أيام: <code>{sample.days_left}</code> · تاريخ: <code>{sample.renew_date}</code> · مبلغ: <code>{sample.amount}</code>
+              </p>
+              <div className="space-y-2">
+                <div>
+                  <div className="text-[11px] text-muted-foreground mb-1">عنوان الإيميل</div>
+                  <div className="rounded-md bg-background border border-border px-3 py-2 text-sm font-semibold">
+                    {previewSubject}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-muted-foreground mb-1">نص الإيميل</div>
+                  <div className="rounded-md bg-background border border-border px-3 py-2 text-sm whitespace-pre-wrap leading-relaxed">
+                    {previewBody}
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <Separator />
             <div>
               <Label>اختبار الإرسال يدوياً</Label>
@@ -234,6 +284,30 @@ export default function AdminSettings() {
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground mt-1">سيتم إرسال إيميل التذكير فوراً للعميل المطابق دون تسجيل وقت الإرسال (للاختبار فقط).</p>
+
+              {lastResults && lastResults.length > 0 && (
+                <div className="mt-3 space-y-2">
+                  <div className="text-xs font-semibold text-muted-foreground">نتيجة آخر اختبار:</div>
+                  {lastResults.map((r: any) => (
+                    <div key={r.order_id} className="rounded-lg border border-border bg-card p-3 space-y-1.5">
+                      <div className="flex items-center gap-2 flex-wrap text-sm">
+                        <span className="font-semibold">{r.plan_name}</span>
+                        <span className="text-muted-foreground text-xs">— {r.client_email}</span>
+                        <Badge variant="outline" className="text-[10px]">{r.days_left} يوم</Badge>
+                      </div>
+                      <div className="flex items-center gap-3 flex-wrap text-xs">
+                        <ChannelStatus label="Email" status={r.email?.status} error={r.email?.error} />
+                        <ChannelStatus label="WhatsApp" status={r.whatsapp?.status} error={r.whatsapp?.error} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {lastResults && lastResults.length === 0 && (
+                <div className="mt-3 text-xs text-muted-foreground">
+                  لم يتم إرسال أي تذكير (الاشتراك خارج نطاق التذكير أو تم إرساله مسبقاً).
+                </div>
+              )}
             </div>
           </div>
         </Section>
@@ -277,5 +351,20 @@ function Section({
       </div>
       <div className="space-y-2">{children}</div>
     </div>
+  );
+}
+
+function ChannelStatus({ label, status, error }: { label: string; status?: string; error?: string }) {
+  const Icon = status === "sent" ? CheckCircle2 : status === "failed" ? XCircle : MinusCircle;
+  const tone =
+    status === "sent" ? "text-green-600" : status === "failed" ? "text-destructive" : "text-muted-foreground";
+  const txt = status === "sent" ? "تم الإرسال" : status === "failed" ? "فشل" : "لم يُرسل";
+  return (
+    <span className={`inline-flex items-center gap-1.5 ${tone}`} title={error ?? ""}>
+      <Icon className="h-3.5 w-3.5" />
+      <span className="font-semibold">{label}:</span>
+      <span>{txt}</span>
+      {error && <span className="text-[10px] opacity-70 truncate max-w-[200px]">— {error}</span>}
+    </span>
   );
 }

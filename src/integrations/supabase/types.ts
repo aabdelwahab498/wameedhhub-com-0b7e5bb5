@@ -3293,6 +3293,53 @@ export type Database = {
           },
         ]
       }
+      renewal_reminder_logs: {
+        Row: {
+          channel: string
+          created_at: string
+          days_before: number | null
+          error_message: string | null
+          id: string
+          metadata: Json | null
+          order_id: string
+          recipient: string | null
+          status: string
+          trigger_type: string
+        }
+        Insert: {
+          channel: string
+          created_at?: string
+          days_before?: number | null
+          error_message?: string | null
+          id?: string
+          metadata?: Json | null
+          order_id: string
+          recipient?: string | null
+          status: string
+          trigger_type?: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          days_before?: number | null
+          error_message?: string | null
+          id?: string
+          metadata?: Json | null
+          order_id?: string
+          recipient?: string | null
+          status?: string
+          trigger_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "renewal_reminder_logs_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_categories: {
         Row: {
           color: string | null
