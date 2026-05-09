@@ -36,7 +36,7 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState<"google" | "apple" | null>(null);
   const [currentSession, setCurrentSession] = useState<Session | null>(null);
-  const [dashboardRoute, setDashboardRoute] = useState<"/admin" | "/team" | "/client">("/client");
+  const [dashboardRoute, setDashboardRoute] = useState<AppRoute>("/client");
   const switchHandledRef = useRef(false);
 
   // Inline errors
