@@ -77,6 +77,7 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
         { key: "analytics", url: "/admin/analytics", icon: BarChart3 },
         { key: "tracking", url: "/admin/tracking", icon: Activity },
         { key: "notifications", url: "/admin/notifications", icon: Bell },
+        { key: "paddle_webhooks", url: "/admin/paddle-webhooks", icon: Webhook },
       ]
     : [];
 
