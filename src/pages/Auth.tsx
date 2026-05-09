@@ -49,6 +49,9 @@ const Auth = () => {
   const [mfaChallengeId, setMfaChallengeId] = useState<string | null>(null);
   const [mfaCode, setMfaCode] = useState("");
 
+  // Post-signup success (email confirmation required)
+  const [signupSentTo, setSignupSentTo] = useState<string | null>(null);
+
   const clearErrors = () => {
     setEmailError(null);
     setPasswordError(null);
