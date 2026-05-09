@@ -182,6 +182,62 @@ export default function AdminSettings() {
           </div>
         </Section>
 
+        <Section icon={BellRing} title="تذكيرات تجديد الاشتراكات" description="عدّل عدد الأيام قبل التجديد التي يصل فيها الإشعار للعميل، وقالب الإيميل، واختبر الإرسال يدوياً.">
+          <div className="space-y-3">
+            <div>
+              <Label>أيام التذكير قبل التجديد (مفصولة بفاصلة)</Label>
+              <Input
+                value={(s.renewal_reminder_days ?? []).join(",")}
+                onChange={(e) => {
+                  const arr = e.target.value
+                    .split(",")
+                    .map((x) => parseInt(x.trim(), 10))
+                    .filter((n) => Number.isFinite(n) && n > 0 && n <= 30);
+                  setS({ ...s, renewal_reminder_days: arr.length ? arr : [7, 3, 1] });
+                }}
+                placeholder="7,3,1"
+                dir="ltr"
+              />
+              <p className="text-xs text-muted-foreground mt-1">المسموح: قيم بين 1 و30. القيم الافتراضية: 7,3,1. حالياً يتم تخزين أعمدة sent_at للقيم 7/3/1 — قيم أخرى تعمل لكن من غير منع تكرار.</p>
+            </div>
+            <div>
+              <Label>عنوان الإيميل (اختياري)</Label>
+              <Input
+                value={s.renewal_reminder_email_subject ?? ""}
+                onChange={(e) => setS({ ...s, renewal_reminder_email_subject: e.target.value })}
+                placeholder="تنبيه: تجديد اشتراكك في {{plan_name}} خلال {{days_left}} أيام"
+              />
+            </div>
+            <div>
+              <Label>نص الإيميل (اختياري)</Label>
+              <Textarea
+                value={s.renewal_reminder_email_body ?? ""}
+                onChange={(e) => setS({ ...s, renewal_reminder_email_body: e.target.value })}
+                placeholder="مرحباً {{client_name}}، اشتراكك في {{plan_name}} هيتجدد بتاريخ {{renew_date}} بمبلغ {{amount}}."
+                rows={5}
+              />
+              <p className="text-xs text-muted-foreground mt-1">المتغيرات المتاحة: <code>{"{{client_name}}"}</code>, <code>{"{{plan_name}}"}</code>, <code>{"{{days_left}}"}</code>, <code>{"{{renew_date}}"}</code>, <code>{"{{amount}}"}</code></p>
+            </div>
+            <Separator />
+            <div>
+              <Label>اختبار الإرسال يدوياً</Label>
+              <div className="flex gap-2">
+                <Input
+                  value={testEmail}
+                  onChange={(e) => setTestEmail(e.target.value)}
+                  placeholder="email@example.com (اتركه فارغًا لاختيار آخر اشتراك فعّال)"
+                  dir="ltr"
+                />
+                <Button onClick={triggerTestReminder} disabled={testing} variant="outline">
+                  <Send className="h-4 w-4" />
+                  {testing ? "جاري الإرسال…" : "إرسال اختبار الآن"}
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">سيتم إرسال إيميل التذكير فوراً للعميل المطابق دون تسجيل وقت الإرسال (للاختبار فقط).</p>
+            </div>
+          </div>
+        </Section>
+
         <Section icon={Mail} title={t("admin.settings.notifs")} description={t("admin.settings.notifsDesc")}>
           <div className="space-y-3">
             <div className="flex items-center justify-between">
