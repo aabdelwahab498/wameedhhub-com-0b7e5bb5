@@ -60,7 +60,7 @@ export default function AdminSettings() {
   };
   const interpolate = (tpl: string) =>
     Object.entries(sample).reduce(
-      (acc, [k, v]) => acc.replaceAll(`{{${k}}}`, String(v)),
+      (acc, [k, v]) => acc.split(`{{${k}}}`).join(String(v)),
       tpl,
     );
   const previewSubject = s.renewal_reminder_email_subject?.trim()
