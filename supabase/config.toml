@@ -3,6 +3,8 @@ project_id = "ttljnttolujqywysdpxh"
 [functions]
   [functions.auth-email-hook]
     verify_jwt = false
+  [functions.check-public-settings]
+    verify_jwt = false
   [functions.get-lesson-video]
     verify_jwt = false
   [functions.issue-certificate]

@@ -179,6 +179,42 @@ export type Database = {
         }
         Relationships: []
       }
+      app_settings_audit_log: {
+        Row: {
+          action: string
+          changed_fields: Json
+          created_at: string
+          id: string
+          new_values: Json | null
+          old_values: Json | null
+          performed_by: string | null
+          performed_email: string | null
+          settings_id: string | null
+        }
+        Insert: {
+          action: string
+          changed_fields?: Json
+          created_at?: string
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          performed_by?: string | null
+          performed_email?: string | null
+          settings_id?: string | null
+        }
+        Update: {
+          action?: string
+          changed_fields?: Json
+          created_at?: string
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          performed_by?: string | null
+          performed_email?: string | null
+          settings_id?: string | null
+        }
+        Relationships: []
+      }
       bundle_market_prices: {
         Row: {
           bundle_id: string
