@@ -180,10 +180,19 @@ export default function AdminSubscriptions() {
           </Card>
         </div>
 
-        {/* Filter */}
-        <div className="flex items-center gap-3">
+        {/* Filters */}
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="relative flex-1 min-w-[220px] max-w-md">
+            <Search className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={ar ? "بحث: عميل / إيميل / هاتف / كوبون…" : "Search: client / email / phone / coupon…"}
+              className="pe-10"
+            />
+          </div>
           <Select value={filter} onValueChange={(v) => setFilter(v as OrderStatus | "all")}>
-            <SelectTrigger className="w-56">
+            <SelectTrigger className="w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -195,10 +204,22 @@ export default function AdminSubscriptions() {
               <SelectItem value="expired">{ar ? "منتهية" : "Expired"}</SelectItem>
             </SelectContent>
           </Select>
+          <Select value={planFilter} onValueChange={setPlanFilter}>
+            <SelectTrigger className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{ar ? "كل الباقات" : "All plans"}</SelectItem>
+              {planOptions.map((p) => (
+                <SelectItem key={p.code} value={p.code}>{ar ? p.name_ar : p.name_en}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Button variant="outline" size="sm" onClick={load}>
             <RefreshCw className="h-4 w-4" />
             {ar ? "تحديث" : "Refresh"}
           </Button>
+          <div className="text-xs text-muted-foreground ms-auto">{filtered.length} / {orders.length}</div>
         </div>
 
         <Card>
