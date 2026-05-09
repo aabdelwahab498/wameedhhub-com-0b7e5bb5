@@ -632,6 +632,8 @@ const Auth = () => {
               {mode === "signin" ? t("auth.toggle.toSignUp") : t("auth.toggle.toSignIn")}
             </button>
           )}
+          </>
+          )}
         </div>
       </div>
     </div>
