@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
-import { MessageCircle, Mail, Webhook, CreditCard, Share2 } from "lucide-react";
+import { MessageCircle, Mail, Webhook, CreditCard, Share2, BellRing, Send } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
 import { MessengerIcon } from "@/components/icons/MessengerIcon";
 import { toast } from "sonner";
 import { AdminMfaCard } from "@/components/admin/AdminMfaCard";
@@ -28,6 +29,9 @@ interface Settings {
   telegram_url: string | null;
   youtube_url: string | null;
   whatsapp_community_url: string | null;
+  renewal_reminder_days: number[] | null;
+  renewal_reminder_email_subject: string | null;
+  renewal_reminder_email_body: string | null;
 }
 
 export default function AdminSettings() {
@@ -38,8 +42,11 @@ export default function AdminSettings() {
     notify_on_new_lead: true, notify_on_new_payment: true,
     facebook_page_url: "", instagram_page_url: "", linkedin_page_url: "",
     messenger_url: "", telegram_url: "", youtube_url: "", whatsapp_community_url: "",
+    renewal_reminder_days: [7, 3, 1], renewal_reminder_email_subject: "", renewal_reminder_email_body: "",
   });
   const [saving, setSaving] = useState(false);
+  const [testEmail, setTestEmail] = useState("");
+  const [testing, setTesting] = useState(false);
 
   useEffect(() => {
     supabase.from("app_settings").select("*").limit(1).maybeSingle()
@@ -56,6 +63,46 @@ export default function AdminSettings() {
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success(t("admin.settings.saved"));
+  };
+
+  const triggerTestReminder = async () => {
+    setTesting(true);
+    try {
+      // Find a target order: either by client email or any active subscription
+      let orderId: string | null = null;
+      if (testEmail.trim()) {
+        const { data } = await supabase
+          .from("subscription_orders")
+          .select("id")
+          .ilike("client_email", testEmail.trim())
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        orderId = data?.id ?? null;
+      } else {
+        const { data } = await supabase
+          .from("subscription_orders")
+          .select("id")
+          .eq("status", "active")
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        orderId = data?.id ?? null;
+      }
+      if (!orderId) {
+        toast.error("لا يوجد اشتراك مطابق لاختباره");
+        return;
+      }
+      const { data, error } = await supabase.functions.invoke("send-renewal-reminders", {
+        body: { force: true, order_id: orderId },
+      });
+      if (error) throw error;
+      toast.success(`تم الإرسال — scanned: ${data?.scanned ?? 0}, sent: ${data?.sent ?? 0}`);
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Error");
+    } finally {
+      setTesting(false);
+    }
   };
 
   return (
@@ -131,6 +178,62 @@ export default function AdminSettings() {
             <div>
               <Label>YouTube URL (قناة يوتيوب)</Label>
               <Input value={s.youtube_url ?? ""} onChange={(e) => setS({ ...s, youtube_url: e.target.value })} placeholder="https://youtube.com/@yourchannel" dir="ltr" />
+            </div>
+          </div>
+        </Section>
+
+        <Section icon={BellRing} title="تذكيرات تجديد الاشتراكات" description="عدّل عدد الأيام قبل التجديد التي يصل فيها الإشعار للعميل، وقالب الإيميل، واختبر الإرسال يدوياً.">
+          <div className="space-y-3">
+            <div>
+              <Label>أيام التذكير قبل التجديد (مفصولة بفاصلة)</Label>
+              <Input
+                value={(s.renewal_reminder_days ?? []).join(",")}
+                onChange={(e) => {
+                  const arr = e.target.value
+                    .split(",")
+                    .map((x) => parseInt(x.trim(), 10))
+                    .filter((n) => Number.isFinite(n) && n > 0 && n <= 30);
+                  setS({ ...s, renewal_reminder_days: arr.length ? arr : [7, 3, 1] });
+                }}
+                placeholder="7,3,1"
+                dir="ltr"
+              />
+              <p className="text-xs text-muted-foreground mt-1">المسموح: قيم بين 1 و30. القيم الافتراضية: 7,3,1. حالياً يتم تخزين أعمدة sent_at للقيم 7/3/1 — قيم أخرى تعمل لكن من غير منع تكرار.</p>
+            </div>
+            <div>
+              <Label>عنوان الإيميل (اختياري)</Label>
+              <Input
+                value={s.renewal_reminder_email_subject ?? ""}
+                onChange={(e) => setS({ ...s, renewal_reminder_email_subject: e.target.value })}
+                placeholder="تنبيه: تجديد اشتراكك في {{plan_name}} خلال {{days_left}} أيام"
+              />
+            </div>
+            <div>
+              <Label>نص الإيميل (اختياري)</Label>
+              <Textarea
+                value={s.renewal_reminder_email_body ?? ""}
+                onChange={(e) => setS({ ...s, renewal_reminder_email_body: e.target.value })}
+                placeholder="مرحباً {{client_name}}، اشتراكك في {{plan_name}} هيتجدد بتاريخ {{renew_date}} بمبلغ {{amount}}."
+                rows={5}
+              />
+              <p className="text-xs text-muted-foreground mt-1">المتغيرات المتاحة: <code>{"{{client_name}}"}</code>, <code>{"{{plan_name}}"}</code>, <code>{"{{days_left}}"}</code>, <code>{"{{renew_date}}"}</code>, <code>{"{{amount}}"}</code></p>
+            </div>
+            <Separator />
+            <div>
+              <Label>اختبار الإرسال يدوياً</Label>
+              <div className="flex gap-2">
+                <Input
+                  value={testEmail}
+                  onChange={(e) => setTestEmail(e.target.value)}
+                  placeholder="email@example.com (اتركه فارغًا لاختيار آخر اشتراك فعّال)"
+                  dir="ltr"
+                />
+                <Button onClick={triggerTestReminder} disabled={testing} variant="outline">
+                  <Send className="h-4 w-4" />
+                  {testing ? "جاري الإرسال…" : "إرسال اختبار الآن"}
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">سيتم إرسال إيميل التذكير فوراً للعميل المطابق دون تسجيل وقت الإرسال (للاختبار فقط).</p>
             </div>
           </div>
         </Section>
