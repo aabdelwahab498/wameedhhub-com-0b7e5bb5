@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { CheckCircle2, XCircle, Clock, Loader2, RefreshCw, Receipt, FileText } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, Loader2, RefreshCw, Receipt, FileText, MessageCircle } from "lucide-react";
 import { Database } from "@/integrations/supabase/types";
 import { SubscriptionActionsDialog } from "@/components/admin/SubscriptionActionsDialog";
 
