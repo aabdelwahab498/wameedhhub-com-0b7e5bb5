@@ -51,6 +51,94 @@ const Auth = () => {
 
   // Post-signup success (email confirmation required)
   const [signupSentTo, setSignupSentTo] = useState<string | null>(null);
+  const [signupInfo, setSignupInfo] = useState<{ kind: "info" | "success" | "error"; text: string } | null>(null);
+  const [resendLoading, setResendLoading] = useState(false);
+  const [checkLoading, setCheckLoading] = useState(false);
+
+  const handleResendConfirmation = async () => {
+    if (!signupSentTo) return;
+    setResendLoading(true);
+    setSignupInfo(null);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: signupSentTo,
+        options: { emailRedirectTo: `${window.location.origin}/auth/confirm` },
+      });
+      if (error) throw error;
+      setSignupInfo({
+        kind: "success",
+        text: ar
+          ? "تم إرسال رابط تفعيل جديد إلى بريدك."
+          : "A new confirmation link has been sent to your inbox.",
+      });
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : String(err);
+      const lower = raw.toLowerCase();
+      let friendly = raw;
+      if (lower.includes("rate") || lower.includes("too many") || lower.includes("for security")) {
+        friendly = ar
+          ? "محاولات كثيرة. انتظر دقيقة قبل إعادة المحاولة."
+          : "Too many attempts. Wait a minute before trying again.";
+      } else if (lower.includes("already") || lower.includes("confirmed")) {
+        friendly = ar
+          ? "هذا البريد مفعّل بالفعل. يمكنك تسجيل الدخول مباشرة."
+          : "This email is already confirmed. You can sign in now.";
+      }
+      setSignupInfo({ kind: "error", text: friendly });
+    } finally {
+      setResendLoading(false);
+    }
+  };
+
+  const handleCheckActivationNow = async () => {
+    if (!signupSentTo) return;
+    setCheckLoading(true);
+    setSignupInfo(null);
+    try {
+      // 1) If a session was already established (e.g., user opened the link in another tab on the same browser)
+      const { data: sessRes } = await supabase.auth.getSession();
+      if (sessRes.session) {
+        await finishSignInOrPromptMfa(sessRes.session.user.id);
+        return;
+      }
+      // 2) Try password sign-in if user typed it (still in form state)
+      if (password && password.length >= 6) {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: signupSentTo,
+          password,
+        });
+        if (!error && data.session) {
+          await finishSignInOrPromptMfa(data.user!.id);
+          return;
+        }
+        const lower = (error?.message || "").toLowerCase();
+        if (lower.includes("not confirmed") || lower.includes("email not confirmed")) {
+          setSignupInfo({
+            kind: "info",
+            text: ar
+              ? "البريد لسه مش مفعّل. افتح الرابط من بريدك ثم اضغط 'تحقق الآن' مرة أخرى."
+              : "Email not confirmed yet. Open the link from your inbox, then press 'Check now' again.",
+          });
+          return;
+        }
+        if (error) throw error;
+      }
+      setSignupInfo({
+        kind: "info",
+        text: ar
+          ? "افتح رابط التفعيل من بريدك أولًا، ثم اضغط 'تحقق الآن'."
+          : "Open the activation link from your inbox first, then press 'Check now'.",
+      });
+    } catch (err) {
+      setSignupInfo({
+        kind: "error",
+        text: err instanceof Error ? err.message : String(err),
+      });
+    } finally {
+      setCheckLoading(false);
+    }
+  };
 
   const clearErrors = () => {
     setEmailError(null);
