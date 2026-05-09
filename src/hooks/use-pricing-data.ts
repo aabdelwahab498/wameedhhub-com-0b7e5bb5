@@ -29,8 +29,6 @@ export interface PricingPlan {
   cta_label_ar: string | null;
   service_type: "website" | "web_app" | "mobile_app" | "dashboard_erp";
   paddle_product_id: string | null;
-  paddle_price_id_monthly: string | null;
-  paddle_price_id_yearly: string | null;
 }
 
 export interface PricingMarketPrice {
