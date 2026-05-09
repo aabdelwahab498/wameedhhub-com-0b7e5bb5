@@ -45,6 +45,7 @@ const AdminUsers = lazy(() => import("./pages/admin/Users.tsx"));
 const AdminAnalytics = lazy(() => import("./pages/admin/Analytics.tsx"));
 const AdminNotifications = lazy(() => import("./pages/admin/Notifications.tsx"));
 const AdminSettings = lazy(() => import("./pages/admin/Settings.tsx"));
+const AdminPaddleWebhooks = lazy(() => import("./pages/admin/PaddleWebhooks.tsx"));
 const AdminEmails = lazy(() => import("./pages/admin/Emails.tsx"));
 const AdminProjects = lazy(() => import("./pages/admin/Projects.tsx"));
 const AdminProjectDetail = lazy(() => import("./pages/admin/ProjectDetail.tsx"));
