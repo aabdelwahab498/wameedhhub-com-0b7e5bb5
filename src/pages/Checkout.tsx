@@ -11,7 +11,11 @@ import { toast } from "sonner";
 import { Upload, Loader2, ShieldCheck, ArrowLeft, Check } from "lucide-react";
 import { usePricingData, findPrice, planFeatures } from "@/hooks/use-pricing-data";
 import { PaymentProofDialog } from "@/components/payments/PaymentProofDialog";
+import { useGeoMarket, getStoredMarket } from "@/hooks/use-geo-market";
+import { initializePaddle, getPaddlePriceId } from "@/lib/paddle";
+import { CreditCard, Building2 } from "lucide-react";
 
+const GEO_TO_MARKET: Record<string, string> = { egypt: "eg", gcc: "gcc", international: "intl" };
 
 type Billing = "monthly" | "yearly";
 
@@ -23,10 +27,13 @@ export default function Checkout() {
   const ar = lang === "ar";
 
   const { loading: pricingLoading, markets, plans, prices, features } = usePricingData();
+  const geo = useGeoMarket();
   const [marketCode, setMarketCode] = useState<string>(search.get("market") || "");
   const [billing, setBilling] = useState<Billing>(
     (search.get("billing") as Billing) || "monthly",
   );
+  const [payMethod, setPayMethod] = useState<"transfer" | "card">("transfer");
+  const [cardLoading, setCardLoading] = useState(false);
   const [me, setMe] = useState<{ id: string; email: string; name: string | null } | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [creating, setCreating] = useState(false);
