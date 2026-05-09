@@ -19,6 +19,13 @@ const credentialsSchema = z.object({
   password: z.string().min(6).max(128),
 });
 
+// Stronger requirements for new accounts only (sign-in keeps min 6 for legacy users).
+const signupPasswordSchema = z
+  .string()
+  .min(8, "min")
+  .max(128, "max")
+  .refine((v) => /[A-Za-z]/.test(v) && /\d/.test(v), "mix");
+
 type Mode = "signin" | "signup" | "forgot" | "reset" | "mfa";
 
 const Auth = () => {
