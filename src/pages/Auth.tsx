@@ -49,6 +49,9 @@ const Auth = () => {
   const [mfaChallengeId, setMfaChallengeId] = useState<string | null>(null);
   const [mfaCode, setMfaCode] = useState("");
 
+  // Post-signup success (email confirmation required)
+  const [signupSentTo, setSignupSentTo] = useState<string | null>(null);
+
   const clearErrors = () => {
     setEmailError(null);
     setPasswordError(null);
@@ -313,12 +316,13 @@ const Auth = () => {
           toast.success(ar ? "تم إنشاء الحساب بنجاح" : "Account created successfully");
           await finishSignInOrPromptMfa(data.session.user.id);
         } else {
+          // Email confirmation required → show clear inline success card
+          setSignupSentTo(email);
           toast.success(
             ar
-              ? "تم إنشاء الحساب. افحص بريدك لتأكيده ثم سجّل الدخول."
-              : "Account created. Check your email to confirm it, then sign in."
+              ? "تم إنشاء الحساب. افحص بريدك لتأكيده."
+              : "Account created. Check your email to confirm it."
           );
-          setMode("signin");
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -404,6 +408,45 @@ const Auth = () => {
             </Alert>
           )}
 
+          {/* Post-signup confirmation card */}
+          {signupSentTo ? (
+            <div className="space-y-4">
+              <div className="rounded-xl border border-primary/30 bg-primary/5 p-5 text-center">
+                <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-primary/15 text-primary">
+                  <ShieldCheck className="h-6 w-6" />
+                </div>
+                <h2 className="text-lg font-bold mb-1">
+                  {ar ? "تحقّق من بريدك الإلكتروني" : "Check your email"}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {ar
+                    ? "أرسلنا رابط تفعيل إلى:"
+                    : "We sent a confirmation link to:"}
+                </p>
+                <p className="font-medium mt-1 break-all">{signupSentTo}</p>
+                <p className="text-xs text-muted-foreground mt-3">
+                  {ar
+                    ? "افتح الرابط من بريدك لتفعيل الحساب، ثم سجّل الدخول."
+                    : "Open the link from your inbox to activate your account, then sign in."}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                  setSignupSentTo(null);
+                  setMode("signin");
+                  setPassword("");
+                  setConfirmPassword("");
+                  clearErrors();
+                }}
+              >
+                {ar ? "العودة لتسجيل الدخول" : "Back to sign in"}
+              </Button>
+            </div>
+          ) : (
+          <>
           {/* Social sign-in: only on signin / signup */}
           {(mode === "signin" || mode === "signup") && (
             <>
@@ -588,6 +631,8 @@ const Auth = () => {
             >
               {mode === "signin" ? t("auth.toggle.toSignUp") : t("auth.toggle.toSignIn")}
             </button>
+          )}
+          </>
           )}
         </div>
       </div>
