@@ -241,6 +241,33 @@ export default function AdminSettings() {
               />
               <p className="text-xs text-muted-foreground mt-1">المتغيرات المتاحة: <code>{"{{client_name}}"}</code>, <code>{"{{plan_name}}"}</code>, <code>{"{{days_left}}"}</code>, <code>{"{{renew_date}}"}</code>, <code>{"{{amount}}"}</code></p>
             </div>
+
+            <Separator />
+            <div className="rounded-xl border border-border bg-muted/30 p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <Eye className="h-4 w-4 text-primary" />
+                <Label className="text-sm font-bold">معاينة فورية (بقيم تجريبية)</Label>
+              </div>
+              <p className="text-xs text-muted-foreground mb-3">
+                القيم المستخدمة: اسم: <code>{sample.client_name}</code> · خطة: <code>{sample.plan_name}</code> ·
+                أيام: <code>{sample.days_left}</code> · تاريخ: <code>{sample.renew_date}</code> · مبلغ: <code>{sample.amount}</code>
+              </p>
+              <div className="space-y-2">
+                <div>
+                  <div className="text-[11px] text-muted-foreground mb-1">عنوان الإيميل</div>
+                  <div className="rounded-md bg-background border border-border px-3 py-2 text-sm font-semibold">
+                    {previewSubject}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-muted-foreground mb-1">نص الإيميل</div>
+                  <div className="rounded-md bg-background border border-border px-3 py-2 text-sm whitespace-pre-wrap leading-relaxed">
+                    {previewBody}
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <Separator />
             <div>
               <Label>اختبار الإرسال يدوياً</Label>
@@ -257,6 +284,30 @@ export default function AdminSettings() {
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground mt-1">سيتم إرسال إيميل التذكير فوراً للعميل المطابق دون تسجيل وقت الإرسال (للاختبار فقط).</p>
+
+              {lastResults && lastResults.length > 0 && (
+                <div className="mt-3 space-y-2">
+                  <div className="text-xs font-semibold text-muted-foreground">نتيجة آخر اختبار:</div>
+                  {lastResults.map((r: any) => (
+                    <div key={r.order_id} className="rounded-lg border border-border bg-card p-3 space-y-1.5">
+                      <div className="flex items-center gap-2 flex-wrap text-sm">
+                        <span className="font-semibold">{r.plan_name}</span>
+                        <span className="text-muted-foreground text-xs">— {r.client_email}</span>
+                        <Badge variant="outline" className="text-[10px]">{r.days_left} يوم</Badge>
+                      </div>
+                      <div className="flex items-center gap-3 flex-wrap text-xs">
+                        <ChannelStatus label="Email" status={r.email?.status} error={r.email?.error} />
+                        <ChannelStatus label="WhatsApp" status={r.whatsapp?.status} error={r.whatsapp?.error} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {lastResults && lastResults.length === 0 && (
+                <div className="mt-3 text-xs text-muted-foreground">
+                  لم يتم إرسال أي تذكير (الاشتراك خارج نطاق التذكير أو تم إرساله مسبقاً).
+                </div>
+              )}
             </div>
           </div>
         </Section>
