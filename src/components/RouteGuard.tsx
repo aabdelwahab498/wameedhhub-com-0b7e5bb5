@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import type { AppRole } from "@/lib/user-access";
+import { getDefaultAppRoute, type AppRole } from "@/lib/user-access";
 import { Loader2 } from "lucide-react";
 
 type GuardKind = "admin" | "team" | "instructor" | "client" | "student" | "any";
@@ -14,13 +14,13 @@ interface Props {
 /**
  * Server-trusted route guard.
  * - admin: requires user_roles.role = 'admin'
- * - team: requires team_members row OR admin
- * - instructor: requires team_members.is_instructor = true OR admin
- * - client: requires authenticated user (any role)
- * - student: requires authenticated user (any role) — student access is per-course (RLS handles data)
+ * - team:  admin OR a member of any team
+ * - instructor: admin OR has an instructors row
+ * - client: NORMAL clients only — admins/team/instructors are redirected to their own dashboard
+ * - student: any authenticated user (per-course access enforced by RLS on data)
  * - any: any authenticated user
  *
- * Data-level access is still enforced by RLS — this guard only hides the UI.
+ * Important: this only hides UI. Data access is enforced by RLS on every table.
  */
 export function RouteGuard({ kind, children }: Props) {
   const location = useLocation();
@@ -28,7 +28,8 @@ export function RouteGuard({ kind, children }: Props) {
     loading: boolean;
     allowed: boolean;
     authed: boolean;
-  }>({ loading: true, allowed: false, authed: false });
+    redirectTo: string | null;
+  }>({ loading: true, allowed: false, authed: false, redirectTo: null });
 
   useEffect(() => {
     let mounted = true;
@@ -36,7 +37,7 @@ export function RouteGuard({ kind, children }: Props) {
       const { data: sess } = await supabase.auth.getSession();
       const uid = sess.session?.user.id ?? null;
       if (!uid) {
-        if (mounted) setState({ loading: false, allowed: false, authed: false });
+        if (mounted) setState({ loading: false, allowed: false, authed: false, redirectTo: null });
         return;
       }
 
@@ -46,16 +47,21 @@ export function RouteGuard({ kind, children }: Props) {
         .eq("user_id", uid);
       const roles = ((roleRows ?? []).map((r) => r.role)) as AppRole[];
       const isAdmin = roles.includes("admin");
+      const isTeam = roles.includes("team_member");
+      const isInstructor = roles.includes("instructor");
 
       let allowed = false;
-      if (kind === "any" || kind === "client" || kind === "student") {
+      let redirectTo: string | null = null;
+
+      if (kind === "any" || kind === "student") {
         allowed = true;
       } else if (kind === "admin") {
         allowed = isAdmin;
       } else if (kind === "team") {
-        if (isAdmin) {
+        if (isAdmin || isTeam) {
           allowed = true;
         } else {
+          // Fallback: legacy check via team_members table for users not yet in user_roles
           const { data: tm } = await supabase
             .from("team_members")
             .select("id")
@@ -64,7 +70,7 @@ export function RouteGuard({ kind, children }: Props) {
           allowed = !!tm;
         }
       } else if (kind === "instructor") {
-        if (isAdmin) {
+        if (isAdmin || isInstructor) {
           allowed = true;
         } else {
           const { data: inst } = await supabase
@@ -74,9 +80,21 @@ export function RouteGuard({ kind, children }: Props) {
             .maybeSingle();
           allowed = !!inst;
         }
+      } else if (kind === "client") {
+        // Clients-only area. Privileged roles must use their own dashboard.
+        if (isAdmin || isTeam || isInstructor) {
+          allowed = false;
+          try {
+            redirectTo = await getDefaultAppRoute(uid);
+          } catch {
+            redirectTo = "/";
+          }
+        } else {
+          allowed = true;
+        }
       }
 
-      if (mounted) setState({ loading: false, allowed, authed: true });
+      if (mounted) setState({ loading: false, allowed, authed: true, redirectTo });
     })();
     return () => {
       mounted = false;
@@ -94,14 +112,14 @@ export function RouteGuard({ kind, children }: Props) {
   if (!state.authed) {
     return (
       <Navigate
-        to={`/auth?redirect=${encodeURIComponent(location.pathname + location.search)}`}
+        to={`/auth?returnTo=${encodeURIComponent(location.pathname + location.search)}`}
         replace
       />
     );
   }
 
   if (!state.allowed) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={state.redirectTo || "/"} replace />;
   }
 
   return <>{children}</>;
