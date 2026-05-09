@@ -4622,6 +4622,56 @@ export type Database = {
           },
         ]
       }
+      course_reviews_public: {
+        Row: {
+          comment: string | null
+          course_id: string | null
+          created_at: string | null
+          id: string | null
+          is_featured: boolean | null
+          rating: number | null
+          source: Database["public"]["Enums"]["review_source"] | null
+          source_url: string | null
+          status: Database["public"]["Enums"]["review_status"] | null
+          student_avatar_url: string | null
+          student_name: string | null
+        }
+        Insert: {
+          comment?: string | null
+          course_id?: string | null
+          created_at?: string | null
+          id?: string | null
+          is_featured?: boolean | null
+          rating?: number | null
+          source?: Database["public"]["Enums"]["review_source"] | null
+          source_url?: string | null
+          status?: Database["public"]["Enums"]["review_status"] | null
+          student_avatar_url?: string | null
+          student_name?: string | null
+        }
+        Update: {
+          comment?: string | null
+          course_id?: string | null
+          created_at?: string | null
+          id?: string | null
+          is_featured?: boolean | null
+          rating?: number | null
+          source?: Database["public"]["Enums"]["review_source"] | null
+          source_url?: string | null
+          status?: Database["public"]["Enums"]["review_status"] | null
+          student_avatar_url?: string | null
+          student_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_reviews_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       course_tutors_public: {
         Row: {
           active: boolean | null
