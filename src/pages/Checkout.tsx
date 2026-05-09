@@ -67,6 +67,16 @@ export default function Checkout() {
     });
   }, []);
 
+  // Auto-select market from geo / stored when none provided in URL
+  useEffect(() => {
+    if (marketCode || markets.length === 0) return;
+    const stored = getStoredMarket();
+    const targetGeo = stored ?? (!geo.loading ? geo.market : null);
+    const targetCode = targetGeo ? GEO_TO_MARKET[targetGeo] : null;
+    if (!targetCode) return;
+    if (markets.find((m) => m.code === targetCode)) setMarketCode(targetCode);
+  }, [markets, marketCode, geo.loading, geo.market]);
+
   const plan = useMemo(() => plans.find((p) => p.code === planCode), [plans, planCode]);
   const market = useMemo(
     () => markets.find((m) => m.code === marketCode) || markets[0],
