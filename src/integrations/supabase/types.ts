@@ -2847,6 +2847,8 @@ export type Database = {
           id: string
           market_id: string
           monthly_amount_cents: number
+          paddle_price_id_monthly: string | null
+          paddle_price_id_yearly: string | null
           plan_id: string
           setup_amount_cents: number
           updated_at: string
@@ -2857,6 +2859,8 @@ export type Database = {
           id?: string
           market_id: string
           monthly_amount_cents?: number
+          paddle_price_id_monthly?: string | null
+          paddle_price_id_yearly?: string | null
           plan_id: string
           setup_amount_cents?: number
           updated_at?: string
@@ -2867,6 +2871,8 @@ export type Database = {
           id?: string
           market_id?: string
           monthly_amount_cents?: number
+          paddle_price_id_monthly?: string | null
+          paddle_price_id_yearly?: string | null
           plan_id?: string
           setup_amount_cents?: number
           updated_at?: string
@@ -2942,8 +2948,6 @@ export type Database = {
           is_recommended: boolean
           name_ar: string
           name_en: string
-          paddle_price_id_monthly: string | null
-          paddle_price_id_yearly: string | null
           paddle_product_id: string | null
           position: number
           service_type: string
@@ -2964,8 +2968,6 @@ export type Database = {
           is_recommended?: boolean
           name_ar: string
           name_en: string
-          paddle_price_id_monthly?: string | null
-          paddle_price_id_yearly?: string | null
           paddle_product_id?: string | null
           position?: number
           service_type?: string
@@ -2986,8 +2988,6 @@ export type Database = {
           is_recommended?: boolean
           name_ar?: string
           name_en?: string
-          paddle_price_id_monthly?: string | null
-          paddle_price_id_yearly?: string | null
           paddle_product_id?: string | null
           position?: number
           service_type?: string
@@ -3496,12 +3496,16 @@ export type Database = {
           monthly_amount_cents: number
           next_renewal_at: string | null
           notes: string | null
-          payment_id: string | null
+          paddle_customer_id: string | null
+          paddle_subscription_id: string | null
+          payment_environment: string | null
           payment_proof_id: string | null
           plan_id: string
+          renewal_reminder_1_sent_at: string | null
+          renewal_reminder_3_sent_at: string | null
+          renewal_reminder_7_sent_at: string | null
           setup_amount_cents: number
           status: Database["public"]["Enums"]["subscription_order_status"]
-          stripe_session_id: string | null
           subtotal_amount_cents: number
           total_amount_cents: number
           updated_at: string
@@ -3528,12 +3532,16 @@ export type Database = {
           monthly_amount_cents?: number
           next_renewal_at?: string | null
           notes?: string | null
-          payment_id?: string | null
+          paddle_customer_id?: string | null
+          paddle_subscription_id?: string | null
+          payment_environment?: string | null
           payment_proof_id?: string | null
           plan_id: string
+          renewal_reminder_1_sent_at?: string | null
+          renewal_reminder_3_sent_at?: string | null
+          renewal_reminder_7_sent_at?: string | null
           setup_amount_cents?: number
           status?: Database["public"]["Enums"]["subscription_order_status"]
-          stripe_session_id?: string | null
           subtotal_amount_cents?: number
           total_amount_cents?: number
           updated_at?: string
@@ -3560,12 +3568,16 @@ export type Database = {
           monthly_amount_cents?: number
           next_renewal_at?: string | null
           notes?: string | null
-          payment_id?: string | null
+          paddle_customer_id?: string | null
+          paddle_subscription_id?: string | null
+          payment_environment?: string | null
           payment_proof_id?: string | null
           plan_id?: string
+          renewal_reminder_1_sent_at?: string | null
+          renewal_reminder_3_sent_at?: string | null
+          renewal_reminder_7_sent_at?: string | null
           setup_amount_cents?: number
           status?: Database["public"]["Enums"]["subscription_order_status"]
-          stripe_session_id?: string | null
           subtotal_amount_cents?: number
           total_amount_cents?: number
           updated_at?: string
