@@ -593,6 +593,36 @@ const AuthConfirm = () => {
                 </div>
               )}
 
+              <div className="rounded-lg border border-border bg-muted/20 p-2 text-left" dir={ar ? "rtl" : "ltr"}>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <button
+                    type="button"
+                    className="text-xs font-medium text-foreground inline-flex items-center gap-1 hover:underline"
+                    onClick={() => setShowTicketPreview((v) => !v)}
+                    aria-expanded={showTicketPreview}
+                  >
+                    {showTicketPreview ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                    {ar ? "معاينة نص التذكرة" : "Preview ticket text"}
+                  </button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    onClick={handleCopyTicket}
+                    className="h-7 px-2 text-xs"
+                    aria-label={ar ? "نسخ تفاصيل التذكرة" : "Copy ticket details"}
+                  >
+                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied ? (ar ? "تم النسخ" : "Copied") : (ar ? "نسخ" : "Copy")}
+                  </Button>
+                </div>
+                {showTicketPreview && (
+                  <pre dir="ltr" className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded bg-background/60 p-2 text-[11px] text-muted-foreground border border-border">
+{ticketDetails}
+                  </pre>
+                )}
+              </div>
+
               <div className="grid grid-cols-[1fr_auto] gap-2">
                 <a href={supportHref} target="_blank" rel="noopener noreferrer">
                   <Button variant="outline" className="w-full" type="button">
