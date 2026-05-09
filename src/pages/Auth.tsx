@@ -408,6 +408,45 @@ const Auth = () => {
             </Alert>
           )}
 
+          {/* Post-signup confirmation card */}
+          {signupSentTo ? (
+            <div className="space-y-4">
+              <div className="rounded-xl border border-primary/30 bg-primary/5 p-5 text-center">
+                <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-primary/15 text-primary">
+                  <ShieldCheck className="h-6 w-6" />
+                </div>
+                <h2 className="text-lg font-bold mb-1">
+                  {ar ? "تحقّق من بريدك الإلكتروني" : "Check your email"}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {ar
+                    ? "أرسلنا رابط تفعيل إلى:"
+                    : "We sent a confirmation link to:"}
+                </p>
+                <p className="font-medium mt-1 break-all">{signupSentTo}</p>
+                <p className="text-xs text-muted-foreground mt-3">
+                  {ar
+                    ? "افتح الرابط من بريدك لتفعيل الحساب، ثم سجّل الدخول."
+                    : "Open the link from your inbox to activate your account, then sign in."}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                  setSignupSentTo(null);
+                  setMode("signin");
+                  setPassword("");
+                  setConfirmPassword("");
+                  clearErrors();
+                }}
+              >
+                {ar ? "العودة لتسجيل الدخول" : "Back to sign in"}
+              </Button>
+            </div>
+          ) : (
+          <>
           {/* Social sign-in: only on signin / signup */}
           {(mode === "signin" || mode === "signup") && (
             <>
