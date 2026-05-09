@@ -29,6 +29,9 @@ interface Settings {
   telegram_url: string | null;
   youtube_url: string | null;
   whatsapp_community_url: string | null;
+  renewal_reminder_days: number[] | null;
+  renewal_reminder_email_subject: string | null;
+  renewal_reminder_email_body: string | null;
 }
 
 export default function AdminSettings() {
