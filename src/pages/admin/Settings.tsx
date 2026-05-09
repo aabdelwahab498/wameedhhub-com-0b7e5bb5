@@ -65,7 +65,45 @@ export default function AdminSettings() {
     toast.success(t("admin.settings.saved"));
   };
 
-  return (
+  const triggerTestReminder = async () => {
+    setTesting(true);
+    try {
+      // Find a target order: either by client email or any active subscription
+      let orderId: string | null = null;
+      if (testEmail.trim()) {
+        const { data } = await supabase
+          .from("subscription_orders")
+          .select("id")
+          .ilike("client_email", testEmail.trim())
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        orderId = data?.id ?? null;
+      } else {
+        const { data } = await supabase
+          .from("subscription_orders")
+          .select("id")
+          .eq("status", "active")
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        orderId = data?.id ?? null;
+      }
+      if (!orderId) {
+        toast.error("لا يوجد اشتراك مطابق لاختباره");
+        return;
+      }
+      const { data, error } = await supabase.functions.invoke("send-renewal-reminders", {
+        body: { force: true, order_id: orderId },
+      });
+      if (error) throw error;
+      toast.success(`تم الإرسال — scanned: ${data?.scanned ?? 0}, sent: ${data?.sent ?? 0}`);
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Error");
+    } finally {
+      setTesting(false);
+    }
+  };
     <AdminLayout
       title={t("admin.settings.title")}
       description={t("admin.settings.desc")}
