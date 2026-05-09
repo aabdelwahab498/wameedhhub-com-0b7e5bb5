@@ -437,7 +437,37 @@ const Auth = () => {
           );
         }
       } else {
+        // Server-side rate-limit check (cannot be bypassed by clearing localStorage)
+        const pre = await supabase.functions.invoke("check-login-rate-limit", {
+          body: { action: "check", email },
+        });
+        const preData = pre.data as { blocked?: boolean; blockSeconds?: number; reason?: string } | null;
+        if (preData?.blocked) {
+          const mins = Math.ceil((preData.blockSeconds ?? 60) / 60);
+          const why =
+            preData.reason === "ip_15"
+              ? ar
+                ? "تم رصد محاولات كثيرة من شبكتك."
+                : "Too many attempts from your network."
+              : ar
+                ? "تم رصد محاولات دخول فاشلة كثيرة لهذا البريد."
+                : "Too many failed sign-in attempts for this email.";
+          setFormError(
+            why +
+              " " +
+              (ar
+                ? `حاول مجددًا بعد ${mins} دقيقة.`
+                : `Try again in ${mins} minute${mins > 1 ? "s" : ""}.`),
+          );
+          setLoading(false);
+          return;
+        }
+
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        // Record outcome (fire-and-forget)
+        void supabase.functions.invoke("check-login-rate-limit", {
+          body: { action: "record", email, success: !error },
+        });
         if (error) throw error;
         toast.success(ar ? "تم تسجيل الدخول بنجاح" : "Signed in successfully");
         await finishSignInOrPromptMfa(data.user.id);
