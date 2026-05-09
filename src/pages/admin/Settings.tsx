@@ -117,9 +117,15 @@ export default function AdminSettings() {
   }, []);
 
   const save = async () => {
+    // Validate WhatsApp number format before saving
+    const wa = (s.whatsapp_number ?? "").trim();
+    if (wa && !/^\+\d{8,15}$/.test(wa)) {
+      toast.error("رقم الواتساب غير صحيح. يجب أن يبدأ بـ + وكود الدولة، مثل +201107081329");
+      return;
+    }
     setSaving(true);
     const payload = {
-      whatsapp_number: s.whatsapp_number,
+      whatsapp_number: wa || null,
       contact_email: s.contact_email,
       webhook_url: s.webhook_url,
       stripe_publishable_key: s.stripe_publishable_key,
@@ -140,7 +146,6 @@ export default function AdminSettings() {
     if (s.id) {
       ({ error } = await supabase.from("app_settings").update(payload).eq("id", s.id));
     } else {
-      // Make sure no duplicate row gets created — reuse the latest if present
       const { data: existing } = await supabase
         .from("app_settings")
         .select("id")
@@ -159,6 +164,21 @@ export default function AdminSettings() {
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success(t("admin.settings.saved"));
+  };
+
+  const runPublicCheck = async () => {
+    try {
+      const { data, error } = await supabase.functions.invoke("check-public-settings");
+      if (error) throw error;
+      if (data?.ok) {
+        toast.success(data.message ?? "كل الإعدادات العامة ظاهرة بشكل صحيح.");
+      } else {
+        toast.error(data?.message ?? "هناك مشكلة في إعدادات العرض العام.");
+      }
+      console.log("[public-settings-check]", data);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "تعذر تنفيذ الفحص");
+    }
   };
 
   const triggerTestReminder = async () => {
