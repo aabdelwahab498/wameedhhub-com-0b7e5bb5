@@ -130,7 +130,17 @@ export default function AdminSubscriptions() {
     }
   };
 
-  const filtered = filter === "all" ? orders : orders.filter((o) => o.status === filter);
+  const filtered = orders.filter((o) => {
+    if (filter !== "all" && o.status !== filter) return false;
+    if (planFilter !== "all" && o.plan?.code !== planFilter) return false;
+    if (search.trim()) {
+      const s = search.trim().toLowerCase();
+      const blob = `${o.client_email} ${o.client_name ?? ""} ${o.client_phone ?? ""} ${o.coupon_code ?? ""} ${o.plan?.name_en ?? ""} ${o.plan?.name_ar ?? ""}`.toLowerCase();
+      if (!blob.includes(s)) return false;
+    }
+    return true;
+  });
+  const planOptions = Array.from(new Map(orders.filter(o => o.plan).map(o => [o.plan!.code, o.plan!])).values());
 
   const fmt = (cents: number, currency: string) =>
     currency === "USD"
