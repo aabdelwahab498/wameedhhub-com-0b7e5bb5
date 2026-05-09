@@ -1,4 +1,5 @@
 import { LayoutDashboard, Users, GitBranch, Package, CreditCard, Shield, BarChart3, Bell, Settings, Sparkles, Workflow, Briefcase, Megaphone, Home, LogOut, GraduationCap, DollarSign, ShoppingCart, Tag, FileText, Boxes, Headphones, BookOpen, Receipt, Activity, Wallet, Image as ImageIcon, MessageSquareWarning, Mail, Webhook } from "lucide-react";
+// Activity icon reused for Diagnostics nav entry
 import wameedhFlame from "@/assets/wameedh-flame.png";
 import { NavLink } from "@/components/NavLink";
 import { Link, useNavigate } from "react-router-dom";
@@ -80,6 +81,7 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
         { key: "system_alerts", url: "/admin/system-alerts", icon: MessageSquareWarning },
         { key: "subscriptions_report", url: "/admin/subscriptions-report", icon: BarChart3 },
         { key: "paddle_webhooks", url: "/admin/paddle-webhooks", icon: Webhook },
+        { key: "diagnostics", url: "/admin/diagnostics", icon: Activity },
       ]
     : [];
 

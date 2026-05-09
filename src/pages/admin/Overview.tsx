@@ -6,9 +6,11 @@ import { useUserRole } from "@/hooks/use-user-role";
 import {
   Users, TrendingUp, DollarSign, Target,
   Megaphone, FileEdit, CreditCard, ListChecks, Hammer, Eye, Wallet, PackageCheck, Star,
+  Sparkles, Activity,
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from "recharts";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 
 interface Stats {
   totalLeads: number;
@@ -152,8 +154,37 @@ export default function AdminOverview() {
     })();
   }, [locale, isAdmin, userId, roleLoading]);
 
+  const isFreshStart = isAdmin && !loading
+    && stats.totalLeads === 0
+    && stats.revenueCents === 0
+    && pipeline.depositTotal === 0;
+
   return (
     <AdminLayout title={t("admin.overview.title")} description={t("admin.overview.desc")}>
+      {isFreshStart && (
+        <div className="rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 via-accent/5 to-background p-6 mb-6 shadow-card">
+          <div className="flex items-start gap-4">
+            <div className="grid h-12 w-12 place-items-center rounded-xl bg-primary/15 text-primary shrink-0">
+              <Sparkles className="h-6 w-6" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="text-lg font-bold mb-1">
+                {lang === "ar" ? "🚀 الموقع جاهز ومستنّي أول عميل" : "🚀 Your site is live — waiting for the first customer"}
+              </h3>
+              <p className="text-sm text-muted-foreground mb-3">
+                {lang === "ar"
+                  ? "كل الأنظمة شغالة (إيميلات، webhooks، تذكيرات تلقائية، إنشاء مشاريع تلقائي). أول lead أو دفعة هتظهر هنا فوراً والإحصائيات هتتعبى تلقائياً."
+                  : "All workflows are active (emails, webhooks, auto-reminders, project auto-create). The first lead or payment will appear here and stats will populate automatically."}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Link to="/admin/diagnostics"><Button size="sm" variant="outline"><Activity className="h-4 w-4" />{lang === "ar" ? "افتح التشخيص المباشر" : "Open Live Diagnostics"}</Button></Link>
+                <Link to="/admin/settings"><Button size="sm" variant="ghost">{lang === "ar" ? "راجع الإعدادات" : "Review settings"}</Button></Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {isAdmin && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
           <StatCard icon={Users} label={t("admin.overview.totalLeads")} value={stats.totalLeads} hint={t("admin.overview.newCount").replace("{n}", String(stats.newLeads))} />

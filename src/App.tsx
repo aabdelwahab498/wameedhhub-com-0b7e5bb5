@@ -71,6 +71,7 @@ const AdminTracking = lazy(() => import("./pages/admin/Tracking.tsx"));
 const AdminProjectHandover = lazy(() => import("./pages/admin/ProjectHandover.tsx"));
 const AdminProjectHandoverStatus = lazy(() => import("./pages/admin/ProjectHandoverStatus.tsx"));
 const AdminChatMonitor = lazy(() => import("./pages/admin/ChatMonitor.tsx"));
+const AdminDiagnostics = lazy(() => import("./pages/admin/Diagnostics.tsx"));
 
 // Lazy: team / instructor / client / learn / checkout
 const TeamDashboard = lazy(() => import("./pages/team/TeamDashboard.tsx"));
@@ -204,6 +205,7 @@ const App = () => (
                   <Route path="/learn/chat" element={<C><StudentChat /></C>} />
                   <Route path="/instructor/chat" element={<I><InstructorChat /></I>} />
                   <Route path="/admin/chat-monitor" element={<A><AdminChatMonitor /></A>} />
+                  <Route path="/admin/diagnostics" element={<A><AdminDiagnostics /></A>} />
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/refund" element={<Refund />} />
                   <Route path="/privacy" element={<Privacy />} />
