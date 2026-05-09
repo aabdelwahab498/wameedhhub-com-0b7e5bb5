@@ -12,42 +12,80 @@ function getSupabase() {
   return _supabase;
 }
 
+function mapStatus(paddleStatus: string): string {
+  // map paddle status -> subscription_orders.status enum
+  switch (paddleStatus) {
+    case 'active':
+    case 'trialing':
+      return 'active';
+    case 'past_due':
+    case 'paused':
+      return 'awaiting_review';
+    case 'canceled':
+      return 'cancelled';
+    default:
+      return 'pending_payment';
+  }
+}
+
+async function syncOrderFromSubscription(data: any, env: PaddleEnv) {
+  const { id, customerId, status, currentBillingPeriod, customData, scheduledChange } = data;
+  const orderId = customData?.orderId;
+  if (!orderId) return;
+  const periodEnd = currentBillingPeriod?.endsAt ?? null;
+  const orderStatus = mapStatus(status);
+  await getSupabase()
+    .from('subscription_orders')
+    .update({
+      paddle_subscription_id: id,
+      paddle_customer_id: customerId,
+      payment_environment: env,
+      status: orderStatus,
+      current_period_start: currentBillingPeriod?.startsAt ?? null,
+      current_period_end: periodEnd,
+      next_renewal_at: periodEnd,
+      activated_at: orderStatus === 'active' ? new Date().toISOString() : null,
+      cancelled_at: orderStatus === 'cancelled' ? new Date().toISOString() : null,
+      auto_renew: !(scheduledChange?.action === 'cancel'),
+      // reset reminders so the new period gets fresh reminders
+      renewal_reminder_7_sent_at: null,
+      renewal_reminder_3_sent_at: null,
+      renewal_reminder_1_sent_at: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', orderId);
+}
+
 async function handleSubscriptionCreated(data: any, env: PaddleEnv) {
   const { id, customerId, items, status, currentBillingPeriod, customData } = data;
   const userId = customData?.userId;
-  if (!userId) {
-    console.error('No userId in customData');
-    return;
+  if (userId) {
+    const item = items?.[0];
+    const priceId = item?.price?.importMeta?.externalId;
+    const productId = item?.product?.importMeta?.externalId;
+    if (priceId && productId) {
+      await getSupabase().from('subscriptions').upsert({
+        user_id: userId,
+        paddle_subscription_id: id,
+        paddle_customer_id: customerId,
+        product_id: productId,
+        price_id: priceId,
+        status,
+        current_period_start: currentBillingPeriod?.startsAt,
+        current_period_end: currentBillingPeriod?.endsAt,
+        environment: env,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'paddle_subscription_id' });
+    }
   }
-  const item = items[0];
-  const priceId = item.price.importMeta?.externalId;
-  const productId = item.product.importMeta?.externalId;
-  if (!priceId || !productId) {
-    console.warn('Skipping subscription: missing importMeta.externalId', {
-      rawPriceId: item.price.id,
-      rawProductId: item.product.id,
-    });
-    return;
-  }
-  await getSupabase().from('subscriptions').upsert({
-    user_id: userId,
-    paddle_subscription_id: id,
-    paddle_customer_id: customerId,
-    product_id: productId,
-    price_id: priceId,
-    status: status,
-    current_period_start: currentBillingPeriod?.startsAt,
-    current_period_end: currentBillingPeriod?.endsAt,
-    environment: env,
-    updated_at: new Date().toISOString(),
-  }, { onConflict: 'paddle_subscription_id' });
+  await syncOrderFromSubscription(data, env);
 }
 
 async function handleSubscriptionUpdated(data: any, env: PaddleEnv) {
   const { id, status, currentBillingPeriod, scheduledChange } = data;
   await getSupabase().from('subscriptions')
     .update({
-      status: status,
+      status,
       current_period_start: currentBillingPeriod?.startsAt,
       current_period_end: currentBillingPeriod?.endsAt,
       cancel_at_period_end: scheduledChange?.action === 'cancel',
@@ -55,16 +93,22 @@ async function handleSubscriptionUpdated(data: any, env: PaddleEnv) {
     })
     .eq('paddle_subscription_id', id)
     .eq('environment', env);
+  await syncOrderFromSubscription(data, env);
 }
 
 async function handleSubscriptionCanceled(data: any, env: PaddleEnv) {
   await getSupabase().from('subscriptions')
-    .update({
-      status: 'canceled',
-      updated_at: new Date().toISOString(),
-    })
+    .update({ status: 'canceled', updated_at: new Date().toISOString() })
     .eq('paddle_subscription_id', data.id)
     .eq('environment', env);
+  await getSupabase().from('subscription_orders')
+    .update({
+      status: 'cancelled',
+      cancelled_at: new Date().toISOString(),
+      auto_renew: false,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('paddle_subscription_id', data.id);
 }
 
 async function handleWebhook(req: Request, env: PaddleEnv) {
@@ -80,13 +124,10 @@ async function handleWebhook(req: Request, env: PaddleEnv) {
       await handleSubscriptionCanceled(event.data, env);
       break;
     case EventName.TransactionCompleted:
-      console.log('transaction.completed', { id: (event.data as any).id, customerId: (event.data as any).customerId });
+      console.log('transaction.completed', { id: (event.data as any).id });
       break;
     case EventName.TransactionPaymentFailed:
-      console.warn('transaction.payment_failed — dunning will be handled by subscription.updated', {
-        id: (event.data as any).id,
-        customerId: (event.data as any).customerId,
-      });
+      console.warn('transaction.payment_failed', { id: (event.data as any).id });
       break;
     default:
       console.log('Unhandled event:', event.eventType);
