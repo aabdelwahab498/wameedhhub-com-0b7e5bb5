@@ -316,12 +316,13 @@ const Auth = () => {
           toast.success(ar ? "تم إنشاء الحساب بنجاح" : "Account created successfully");
           await finishSignInOrPromptMfa(data.session.user.id);
         } else {
+          // Email confirmation required → show clear inline success card
+          setSignupSentTo(email);
           toast.success(
             ar
-              ? "تم إنشاء الحساب. افحص بريدك لتأكيده ثم سجّل الدخول."
-              : "Account created. Check your email to confirm it, then sign in."
+              ? "تم إنشاء الحساب. افحص بريدك لتأكيده."
+              : "Account created. Check your email to confirm it."
           );
-          setMode("signin");
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
