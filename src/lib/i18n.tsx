@@ -898,6 +898,7 @@ const ar: Dict = {
   "admin.nav.analytics": "التحليلات",
   "admin.nav.tracking": "التتبع والبكسلات",
   "admin.nav.notifications": "الإشعارات",
+  "admin.nav.paddle_webhooks": "سجل Paddle Webhooks",
   "admin.nav.users": "المستخدمين والصلاحيات",
   "admin.nav.settings": "الإعدادات",
   "admin.nav.emails": "البريد",
