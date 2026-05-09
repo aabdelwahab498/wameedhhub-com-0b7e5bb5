@@ -162,6 +162,7 @@ const App = () => (
                   <Route path="/admin/analytics" element={<A><AdminAnalytics /></A>} />
                   <Route path="/admin/notifications" element={<A><AdminNotifications /></A>} />
                   <Route path="/admin/settings" element={<A><AdminSettings /></A>} />
+                  <Route path="/admin/paddle-webhooks" element={<A><AdminPaddleWebhooks /></A>} />
                   <Route path="/admin/emails" element={<A><AdminEmails /></A>} />
                   <Route path="/admin/tracking" element={<A><AdminTracking /></A>} />
                   <Route path="/admin/projects" element={<A><AdminProjects /></A>} />
