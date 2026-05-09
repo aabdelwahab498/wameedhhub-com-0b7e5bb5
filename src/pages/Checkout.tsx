@@ -280,6 +280,37 @@ export default function Checkout() {
     setProofOpen(true);
   };
 
+  const handleCardClick = async () => {
+    if (!plan || !market || !price?.paddle_price_id_monthly) return;
+    if (!ensureLoggedIn() || !me) return;
+    setCardLoading(true);
+    try {
+      const id = await createOrder();
+      if (!id) return;
+      await initializePaddle();
+      const paddlePriceId = await getPaddlePriceId(price.paddle_price_id_monthly);
+      window.Paddle.Checkout.open({
+        items: [{ priceId: paddlePriceId, quantity: 1 }],
+        customer: { email: me.email },
+        customData: { userId: me.id, orderId: id },
+        settings: {
+          displayMode: "overlay",
+          successUrl: `${window.location.origin}/client?checkout=success`,
+          allowLogout: false,
+          variant: "one-page",
+        },
+      });
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to open checkout");
+    } finally {
+      setCardLoading(false);
+    }
+  };
+    const id = await createOrder();
+    if (!id) return;
+    setProofOpen(true);
+  };
+
   const onProofSuccess = async () => {
     if (orderId) {
       await supabase
