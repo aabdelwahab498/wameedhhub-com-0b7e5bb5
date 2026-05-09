@@ -173,6 +173,27 @@ Deno.serve(async (req) => {
           message: `فشل إرسال إيميل تذكير لـ ${o.client_email}: ${msg}`,
           metadata: { order_id: o.id, channel: "email", trigger: triggerType, error: msg },
         });
+        // Send admin alert email
+        const adminEmail = (settings as any)?.contact_email;
+        if (adminEmail) {
+          try {
+            await supa.functions.invoke("send-email", {
+              body: {
+                to: adminEmail,
+                template: "custom",
+                subject: `⚠️ فشل إرسال تذكير تجديد لـ ${o.client_email}`,
+                html: `
+                  <h2 style="color:#dc2626;">فشل إرسال تذكير تجديد</h2>
+                  <p><b>العميل:</b> ${o.client_email}</p>
+                  <p><b>الباقة:</b> ${planName}</p>
+                  <p><b>Order ID:</b> <code>${o.id}</code></p>
+                  <p><b>الخطأ:</b> <code style="background:#fee;padding:4px;">${msg}</code></p>
+                  <p style="margin-top:20px;"><a href="https://wameedhhub.com/admin/system-alerts">عرض التنبيهات →</a></p>
+                `,
+              },
+            });
+          } catch (_) { /* ignore */ }
+        }
       }
       await supa.from("renewal_reminder_logs").insert({
         order_id: o.id,
