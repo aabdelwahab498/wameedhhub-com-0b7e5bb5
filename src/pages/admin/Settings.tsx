@@ -154,7 +154,7 @@ export default function AdminSettings() {
       <div className="space-y-6 max-w-3xl">
         <Section icon={MessageCircle} title={t("admin.settings.whatsapp")} description={t("admin.settings.whatsappDesc")}>
           <Label>{t("admin.settings.whatsappLabel")}</Label>
-          <Input value={s.whatsapp_number ?? ""} readOnly placeholder="+20…" dir="ltr" className="bg-muted/30 cursor-not-allowed focus-visible:ring-0" onKeyDown={(e) => e.preventDefault()} />
+          <Input value={s.whatsapp_number ?? ""} readOnly placeholder="+20…" dir="ltr" onKeyDown={(e) => e.preventDefault()} />
           <p className="text-xs text-muted-foreground mt-1.5">🔒 هذا الرقم مُدار بواسطة المطور. للتعديل تواصل مع فريق التطوير.</p>
           <div className="pt-4 border-t border-border/60 mt-4">
             <Label className="flex items-center gap-2">
@@ -202,27 +202,27 @@ export default function AdminSettings() {
           <div className="space-y-3">
             <div>
               <Label>Facebook Page URL</Label>
-              <Input value={s.facebook_page_url ?? ""} readOnly placeholder="https://facebook.com/yourpage" dir="ltr" className="bg-muted/30 cursor-not-allowed focus-visible:ring-0" onKeyDown={(e) => e.preventDefault()} />
+              <Input value={s.facebook_page_url ?? ""} readOnly placeholder="https://facebook.com/yourpage" dir="ltr" onKeyDown={(e) => e.preventDefault()} />
             </div>
             <div>
               <Label>Instagram Page URL</Label>
-              <Input value={s.instagram_page_url ?? ""} readOnly placeholder="https://instagram.com/yourpage" dir="ltr" className="bg-muted/30 cursor-not-allowed focus-visible:ring-0" onKeyDown={(e) => e.preventDefault()} />
+              <Input value={s.instagram_page_url ?? ""} readOnly placeholder="https://instagram.com/yourpage" dir="ltr" onKeyDown={(e) => e.preventDefault()} />
             </div>
             <div>
               <Label>LinkedIn Page URL</Label>
-              <Input value={s.linkedin_page_url ?? ""} readOnly placeholder="https://linkedin.com/company/yourpage" dir="ltr" className="bg-muted/30 cursor-not-allowed focus-visible:ring-0" onKeyDown={(e) => e.preventDefault()} />
+              <Input value={s.linkedin_page_url ?? ""} readOnly placeholder="https://linkedin.com/company/yourpage" dir="ltr" onKeyDown={(e) => e.preventDefault()} />
             </div>
             <div>
               <Label>WhatsApp Community URL (رابط مجتمع واتساب)</Label>
-              <Input value={s.whatsapp_community_url ?? ""} readOnly placeholder="https://chat.whatsapp.com/..." dir="ltr" className="bg-muted/30 cursor-not-allowed focus-visible:ring-0" onKeyDown={(e) => e.preventDefault()} />
+              <Input value={s.whatsapp_community_url ?? ""} readOnly placeholder="https://chat.whatsapp.com/..." dir="ltr" onKeyDown={(e) => e.preventDefault()} />
             </div>
             <div>
               <Label>Telegram URL (رابط تيليجرام)</Label>
-              <Input value={s.telegram_url ?? ""} readOnly placeholder="https://t.me/yourchannel" dir="ltr" className="bg-muted/30 cursor-not-allowed focus-visible:ring-0" onKeyDown={(e) => e.preventDefault()} />
+              <Input value={s.telegram_url ?? ""} readOnly placeholder="https://t.me/yourchannel" dir="ltr" onKeyDown={(e) => e.preventDefault()} />
             </div>
             <div>
               <Label>YouTube URL (قناة يوتيوب)</Label>
-              <Input value={s.youtube_url ?? ""} readOnly placeholder="https://youtube.com/@yourchannel" dir="ltr" className="bg-muted/30 cursor-not-allowed focus-visible:ring-0" onKeyDown={(e) => e.preventDefault()} />
+              <Input value={s.youtube_url ?? ""} readOnly placeholder="https://youtube.com/@yourchannel" dir="ltr" onKeyDown={(e) => e.preventDefault()} />
             </div>
           </div>
         </Section>
