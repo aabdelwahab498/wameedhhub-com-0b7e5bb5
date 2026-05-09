@@ -241,6 +241,7 @@ const en: Dict = {
   "admin.nav.analytics": "Analytics",
   "admin.nav.tracking": "Tracking & Pixels",
   "admin.nav.notifications": "Notifications",
+  "admin.nav.paddle_webhooks": "Paddle Webhooks",
   "admin.nav.users": "Users & Roles",
   "admin.nav.settings": "Settings",
   "admin.nav.emails": "Emails",
