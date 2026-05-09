@@ -13,6 +13,7 @@ import Index from "./pages/Index.tsx";
 import Courses from "./pages/Courses.tsx";
 import RequestService from "./pages/RequestService.tsx";
 import Auth from "./pages/Auth.tsx";
+import AuthConfirm from "./pages/AuthConfirm.tsx";
 import ThankYou from "./pages/ThankYou.tsx";
 import Cancelled from "./pages/Cancelled.tsx";
 import NotFound from "./pages/NotFound.tsx";
