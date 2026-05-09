@@ -23,7 +23,7 @@ interface PerOrderResult {
   plan_name: string;
   days_left: number;
   email: { status: "sent" | "failed" | "skipped"; error?: string };
-  whatsapp: { status: "sent" | "failed" | "skipped"; error?: string };
+  whatsapp: { status: "sent" | "failed" | "skipped"; error?: string; link?: string };
 }
 
 Deno.serve(async (req) => {
@@ -177,14 +177,19 @@ Deno.serve(async (req) => {
         metadata: { subject },
       });
 
-      // --- WHATSAPP (no integration yet → skipped with reason) ---
-      if (!o.client_phone) {
-        result.whatsapp = { status: "skipped", error: "لا يوجد رقم واتساب للعميل" };
+      // --- WHATSAPP (wa.me link mode — no API integration) ---
+      const supportNumber = (settings as any)?.whatsapp_number as string | null;
+      const supportDigits = (supportNumber ?? "").replace(/\D/g, "");
+      if (!supportDigits) {
+        result.whatsapp = { status: "skipped", error: "لم يتم ضبط رقم واتساب الدعم في الإعدادات" };
       } else {
-        result.whatsapp = {
-          status: "skipped",
-          error: "إرسال واتساب التلقائي غير مفعّل بعد — يلزم ربط مزوّد WhatsApp Business API",
-        };
+        const waText =
+          `مرحباً ${o.client_name || ""}،\n` +
+          `تذكير: اشتراكك في "${planName}" سيتجدد خلال ${triggerDay} ${triggerDay === 1 ? "يوم" : "أيام"} ` +
+          `بتاريخ ${renewDate} بمبلغ ${amount}.\n` +
+          `لأي استفسار تواصل معنا.`;
+        const link = `https://wa.me/${supportDigits}?text=${encodeURIComponent(waText)}`;
+        result.whatsapp = { status: "sent", link };
       }
       await supa.from("renewal_reminder_logs").insert({
         order_id: o.id,
@@ -194,6 +199,7 @@ Deno.serve(async (req) => {
         days_before: triggerDay,
         recipient: o.client_phone ?? null,
         error_message: result.whatsapp.error ?? null,
+        metadata: result.whatsapp.link ? { link: result.whatsapp.link, mode: "wa_me_link" } : null,
       });
 
       if (!force && result.email.status === "sent") {

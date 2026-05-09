@@ -298,6 +298,16 @@ export default function AdminSettings() {
                       <div className="flex items-center gap-3 flex-wrap text-xs">
                         <ChannelStatus label="Email" status={r.email?.status} error={r.email?.error} />
                         <ChannelStatus label="WhatsApp" status={r.whatsapp?.status} error={r.whatsapp?.error} />
+                        {r.whatsapp?.link && (
+                          <a
+                            href={r.whatsapp.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-primary underline hover:no-underline"
+                          >
+                            فتح محادثة واتساب →
+                          </a>
+                        )}
                       </div>
                     </div>
                   ))}
