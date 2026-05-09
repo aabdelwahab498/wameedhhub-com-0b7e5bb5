@@ -15,8 +15,8 @@ type EmailRow = {
   status: string | null; error_message: string | null; created_at: string;
 };
 type HookRow = {
-  id: string; event_type: string | null; processed: boolean | null;
-  retry_count: number | null; last_error: string | null; created_at: string;
+  id: string; event_type: string | null; status: string | null; processed_at: string | null;
+  retry_count: number | null; error_message: string | null; created_at: string;
 };
 type LeadRow = { id: string; name: string | null; email: string | null; status: string | null; created_at: string };
 type PaymentRow = { id: string; customer_email: string | null; plan_name: string | null; amount: number | null; status: string | null; created_at: string };
@@ -79,7 +79,7 @@ export default function AdminDiagnostics() {
     setLoading(true);
     const [e, h, l, p, pr, s] = await Promise.all([
       supabase.from("email_send_log").select("id,template_name,recipient_email,status,error_message,created_at").order("created_at", { ascending: false }).limit(15),
-      supabase.from("paddle_webhook_events").select("id,event_type,processed,retry_count,last_error,created_at").order("created_at", { ascending: false }).limit(15),
+      supabase.from("paddle_webhook_events").select("id,event_type,status,processed_at,retry_count,error_message,created_at").order("created_at", { ascending: false }).limit(15),
       supabase.from("leads").select("id,name,email,status,created_at").order("created_at", { ascending: false }).limit(8),
       supabase.from("payments").select("id,customer_email,plan_name,amount,status,created_at").order("created_at", { ascending: false }).limit(8),
       supabase.from("projects").select("id,title,status,client_email,deposit_paid,created_at").order("created_at", { ascending: false }).limit(8),
@@ -177,11 +177,11 @@ export default function AdminDiagnostics() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-medium truncate">{h.event_type ?? "—"}</span>
-                      <StatusBadge status={h.processed ? "processed" : "pending"} />
+                      <StatusBadge status={h.processed_at ? "processed" : (h.status ?? "pending")} />
                       {(h.retry_count ?? 0) > 0 && <Badge variant="outline">retry × {h.retry_count}</Badge>}
                     </div>
-                    {h.last_error && (
-                      <div className="text-xs text-destructive mt-1 truncate"><XCircle className="inline h-3 w-3 mr-1" />{h.last_error}</div>
+                    {h.error_message && (
+                      <div className="text-xs text-destructive mt-1 truncate"><XCircle className="inline h-3 w-3 mr-1" />{h.error_message}</div>
                     )}
                   </div>
                   <span className="text-xs text-muted-foreground whitespace-nowrap">{new Date(h.created_at).toLocaleTimeString()}</span>
