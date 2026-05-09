@@ -119,7 +119,8 @@ export default function AdminSettings() {
         body: { force: true, order_id: orderId },
       });
       if (error) throw error;
-      toast.success(`تم الإرسال — scanned: ${data?.scanned ?? 0}, sent: ${data?.sent ?? 0}`);
+      setLastResults(Array.isArray(data?.results) ? data.results : []);
+      toast.success(`تم — scanned: ${data?.scanned ?? 0}, sent: ${data?.sent ?? 0}`);
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Error");
     } finally {
