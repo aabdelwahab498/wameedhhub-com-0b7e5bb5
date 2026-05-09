@@ -154,7 +154,7 @@ export default function AdminSettings() {
       <div className="space-y-6 max-w-3xl">
         <Section icon={MessageCircle} title={t("admin.settings.whatsapp")} description={t("admin.settings.whatsappDesc")}>
           <Label>{t("admin.settings.whatsappLabel")}</Label>
-          <Input value={s.whatsapp_number ?? ""} readOnly placeholder="+20…" dir="ltr" className="bg-muted/30 cursor-not-allowed focus-visible:ring-0" onKeyDown={(e) => e.preventDefault()} />
+          <Input value={s.whatsapp_number ?? ""} readOnly placeholder="+20…" dir="ltr" onKeyDown={(e) => e.preventDefault()} />
           <p className="text-xs text-muted-foreground mt-1.5">🔒 هذا الرقم مُدار بواسطة المطور. للتعديل تواصل مع فريق التطوير.</p>
           <div className="pt-4 border-t border-border/60 mt-4">
             <Label className="flex items-center gap-2">
