@@ -11,7 +11,7 @@ import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 import { ArrowLeft, LogOut, AlertCircle, ShieldCheck } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
-import { getDefaultAppRoute } from "@/lib/user-access";
+import { getDefaultAppRoute, type AppRoute } from "@/lib/user-access";
 import { mapAuthError } from "@/lib/auth-errors";
 
 const credentialsSchema = z.object({
