@@ -353,3 +353,18 @@ function Section({
     </div>
   );
 }
+
+function ChannelStatus({ label, status, error }: { label: string; status?: string; error?: string }) {
+  const Icon = status === "sent" ? CheckCircle2 : status === "failed" ? XCircle : MinusCircle;
+  const tone =
+    status === "sent" ? "text-green-600" : status === "failed" ? "text-destructive" : "text-muted-foreground";
+  const txt = status === "sent" ? "تم الإرسال" : status === "failed" ? "فشل" : "لم يُرسل";
+  return (
+    <span className={`inline-flex items-center gap-1.5 ${tone}`} title={error ?? ""}>
+      <Icon className="h-3.5 w-3.5" />
+      <span className="font-semibold">{label}:</span>
+      <span>{txt}</span>
+      {error && <span className="text-[10px] opacity-70 truncate max-w-[200px]">— {error}</span>}
+    </span>
+  );
+}
