@@ -111,24 +111,26 @@ async function handleSubscriptionCanceled(data: any, env: PaddleEnv) {
     .eq('paddle_subscription_id', data.id);
 }
 
-async function handleWebhook(req: Request, env: PaddleEnv) {
-  const event = await verifyWebhook(req, env);
+async function logEvent(row: Record<string, unknown>) {
+  try {
+    await getSupabase().from('paddle_webhook_events').insert(row);
+  } catch (e) {
+    console.error('Failed to log webhook event', e);
+  }
+}
+
+async function processEvent(event: any, env: PaddleEnv) {
   switch (event.eventType) {
     case EventName.SubscriptionCreated:
-      await handleSubscriptionCreated(event.data, env);
-      break;
+      await handleSubscriptionCreated(event.data, env); break;
     case EventName.SubscriptionUpdated:
-      await handleSubscriptionUpdated(event.data, env);
-      break;
+      await handleSubscriptionUpdated(event.data, env); break;
     case EventName.SubscriptionCanceled:
-      await handleSubscriptionCanceled(event.data, env);
-      break;
+      await handleSubscriptionCanceled(event.data, env); break;
     case EventName.TransactionCompleted:
-      console.log('transaction.completed', { id: (event.data as any).id });
-      break;
+      console.log('transaction.completed', { id: event.data?.id }); break;
     case EventName.TransactionPaymentFailed:
-      console.warn('transaction.payment_failed', { id: (event.data as any).id });
-      break;
+      console.warn('transaction.payment_failed', { id: event.data?.id }); break;
     default:
       console.log('Unhandled event:', event.eventType);
   }
@@ -138,13 +140,34 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   const url = new URL(req.url);
   const env = (url.searchParams.get('env') || 'sandbox') as PaddleEnv;
+  let event: any = null;
   try {
-    await handleWebhook(req, env);
+    event = await verifyWebhook(req, env);
+    await processEvent(event, env);
+    await logEvent({
+      event_id: event.eventId ?? null,
+      event_type: event.eventType,
+      environment: env,
+      status: 'processed',
+      payload: event,
+      occurred_at: event.occurredAt ?? null,
+      processed_at: new Date().toISOString(),
+    });
     return new Response(JSON.stringify({ received: true }), {
       status: 200, headers: { 'Content-Type': 'application/json' },
     });
   } catch (e) {
     console.error('Webhook error:', e);
+    await logEvent({
+      event_id: event?.eventId ?? null,
+      event_type: event?.eventType ?? 'unknown',
+      environment: env,
+      status: 'failed',
+      error_message: e instanceof Error ? e.message : String(e),
+      payload: event,
+      occurred_at: event?.occurredAt ?? null,
+      processed_at: new Date().toISOString(),
+    });
     return new Response('Webhook error', { status: 400 });
   }
 });
