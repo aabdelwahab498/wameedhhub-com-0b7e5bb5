@@ -226,7 +226,14 @@ export default function AdminSettings() {
     <AdminLayout
       title={t("admin.settings.title")}
       description={t("admin.settings.desc")}
-      actions={<Button onClick={save} disabled={saving}>{saving ? t("admin.saving") : t("admin.saveChanges")}</Button>}
+      actions={
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={runPublicCheck} type="button">
+            <Eye className="h-4 w-4" /> فحص العرض العام
+          </Button>
+          <Button onClick={save} disabled={saving}>{saving ? t("admin.saving") : t("admin.saveChanges")}</Button>
+        </div>
+      }
     >
       <div className="space-y-6 max-w-3xl">
         <Section icon={MessageCircle} title={t("admin.settings.whatsapp")} description={t("admin.settings.whatsappDesc")}>
