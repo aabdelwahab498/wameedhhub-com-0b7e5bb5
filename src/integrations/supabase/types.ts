@@ -2914,6 +2914,172 @@ export type Database = {
           },
         ]
       }
+      payoneer_orders: {
+        Row: {
+          amount_cents: number
+          billing_interval: string | null
+          checkout_url: string | null
+          created_at: string
+          currency: string
+          description: string | null
+          environment: string
+          failed_at: string | null
+          id: string
+          item_code: string | null
+          item_ref_id: string | null
+          item_type: string
+          metadata: Json | null
+          mode: string
+          paid_at: string | null
+          payoneer_customer_id: string | null
+          payoneer_customer_token: string | null
+          payoneer_payment_id: string | null
+          payoneer_session_id: string | null
+          payoneer_subscription_id: string | null
+          refunded_at: string | null
+          related_subscription_order_id: string | null
+          status: string
+          updated_at: string
+          user_email: string
+          user_id: string | null
+          user_name: string | null
+        }
+        Insert: {
+          amount_cents: number
+          billing_interval?: string | null
+          checkout_url?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          environment?: string
+          failed_at?: string | null
+          id?: string
+          item_code?: string | null
+          item_ref_id?: string | null
+          item_type: string
+          metadata?: Json | null
+          mode?: string
+          paid_at?: string | null
+          payoneer_customer_id?: string | null
+          payoneer_customer_token?: string | null
+          payoneer_payment_id?: string | null
+          payoneer_session_id?: string | null
+          payoneer_subscription_id?: string | null
+          refunded_at?: string | null
+          related_subscription_order_id?: string | null
+          status?: string
+          updated_at?: string
+          user_email: string
+          user_id?: string | null
+          user_name?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          billing_interval?: string | null
+          checkout_url?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          environment?: string
+          failed_at?: string | null
+          id?: string
+          item_code?: string | null
+          item_ref_id?: string | null
+          item_type?: string
+          metadata?: Json | null
+          mode?: string
+          paid_at?: string | null
+          payoneer_customer_id?: string | null
+          payoneer_customer_token?: string | null
+          payoneer_payment_id?: string | null
+          payoneer_session_id?: string | null
+          payoneer_subscription_id?: string | null
+          refunded_at?: string | null
+          related_subscription_order_id?: string | null
+          status?: string
+          updated_at?: string
+          user_email?: string
+          user_id?: string | null
+          user_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payoneer_orders_related_subscription_order_id_fkey"
+            columns: ["related_subscription_order_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payoneer_webhook_events: {
+        Row: {
+          created_at: string
+          environment: string
+          error_message: string | null
+          event_id: string | null
+          event_type: string
+          id: string
+          next_retry_at: string | null
+          occurred_at: string | null
+          payload: Json | null
+          payoneer_payment_id: string | null
+          payoneer_session_id: string | null
+          processed_at: string
+          related_order_id: string | null
+          retry_count: number
+          retry_exhausted: boolean
+          signature_valid: boolean | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          environment?: string
+          error_message?: string | null
+          event_id?: string | null
+          event_type: string
+          id?: string
+          next_retry_at?: string | null
+          occurred_at?: string | null
+          payload?: Json | null
+          payoneer_payment_id?: string | null
+          payoneer_session_id?: string | null
+          processed_at?: string
+          related_order_id?: string | null
+          retry_count?: number
+          retry_exhausted?: boolean
+          signature_valid?: boolean | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          environment?: string
+          error_message?: string | null
+          event_id?: string | null
+          event_type?: string
+          id?: string
+          next_retry_at?: string | null
+          occurred_at?: string | null
+          payload?: Json | null
+          payoneer_payment_id?: string | null
+          payoneer_session_id?: string | null
+          processed_at?: string
+          related_order_id?: string | null
+          retry_count?: number
+          retry_exhausted?: boolean
+          signature_valid?: boolean | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payoneer_webhook_events_related_order_id_fkey"
+            columns: ["related_order_id"]
+            isOneToOne: false
+            referencedRelation: "payoneer_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plan_market_prices: {
         Row: {
           created_at: string
@@ -3774,6 +3940,10 @@ export type Database = {
           paddle_subscription_id: string | null
           payment_environment: string | null
           payment_proof_id: string | null
+          payment_provider: string
+          payoneer_customer_id: string | null
+          payoneer_customer_token: string | null
+          payoneer_subscription_id: string | null
           plan_id: string
           renewal_reminder_1_sent_at: string | null
           renewal_reminder_3_sent_at: string | null
@@ -3810,6 +3980,10 @@ export type Database = {
           paddle_subscription_id?: string | null
           payment_environment?: string | null
           payment_proof_id?: string | null
+          payment_provider?: string
+          payoneer_customer_id?: string | null
+          payoneer_customer_token?: string | null
+          payoneer_subscription_id?: string | null
           plan_id: string
           renewal_reminder_1_sent_at?: string | null
           renewal_reminder_3_sent_at?: string | null
@@ -3846,6 +4020,10 @@ export type Database = {
           paddle_subscription_id?: string | null
           payment_environment?: string | null
           payment_proof_id?: string | null
+          payment_provider?: string
+          payoneer_customer_id?: string | null
+          payoneer_customer_token?: string | null
+          payoneer_subscription_id?: string | null
           plan_id?: string
           renewal_reminder_1_sent_at?: string | null
           renewal_reminder_3_sent_at?: string | null
@@ -3982,6 +4160,10 @@ export type Database = {
           id: string
           paddle_customer_id: string
           paddle_subscription_id: string
+          payment_provider: string
+          payoneer_customer_id: string | null
+          payoneer_customer_token: string | null
+          payoneer_subscription_id: string | null
           price_id: string
           product_id: string
           status: string
@@ -3997,6 +4179,10 @@ export type Database = {
           id?: string
           paddle_customer_id: string
           paddle_subscription_id: string
+          payment_provider?: string
+          payoneer_customer_id?: string | null
+          payoneer_customer_token?: string | null
+          payoneer_subscription_id?: string | null
           price_id: string
           product_id: string
           status?: string
@@ -4012,6 +4198,10 @@ export type Database = {
           id?: string
           paddle_customer_id?: string
           paddle_subscription_id?: string
+          payment_provider?: string
+          payoneer_customer_id?: string | null
+          payoneer_customer_token?: string | null
+          payoneer_subscription_id?: string | null
           price_id?: string
           product_id?: string
           status?: string
