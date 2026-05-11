@@ -2914,6 +2914,60 @@ export type Database = {
           },
         ]
       }
+      payoneer_accounts: {
+        Row: {
+          api_base_url: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          display_name: string
+          environment: string
+          id: string
+          is_active: boolean
+          is_default: boolean
+          live_api_key: string | null
+          merchant_id: string
+          notes: string | null
+          sandbox_api_key: string | null
+          updated_at: string
+          webhook_secret: string | null
+        }
+        Insert: {
+          api_base_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          display_name: string
+          environment?: string
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          live_api_key?: string | null
+          merchant_id: string
+          notes?: string | null
+          sandbox_api_key?: string | null
+          updated_at?: string
+          webhook_secret?: string | null
+        }
+        Update: {
+          api_base_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          display_name?: string
+          environment?: string
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          live_api_key?: string | null
+          merchant_id?: string
+          notes?: string | null
+          sandbox_api_key?: string | null
+          updated_at?: string
+          webhook_secret?: string | null
+        }
+        Relationships: []
+      }
       payoneer_orders: {
         Row: {
           amount_cents: number

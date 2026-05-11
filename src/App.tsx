@@ -44,6 +44,7 @@ const AdminFunnels = lazy(() => import("./pages/admin/Funnels.tsx"));
 const AdminServices = lazy(() => import("./pages/admin/Services.tsx"));
 const AdminPayments = lazy(() => import("./pages/admin/Payments.tsx"));
 const AdminPaymentMethods = lazy(() => import("./pages/admin/PaymentMethods.tsx"));
+const AdminPayoneerAccounts = lazy(() => import("./pages/admin/PayoneerAccounts.tsx"));
 const AdminUsers = lazy(() => import("./pages/admin/Users.tsx"));
 const AdminAnalytics = lazy(() => import("./pages/admin/Analytics.tsx"));
 const AdminNotifications = lazy(() => import("./pages/admin/Notifications.tsx"));
@@ -168,6 +169,7 @@ const App = () => (
                   <Route path="/admin/services" element={<A><AdminServices /></A>} />
                   <Route path="/admin/payments" element={<A><AdminPayments /></A>} />
                   <Route path="/admin/payment-methods" element={<A><AdminPaymentMethods /></A>} />
+                  <Route path="/admin/payoneer-accounts" element={<A><AdminPayoneerAccounts /></A>} />
                   <Route path="/admin/users" element={<A><AdminUsers /></A>} />
                   <Route path="/admin/analytics" element={<A><AdminAnalytics /></A>} />
                   <Route path="/admin/notifications" element={<A><AdminNotifications /></A>} />
