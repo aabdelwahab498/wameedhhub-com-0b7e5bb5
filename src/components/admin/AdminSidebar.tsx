@@ -66,6 +66,7 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
     { key: "invoices", url: "/admin/invoices", icon: FileText },
     { key: "payments", url: "/admin/payments", icon: CreditCard },
     { key: "payment_methods", url: "/admin/payment-methods", icon: Wallet },
+    { key: "payoneer_accounts", url: "/admin/payoneer-accounts", icon: CreditCard },
     { key: "portfolio", url: "/admin/portfolio", icon: ImageIcon },
   ];
 
