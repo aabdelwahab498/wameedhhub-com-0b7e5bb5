@@ -2925,12 +2925,12 @@ export type Database = {
           id: string
           is_active: boolean
           is_default: boolean
-          live_api_key: string | null
+          live_api_key_encrypted: string | null
           merchant_id: string
           notes: string | null
-          sandbox_api_key: string | null
+          sandbox_api_key_encrypted: string | null
           updated_at: string
-          webhook_secret: string | null
+          webhook_secret_encrypted: string | null
         }
         Insert: {
           api_base_url?: string | null
@@ -2942,12 +2942,12 @@ export type Database = {
           id?: string
           is_active?: boolean
           is_default?: boolean
-          live_api_key?: string | null
+          live_api_key_encrypted?: string | null
           merchant_id: string
           notes?: string | null
-          sandbox_api_key?: string | null
+          sandbox_api_key_encrypted?: string | null
           updated_at?: string
-          webhook_secret?: string | null
+          webhook_secret_encrypted?: string | null
         }
         Update: {
           api_base_url?: string | null
@@ -2959,12 +2959,12 @@ export type Database = {
           id?: string
           is_active?: boolean
           is_default?: boolean
-          live_api_key?: string | null
+          live_api_key_encrypted?: string | null
           merchant_id?: string
           notes?: string | null
-          sandbox_api_key?: string | null
+          sandbox_api_key_encrypted?: string | null
           updated_at?: string
-          webhook_secret?: string | null
+          webhook_secret_encrypted?: string | null
         }
         Relationships: []
       }
@@ -5084,6 +5084,7 @@ export type Database = {
     }
     Functions: {
       _get_handover_encryption_key: { Args: never; Returns: string }
+      _get_payoneer_encryption_key: { Args: never; Returns: string }
       _get_wallet_encryption_key: { Args: never; Returns: string }
       admin_cancel_subscription: {
         Args: { _order_id: string; _reason?: string }
@@ -5124,6 +5125,10 @@ export type Database = {
         Args: { _order_id: string }
         Returns: Json
       }
+      admin_reveal_payoneer_secret: {
+        Args: { _account_id: string; _field: string }
+        Returns: string
+      }
       admin_revenue_analytics: { Args: never; Returns: Json }
       admin_set_user_role: {
         Args: {
@@ -5143,6 +5148,23 @@ export type Database = {
           _secret: string
           _url: string
           _username: string
+        }
+        Returns: string
+      }
+      admin_upsert_payoneer_account: {
+        Args: {
+          _api_base_url: string
+          _currency: string
+          _display_name: string
+          _environment: string
+          _id: string
+          _is_active: boolean
+          _is_default: boolean
+          _live_api_key: string
+          _merchant_id: string
+          _notes: string
+          _sandbox_api_key: string
+          _webhook_secret: string
         }
         Returns: string
       }
