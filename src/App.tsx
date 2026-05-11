@@ -169,6 +169,7 @@ const App = () => (
                   <Route path="/admin/services" element={<A><AdminServices /></A>} />
                   <Route path="/admin/payments" element={<A><AdminPayments /></A>} />
                   <Route path="/admin/payment-methods" element={<A><AdminPaymentMethods /></A>} />
+                  <Route path="/admin/payoneer-accounts" element={<A><AdminPayoneerAccounts /></A>} />
                   <Route path="/admin/users" element={<A><AdminUsers /></A>} />
                   <Route path="/admin/analytics" element={<A><AdminAnalytics /></A>} />
                   <Route path="/admin/notifications" element={<A><AdminNotifications /></A>} />
