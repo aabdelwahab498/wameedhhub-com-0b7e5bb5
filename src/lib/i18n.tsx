@@ -243,6 +243,7 @@ const en: Dict = {
   "admin.nav.tracking": "Tracking & Pixels",
   "admin.nav.notifications": "Notifications",
   "admin.nav.paddle_webhooks": "Paddle Webhooks",
+  "admin.nav.payoneer_webhooks": "Payoneer Webhooks",
   "admin.nav.system_alerts": "System Alerts",
   "admin.nav.subscriptions_report": "Subscriptions Report",
   "admin.nav.users": "Users & Roles",
