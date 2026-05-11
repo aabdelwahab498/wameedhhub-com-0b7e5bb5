@@ -905,6 +905,7 @@ const ar: Dict = {
   "admin.nav.tracking": "التتبع والبكسلات",
   "admin.nav.notifications": "الإشعارات",
   "admin.nav.paddle_webhooks": "سجل Paddle Webhooks",
+  "admin.nav.payoneer_webhooks": "سجل Payoneer Webhooks",
   "admin.nav.system_alerts": "تنبيهات النظام",
   "admin.nav.subscriptions_report": "تقرير الاشتراكات",
   "admin.nav.users": "المستخدمين والصلاحيات",
