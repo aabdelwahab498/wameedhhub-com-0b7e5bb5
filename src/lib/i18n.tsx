@@ -898,6 +898,7 @@ const ar: Dict = {
 "admin.nav.invoices": "الفواتير",
 "admin.nav.payments": "المدفوعات",
   "admin.nav.payment_methods": "وسائل الدفع",
+  "admin.nav.payoneer_accounts": "حسابات Payoneer",
   "admin.nav.paymentProofs": "إثباتات الدفع",
   "admin.nav.analytics": "التحليلات",
   "admin.nav.tracking": "التتبع والبكسلات",
