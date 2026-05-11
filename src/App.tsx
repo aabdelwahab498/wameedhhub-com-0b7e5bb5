@@ -44,6 +44,7 @@ const AdminFunnels = lazy(() => import("./pages/admin/Funnels.tsx"));
 const AdminServices = lazy(() => import("./pages/admin/Services.tsx"));
 const AdminPayments = lazy(() => import("./pages/admin/Payments.tsx"));
 const AdminPaymentMethods = lazy(() => import("./pages/admin/PaymentMethods.tsx"));
+const AdminPayoneerAccounts = lazy(() => import("./pages/admin/PayoneerAccounts.tsx"));
 const AdminUsers = lazy(() => import("./pages/admin/Users.tsx"));
 const AdminAnalytics = lazy(() => import("./pages/admin/Analytics.tsx"));
 const AdminNotifications = lazy(() => import("./pages/admin/Notifications.tsx"));
