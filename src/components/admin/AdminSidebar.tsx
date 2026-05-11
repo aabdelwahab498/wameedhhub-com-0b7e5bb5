@@ -82,6 +82,7 @@ export function AdminSidebar({ isAdmin = true }: AdminSidebarProps) {
         { key: "system_alerts", url: "/admin/system-alerts", icon: MessageSquareWarning },
         { key: "subscriptions_report", url: "/admin/subscriptions-report", icon: BarChart3 },
         { key: "paddle_webhooks", url: "/admin/paddle-webhooks", icon: Webhook },
+        { key: "payoneer_webhooks", url: "/admin/payoneer-webhooks", icon: Webhook },
         { key: "diagnostics", url: "/admin/diagnostics", icon: Activity },
       ]
     : [];
