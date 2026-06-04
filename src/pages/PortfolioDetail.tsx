@@ -85,9 +85,12 @@ const PortfolioDetail = () => {
   const overview = isAr ? project.overview_ar || project.overview_en : project.overview_en;
   const problem = isAr ? project.problem_ar || project.problem_en : project.problem_en;
   const solution = isAr ? project.solution_ar || project.solution_en : project.solution_en;
+  const pageTitle = `${title} — ${isAr ? "أعمال وميض" : "Wameedh Portfolio"}`.slice(0, 60);
+  const pageDesc = (short || overview || "").slice(0, 160);
 
   return (
     <div className="min-h-screen bg-background">
+      <PortfolioMeta title={pageTitle} description={pageDesc} slug={project.slug} image={project.image_url} />
       <Header />
       <main className="container mx-auto px-4 py-10 sm:py-16">
         <Link
