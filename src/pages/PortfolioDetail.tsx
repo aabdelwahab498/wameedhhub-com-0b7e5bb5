@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import { useDocumentMeta } from "@/lib/useDocumentMeta";
 import NotFound from "./NotFound";
 
 interface ProjectRow {
