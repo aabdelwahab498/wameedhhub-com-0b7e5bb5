@@ -8,28 +8,32 @@ import { I18nProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
 import { Loader2 } from "lucide-react";
 
-// Eager: public-facing pages (landing, auth, marketing, legal)
+// Eager: landing only — keeps initial bundle minimal for first paint.
 import Index from "./pages/Index.tsx";
-import Courses from "./pages/Courses.tsx";
-import RequestService from "./pages/RequestService.tsx";
-import Auth from "./pages/Auth.tsx";
-import AuthConfirm from "./pages/AuthConfirm.tsx";
-import ResetPassword from "./pages/ResetPassword.tsx";
-import Unauthorized from "./pages/Unauthorized.tsx";
-import ThankYou from "./pages/ThankYou.tsx";
-import Cancelled from "./pages/Cancelled.tsx";
-import NotFound from "./pages/NotFound.tsx";
-import PortfolioDetail from "./pages/PortfolioDetail.tsx";
-import VerifyCertificate from "./pages/VerifyCertificate.tsx";
-import Terms from "./pages/Terms.tsx";
-import Refund from "./pages/Refund.tsx";
-import Privacy from "./pages/Privacy.tsx";
-import Contact from "./pages/Contact.tsx";
-import LearnPlans from "./pages/learn/Plans.tsx";
+
+// Lazy: all other public pages (only loaded when route is hit)
+const Courses = lazy(() => import("./pages/Courses.tsx"));
+const RequestService = lazy(() => import("./pages/RequestService.tsx"));
+const Auth = lazy(() => import("./pages/Auth.tsx"));
+const AuthConfirm = lazy(() => import("./pages/AuthConfirm.tsx"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword.tsx"));
+const Unauthorized = lazy(() => import("./pages/Unauthorized.tsx"));
+const ThankYou = lazy(() => import("./pages/ThankYou.tsx"));
+const Cancelled = lazy(() => import("./pages/Cancelled.tsx"));
+const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+const PortfolioDetail = lazy(() => import("./pages/PortfolioDetail.tsx"));
+const VerifyCertificate = lazy(() => import("./pages/VerifyCertificate.tsx"));
+const Terms = lazy(() => import("./pages/Terms.tsx"));
+const Refund = lazy(() => import("./pages/Refund.tsx"));
+const Privacy = lazy(() => import("./pages/Privacy.tsx"));
+const Contact = lazy(() => import("./pages/Contact.tsx"));
+const LearnPlans = lazy(() => import("./pages/learn/Plans.tsx"));
 
 import { TrackingProvider } from "./lib/tracking/TrackingProvider";
 import { WhatsAppFloat } from "./components/WhatsAppFloat";
-import { WamdahAssistant } from "./components/WamdahAssistant";
+const WamdahAssistant = lazy(() =>
+  import("./components/WamdahAssistant").then((m) => ({ default: m.WamdahAssistant })),
+);
 import { PaymentTestModeBanner } from "./components/PaymentTestModeBanner";
 import { supabase } from "@/integrations/supabase/client";
 import { RouteGuard } from "./components/RouteGuard";
