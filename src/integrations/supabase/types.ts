@@ -5081,6 +5081,39 @@ export type Database = {
         }
         Relationships: []
       }
+      tracking_integrations_public: {
+        Row: {
+          config: Json | null
+          id: string | null
+          name: string | null
+          placement:
+            | Database["public"]["Enums"]["tracking_script_placement"]
+            | null
+          position: number | null
+          type: Database["public"]["Enums"]["tracking_integration_type"] | null
+        }
+        Insert: {
+          config?: Json | null
+          id?: string | null
+          name?: string | null
+          placement?:
+            | Database["public"]["Enums"]["tracking_script_placement"]
+            | null
+          position?: number | null
+          type?: Database["public"]["Enums"]["tracking_integration_type"] | null
+        }
+        Update: {
+          config?: Json | null
+          id?: string | null
+          name?: string | null
+          placement?:
+            | Database["public"]["Enums"]["tracking_script_placement"]
+            | null
+          position?: number | null
+          type?: Database["public"]["Enums"]["tracking_integration_type"] | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       _get_handover_encryption_key: { Args: never; Returns: string }
