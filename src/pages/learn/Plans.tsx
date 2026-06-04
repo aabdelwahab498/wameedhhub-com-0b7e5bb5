@@ -11,6 +11,7 @@ import { Check, Crown, Sparkles, Star } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
+import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 type Plan = {
   id: string;
