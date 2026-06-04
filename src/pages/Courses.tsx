@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { useDocumentMeta } from "@/lib/useDocumentMeta";
 import coursesHeroBg from "@/assets/courses-hero-bg.png";
 
 import { CourseEnrollDialog } from "@/components/courses/CourseEnrollDialog";
