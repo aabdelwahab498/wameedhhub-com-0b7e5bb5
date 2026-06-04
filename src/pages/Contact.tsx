@@ -10,6 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Send, MessageCircle, Facebook, Instagram, Youtube, Send as TelegramIcon } from "lucide-react";
+import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 const schema = z.object({
   name: z.string().trim().min(1).max(200),
@@ -34,15 +35,22 @@ const Contact = () => {
   const [submitting, setSubmitting] = useState(false);
   const [links, setLinks] = useState<SocialLinks | null>(null);
 
+  useDocumentMeta({
+    title: isAr ? "تواصل معنا — وميض" : "Contact Wameedh — Creative Studio",
+    description: isAr
+      ? "تواصل مع فريق وميض لاستشارة مجانية حول الهوية البصرية، المواقع، التطبيقات، والتسويق الرقمي. ردّ سريع عبر واتساب وتيليجرام."
+      : "Reach the Wameedh team for a free consultation on branding, websites, apps, and digital marketing. Fast replies on WhatsApp and Telegram.",
+    path: "/contact",
+  });
+
   useEffect(() => {
-    document.title = isAr ? "تواصل معنا — وميض" : "Contact us — Wameedh";
     supabase
       .from("app_settings_public")
       .select("whatsapp_number, whatsapp_community_url, telegram_url, instagram_page_url, facebook_page_url, youtube_url")
       .limit(1)
       .maybeSingle()
       .then(({ data }) => setLinks(data as SocialLinks | null));
-  }, [isAr]);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

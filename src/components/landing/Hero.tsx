@@ -112,7 +112,7 @@ export const Hero = () => {
             <div className="col-span-2 row-span-1 rounded-3xl overflow-hidden shadow-card">
               <img
                 src={heroWorkspace}
-                alt="Workspace"
+                alt="Modern creative office workspace at Wameedh studio"
                 width={800}
                 height={640}
                 className="w-full h-full object-cover"

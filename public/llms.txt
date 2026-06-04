@@ -1,0 +1,17 @@
+# Wameedh — وميض Creative Studio
+
+> Wameedh (وميض) is an Arabic-first creative studio building brand identities, websites, web apps, mobile apps, dashboards, marketing campaigns, and a professional learning platform for entrepreneurs and companies in the MENA region.
+
+## Pages
+
+- [Home](/): Overview of Wameedh's creative, technology, and learning services.
+- [Request a Service](/request): Wizard to scope a brand, website, web app, mobile app, or dashboard project.
+- [Courses](/courses): Catalog of professional courses on design, marketing, and digital skills.
+- [Learning Plans](/learn/plans): Subscription plans for the Wameedh learning platform.
+- [Contact](/contact): Get in touch with the Wameedh team.
+
+## Optional
+
+- [Terms of Service](/terms): Usage terms.
+- [Privacy Policy](/privacy): How we handle personal data.
+- [Refund Policy](/refund): Refund and cancellation policy.

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import { useDocumentMeta } from "@/lib/useDocumentMeta";
 import NotFound from "./NotFound";
 
 interface ProjectRow {
@@ -84,9 +85,12 @@ const PortfolioDetail = () => {
   const overview = isAr ? project.overview_ar || project.overview_en : project.overview_en;
   const problem = isAr ? project.problem_ar || project.problem_en : project.problem_en;
   const solution = isAr ? project.solution_ar || project.solution_en : project.solution_en;
+  const pageTitle = `${title} — ${isAr ? "أعمال وميض" : "Wameedh Portfolio"}`.slice(0, 60);
+  const pageDesc = (short || overview || "").slice(0, 160);
 
   return (
     <div className="min-h-screen bg-background">
+      <PortfolioMeta title={pageTitle} description={pageDesc} slug={project.slug} />
       <Header />
       <main className="container mx-auto px-4 py-10 sm:py-16">
         <Link
@@ -218,5 +222,22 @@ const PortfolioDetail = () => {
     </div>
   );
 };
+
+function PortfolioMeta({ title, description, slug }: { title: string; description: string; slug: string }) {
+  useDocumentMeta({
+    title,
+    description,
+    path: `/portfolio/${slug}`,
+    ogType: "article",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: title,
+      description,
+      url: `https://wameedhhub.com/portfolio/${slug}`,
+    },
+  });
+  return null;
+}
 
 export default PortfolioDetail;

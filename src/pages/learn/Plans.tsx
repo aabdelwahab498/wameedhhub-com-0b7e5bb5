@@ -11,6 +11,7 @@ import { Check, Crown, Sparkles, Star } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
+import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 type Plan = {
   id: string;
@@ -57,9 +58,13 @@ const LearnPlans = () => {
   const [submitting, setSubmitting] = useState<string | null>(null);
   const { openCheckout: openPaddle } = usePaddleCheckout();
 
-  useEffect(() => {
-    document.title = isAr ? "خطط الاشتراك التعليمية | وميض" : "Learning Plans | WAMEEDH";
-  }, [isAr]);
+  useDocumentMeta({
+    title: isAr ? "خطط الاشتراك التعليمية | وميض" : "Learning Subscription Plans | WAMEEDH",
+    description: isAr
+      ? "اختر خطة اشتراك وميض التعليمية المناسبة لك: أساسي، احترافي، أو VIP. وصول لمكتبة الدورات، شهادات معتمدة، ومميزات حصرية."
+      : "Choose the Wameedh learning plan that fits you: Basic, Pro, or VIP. Access the course library, verified certificates, and exclusive features.",
+    path: "/learn/plans",
+  });
 
   useEffect(() => {
     (async () => {
@@ -199,7 +204,7 @@ const LearnPlans = () => {
                   )}
                   <div className="flex items-center gap-2 mb-2 text-primary">
                     {tierIcon(plan.tier)}
-                    <h3 className="text-xl font-bold">{isAr ? plan.name_ar : plan.name_en}</h3>
+                    <h2 className="text-xl font-bold">{isAr ? plan.name_ar : plan.name_en}</h2>
                   </div>
                   {(plan.tagline_en || plan.tagline_ar) && (
                     <p className="text-sm text-foreground/70 mb-4">{isAr ? plan.tagline_ar : plan.tagline_en}</p>

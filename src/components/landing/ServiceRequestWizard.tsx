@@ -1992,7 +1992,7 @@ export const ServiceRequestWizard = () => {
             <Sparkles className="h-4 w-4" />
             {ui.badge}
           </div>
-          <h2 className="text-4xl lg:text-5xl mb-3">{ui.heroTitle}</h2>
+          <h1 className="text-4xl lg:text-5xl mb-3">{ui.heroTitle}</h1>
           <p className="text-foreground/70">{ui.heroDesc}</p>
         </div>
 

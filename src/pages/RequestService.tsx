@@ -3,6 +3,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/landing/Footer";
 import { ServiceRequestWizard } from "@/components/landing/ServiceRequestWizard";
 import { PlanFeaturesSummary, type SummaryServiceType, type SummaryTier } from "@/components/landing/PlanFeaturesSummary";
+import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 const PLAN_TO_TIER: Record<string, SummaryTier> = {
   starter: "starter",
@@ -40,6 +41,13 @@ const RequestService = () => {
   const marketParam = searchParams.get("market") || undefined;
   const serviceType = PLAN_TO_SERVICE[planParam];
   const tier = PLAN_TO_TIER[planParam];
+
+  useDocumentMeta({
+    title: "اطلب خدمة — وميض | Request a Service",
+    description:
+      "ابدأ مشروعك مع وميض: هويات بصرية، مواقع، تطبيقات ويب وموبايل، ولوحات تحكم. اطلب خدمتك في دقائق عبر معالج بسيط.",
+    path: "/request",
+  });
 
   return (
     <div className="min-h-screen bg-background">
