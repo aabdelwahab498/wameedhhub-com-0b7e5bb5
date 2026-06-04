@@ -10,6 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Send, MessageCircle, Facebook, Instagram, Youtube, Send as TelegramIcon } from "lucide-react";
+import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 const schema = z.object({
   name: z.string().trim().min(1).max(200),
