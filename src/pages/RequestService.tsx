@@ -3,6 +3,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/landing/Footer";
 import { ServiceRequestWizard } from "@/components/landing/ServiceRequestWizard";
 import { PlanFeaturesSummary, type SummaryServiceType, type SummaryTier } from "@/components/landing/PlanFeaturesSummary";
+import { useDocumentMeta } from "@/lib/useDocumentMeta";
 
 const PLAN_TO_TIER: Record<string, SummaryTier> = {
   starter: "starter",
