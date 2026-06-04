@@ -199,7 +199,7 @@ const LearnPlans = () => {
                   )}
                   <div className="flex items-center gap-2 mb-2 text-primary">
                     {tierIcon(plan.tier)}
-                    <h3 className="text-xl font-bold">{isAr ? plan.name_ar : plan.name_en}</h3>
+                    <h2 className="text-xl font-bold">{isAr ? plan.name_ar : plan.name_en}</h2>
                   </div>
                   {(plan.tagline_en || plan.tagline_ar) && (
                     <p className="text-sm text-foreground/70 mb-4">{isAr ? plan.tagline_ar : plan.tagline_en}</p>
