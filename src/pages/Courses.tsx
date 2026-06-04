@@ -41,6 +41,20 @@ type Review = { id: string; course_id: string; student_name: string; student_ava
 const Courses = () => {
   const { lang } = useI18n();
   const isAr = lang === "ar";
+  useDocumentMeta({
+    title: isAr ? "دورات وميض الاحترافية | Wameedh Courses" : "Wameedh Professional Courses | دورات وميض",
+    description: isAr
+      ? "تعلم التصميم، التسويق الرقمي، والمهارات الإبداعية مع نخبة من المدربين في وميض. دورات مسجلة ومباشرة بشهادات معتمدة."
+      : "Learn design, digital marketing, and creative skills with top instructors at Wameedh. Recorded and live courses with verified certificates.",
+    path: "/courses",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "Wameedh Courses",
+      url: "https://wameedhhub.com/courses",
+      provider: { "@type": "Organization", name: "Wameedh Creative Studio" },
+    },
+  });
   const [active, setActive] = useState<string>("all");
   const [categories, setCategories] = useState<Category[]>([]);
   const [tutors, setTutors] = useState<Tutor[]>([]);
