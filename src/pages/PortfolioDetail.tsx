@@ -223,4 +223,21 @@ const PortfolioDetail = () => {
   );
 };
 
+function PortfolioMeta({ title, description, slug }: { title: string; description: string; slug: string }) {
+  useDocumentMeta({
+    title,
+    description,
+    path: `/portfolio/${slug}`,
+    ogType: "article",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: title,
+      description,
+      url: `https://wameedhhub.com/portfolio/${slug}`,
+    },
+  });
+  return null;
+}
+
 export default PortfolioDetail;
