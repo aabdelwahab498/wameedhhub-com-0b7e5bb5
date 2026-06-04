@@ -1,0 +1,1 @@
+REVOKE SELECT (student_email, student_user_id) ON public.course_reviews FROM anon, authenticated;
