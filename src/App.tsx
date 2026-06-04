@@ -230,7 +230,9 @@ const App = () => (
                 </Routes>
               </Suspense>
               <WhatsAppFloat />
-              <WamdahAssistant />
+              <Suspense fallback={null}>
+                <WamdahAssistant />
+              </Suspense>
             </TrackingProvider>
           </BrowserRouter>
         </TooltipProvider>
