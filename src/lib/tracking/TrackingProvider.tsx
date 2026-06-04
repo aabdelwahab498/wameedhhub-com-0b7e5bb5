@@ -42,9 +42,8 @@ export function TrackingProvider({ children }: { children: React.ReactNode }) {
 
     (async () => {
       const { data, error } = await supabase
-        .from("tracking_integrations")
-        .select("*")
-        .eq("is_enabled", true)
+        .from("tracking_integrations_public" as any)
+        .select("id, type, name, config, placement, position")
         .order("position", { ascending: true });
       if (error) {
         console.warn("[tracking] fetch failed", error.message);
