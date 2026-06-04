@@ -90,7 +90,7 @@ const PortfolioDetail = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <PortfolioMeta title={pageTitle} description={pageDesc} slug={project.slug} image={project.image_url} />
+      <PortfolioMeta title={pageTitle} description={pageDesc} slug={project.slug} />
       <Header />
       <main className="container mx-auto px-4 py-10 sm:py-16">
         <Link
