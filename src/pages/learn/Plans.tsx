@@ -58,9 +58,13 @@ const LearnPlans = () => {
   const [submitting, setSubmitting] = useState<string | null>(null);
   const { openCheckout: openPaddle } = usePaddleCheckout();
 
-  useEffect(() => {
-    document.title = isAr ? "خطط الاشتراك التعليمية | وميض" : "Learning Plans | WAMEEDH";
-  }, [isAr]);
+  useDocumentMeta({
+    title: isAr ? "خطط الاشتراك التعليمية | وميض" : "Learning Subscription Plans | WAMEEDH",
+    description: isAr
+      ? "اختر خطة اشتراك وميض التعليمية المناسبة لك: أساسي، احترافي، أو VIP. وصول لمكتبة الدورات، شهادات معتمدة، ومميزات حصرية."
+      : "Choose the Wameedh learning plan that fits you: Basic, Pro, or VIP. Access the course library, verified certificates, and exclusive features.",
+    path: "/learn/plans",
+  });
 
   useEffect(() => {
     (async () => {
