@@ -8,15 +8,15 @@ import { componentTagger } from "lovable-tagger";
 // never end up with a stale index referencing missing chunks.
 const BUILD_ID = Date.now().toString(36);
 
-// Inject cache-busting meta tags + the build id into index.html, and emit a
-// /version.json file the client can poll cheaply.
+// Inject the build id into index.html and emit a /version.json file the
+// client can poll cheaply to detect new deploys. We intentionally DO NOT
+// inject `no-cache` meta tags — hashed asset filenames already invalidate
+// caches per-deploy, and disabling caching forces every visitor to redownload
+// ~1.5MB of JS on every visit (major perf regression).
 const cacheBustingPlugin = (): Plugin => ({
   name: "wameedh-cache-busting",
   transformIndexHtml(html) {
     const tags = [
-      `<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />`,
-      `<meta http-equiv="Pragma" content="no-cache" />`,
-      `<meta http-equiv="Expires" content="0" />`,
       `<meta name="build-id" content="${BUILD_ID}" />`,
     ].join("\n    ");
     return html.replace("</head>", `    ${tags}\n  </head>`);
