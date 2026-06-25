@@ -223,6 +223,7 @@ const CoursePlayer = () => {
   const embedUrl = useMemo(() => {
     if (!videoUrl) return null;
     if (provider === "vimeo") return vimeoEmbed(videoUrl);
+    if (provider === "zoom") return zoomEmbed(videoUrl);
     return youtubeEmbed(videoUrl);
   }, [videoUrl, provider]);
 
