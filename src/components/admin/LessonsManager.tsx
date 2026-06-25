@@ -215,11 +215,11 @@ export function LessonsManager({ courseId, isAr }: Props) {
                 </Field>
               </div>
 
-              <Field label={isAr ? "رابط الفيديو (YouTube Unlisted مفضّل)" : "Video URL (YouTube Unlisted preferred)"} required>
+              <Field label={isAr ? "رابط الفيديو / اجتماع Zoom" : "Video URL / Zoom meeting URL"} required>
                 <Input
                   value={editing.video_url ?? ""}
                   onChange={(e) => setEditing({ ...editing, video_url: e.target.value })}
-                  placeholder="https://youtube.com/watch?v=..."
+                  placeholder={editing.video_provider === "zoom" ? "https://zoom.us/j/123456789?pwd=..." : "https://youtube.com/watch?v=..."}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
                   {isAr
