@@ -286,14 +286,26 @@ const CoursePlayer = () => {
                     </Button>
                   </div>
                 ) : embedUrl ? (
-                  <iframe
-                    key={embedUrl}
-                    src={embedUrl}
-                    className="w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    title={active?.title_en ?? "Lesson"}
-                  />
+                  <div className="relative w-full h-full">
+                    <iframe
+                      key={embedUrl}
+                      src={embedUrl}
+                      className="w-full h-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; camera; microphone; fullscreen; display-capture"
+                      allowFullScreen
+                      title={active?.title_en ?? "Lesson"}
+                    />
+                    {provider === "zoom" && videoUrl && (
+                      <a
+                        href={videoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="absolute bottom-3 end-3 text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-md shadow-md hover:opacity-90"
+                      >
+                        {isAr ? "افتح في تطبيق Zoom" : "Open in Zoom app"}
+                      </a>
+                    )}
+                  </div>
                 ) : (
                   <div className="text-sm opacity-70">{isAr ? "اختر درساً للبدء" : "Select a lesson to start"}</div>
                 )}
