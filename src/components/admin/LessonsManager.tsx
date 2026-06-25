@@ -33,7 +33,7 @@ const lessonSchema = z.object({
   title_en: z.string().trim().min(1, "Required").max(200),
   title_ar: z.string().trim().min(1, "Required").max(200),
   video_url: z.string().trim().url("Must be a valid URL").max(2000),
-  video_provider: z.enum(["youtube", "vimeo", "other"]),
+  video_provider: z.enum(["youtube", "vimeo", "zoom", "other"]),
   duration_seconds: z.number().int().min(0).max(86400).nullable(),
   description_en: z.string().max(2000).nullable(),
   description_ar: z.string().max(2000).nullable(),
