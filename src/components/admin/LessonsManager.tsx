@@ -33,7 +33,7 @@ const lessonSchema = z.object({
   title_en: z.string().trim().min(1, "Required").max(200),
   title_ar: z.string().trim().min(1, "Required").max(200),
   video_url: z.string().trim().url("Must be a valid URL").max(2000),
-  video_provider: z.enum(["youtube", "vimeo", "other"]),
+  video_provider: z.enum(["youtube", "vimeo", "zoom", "other"]),
   duration_seconds: z.number().int().min(0).max(86400).nullable(),
   description_en: z.string().max(2000).nullable(),
   description_ar: z.string().max(2000).nullable(),
@@ -215,11 +215,11 @@ export function LessonsManager({ courseId, isAr }: Props) {
                 </Field>
               </div>
 
-              <Field label={isAr ? "رابط الفيديو (YouTube Unlisted مفضّل)" : "Video URL (YouTube Unlisted preferred)"} required>
+              <Field label={isAr ? "رابط الفيديو / اجتماع Zoom" : "Video URL / Zoom meeting URL"} required>
                 <Input
                   value={editing.video_url ?? ""}
                   onChange={(e) => setEditing({ ...editing, video_url: e.target.value })}
-                  placeholder="https://youtube.com/watch?v=..."
+                  placeholder={editing.video_provider === "zoom" ? "https://zoom.us/j/123456789?pwd=..." : "https://youtube.com/watch?v=..."}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
                   {isAr
@@ -235,6 +235,7 @@ export function LessonsManager({ courseId, isAr }: Props) {
                     <SelectContent>
                       <SelectItem value="youtube">YouTube</SelectItem>
                       <SelectItem value="vimeo">Vimeo</SelectItem>
+                      <SelectItem value="zoom">Zoom (Live)</SelectItem>
                       <SelectItem value="other">{isAr ? "أخرى" : "Other"}</SelectItem>
                     </SelectContent>
                   </Select>

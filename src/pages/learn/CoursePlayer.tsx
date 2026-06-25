@@ -50,6 +50,25 @@ function vimeoEmbed(url: string): string | null {
   return m ? `https://player.vimeo.com/video/${m[1]}` : null;
 }
 
+function zoomEmbed(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (!u.hostname.includes("zoom.")) return null;
+    // Match /j/MEETINGID or /wc/join/MEETINGID or /my/...
+    let meetingId: string | null = null;
+    const jMatch = u.pathname.match(/\/j\/(\d+)/);
+    const wcMatch = u.pathname.match(/\/wc\/(?:join\/)?(\d+)/);
+    if (jMatch) meetingId = jMatch[1];
+    else if (wcMatch) meetingId = wcMatch[1];
+    if (!meetingId) return null;
+    const pwd = u.searchParams.get("pwd") ?? "";
+    const base = `https://${u.hostname}/wc/join/${meetingId}`;
+    return pwd ? `${base}?pwd=${encodeURIComponent(pwd)}` : base;
+  } catch {
+    return null;
+  }
+}
+
 const CoursePlayer = () => {
   const { courseId } = useParams<{ courseId: string }>();
   const { lang } = useI18n();
@@ -204,6 +223,7 @@ const CoursePlayer = () => {
   const embedUrl = useMemo(() => {
     if (!videoUrl) return null;
     if (provider === "vimeo") return vimeoEmbed(videoUrl);
+    if (provider === "zoom") return zoomEmbed(videoUrl);
     return youtubeEmbed(videoUrl);
   }, [videoUrl, provider]);
 
@@ -266,14 +286,26 @@ const CoursePlayer = () => {
                     </Button>
                   </div>
                 ) : embedUrl ? (
-                  <iframe
-                    key={embedUrl}
-                    src={embedUrl}
-                    className="w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    title={active?.title_en ?? "Lesson"}
-                  />
+                  <div className="relative w-full h-full">
+                    <iframe
+                      key={embedUrl}
+                      src={embedUrl}
+                      className="w-full h-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; camera; microphone; fullscreen; display-capture"
+                      allowFullScreen
+                      title={active?.title_en ?? "Lesson"}
+                    />
+                    {provider === "zoom" && videoUrl && (
+                      <a
+                        href={videoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="absolute bottom-3 end-3 text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-md shadow-md hover:opacity-90"
+                      >
+                        {isAr ? "افتح في تطبيق Zoom" : "Open in Zoom app"}
+                      </a>
+                    )}
+                  </div>
                 ) : (
                   <div className="text-sm opacity-70">{isAr ? "اختر درساً للبدء" : "Select a lesson to start"}</div>
                 )}
