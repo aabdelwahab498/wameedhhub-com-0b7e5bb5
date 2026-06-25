@@ -50,6 +50,25 @@ function vimeoEmbed(url: string): string | null {
   return m ? `https://player.vimeo.com/video/${m[1]}` : null;
 }
 
+function zoomEmbed(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (!u.hostname.includes("zoom.")) return null;
+    // Match /j/MEETINGID or /wc/join/MEETINGID or /my/...
+    let meetingId: string | null = null;
+    const jMatch = u.pathname.match(/\/j\/(\d+)/);
+    const wcMatch = u.pathname.match(/\/wc\/(?:join\/)?(\d+)/);
+    if (jMatch) meetingId = jMatch[1];
+    else if (wcMatch) meetingId = wcMatch[1];
+    if (!meetingId) return null;
+    const pwd = u.searchParams.get("pwd") ?? "";
+    const base = `https://${u.hostname}/wc/join/${meetingId}`;
+    return pwd ? `${base}?pwd=${encodeURIComponent(pwd)}` : base;
+  } catch {
+    return null;
+  }
+}
+
 const CoursePlayer = () => {
   const { courseId } = useParams<{ courseId: string }>();
   const { lang } = useI18n();
