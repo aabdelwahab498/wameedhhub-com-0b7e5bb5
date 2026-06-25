@@ -235,6 +235,7 @@ export function LessonsManager({ courseId, isAr }: Props) {
                     <SelectContent>
                       <SelectItem value="youtube">YouTube</SelectItem>
                       <SelectItem value="vimeo">Vimeo</SelectItem>
+                      <SelectItem value="zoom">Zoom (Live)</SelectItem>
                       <SelectItem value="other">{isAr ? "أخرى" : "Other"}</SelectItem>
                     </SelectContent>
                   </Select>
