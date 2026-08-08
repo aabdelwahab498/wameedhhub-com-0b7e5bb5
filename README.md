@@ -1,4 +1,6 @@
+
 # wameedh-hub
+<img width="1416" height="803" alt="image" src="https://github.com/user-attachments/assets/05a621d7-484e-486b-9654-74ec2fce0e3a" />
 
 Build a modern SaaS web application that acts as a Sales Funnel and Marketing Automation platform for selling digital services (web development, marketing services, and business systems).
 
